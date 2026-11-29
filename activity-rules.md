@@ -4,6 +4,7 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 
 ## 1. Screen layout
 - **Task bar on top**, full width, edge to edge: logo badge, place name, a thin divider, then the step pills joined by dotted trails. Done steps are white with a green check. The current step is a sunny yellow pill (`#ffc94d`, darker edge `0 4px 0 #d9a531`), bigger than the rest, and tapping it starts it. Later steps are pale lavender (`#f3edf8`). A new current step pops in with `popSoft .45s`.
+- **Directions always sit at the bottom center of the screen** (Mac, Nov 29, 2026), in every room and game, never beside or on top of the tools or things to use (that clutters them). An arrow may still point at the thing to use.
 - **One guide line** says what to do next. In a room it sits at the bottom center (white-cream box, bold, 18 px corners). In a pop-up, the pop-up's own line replaces it, so words never show in two places. Tapping the wrong thing bounces the guide line (`nudge .45s`, scale 1.12) instead of showing a second message.
 - **Activity pop-up** (the bath): title at the top with a round close button, then a row of step pills that starts at the left, then the stage, then the words line at the bottom.
 - **The thing you care for sits in the middle of the stage. The tools sit outside it, in a tool area** (the bath's column on the left, or the panel beside the frame). A tool never starts on top of the pet, doll or hair.
@@ -60,6 +61,8 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 
 ## 6. Messages and words
 - **Only directions a new player needs** (Mac, Nov 26, 2026). Write a direction only when someone who has never played wouldn't know what to do ("Tape the box closed."). Skip anything the screen already makes clear (glowing food and a list next to a box) and never tell the player to do what the game does for them (the list checks itself).
+- **No sound words** (Mac, Nov 29, 2026): never write noises like "Gulp gulp", "Lub dub" or "Thump thump" anywhere in a game. Show it instead (a beating heart, a number going up).
+- **Tools snap on** (Mac, Nov 29, 2026, Hospital): when a tool is brought onto the patient (or pet), it snaps to the right spot by itself and takes a reading with a bar that fills, so you can't hold it to the wrong part and you can see how long it takes.
 - Short words, emerging readers. Use the pet's or player's name ("Rub the soap on Bella.").
 - Toast messages stay up at least 4.5 s (`tbReadMs`: 1.8 s plus 0.09 s per letter). Never a quick flash.
 - "Not yet": two soft falling notes (330 then 262 Hz, sine) plus a toast that says what to do first.
@@ -77,7 +80,7 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 
 ## 9. Opening a building (Mac, Nov 26, 2026)
 Every building opens the same way, the Vet Clinic way:
-1. The task bar is always there: full width across the top, with the building's logo, its name and the divider.
+1. The task bar is always there: full width across the top, with the building's logo, its name and the divider. Tapping the logo goes back to the building's opening screen (its first room with the career card), from anywhere in that building (Mac, Nov 29, 2026).
 2. The room picture sits under it in the framed game-screen layout.
 3. A pop-up meets you: the career card (career doll, name and a few words), or a welcome card with the building's logo when there is no career doll yet (the Hair Salon).
 4. Closing it leaves a short line and a bobbing arrow pointing at the one thing to tap, which has an outline glow.
@@ -99,3 +102,9 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 - **Baked food** comes out the shape of its pan (a round pan makes a round cake, not a muffin top); the plate is a little bigger than the food, and both fit the counter. Finished food stays on the counter (it is not moved onto shelves).
 - **Toppings show up:** frosting is a color you can see on the food, piped like real icing, squirting from the bag's tip. A bowl of toppings tips over as you use it and empties as they go on.
 - **Use backpack things where you are:** when a game can use a backpack thing right now (a cat toy while you care for a cat at the Vet Clinic), you drag it out of the backpack onto the spot, with no pop-up. Tapping it only says how ("Drag the Ball Tower to Luna."). The pop-up that says where to use a thing shows only where it can't be used. Games do this with `tbCanUse(id)` and `tbUseItem(id, x, y)` (tools/toolbar.html) (Mac, Nov 26, 2026).
+
+## 11. Buttons (Mac, Nov 29, 2026)
+- **Same padding on every button.** More words make the button bigger; the space around the words never shrinks (no words touching the edges).
+- **A button that takes you to another building** shows that building's logo and wears that building's button color (Go to the Department Store is the store's blue-gray `#6d87aa` with its basket logo; Play at Play Center and Back to Play Center are the Play Center's blue `#4a9be0` with its logo, `items/logo-play-center.webp`). A logo on a button is only a picture: it is not its own button and has no shadow of its own.
+- **A logo on its own** (a building logo in the task bar) has the same raised depth and shadow as a button and presses in when you tap it.
+- **The toolbar always works**: it sits above every pop-up's dim (z-index 58), everywhere in the game. Only the opening tutorial and the first dress up keep it faded.

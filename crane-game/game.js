@@ -1,5 +1,5 @@
 // ---------- The crane game (Mac, Nov 29, 2026) ----------
-// The Play Center's crane machine. Hold the joystick and push it left or right to move the claw, then press the red button ($1 a try).
+// The Play Center's crane machine. Hold the joystick and push it left, right, up (to the back) or down (to the front) to move the claw, then press the red button ($1 a try).
 // The claw goes down, closes, and lifts the toy under it, carries it to the chute, and drops it in. It comes out of the prize door
 // and goes into your backpack. Pictures are in play-center-art/crane/ (cut from Mac's Gemini pictures).
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
@@ -18,11 +18,13 @@ const TOYS = [   // id, height in the machine, row (0 back, 1 front)
 const SPOTS = [[[985, 706], [1085, 706], [1185, 706], [1272, 706]], [[968, FLOOR], [1064, FLOOR], [1160, FLOOR], [1258, FLOOR]]];
 const SIZE = {};   // picture sizes, read when the pictures load
 
+let clawZ = 1, tiltZ = 0, shadow;   // depth (Mac, Nov 29, 2026): 0 is the back row, 1 the front row; the claw is smaller at the back
+const zScale = () => .9 + .1 * clawZ, zFloor = () => SPOTS[0][0][1] + (FLOOR - SPOTS[0][0][1]) * clawZ;
 let toys, toyLayer, clawG, clawImg, clawFront, heldLayer, rope, carriage, joyG, arrow, btnG;
 let clawX = CHUTE, clawY = REST, tilt = 0, busy = false, moved = false, won = null, joyHeld = null, lastT = 0, firstGo = true;
 
 function drawRoom() {
-  room.innerHTML = ''; busy = false; moved = false; won = null; clawX = CHUTE; clawY = REST; tilt = 0;
+  room.innerHTML = ''; busy = false; moved = false; won = null; clawX = CHUTE; clawY = REST; tilt = 0; clawZ = 1; tiltZ = 0;
   const all = el('g', { transform: 'translate(-8 0)' }, room);
   // the Play Center's wall and wood floor; the machine stands on the floor
   el('rect', { x: 0, y: 0, width: 2000, height: 1116, fill: '#fbe6d3' }, all);
@@ -38,6 +40,8 @@ function drawRoom() {
   carriage = el('rect', { y: RAIL - 12, width: 44, height: 22, rx: 8, fill: '#9599a6' }, all);
   // the toys in a pile on the floor of the glass box, the animals at the back and the round ones in front
   toyLayer = el('g', {}, all);
+  // a soft shadow on the floor of the glass box shows where the claw will come down
+  shadow = el('ellipse', { rx: 34, ry: 9, fill: '#3a2a4a', opacity: .2 }, all);
   const back = TOYS.filter(t => !t[2]).sort(() => Math.random() - .5), front = TOYS.filter(t => t[2]).sort(() => Math.random() - .5);
   toys = [];
   [back, front].forEach((row, r) => row.forEach(([id, h], i) => {
@@ -71,18 +75,22 @@ function drawRoom() {
   drawClaw(); setTasks();
 }
 const placeToy = t => t.img.setAttribute('transform', `translate(${(t.x - t.w / 2).toFixed(1)} ${(t.y - t.h / 2).toFixed(1)})`);
-function setClaw(k) { const [w, h] = CLAW[k]; clawImg.setAttribute('href', k === 'open' ? ART.clawOpen : ART.clawClosed); clawImg.setAttribute('width', w * K); clawImg.setAttribute('height', h * K); clawImg.dataset.k = k; drawClaw(); }
+function setClaw(k) { const [w, h] = CLAW[k], s = zScale(); clawImg.setAttribute('href', k === 'open' ? ART.clawOpen : ART.clawClosed); clawImg.setAttribute('width', w * K * s); clawImg.setAttribute('height', h * K * s); clawImg.dataset.k = k; drawClaw(); }
 const holding = () => clawImg.dataset.k === 'closed' && won;
 function drawClaw() {
-  const [, , rc] = CLAW[clawImg.dataset.k || 'open'];
-  clawImg.setAttribute('x', clawX - rc * K); clawImg.setAttribute('y', clawY);
+  const k = clawImg.dataset.k || 'open', [w, h, rc] = CLAW[k], s = zScale();
+  clawImg.setAttribute('width', w * K * s); clawImg.setAttribute('height', h * K * s);
+  clawImg.setAttribute('x', clawX - rc * K * s); clawImg.setAttribute('y', clawY);
+  carriage.setAttribute('width', 44 * s); carriage.setAttribute('height', 22 * s);
+  shadow.setAttribute('cx', clawX); shadow.setAttribute('cy', zFloor()); shadow.setAttribute('rx', 34 * s); shadow.setAttribute('ry', 9 * s);
+  shadow.style.display = busy ? 'none' : '';
   rope.setAttribute('x1', clawX); rope.setAttribute('x2', clawX); rope.setAttribute('y1', RAIL); rope.setAttribute('y2', clawY + 4);
-  carriage.setAttribute('x', clawX - 22);
-  clawFront.setAttribute('transform', `translate(${clawX - CLAW.closed[2] * K} ${clawY}) scale(${K})`);
+  carriage.setAttribute('x', clawX - 22 * s);
+  clawFront.setAttribute('transform', `translate(${clawX - CLAW.closed[2] * K * s} ${clawY}) scale(${K * s})`);
   clawFront.style.display = holding() ? '' : 'none';
-  if (won) { won.x = clawX; won.y = clawY + 162; placeToy(won); }
+  if (won) { won.x = clawX; won.y = clawY + 162 * s; placeToy(won); }
 }
-function setJoy(a) { joyG.lastChild.setAttribute('transform', `rotate(${a * 24} ${JOY.px} ${JOY.py})`); }
+function setJoy(a, z = 0) { joyG.lastChild.setAttribute('transform', `rotate(${a * 24} ${JOY.px} ${JOY.py}) translate(0 ${z * 12})`); }
 
 // ---------- task bar and guide ----------
 const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5fae7a"/><path d="M10 18.5 L16 24 L26 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -95,36 +103,36 @@ let guideT;
 function say(words) { const g = $('guide'); g.classList.add('hide'); clearTimeout(guideT); guideT = setTimeout(() => { g.textContent = words; g.classList.toggle('hide', !words); }, 180); }
 function no(msg) { beep([[330, 0, .15], [262, .12, .2]], 'sine'); if (window.tbToast) tbToast(msg); }
 
-// ---------- the joystick: hold it and push left or right; the claw keeps moving while you hold it over ----------
+// ---------- the joystick: hold it and push left or right, or up (back) and down (front); the claw keeps moving while you hold it over ----------
 function toSvg(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
 room.addEventListener('pointerdown', e => {
   if (e.target.closest('.btn')) { e.preventDefault(); drop(); return; }
   if (!e.target.closest('.joy') || busy) return;
-  e.preventDefault(); joyHeld = { x: toSvg(e).x }; room.setPointerCapture?.(e.pointerId);
+  e.preventDefault(); const p0 = toSvg(e); joyHeld = { x: p0.x, y: p0.y }; room.setPointerCapture?.(e.pointerId);
   if (firstGo) { firstGo = false; arrow.style.display = 'none'; }
   beep([[523, 0, .06]]);
 });
 room.addEventListener('pointermove', e => {
   if (!joyHeld) return;
-  tilt = Math.max(-1, Math.min(1, (toSvg(e).x - joyHeld.x) / 70)); setJoy(tilt);
+  const p = toSvg(e); tilt = Math.max(-1, Math.min(1, (p.x - joyHeld.x) / 70)); tiltZ = Math.max(-1, Math.min(1, (p.y - joyHeld.y) / 70)); setJoy(tilt, tiltZ);
 });
-const letGo = () => { if (!joyHeld) return; joyHeld = null; tilt = 0; setJoy(0); };
+const letGo = () => { if (!joyHeld) return; joyHeld = null; tilt = 0; tiltZ = 0; setJoy(0); };
 room.addEventListener('pointerup', letGo);
 room.addEventListener('pointercancel', letGo);
 // arrow keys work too, and the space bar presses the button
 const keys = {};
 addEventListener('keydown', e => {
   if (document.querySelector('.overlay.open')) return;
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { keys[e.key] = true; e.preventDefault(); if (firstGo) { firstGo = false; arrow.style.display = 'none'; } }
+  if (/^Arrow(Left|Right|Up|Down)$/.test(e.key)) { keys[e.key] = true; e.preventDefault(); if (firstGo) { firstGo = false; arrow.style.display = 'none'; } }
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); drop(); }
 });
 addEventListener('keyup', e => { delete keys[e.key]; });
 function tick(t) {
   const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
-  let v = tilt; if (!joyHeld) { v = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); if (!joyHeld) setJoy(v); }
-  if (v && !busy) {
-    const nx = Math.max(LEFT, Math.min(RIGHT, clawX + v * 420 * dt));
-    if (nx !== clawX) { clawX = nx; drawClaw(); if (!moved) { moved = true; setTasks(); say('Press the red button.'); } }
+  let v = tilt, vz = tiltZ; if (!joyHeld) { v = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); vz = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); setJoy(v, vz); }
+  if ((v || vz) && !busy) {
+    const nx = Math.max(LEFT, Math.min(RIGHT, clawX + v * 420 * dt)), nz = Math.max(0, Math.min(1, clawZ + vz * 1.3 * dt));
+    if (nx !== clawX || nz !== clawZ) { clawX = nx; clawZ = nz; drawClaw(); if (!moved) { moved = true; setTasks(); say('Press the red button.'); } }
   }
   requestAnimationFrame(tick);
 }
@@ -149,14 +157,16 @@ async function drop() {
   btnG.classList.remove('press'); void btnG.getBBox(); btnG.classList.add('press');
   beep([[392, 0, .08], [523, .07, .1]]);
   // the toy right under the claw (the closest one; in front first)
-  const near = toys.filter(t => Math.abs(t.x - clawX) < 52).sort((a, b) => Math.abs(a.x - clawX) - (b.row - a.row) * 20 - Math.abs(b.x - clawX));
-  const target = near[0];
-  const downTo = target ? target.y - 162 : FLOOR - 222;
+  // the claw comes down in the row it is over (back or front), so it has to be over the right row too
+  const row = clawZ < .5 ? 0 : 1, rowOff = Math.abs(clawZ - row) * 2;   // 0 right over the row, 1 halfway between rows
+  const near = toys.filter(t => t.row === row && Math.abs(t.x - clawX) < 52).sort((a, b) => Math.abs(a.x - clawX) - Math.abs(b.x - clawX));
+  const target = near[0], zs = zScale();
+  const downTo = target ? target.y - 162 * zs : zFloor() - 222 * zs;
   await moveY(downTo, 1100);
   await wait(200); setClaw('closed'); beep([[330, 0, .06], [262, .05, .08]]); await wait(350);
   // it takes some skill (Mac, Nov 29, 2026): the claw has to be close to the middle of the toy. A little off and the toy
   // is lifted, then slips out and falls back; farther off and the claw closes on nothing.
-  const off = target ? Math.abs(target.x - clawX) : 99, grip = off <= 20 ? 1 : off <= 40 ? .2 : 0;
+  const off = target ? Math.hypot(target.x - clawX, rowOff * 45) : 99, grip = off <= 20 ? 1 : off <= 40 ? .2 : 0;
   if (target && off <= 40) {
     const home = { x: target.x, y: target.y };
     won = target; toys.splice(toys.indexOf(target), 1); heldLayer.appendChild(target.img); drawClaw();
@@ -167,14 +177,15 @@ async function drop() {
       await glide(home.y, 380, v => { if (v !== undefined) { target.y = v; placeToy(target); } return target.y; });
       toys.push(target);
       await moveY(REST, 800);
-      busy = false; setTasks(0); moved = false; say('It slipped! Get the claw right over the middle of a toy.'); return;
+      busy = false; drawClaw(); setTasks(0); moved = false; say('It slipped! Get the claw right over the middle of a toy.'); return;
     }
   }
   await moveY(REST, 1100);
   if (!won) {   // nothing in the claw: it opens and you try again
-    setClaw('open'); busy = false; setTasks(0); moved = false; say(target ? 'So close! Get the claw right over the middle of a toy.' : 'Missed! Try again.'); return;
+    setClaw('open'); busy = false; drawClaw(); setTasks(0); moved = false; say(target ? 'So close! Get the claw right over the middle of a toy.' : 'Missed! Try again.'); return;
   }
-  await wait(150); await moveX(CHUTE, Math.abs(clawX - CHUTE) * 2.4 + 300);
+  await wait(150); const backMs = Math.abs(clawX - CHUTE) * 2.4 + 300;
+  await Promise.all([moveX(CHUTE, backMs), glide(1, backMs, v => { if (v !== undefined) { clawZ = v; drawClaw(); } return clawZ; })]);
   // the toy drops down into the chute (it goes inside, behind the chute's wall)
   setClaw('open'); const toy = won; won = null;
   const cp = el('clipPath', { id: 'chuteClip' }, room); el('rect', { x: 0, y: 0, width: 2000, height: 712 }, cp);

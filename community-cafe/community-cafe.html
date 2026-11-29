@@ -44,6 +44,9 @@
   .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
   .bldg-logo { width: 54px; height: 54px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 6px;
     box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  /* the task bar logo presses in like a button (Mac, Nov 29, 2026) */
+  .bldg-logo { cursor: pointer; transition: transform .126s, box-shadow .126s; }
+  .bldg-logo:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
   .bldg-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .bldg-name { margin: 0; font-size: 24px; font-weight: bold; color: #4a3b5c; white-space: nowrap; }
   .bar-div { flex: 0 0 auto; width: 4px; height: 44px; border-radius: 2px; background: #ece4f4; }
@@ -182,7 +185,7 @@
 
 <!-- ===== toolbar (same on every screen; paste right after <body>; follows style-guide.md) ===== -->
 <style>
-  #tb { position: fixed; right: 12px; bottom: 12px; z-index: 40; display: flex; align-items: flex-end; gap: 16px;
+  #tb { position: fixed; right: 12px; bottom: 12px; z-index: 58;   /* above every pop-up's dim, so the toolbar always works (Mac, Nov 29, 2026) */ display: flex; align-items: flex-end; gap: 16px;
     padding: 11px 11px 15px 13px; background: #fff; border-radius: 28px;
     box-shadow: 0 0 0 2px #f3edf8, 0 10px 30px rgba(120, 60, 120, .18); font-family: Verdana, Geneva, sans-serif;
     animation: tbIn .525s cubic-bezier(.3, 1.5, .5, 1); }
@@ -530,6 +533,9 @@
     #tbPlay .tp-btns button { min-height: 54px; padding: 0 26px; border: none; border-radius: 16px; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
     #tbPlay .tp-go { background: #5fae7a; box-shadow: 0 5px 0 #468a5e; }
     #tbPlay .tp-save { background: #4a9be0; box-shadow: 0 5px 0 #3479b8; }
+    /* a button that takes you to another building shows its logo and that building's color (Mac, Nov 29, 2026): the Play Center is blue */
+    #tbPlay .tp-go.to-pc { background: #4a9be0; box-shadow: 0 5px 0 #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
+    #tbPlay .tp-go .bl-logo { width: 46px; height: 38px; object-fit: contain; flex: none; pointer-events: none; }
     #tbPlay .tp-btns button[hidden] { display: none; }
     #tbPlay .tp-btns button:active { transform: translateY(4px); box-shadow: none; }
     #tbPlay .tp-x { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: 16px; background: #5f5a6b; box-shadow: 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -559,7 +565,7 @@
     play.querySelector('img').src = tbItemPic(id);
     play.querySelector('#tpName').textContent = bought ? `You got ${it.name}!` : it.name;
     play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false;
-    play.querySelector('.tp-text').hidden = true; play.querySelector('.tp-go').textContent = here ? 'Play now' : 'Play at Play Center';
+    play.querySelector('.tp-text').hidden = true; const goB = play.querySelector('.tp-go'); goB.classList.toggle('to-pc', !here); goB.innerHTML = here ? 'Play now' : `<img class="bl-logo" src="${ROOT}items/logo-play-center.webp" alt="">Play at Play Center`;
     play.querySelector('.tp-go').onclick = () => {
       beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]);
       if (here) { location.href = ROOT + it.play; return; }
@@ -585,7 +591,7 @@
     play.querySelector('#tpName').textContent = it.name;
     const tx = play.querySelector('.tp-text'); tx.textContent = about(it); tx.hidden = false;
     play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false;
-    const go = play.querySelector('.tp-go'); go.textContent = 'OK'; go.onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); };
+    const go = play.querySelector('.tp-go'); go.classList.remove('to-pc'); go.textContent = 'OK'; go.onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); };
     if (it.kind === 'food') { go.textContent = 'Eat'; go.onclick = () => eatTreat(id); }   // treats from the cafe: eat them (Mac, Nov 27, 2026)
     play.classList.add('open'); play.setAttribute('aria-hidden', 'false');
     beep([[587, 0, .08], [784, .07, .12]]);

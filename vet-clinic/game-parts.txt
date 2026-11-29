@@ -15,6 +15,9 @@
   .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
   .bldg-logo { width: 54px; height: 54px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 5px;
     box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }   /* a raised badge, like the buttons */
+  /* the task bar logo presses in like a button (Mac, Nov 29, 2026) */
+  .bldg-logo { cursor: pointer; transition: transform .126s, box-shadow .126s; }
+  .bldg-logo:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
   .bldg-logo img, .bldg-logo svg { width: 100%; height: 100%; object-fit: contain; display: block; }
   .bldg-name { margin: 0; font-size: 24px; font-weight: bold; color: #4a3b5c; white-space: nowrap; }
   .bar-div { flex: 0 0 auto; width: 4px; height: 44px; border-radius: 2px; background: #ece4f4; }
@@ -2287,3 +2290,9 @@ drawRoom();
 setTask(0, true);
 // coming from the town's crates: open that picker right away
 { const k = location.hash.match(/^#(dog|cat)\b/); if (k) { openPicker(k[1]); history.replaceState(null, '', location.pathname); } }   // only once
+// tapping the building's logo in the task bar goes back to the building's opening screen with its card (Mac, Nov 29, 2026)
+(function () {
+  var l = document.querySelector('#bldgLogo'); if (!l) return;
+  l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building');
+  l.addEventListener('click', function () { location.href = '../index.html#vet'; });
+})();
