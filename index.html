@@ -138,6 +138,33 @@
   #xrClose { width: 46px; height: 46px; border: 0; border-radius: 50%; background: #e0457b; color: #fff; font: bold 30px Verdana, Geneva, sans-serif; line-height: 1; box-shadow: 0 4px 0 #b8336a; cursor: pointer; }
   #xrStage { width: 100%; display: block; border-radius: 18px; touch-action: none; }
   .xr-say { margin: 12px 0 0; text-align: center; font-weight: bold; font-size: 20px; color: #4a3b5c; background: #fff; border-radius: 18px; padding: 10px; }
+  /* the Hospital's thanks card: a copy of the Vet Clinic's (activity-rules.md 5), in the doctor's teal (Mac, Nov 29, 2026) */
+  #roomWrap.framed #roomFrame { position: relative; }
+  #hDone { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 2000 / 1116; z-index: 5; display: flex; justify-content: center; align-items: safe flex-end; padding-top: 2%; padding-bottom: 28.4%; box-sizing: border-box;
+    background: rgba(43, 35, 64, .08); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #hDone.open { opacity: 1; pointer-events: auto; }
+  #hDone .done-panel { background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; width: min(94%, 640px); flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; transform: scale(.94); transition: transform .25s ease-out; box-sizing: border-box; }
+  #hDone.open .done-panel { transform: none; }
+  #hDone .ad-doll { flex: 0 0 auto; height: min(34vh, 250px); border-radius: 22px; background: #f3edf8; padding: 8px 5px 3px; box-sizing: border-box; }
+  #hDone .ad-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+  #hDone h3 { margin: 0; font-size: clamp(24px, 4vw, 38px); line-height: 1.1; color: #5fae7a; text-shadow: 0 3px 0 rgba(0, 0, 0, .08); }
+  #hDone .ad-career { padding: 6px 18px; border-radius: 999px; background: #dff1ee; color: #22706a; font-size: clamp(16px, 2.4vw, 21px); font-weight: bold; letter-spacing: .5px; }
+  #hDone .ad-slot { display: grid; place-items: center; margin-top: 8px; }
+  #hDone .ad-slot > * { grid-area: 1 / 1; }
+  #hDone .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
+  #hDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
+  #hDone .ad-money svg { width: 2.2em; height: 1.25em; animation: hPaySpin 1.2s ease-in-out infinite; }
+  #hDone.paid .ad-money svg { animation: none; }
+  @keyframes hPaySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+  #hDone .ok { margin-top: 6px; min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: 999px; background: #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: 0 4px 0 #22706a; cursor: pointer; }
+  #hDone .ok:active { transform: translateY(3px); box-shadow: 0 1px 0 #22706a; }
+  #hAgain { margin-top: 0 !important; min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #hDone.paid #hAgain { visibility: visible; opacity: 1; transform: none; transition: opacity .3s .15s, transform .3s .15s; }
+  #hDone .ad-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+  #hDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
+  #hDone .ok.ad-town { background: #e0457b; box-shadow: 0 4px 0 #b8336a; }
+  @media (max-width: 560px) { #hDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } #hDone .ad-doll { height: min(22vh, 160px); } }
+  .h-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
   .hpop { animation: hpop 1.6s ease-out forwards; pointer-events: none; transform-box: fill-box; transform-origin: center; }
   @keyframes hpop { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }   /* the cafe: the things to tap glow steadily, each with its line and arrow (Mac, Nov 26, 2026) */
   .spot.hint .ring { animation: ringPulse 1.68s ease-in-out infinite; }
@@ -914,6 +941,14 @@
       <span class="rb-logo"><img id="rbLogo" src="" alt=""></span><h2 class="rb-name" id="rbName"></h2><i class="rb-div"></i><div class="tasks" id="rbTasks" hidden aria-label="Things to do"></div>
     </div>
     <svg id="room" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="hDone" aria-hidden="true"><div class="done-panel" role="dialog" aria-labelledby="hDoneTitle">
+      <img class="ad-doll" id="hDoneDoll" alt="The doctor">
+      <div class="ad-body">
+        <div class="ad-career">Doctor</div>
+        <h3 id="hDoneTitle">Thanks for your help!</h3>
+        <div class="ad-slot"><div class="ad-money" id="hMoney"></div><button class="ok" id="hAgain">See another patient</button></div>
+        <div class="ad-btns"><button class="ok ad-town" id="hTown">Back to town</button></div>
+      </div></div></div>
     </div>
     
     <div id="roomFade"></div>
@@ -1688,7 +1723,37 @@ function hospAllDone() {   // every step checked: one burst of 8 yellow stars ov
     return `<polygon class="hpop" points="${starPts(x, y, 30, 13)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join('');
   roomSvg.appendChild(st); setTimeout(() => st.remove(), 1700);
   beep([[523, 0, .15], [659, .1, .15], [784, .2, .15], [1047, .3, .3]]);
+  setTimeout(() => { if (roomId === 'hospitalExam') hospPay(10); }, 1600);   // 0.8 s of stars, then the thanks card
 }
+// the thanks card, copied from the Vet Clinic: the doctor says thanks, 6 dollar bills fly into your money, then the buttons show
+const H_BILL = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" rx="5" fill="#468a5e"/><rect x="1" y="1" width="62" height="32" rx="5" fill="#8fd1a4"/>' +
+  '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
+  '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
+  '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
+function hospPay(amount) {
+  const ad = document.getElementById('hDone'), m = document.getElementById('hMoney');
+  document.getElementById('hDoneDoll').src = HOSP_DOCTOR;
+  m.innerHTML = `${H_BILL}<span>+$${amount}</span>`;
+  ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
+  beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
+  setTimeout(() => {
+    const to = document.getElementById('tbCard'), c = m.querySelector('svg').getBoundingClientRect();
+    const t = to ? to.getBoundingClientRect() : { left: innerWidth - 80, top: innerHeight - 60, width: 60, height: 40 };
+    for (let i = 0; i < 6; i++) setTimeout(() => {   // the bills fly into your money
+      const coin = document.createElement('div'); coin.className = 'h-coin'; coin.innerHTML = H_BILL;
+      coin.style.left = (c.left + c.width / 2 + i * 6) + 'px'; coin.style.top = (c.top + c.height / 2) + 'px';
+      document.body.appendChild(coin); void coin.offsetWidth;
+      coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
+      setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
+    }, i * 110);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, 'Gave Sam a checkup at the Hospital'); ad.classList.add('paid'); }, 6 * 110 + 760);   // all the money is in: now the buttons
+  }, 1400);
+}
+function hospCloseDone() { const ad = document.getElementById('hDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true'); }
+document.getElementById('hAgain').addEventListener('click', () => {   // a new checkup from the start
+  hospCloseDone(); hospReset(); drawRoom('hospitalExam'); hospTasks(true);
+});
+document.getElementById('hTown').addEventListener('click', () => { hospCloseDone(); document.getElementById('backMap').click(); });
 
 // The x-ray pop-up: Sam's arm lies on the x-ray table. Drag the x-ray camera over it; through its window you see the bones.
 // Done at 70% of the arm and at least 3 s, when you let go: the whole arm shows as an x-ray, then the pop-up closes.
@@ -1755,6 +1820,7 @@ document.getElementById('xrClose').addEventListener('click', () => { XR.held = f
 function showRoom(id, fromMap, noCard) {
   roomId = id; roomLeaving = false; document.documentElement.classList.remove('room-first');
   if (id === 'hospitalExam') hospReset();   // a new checkup each time you come in
+  hospCloseDone();
   const r = ROOMS[id];
   const bar = r.bar, wrapEl = document.getElementById('roomWrap');
   document.getElementById('roomBar').hidden = !bar;   // every new building has a task bar with its logo and name
