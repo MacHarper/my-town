@@ -52,7 +52,7 @@ function drawRoom() {
   clawG = el('g', {}, all);
   clawImg = el('image', {}, clawG);
   heldLayer = el('g', {}, all);
-  const frontG = el('g', {}, all), cp = el('clipPath', { id: 'sideProngs', clipPathUnits: 'userSpaceOnUse' }, front);
+  const frontG = el('g', {}, all), cp = el('clipPath', { id: 'sideProngs', clipPathUnits: 'userSpaceOnUse' }, frontG);
   el('path', { d: 'M0 380 H248 V790 H342 V380 H590 V909 H0 Z' }, cp);   // in the closed claw picture: left prong, right prong, and the tips that meet under the toy
   clawFront = el('image', { href: ART.clawClosed, width: CLAW.closed[0], height: CLAW.closed[1], 'clip-path': 'url(#sideProngs)' }, frontG);
   setClaw('open');
