@@ -199,6 +199,9 @@
   .ms-stage { flex: 1; min-height: 0; width: 100%; touch-action: none; }
   .ms-bar { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; flex-wrap: wrap; }
   .ms-say { font-size: clamp(14px, 2.3vw, 21px); font-weight: bold; color: #4a3b5c; text-align: center; max-width: 640px; }
+  /* the last bath or grooming step: keep going, or tap Done (Mac, Nov 29, 2026) */
+  .bt-done { margin-left: 12px; min-height: 48px; padding: 0 24px; border: none; border-radius: 16px; background: #5fae7a; box-shadow: 0 5px 0 #468a5e; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .bt-done:active { transform: translateY(4px); box-shadow: 0 1px 0 #468a5e; }
   .ms-top { margin: 4px auto 0; min-height: 2.6em; display: block; }   /* the words sit above the cup */
   .ms-btn { min-height: 52px; padding: 0 22px; border: none; border-radius: 999px; background: #5fae7a; color: #fff; font-size: 18px; font-weight: bold; box-shadow: 0 4px 0 #468a5e; display: flex; align-items: center; gap: 8px; }
   .ms-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #468a5e; }
@@ -2142,10 +2145,15 @@ async function openBath() {
 function bathStep() {
   const s = STEPS()[bt.step], next = STEPS()[bt.step + 1];
   document.getElementById('btSteps').innerHTML = bathStepsHtml();
-  document.getElementById('btSay').textContent = !s ? '' : bt.ready ? s.ok(pet.name) : s.say(pet.name);
+  // once a step is done you can keep going or move on; nothing moves on by itself (Mac, Nov 29, 2026)
+  const TOOL_WORD = { soap: 'shower', rinse: 'towel', towel: 'brush', brush: 'clippers' };
+  const say = document.getElementById('btSay');
+  if (s && bt.ready && next) say.textContent = `Keep going, or pick up the ${TOOL_WORD[s.id] || next.name.toLowerCase()}.`;
+  else if (s && bt.ready) { say.innerHTML = 'Keep going, or tap Done.<button class="bt-done" id="btDone">Done</button>'; document.getElementById('btDone').onclick = () => (s.id === 'nails' ? groomDone : bathDone)(); }
+  else say.textContent = !s ? '' : s.say(pet.name);
   document.querySelectorAll('.bt-tool').forEach(g => {
     const i = STEPS().findIndex(x => x.id === g.dataset.tool);
-    g.classList.toggle('on', !!s && ((i === bt.step && !bt.ready) || (bt.ready && i === bt.step + 1)));
+    g.classList.toggle('on', !!s && (i === bt.step || (bt.ready && i === bt.step + 1)));   // the tool you are on stays usable
     g.classList.toggle('used', i < bt.step);
   });
 }
@@ -2221,7 +2229,15 @@ function rubAt(x, y, reach) {
   let hit = false;
   if (!bt.rubT0) bt.rubT0 = Date.now();   // when this step's rubbing started
   bt.cells.forEach((c, i) => {
-    if (c.done || Math.hypot(c.x - x, c.y - y) > reach) return;
+    if (Math.hypot(c.x - x, c.y - y) > reach) return;
+    if (c.done) {   // keep going after the step is done: a few more bubbles or puffs (never piling up)
+      const now = Date.now(); if (!bt.ready || step === 'rinse' || step === 'nails' || now - (c.fxT || 0) < 350) return; c.fxT = now;
+      if (step === 'soap') { const more = fx.querySelectorAll(`.bub.more[data-cell="${i}"]`); if (more.length >= 2) more[0].remove();
+        const r = 9 + Math.random() * 8, jx = Math.random() * 30 - 15, jy = Math.random() * 30 - 15;
+        fx.insertAdjacentHTML('beforeend', `<g class="bub more" data-cell="${i}"><circle cx="${c.x + jx}" cy="${c.y + jy}" r="${r}" fill="#fff" opacity=".92"/><circle cx="${c.x + jx + r * .8}" cy="${c.y + jy - r * .7}" r="${r * .5}" fill="#fff" opacity=".85"/></g>`); }
+      else { fx.insertAdjacentHTML('beforeend', `<circle class="puff" cx="${c.x}" cy="${c.y}" r="16" fill="${step === 'towel' ? '#bae5ca' : '#fff6b0'}"/>`); const pf = fx.lastElementChild; setTimeout(() => pf.remove(), 520); }
+      return;
+    }
     c.done = true; hit = true;
     if (step === 'soap') {
       const jx = (i * 37) % 23 - 11, jy = (i * 53) % 19 - 9, r = 15 + (i * 7) % 9;   // a little uneven, like real bubbles
@@ -2257,9 +2273,7 @@ function stepReady(step) {
   if (step === 'soap') { const st = document.getElementById('btStink'); if (st) st.remove(); }
   if (step === 'rinse') setDogPose('bath');
   if (step === 'towel') setDogPose('sit');
-  if (step === 'nails') return setTimeout(groomDone, 1500);   // a moment to see both paws snipped
   if (step === 'brush' && kind === 'cat') { setDogPose('bath'); return bathStep(); }   // happy and fluffy; the clippers blink next
-  if (step === 'brush') { bathStep(); return setTimeout(bathDone, 200); }   // you already let go: all clean
   bathStep();
 }
 function setDogPose(pose) {

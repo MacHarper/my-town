@@ -928,6 +928,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   html.salon:not([data-sstep="style"]) .filters, html.salon:not([data-sstep="style"]) .items { display: none !important; }
   html.salon #salonNext { display: flex; align-self: center; margin: 10px auto 2px; }
   html.salon[data-sstep="wash"] #salonNext, html.salon[data-sstep="pay"] #salonNext { display: none; }
+  html.salon.wash-ready[data-sstep="wash"] #salonNext { display: flex; }   /* hair is dry: Done when you want (Mac, Nov 29, 2026) */
   .sb-go { min-height: 58px; padding: 0 28px; border: none; border-radius: 18px; background: #5fae7a; box-shadow: 0 5px 0 #468a5e; color: #fff; font: bold 24px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .sb-go:active { transform: translateY(4px); box-shadow: 0 1px 0 #468a5e; }
   .sb-go svg { width: 48px; height: 32px; display: block; }
@@ -2817,14 +2818,17 @@ function washStep() {   // the step pills, the words and which tool glows (the V
     const done = i < wsh.step, cur = i === wsh.step, next = wsh.ready && i === wsh.step + 1;
     return `<div class="wt-step${cur ? ' cur' : ''}${done ? ' done' : ''}${next ? ' blink' : ''}"${next ? ' role="button" tabindex="0"' : ''}>${sIcon(done ? S_CHECK : W_ICON[t.id])}<span>${t.name}</span></div>`;
   }).join('');
-  washSay(!s ? '' : wsh.ready ? '' : s.id === 'soap' && wsh.poured ? 'Press and hold, then rub it in all over your hair.' : s.say);
+  const nx = W_STEPS[wsh.step + 1];   // once a step is done you can keep going or move on (Mac, Nov 29, 2026)
+  washSay(!s ? '' : wsh.ready ? (nx ? `Keep going, or pick up the ${nx.tool.toLowerCase()}.` : 'Keep drying, or tap Done.') : s.id === 'soap' && wsh.poured ? 'Press and hold, then rub it in all over your hair.' : s.say);
   document.querySelectorAll('.wt-tool').forEach(t => {
     const i = W_STEPS.findIndex(x => x.id === t.dataset.tool);
     const poured = i === 0 && (wsh.poured || wsh.pouring);   // the shampoo is used up once it pours
-    t.classList.toggle('on', !!s && !poured && ((i === wsh.step && !wsh.ready) || (wsh.ready && i === wsh.step + 1)));
+    t.classList.toggle('on', !!s && !poured && (i === wsh.step || (wsh.ready && i === wsh.step + 1)));
     t.classList.toggle('next', wsh.ready && i === wsh.step + 1);
     t.classList.toggle('used', i < wsh.step || (poured && !wsh.pouring));
   });
+  document.documentElement.classList.toggle('wash-ready', !!s && wsh.ready && !nx);   // the last step: a Done button
+  if (s && wsh.ready && !nx) document.getElementById('salonNext').textContent = 'Done';
 }
 function washSay(t) { salonSay(t); }
 // the salon's directions: one line at the bottom of the side box (Mac, Nov 26, 2026)
@@ -2892,15 +2896,12 @@ function washCheck() {
 function washReady(step) {
   wsh.ready = true;
   if (step === 'rinse') { stage.style.setProperty('--wet', 1); stage.classList.add('wet'); }   // wet hair, like the dog's wet picture
-  if (step === 'towel') {   // the last step: you already let go, so the hair is all clean
-    stage.classList.remove('wet');
-    setTimeout(washDone, 200);
-  }
+  if (step === 'towel') stage.classList.remove('wet');   // the last step: dry; keep drying or tap Done
   washStep();
 }
 function washDone() {
   if (!wsh || wsh.finished) return;
-  wsh.finished = true; wsh.step = W_STEPS.length; wsh.ready = false; washStep();
+  wsh.finished = true; wsh.step = W_STEPS.length; wsh.ready = false; washStep(); document.documentElement.classList.remove('wash-ready');
   washSay('Your hair is all clean.');
   document.querySelectorAll('#sbFx .wt-bub').forEach(e => e.remove());
   const b = wsh.box || { x: 300, y: 170, w: 300, h: 230 }, cx = b.x + b.w / 2, cy = b.y + b.h * .4;
@@ -2955,7 +2956,7 @@ function wireWash() {
     placeGhost(wsh.drag, e.clientX, e.clientY);
   });
   document.addEventListener('pointerdown', e => {   // rub the shampoo in with your finger
-    if (!wsh || !wsh.poured || W_STEPS[wsh.step].id !== 'soap' || wsh.ready) return;
+    if (!wsh || !wsh.poured || W_STEPS[wsh.step].id !== 'soap') return;   // keep rubbing in more bubbles even after the step is done
     const p = washPt(e.clientX, e.clientY); if (!p.inside) return;
     wsh.rubbing = true; e.preventDefault(); washRub(p.x, p.y, (wsh.reach || 50) * 1.2);
   });
@@ -3017,7 +3018,7 @@ async function paySalon() {
 if (SALON) {
   renderTray = () => { if (document.documentElement.dataset.sstep === 'style') renderSalonStyles(); };
   wireWash();
-  document.getElementById('salonNext').addEventListener('click', () => { tone([587, 784], 'triangle', 0.08); salonGo(sStep + 1); });
+  document.getElementById('salonNext').addEventListener('click', () => { tone([587, 784], 'triangle', 0.08); if (wsh && wsh.ready && !wsh.finished) return washDone(); salonGo(sStep + 1); });
   document.getElementById('sbLooks').addEventListener('click', () => { location.href = document.querySelector('.backtown').href; });
   document.getElementById('sbAgain').addEventListener('click', () => location.reload());   // start over for another style
 }
