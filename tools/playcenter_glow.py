@@ -5,6 +5,8 @@ import base64, io, json, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 SHAPES = {   # spot box (x, y, w, h) and the outline(s) in room coordinates; the table, its chairs and the games bookcase light up as one thing (Mac, Nov 29)
+  'crane': ((0, 360, 275, 680), [   # the crane game machine at the left (Mac, Nov 29, 2026)
+    [(0, 368), (95, 364), (236, 388), (238, 772), (268, 796), (268, 850), (240, 866), (240, 1004), (100, 1030), (0, 1026)]]),
   'games': ((1080, 596, 545, 248), [
     [(1093, 648), (1128, 650), (1137, 655), (1168, 640), (1170, 608), (1222, 606), (1228, 640), (1350, 645), (1360, 635), (1372, 628), (1398, 632),
      (1402, 700), (1402, 768), (1385, 775), (1352, 810), (1305, 820), (1280, 800), (1212, 805), (1185, 795), (1135, 802), (1100, 782), (1093, 700)],

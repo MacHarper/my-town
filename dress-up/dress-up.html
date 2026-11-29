@@ -423,6 +423,16 @@
     { id: 'cat-couch-pink', name: 'Pink Cat Couch', kind: 'catToy', price: 8, about: 'A comfy couch for cats. Give it to a cat at the Vet Clinic.' },
     { id: 'game-four-in-a-row', name: '4 in a Row', kind: 'game', price: 20, play: 'four-in-a-row/four-in-a-row.html' },   // play: the game it opens
     { id: 'puzzle-candy', name: 'Candy Puzzle', kind: 'game', price: 15, play: 'candy-puzzle/candy-puzzle.html' },
+    { id: 'puzzle-park', name: 'Park Puzzle', kind: 'game', price: 15, play: 'park-puzzle/park-puzzle.html' },
+    // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $1
+    { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 1 },
+    { id: 'plush-bunny', name: 'Bunny', kind: 'plush', price: 1 },
+    { id: 'plush-puppy', name: 'Puppy', kind: 'plush', price: 1 },
+    { id: 'plush-potato', name: 'Sleepy Potato', kind: 'plush', price: 1 },
+    { id: 'plush-yellow', name: 'Yellow Squishy', kind: 'plush', price: 1 },
+    { id: 'plush-pink', name: 'Pink Squishy', kind: 'plush', price: 1 },
+    { id: 'plush-mint', name: 'Mint Squishy', kind: 'plush', price: 1 },
+    { id: 'plush-blue', name: 'Blue Squishy', kind: 'plush', price: 1 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -641,6 +651,7 @@
   const USE = {
     catToy: 'A toy for cats. Give it to a cat at the Vet Clinic.',
     dogToy: 'A toy for dogs. Give it to a dog at the Vet Clinic.',
+    plush: 'A stuffed animal you won at the Play Center crane game.',
   };
   const about = it => it.about || USE[it.kind] || 'You bought this at the Department Store.';
   window.tbItemInfo = id => {
@@ -1956,7 +1967,7 @@ PIECES.forEach(p => { if (p.group) (GROUPS[p.cat + ':' + p.group] = GROUPS[p.cat
 const SET_EXTRAS = { outfit_basketball: ['shoe_basketball_royalblue'], outfit_football: ['shoe_cleats_navy'], outfit_scrubs: ['shoe_blue_teal'], outfit_vet: ['shoe_blue_teal'], outfit_chef: ['shoe_oxford_black'], outfit_police: ['hat_police', 'shoe_dress_black'],
   outfit_pilot: ['hat_pilot', 'shoe_dress_black'], outfit_firefighter: ['hat_fire', 'shoe_workboot'], outfit_safety: ['hat_hard', 'shoe_work'] };
 const BOUGHT_SETS = Object.keys(SET_EXTRAS).filter(o => !SALON && ((window.tbData || {}).closet || []).includes(o));
-const PAIRED = new Set(BOUGHT_SETS.flatMap(o => SET_EXTRAS[o]));
+const PAIRED = new Set();   // an outfit's hat and shoes also show in Hats and Shoes, so you can put them back on or wear them with other clothes (Mac, Nov 29, 2026)
 Object.keys(GROUPS).forEach(k => { GROUPS[k] = GROUPS[k].filter(q => !PAIRED.has(q.id)); if (!GROUPS[k].length) delete GROUPS[k]; });
 Object.values(GROUPS).forEach(list => {   // the color shown on the tile comes first in the color row
   const d = list.find(q => q.def) || list.find(q => q.clr === 'Black');

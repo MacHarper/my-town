@@ -545,6 +545,16 @@
     { id: 'cat-couch-pink', name: 'Pink Cat Couch', kind: 'catToy', price: 8, about: 'A comfy couch for cats. Give it to a cat at the Vet Clinic.' },
     { id: 'game-four-in-a-row', name: '4 in a Row', kind: 'game', price: 20, play: 'four-in-a-row/four-in-a-row.html' },   // play: the game it opens
     { id: 'puzzle-candy', name: 'Candy Puzzle', kind: 'game', price: 15, play: 'candy-puzzle/candy-puzzle.html' },
+    { id: 'puzzle-park', name: 'Park Puzzle', kind: 'game', price: 15, play: 'park-puzzle/park-puzzle.html' },
+    // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $1
+    { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 1 },
+    { id: 'plush-bunny', name: 'Bunny', kind: 'plush', price: 1 },
+    { id: 'plush-puppy', name: 'Puppy', kind: 'plush', price: 1 },
+    { id: 'plush-potato', name: 'Sleepy Potato', kind: 'plush', price: 1 },
+    { id: 'plush-yellow', name: 'Yellow Squishy', kind: 'plush', price: 1 },
+    { id: 'plush-pink', name: 'Pink Squishy', kind: 'plush', price: 1 },
+    { id: 'plush-mint', name: 'Mint Squishy', kind: 'plush', price: 1 },
+    { id: 'plush-blue', name: 'Blue Squishy', kind: 'plush', price: 1 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -763,6 +773,7 @@
   const USE = {
     catToy: 'A toy for cats. Give it to a cat at the Vet Clinic.',
     dogToy: 'A toy for dogs. Give it to a dog at the Vet Clinic.',
+    plush: 'A stuffed animal you won at the Play Center crane game.',
   };
   const about = it => it.about || USE[it.kind] || 'You bought this at the Department Store.';
   window.tbItemInfo = id => {

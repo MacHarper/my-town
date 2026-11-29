@@ -1,0 +1,194 @@
+// ---------- The crane game (Mac, Nov 29, 2026) ----------
+// The Play Center's crane machine. Hold the joystick and push it left or right to move the claw, then press the red button ($1 a try).
+// The claw goes down, closes, and lifts the toy under it, carries it to the chute, and drops it in. It comes out of the prize door
+// and goes into your backpack. Pictures are in play-center-art/crane/ (cut from Mac's Gemini pictures).
+const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
+const beep = (n, t) => window.tbBeep && tbBeep(n, t);
+const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+// numbers are in the machine picture's own frame (2000 wide); the whole picture sits 8 to the left so it is centered in 1984
+const MX = 588, MY = 11, MW = 826, MH = 1099;   // the machine picture
+const RAIL = 212, REST = 226, LEFT = 790, RIGHT = 1290, CHUTE = 806, FLOOR = 748;
+const K = .24, CLAW = { open: [791, 910, 395], closed: [590, 909, 295.5] };   // picture width, height, rod center
+const JOY = { x: 798, y: 720, w: 70, h: 100, px: 833, py: 816 };   // the joystick's top part turns around its base
+const BTN = { x: 1140, y: 818, r: 52 };
+const DOOR = { x: 708, y: 942, w: 157, h: 133 };
+const TOYS = [   // id, height in the machine, row (0 back, 1 front)
+  ['plush-bear', 195, 0], ['plush-bunny', 210, 0], ['plush-puppy', 160, 0], ['plush-potato', 155, 0],
+  ['plush-yellow', 128, 1], ['plush-pink', 128, 1], ['plush-mint', 128, 1], ['plush-blue', 128, 1]];
+const SPOTS = [[[985, 706], [1085, 706], [1185, 706], [1272, 706]], [[968, FLOOR], [1064, FLOOR], [1160, FLOOR], [1258, FLOOR]]];
+const SIZE = {};   // picture sizes, read when the pictures load
+
+let toys, toyLayer, clawG, clawImg, rope, carriage, joyG, arrow, btnG;
+let clawX = CHUTE, clawY = REST, tilt = 0, busy = false, moved = false, won = null, joyHeld = null, lastT = 0, firstGo = true;
+
+function drawRoom() {
+  room.innerHTML = ''; busy = false; moved = false; won = null; clawX = CHUTE; clawY = REST; tilt = 0;
+  const all = el('g', { transform: 'translate(-8 0)' }, room);
+  // the Play Center's wall and wood floor; the machine stands on the floor
+  el('rect', { x: 0, y: 0, width: 2000, height: 1116, fill: '#fbe6d3' }, all);
+  el('rect', { x: 0, y: 1040, width: 2000, height: 76, fill: '#e3a06b' }, all);
+  el('rect', { x: 0, y: 1040, width: 2000, height: 6, fill: '#d38f5c' }, all);
+  el('ellipse', { cx: 1000, cy: 1104, rx: 430, ry: 14, fill: '#b87445', opacity: .35 }, all);
+  el('image', { href: ART.machine, x: MX, y: MY, width: MW, height: MH }, all);
+  // the sign: what a try costs
+  const sign = el('text', { x: 1000, y: 132, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 62, fill: '#e0574f' }, all);
+  sign.textContent = 'Crane Game  $1';
+  // the rail along the top of the glass and the claw's little cart on it
+  el('rect', { x: 655, y: RAIL - 6, width: 692, height: 12, rx: 6, fill: '#a9aeb8' }, all);
+  carriage = el('rect', { y: RAIL - 12, width: 44, height: 22, rx: 8, fill: '#9599a6' }, all);
+  // the toys in a pile on the floor of the glass box, the animals at the back and the round ones in front
+  toyLayer = el('g', {}, all);
+  const back = TOYS.filter(t => !t[2]).sort(() => Math.random() - .5), front = TOYS.filter(t => t[2]).sort(() => Math.random() - .5);
+  toys = [];
+  [back, front].forEach((row, r) => row.forEach(([id, h], i) => {
+    const s = r ? 1 : .9, [w0, h0] = SIZE[id], H = h * s, W = H * w0 / h0, [cx, by] = SPOTS[r][i];
+    const t = { id, w: W, h: H, x: cx, y: by - H / 2, row: r };
+    t.img = el('image', { href: ART[id], width: W, height: H }, toyLayer); placeToy(t); toys.push(t);
+  }));
+  // the claw on its rope
+  rope = el('line', { stroke: '#a3a6b4', 'stroke-width': 14, 'stroke-linecap': 'round' }, all);
+  clawG = el('g', {}, all);
+  clawImg = el('image', {}, clawG);
+  setClaw('open');
+  // the glass shine goes over the toys
+  el('path', { d: 'M1112 708 L1318 494', stroke: '#ffffff', 'stroke-opacity': .4, 'stroke-width': 26, 'stroke-linecap': 'round' }, all);
+  // the joystick and the red button
+  joyG = el('g', { class: 'joy' }, all);
+  el('rect', { x: JOY.x - 60, y: JOY.y - 30, width: JOY.w + 120, height: JOY.h + 60, fill: 'transparent' }, joyG);   // easy to grab
+  el('image', { href: ART.joystick, x: JOY.x, y: JOY.y, width: JOY.w, height: JOY.h }, joyG);
+  btnG = el('g', { class: 'btn' }, all);
+  el('circle', { cx: BTN.x, cy: BTN.y, r: BTN.r + 18, fill: 'transparent' }, btnG);
+  // the first time: a pink arrow points at the joystick
+  arrow = el('g', { class: 'pick-arrow' }, all);
+  arrow.innerHTML = `<path d="M833 690 l-50 -60 h30 v-60 h40 v60 h30 z" fill="#e0457b" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>`;
+  arrow.style.display = 'none';
+  drawClaw(); setTasks();
+}
+const placeToy = t => t.img.setAttribute('transform', `translate(${(t.x - t.w / 2).toFixed(1)} ${(t.y - t.h / 2).toFixed(1)})`);
+function setClaw(k) { const [w, h] = CLAW[k]; clawImg.setAttribute('href', k === 'open' ? ART.clawOpen : ART.clawClosed); clawImg.setAttribute('width', w * K); clawImg.setAttribute('height', h * K); clawImg.dataset.k = k; drawClaw(); }
+function drawClaw() {
+  const [, , rc] = CLAW[clawImg.dataset.k || 'open'];
+  clawImg.setAttribute('x', clawX - rc * K); clawImg.setAttribute('y', clawY);
+  rope.setAttribute('x1', clawX); rope.setAttribute('x2', clawX); rope.setAttribute('y1', RAIL); rope.setAttribute('y2', clawY + 4);
+  carriage.setAttribute('x', clawX - 22);
+  if (won) { won.x = clawX; won.y = clawY + 162; placeToy(won); }
+}
+function setJoy(a) { joyG.lastChild.setAttribute('transform', `rotate(${a * 24} ${JOY.px} ${JOY.py})`); }
+
+// ---------- task bar and guide ----------
+const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5fae7a"/><path d="M10 18.5 L16 24 L26 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function setTasks(stage) {   // 0 move the claw, 1 press the button, 2 the claw is working, 3 won
+  stage = stage ?? (busy ? 2 : moved ? 1 : 0);
+  const pill = (i, words, pic) => `<div class="task${stage > i ? ' done' : stage === i ? ' cur pop' : ''}">${stage > i ? CHECK : `<img src="${pic}" alt="">`}<span>${words}</span></div>`;
+  $('tasks').innerHTML = [pill(0, 'Move the claw', ART.clawOpen), pill(1, 'Press the button', ART.joystick), pill(2, 'Win a toy', ART['plush-bear'])].join('<i class="trail"></i>');
+}
+let guideT;
+function say(words) { const g = $('guide'); g.classList.add('hide'); clearTimeout(guideT); guideT = setTimeout(() => { g.textContent = words; g.classList.toggle('hide', !words); }, 180); }
+function no(msg) { beep([[330, 0, .15], [262, .12, .2]], 'sine'); if (window.tbToast) tbToast(msg); }
+
+// ---------- the joystick: hold it and push left or right; the claw keeps moving while you hold it over ----------
+function toSvg(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
+room.addEventListener('pointerdown', e => {
+  if (e.target.closest('.btn')) { e.preventDefault(); drop(); return; }
+  if (!e.target.closest('.joy') || busy) return;
+  e.preventDefault(); joyHeld = { x: toSvg(e).x }; room.setPointerCapture?.(e.pointerId);
+  if (firstGo) { firstGo = false; arrow.style.display = 'none'; }
+  beep([[523, 0, .06]]);
+});
+room.addEventListener('pointermove', e => {
+  if (!joyHeld) return;
+  tilt = Math.max(-1, Math.min(1, (toSvg(e).x - joyHeld.x) / 70)); setJoy(tilt);
+});
+const letGo = () => { if (!joyHeld) return; joyHeld = null; tilt = 0; setJoy(0); };
+room.addEventListener('pointerup', letGo);
+room.addEventListener('pointercancel', letGo);
+// arrow keys work too, and the space bar presses the button
+const keys = {};
+addEventListener('keydown', e => {
+  if (document.querySelector('.overlay.open')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { keys[e.key] = true; e.preventDefault(); if (firstGo) { firstGo = false; arrow.style.display = 'none'; } }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); drop(); }
+});
+addEventListener('keyup', e => { delete keys[e.key]; });
+function tick(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
+  let v = tilt; if (!joyHeld) { v = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); if (!joyHeld) setJoy(v); }
+  if (v && !busy) {
+    const nx = Math.max(LEFT, Math.min(RIGHT, clawX + v * 420 * dt));
+    if (nx !== clawX) { clawX = nx; drawClaw(); if (!moved) { moved = true; setTasks(); say('Press the red button.'); } }
+  }
+  requestAnimationFrame(tick);
+}
+
+// ---------- the red button: the claw goes down, grabs, and brings the toy to the chute ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function glide(to, ms, set) {   // move a number smoothly
+  return new Promise(res => {
+    const from = set(), t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; set(from + (to - from) * e); k < 1 ? requestAnimationFrame(step) : res(); };
+    requestAnimationFrame(step);
+  });
+}
+const moveY = (to, ms) => glide(to, ms, v => { if (v !== undefined) { clawY = v; drawClaw(); } return clawY; });
+const moveX = (to, ms) => glide(to, ms, v => { if (v !== undefined) { clawX = v; drawClaw(); } return clawX; });
+async function drop() {
+  if (busy || document.querySelector('.overlay.open')) return;
+  if (window.tbBagFull && tbBagFull()) return no('Your backpack is full.');
+  if (window.tbMoney && tbMoney() < 1) return no('You need $1 to play.');
+  busy = true; letGo(); setTasks(2); say(''); firstGo = false; arrow.style.display = 'none';
+  if (window.tbSpend) tbSpend(1, 'Played the crane game', { p: 'the Play Center' });
+  btnG.classList.remove('press'); void btnG.getBBox(); btnG.classList.add('press');
+  beep([[392, 0, .08], [523, .07, .1]]);
+  // the toy right under the claw (the closest one; in front first)
+  const near = toys.filter(t => Math.abs(t.x - clawX) < 52).sort((a, b) => Math.abs(a.x - clawX) - (b.row - a.row) * 20 - Math.abs(b.x - clawX));
+  const target = near[0];
+  const downTo = target ? target.y - 162 : FLOOR - 222;
+  await moveY(downTo, 1100);
+  await wait(200); setClaw('closed'); beep([[330, 0, .06], [262, .05, .08]]); await wait(350);
+  if (target) { won = target; toys.splice(toys.indexOf(target), 1); toyLayer.appendChild(target.img); drawClaw(); }
+  await moveY(REST, 1100);
+  if (!won) {   // nothing in the claw: it opens and you try again
+    setClaw('open'); busy = false; setTasks(0); moved = false; say('So close! Try again.'); return;
+  }
+  await wait(150); await moveX(CHUTE, Math.abs(clawX - CHUTE) * 2.4 + 300);
+  // the toy drops down into the chute (it goes inside, behind the chute's wall)
+  setClaw('open'); const toy = won; won = null;
+  const cp = el('clipPath', { id: 'chuteClip' }, room); el('rect', { x: 0, y: 0, width: 2000, height: 712 }, cp);
+  toy.img.setAttribute('clip-path', 'url(#chuteClip)');
+  beep([[784, 0, .06], [587, .06, .08]]);
+  await glide(712 + toy.h / 2 + 4, 550, v => { if (v !== undefined) { toy.y = v; placeToy(toy); } return toy.y; });
+  toy.img.remove(); cp.remove();
+  await wait(350);
+  // it comes out of the prize door
+  const dcp = el('clipPath', { id: 'doorClip' }, room); el('rect', { x: DOOR.x, y: DOOR.y, width: DOOR.w, height: DOOR.h }, dcp);
+  const s = Math.min(.85, (DOOR.h - 14) / toy.h);
+  const out = el('image', { href: ART[toy.id], width: toy.w * s, height: toy.h * s, 'clip-path': 'url(#doorClip)' }, room.firstChild);
+  const ox = DOOR.x + DOOR.w / 2 - toy.w * s / 2, endY = DOOR.y + DOOR.h - 6 - toy.h * s;
+  let oy = DOOR.y - toy.h * s; out.setAttribute('x', ox); out.setAttribute('y', oy);
+  await glide(endY, 450, v => { if (v !== undefined) { oy = v; out.setAttribute('y', v); } return oy; });
+  beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
+  await wait(700);
+  // into the backpack
+  const it = (window.tbItems || []).find(i => i.id === toy.id) || { name: 'toy' };
+  const r = out.getBoundingClientRect(), bag = window.tbBagButton && tbBagButton();
+  const fly = document.createElement('img'); fly.src = ART[toy.id]; fly.className = 'fly';
+  Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  document.body.appendChild(fly); out.remove(); dcp.remove(); void fly.offsetWidth;
+  if (bag) { const b = bag.getBoundingClientRect(); fly.style.transform = `translate(${b.left + b.width / 2 - r.left - r.width / 2}px, ${b.top + b.height / 2 - r.top - r.height / 2}px) scale(.4)`; fly.style.opacity = '0'; }
+  await wait(760); fly.remove();
+  if (window.tbAddItem) tbAddItem(toy.id);
+  SAVE.set('won', SAVE.get('won', 0) + 1);
+  busy = false; moved = false; setTasks(3);
+  $('adPic').src = ART[toy.id]; $('adTitle').textContent = `You won the ${it.name}!`;
+  await wait(500);
+  openOverlay($('allDone')); if (window.tbSparkle) tbSparkle($('adTitle'), 22);
+}
+
+// ---------- the end ----------
+function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); }
+function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
+function newGame() { drawRoom(); }
+function start() { arrow.style.display = firstGo ? '' : 'none'; say('Push the joystick to move the claw.'); }
+$('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); if (toys.length < 3) newGame(); setTasks(0); start(); });
+$('adTown').addEventListener('click', () => document.querySelector('.backtown').click());
+$('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
