@@ -757,7 +757,7 @@
      The wall, mirror and chair are drawn (crisp at any size), not the room picture. */
   html.salon body { background: #e6d1fc; }
   html.salon #stage { aspect-ratio: 0.9; overflow: hidden; background: #eeb969; border: 4px solid #fff; border-radius: 28px; box-shadow: 0 10px 30px rgba(74, 59, 92, .22); }
-  html.salon .doll { left: 10.65%; top: 2.9%; width: 86.5%; height: 147%; }   /* the doll's body is 4.5% left of its picture's middle: moved over to sit in the middle of the chair */
+  html.salon .doll { left: 5.45%; top: 1.5%; width: 96.9%; height: 164.6%; }   /* the doll's body is 4.5% left of its picture's middle: moved over to sit in the middle of the chair */
   #salonBack { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   html.salon #game { z-index: 1; }
   html.salon .progress, html.salon .tabs, html.salon .floor, html.salon #hint { display: none !important; }
@@ -2563,7 +2563,7 @@ function salonGo(n) {
     next.textContent = 'Next: Pay';
   } else if (id === 'pay') {
     const cardPic = document.querySelector('#tbCard .tb-plain');
-    salonSay('Tap Pay to pay $' + HAIR_PRICE + '.');
+    salonSay('');
     panel.innerHTML = `<h3>Pay the salon</h3><div class="sb-pic"><img id="sbPayImg" alt="You with your new hair"></div>
       <div class="sb-list">${['Wash', 'Style', 'Color'].map(w => `<span>${sIcon(S_CHECK)}${w}</span>`).join('')}</div>
       <div class="sb-price">$${HAIR_PRICE}</div><button class="sb-go" id="sbPay">${cardPic ? cardPic.outerHTML : ''}Pay</button>`;
@@ -2602,7 +2602,7 @@ const SB_HAND = '<path d="M-28 50 C-34 12 -36 -18 -24 -38 C-14 -55 12 -58 22 -42
 function tween(ms, f) { return new Promise(res => { const t0 = performance.now(); (function go(now) { const t = Math.min(1, (now - t0) / ms); f(t); t < 1 ? requestAnimationFrame(go) : res(); })(t0); }); }
 const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 async function pourShampoo(tool, start) {   // start: where you let the bottle snap, in frame units
-  wsh.pouring = true; washStep(); washSay('Glug, glug!');
+  wsh.pouring = true; washStep(); washSay('');
   await measureHair(); if (!wsh) return;
   const sr = stage.getBoundingClientRect(), tr = tool.getBoundingClientRect();
   const home = [(tr.left + tr.width / 2 - sr.left) / sr.width * 900, (tr.top + tr.height / 2 - sr.top) / sr.height * 1000], from = start || home;
