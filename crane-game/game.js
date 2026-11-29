@@ -18,7 +18,7 @@ const TOYS = [   // id, height in the machine, row (0 back, 1 front)
 const SPOTS = [[[985, 706], [1085, 706], [1185, 706], [1272, 706]], [[968, FLOOR], [1064, FLOOR], [1160, FLOOR], [1258, FLOOR]]];
 const SIZE = {};   // picture sizes, read when the pictures load
 
-let toys, toyLayer, clawG, clawImg, rope, carriage, joyG, arrow, btnG;
+let toys, toyLayer, clawG, clawImg, clawFront, heldLayer, rope, carriage, joyG, arrow, btnG;
 let clawX = CHUTE, clawY = REST, tilt = 0, busy = false, moved = false, won = null, joyHeld = null, lastT = 0, firstGo = true;
 
 function drawRoom() {
@@ -47,8 +47,14 @@ function drawRoom() {
   }));
   // the claw on its rope
   rope = el('line', { stroke: '#a3a6b4', 'stroke-width': 14, 'stroke-linecap': 'round' }, all);
+  // the claw is in two layers around the toy it holds (Mac, Nov 29, 2026): the whole claw behind the toy (so the middle prong
+  // is hidden behind it), then only the two side prongs again in front, so they wrap around the toy and hold it
   clawG = el('g', {}, all);
   clawImg = el('image', {}, clawG);
+  heldLayer = el('g', {}, all);
+  const frontG = el('g', {}, all), cp = el('clipPath', { id: 'sideProngs', clipPathUnits: 'userSpaceOnUse' }, front);
+  el('path', { d: 'M0 380 H248 V790 H342 V380 H590 V909 H0 Z' }, cp);   // in the closed claw picture: left prong, right prong, and the tips that meet under the toy
+  clawFront = el('image', { href: ART.clawClosed, width: CLAW.closed[0], height: CLAW.closed[1], 'clip-path': 'url(#sideProngs)' }, frontG);
   setClaw('open');
   // the glass shine goes over the toys
   el('path', { d: 'M1112 708 L1318 494', stroke: '#ffffff', 'stroke-opacity': .4, 'stroke-width': 26, 'stroke-linecap': 'round' }, all);
@@ -66,11 +72,14 @@ function drawRoom() {
 }
 const placeToy = t => t.img.setAttribute('transform', `translate(${(t.x - t.w / 2).toFixed(1)} ${(t.y - t.h / 2).toFixed(1)})`);
 function setClaw(k) { const [w, h] = CLAW[k]; clawImg.setAttribute('href', k === 'open' ? ART.clawOpen : ART.clawClosed); clawImg.setAttribute('width', w * K); clawImg.setAttribute('height', h * K); clawImg.dataset.k = k; drawClaw(); }
+const holding = () => clawImg.dataset.k === 'closed' && won;
 function drawClaw() {
   const [, , rc] = CLAW[clawImg.dataset.k || 'open'];
   clawImg.setAttribute('x', clawX - rc * K); clawImg.setAttribute('y', clawY);
   rope.setAttribute('x1', clawX); rope.setAttribute('x2', clawX); rope.setAttribute('y1', RAIL); rope.setAttribute('y2', clawY + 4);
   carriage.setAttribute('x', clawX - 22);
+  clawFront.setAttribute('transform', `translate(${clawX - CLAW.closed[2] * K} ${clawY}) scale(${K})`);
+  clawFront.style.display = holding() ? '' : 'none';
   if (won) { won.x = clawX; won.y = clawY + 162; placeToy(won); }
 }
 function setJoy(a) { joyG.lastChild.setAttribute('transform', `rotate(${a * 24} ${JOY.px} ${JOY.py})`); }
@@ -145,10 +154,25 @@ async function drop() {
   const downTo = target ? target.y - 162 : FLOOR - 222;
   await moveY(downTo, 1100);
   await wait(200); setClaw('closed'); beep([[330, 0, .06], [262, .05, .08]]); await wait(350);
-  if (target) { won = target; toys.splice(toys.indexOf(target), 1); toyLayer.appendChild(target.img); drawClaw(); }
+  // it takes some skill (Mac, Nov 29, 2026): the claw has to be close to the middle of the toy. A little off and the toy
+  // is lifted, then slips out and falls back; farther off and the claw closes on nothing.
+  const off = target ? Math.abs(target.x - clawX) : 99, grip = off <= 20 ? 1 : off <= 40 ? .2 : 0;
+  if (target && off <= 40) {
+    const home = { x: target.x, y: target.y };
+    won = target; toys.splice(toys.indexOf(target), 1); heldLayer.appendChild(target.img); drawClaw();
+    if (Math.random() >= grip) {   // it slips out partway up and drops back onto the pile
+      await moveY(downTo - 120 - Math.random() * 90, 800);
+      setClaw('open'); won = null; drawClaw(); beep([[523, 0, .08], [392, .07, .12]], 'sine');
+      target.x = home.x; toyLayer.appendChild(target.img);
+      await glide(home.y, 380, v => { if (v !== undefined) { target.y = v; placeToy(target); } return target.y; });
+      toys.push(target);
+      await moveY(REST, 800);
+      busy = false; setTasks(0); moved = false; say('It slipped! Get the claw right over the middle of a toy.'); return;
+    }
+  }
   await moveY(REST, 1100);
   if (!won) {   // nothing in the claw: it opens and you try again
-    setClaw('open'); busy = false; setTasks(0); moved = false; say('So close! Try again.'); return;
+    setClaw('open'); busy = false; setTasks(0); moved = false; say(target ? 'So close! Get the claw right over the middle of a toy.' : 'Missed! Try again.'); return;
   }
   await wait(150); await moveX(CHUTE, Math.abs(clawX - CHUTE) * 2.4 + 300);
   // the toy drops down into the chute (it goes inside, behind the chute's wall)
@@ -190,5 +214,5 @@ function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidd
 function newGame() { drawRoom(); }
 function start() { arrow.style.display = firstGo ? '' : 'none'; say('Push the joystick to move the claw.'); }
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); if (toys.length < 3) newGame(); setTasks(0); start(); });
-$('adTown').addEventListener('click', () => document.querySelector('.backtown').click());
+$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Play Center (Mac, Nov 29, 2026)
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });

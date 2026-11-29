@@ -365,14 +365,15 @@
     { id: 'puzzle-candy', name: 'Candy Puzzle', kind: 'game', price: 15, play: 'candy-puzzle/candy-puzzle.html' },
     { id: 'puzzle-park', name: 'Park Puzzle', kind: 'game', price: 15, play: 'park-puzzle/park-puzzle.html' },
     // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $1
-    { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 1 },
-    { id: 'plush-bunny', name: 'Bunny', kind: 'plush', price: 1 },
-    { id: 'plush-puppy', name: 'Puppy', kind: 'plush', price: 1 },
-    { id: 'plush-potato', name: 'Sleepy Potato', kind: 'plush', price: 1 },
-    { id: 'plush-yellow', name: 'Yellow Squishy', kind: 'plush', price: 1 },
-    { id: 'plush-pink', name: 'Pink Squishy', kind: 'plush', price: 1 },
-    { id: 'plush-mint', name: 'Mint Squishy', kind: 'plush', price: 1 },
-    { id: 'plush-blue', name: 'Blue Squishy', kind: 'plush', price: 1 },
+    // the same toys are sold in the Department Store's Toys section (Mac, Nov 29, 2026); price is the store price
+    { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 6 },
+    { id: 'plush-bunny', name: 'Bunny', kind: 'plush', price: 6 },
+    { id: 'plush-puppy', name: 'Puppy', kind: 'plush', price: 6 },
+    { id: 'plush-potato', name: 'Sleepy Potato', kind: 'plush', price: 5 },
+    { id: 'plush-yellow', name: 'Yellow Squishy', kind: 'plush', price: 4 },
+    { id: 'plush-pink', name: 'Pink Squishy', kind: 'plush', price: 4 },
+    { id: 'plush-mint', name: 'Mint Squishy', kind: 'plush', price: 4 },
+    { id: 'plush-blue', name: 'Blue Squishy', kind: 'plush', price: 4 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -389,6 +390,10 @@
   if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; tbSave(); }
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
+  // games and puzzles you own (Mac, Nov 29, 2026): kept at the Play Center, not in the backpack; old saves move theirs out of the backpack
+  data.games = data.games || [];
+  data.backpack.filter(id => (ITEMS.find(i => i.id === id) || {}).play).forEach(id => { if (!data.games.includes(id)) data.games.push(id); });
+  if (data.backpack.some(id => (ITEMS.find(i => i.id === id) || {}).play)) { data.backpack = data.backpack.filter(id => !(ITEMS.find(i => i.id === id) || {}).play); tbSave(); }
 
   const STAR = '<svg viewBox="0 0 24 24"><polygon points="12,2 14.9,8.6 22,9.2 16.6,13.9 18.2,21 12,17.3 5.8,21 7.4,13.9 2,9.2 9.1,8.6" fill="#ddd0ec"/></svg>';
   function renderBag(newIdx) {
@@ -482,6 +487,8 @@
   };
   window.tbRemoveItem = id => { const i = data.backpack.indexOf(id); if (i < 0) return false; data.backpack.splice(i, 1); tbSave(); renderBag(); return true; };
   window.tbBagButton = () => $('tbBag');
+  window.tbGames = () => data.games.slice();
+  window.tbAddGame = id => { if (!data.games.includes(id)) { data.games.push(id); tbSave(); } };
   window.tbOpenBag = () => { closePanels(); $('tbPanel').classList.add('open'); };
 
   // ---- pop-ups: one open at a time ----
@@ -537,7 +544,8 @@
     // the doll opens Dress Up from anywhere; All Done brings you back to this screen (the Boutique's wardrobe does not)
     location.href = ROOT + 'dress-up/dress-up.html?back=' + encodeURIComponent(location.href); };
 
-  // ---- games in the backpack (Mac, Nov 26, 2026): tap one and it asks Play now; the store asks Play now or Save in backpack right after you buy it ----
+  // ---- games and puzzles (Mac, Nov 29, 2026): you play them only at the Play Center. There the pop-up says Play now;
+  // anywhere else (right after buying one at the Department Store) it says Play at Play Center and takes you there. ----
   const playCss = document.createElement('style');
   playCss.textContent = `
     #tbPlay { position: fixed; inset: 0; z-index: 130; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .2s; font-family: Verdana, Geneva, sans-serif; }
@@ -575,14 +583,21 @@
     <div class="tp-btns"><button class="tp-go">Play now</button><button class="tp-save">Save in backpack</button></div></div>`;
   document.body.appendChild(play);
   const closePlay = () => { play.classList.remove('open'); play.setAttribute('aria-hidden', 'true'); setTimeout(() => { if (!play.classList.contains('open')) resetEat(); }, 250); };
-  window.tbAskPlay = (id, bought) => {   // bought: just bought at the store, so it also offers Save in backpack
+  window.tbAskPlay = (id, bought) => {   // bought: just bought at the store
     const it = item(id); if (!it.play) return false;
     closePanels();
+    const here = window.tbPlayHere && tbPlayHere();   // in the Play Center room
     play.querySelector('img').src = tbItemPic(id);
     play.querySelector('#tpName').textContent = bought ? `You got ${it.name}!` : it.name;
-    play.querySelector('.tp-save').hidden = !bought; play.querySelector('.tp-x').hidden = !!bought;
-    play.querySelector('.tp-text').hidden = true; play.querySelector('.tp-go').textContent = 'Play now';
-    play.querySelector('.tp-go').onclick = () => { beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); location.href = ROOT + it.play; };
+    play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false;
+    play.querySelector('.tp-text').hidden = true; play.querySelector('.tp-go').textContent = here ? 'Play now' : 'Play at Play Center';
+    play.querySelector('.tp-go').onclick = () => {
+      beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]);
+      if (here) { location.href = ROOT + it.play; return; }
+      if (window.tbGoPlayCenter) { closePlay(); tbGoPlayCenter(); return; }
+      try { sessionStorage.setItem('myTown.openGames', '1'); } catch (e) {}
+      location.href = ROOT + 'index.html#playcenter';
+    };
     play.classList.add('open'); play.setAttribute('aria-hidden', 'false');
     beep([[587, 0, .08], [784, .07, .12]]);
     return true;
@@ -591,7 +606,7 @@
   const USE = {
     catToy: 'A toy for cats. Give it to a cat at the Vet Clinic.',
     dogToy: 'A toy for dogs. Give it to a dog at the Vet Clinic.',
-    plush: 'A stuffed animal you won at the Play Center crane game.',
+    plush: 'A stuffed animal. Win one at the Play Center crane game or buy one at the Department Store.',
   };
   const about = it => it.about || USE[it.kind] || 'You bought this at the Department Store.';
   window.tbItemInfo = id => {
@@ -730,7 +745,7 @@
           <div class="ad-career">4 in a Row</div>
           <h3 class="ad-title" id="adTitle"></h3>
           <p class="ad-text" id="adText"></p>
-          <div class="ad-btns"><button class="ok" id="adAgain">Play again</button><button class="ok ad-town" id="adTown">Back to town</button></div>
+          <div class="ad-btns"><button class="ok" id="adAgain">Play again</button><button class="ok ad-town" id="adTown">Back to Play Center</button></div>
         </div>
       </div>
     </div>
@@ -959,7 +974,7 @@ function endGame(who, four) {
 function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); }
 function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); });
-$('adTown').addEventListener('click', () => document.querySelector('.backtown').click());
+$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Play Center (Mac, Nov 29, 2026)
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); setTurn('you'); });
 
 // ---------- the frame: task bar on top, the board under it, as big as the screen allows (like the Vet Clinic) ----------

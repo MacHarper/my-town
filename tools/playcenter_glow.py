@@ -4,13 +4,14 @@ python3 tools/playcenter_glow.py [preview.png]"""
 import base64, io, json, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
-SHAPES = {   # spot box (x, y, w, h) and the outline(s) in room coordinates; the table, its chairs and the games bookcase light up as one thing (Mac, Nov 29)
-  'crane': ((0, 360, 275, 680), [   # the crane game machine at the left (Mac, Nov 29, 2026)
-    [(0, 368), (95, 364), (236, 388), (238, 772), (268, 796), (268, 850), (240, 866), (240, 1004), (100, 1030), (0, 1026)]]),
-  'games': ((1080, 596, 545, 248), [
+SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
+  'crane': ((0, 355, 285, 680), [   # the crane game machine at the left, traced close along its edges (Mac, Nov 29, 2026)
+    [(0, 372), (50, 367), (98, 363), (160, 374), (222, 387), (232, 392), (238, 402), (238, 766), (262, 777), (270, 788), (270, 816),
+     (240, 836), (239, 932), (200, 956), (150, 986), (100, 1021), (0, 1023)]]),
+  'games': ((1080, 596, 545, 248), [   # the table, its chairs and the games bookcase as one area: one glow (Mac, Nov 29, 2026)
     [(1093, 648), (1128, 650), (1137, 655), (1168, 640), (1170, 608), (1222, 606), (1228, 640), (1350, 645), (1360, 635), (1372, 628), (1398, 632),
-     (1402, 700), (1402, 768), (1385, 775), (1352, 810), (1305, 820), (1280, 800), (1212, 805), (1185, 795), (1135, 802), (1100, 782), (1093, 700)],
-    [(1479, 655), (1530, 660), (1611, 676), (1613, 833), (1595, 836), (1479, 782)]]),
+     (1404, 652), (1479, 652), (1530, 658), (1611, 676), (1613, 833), (1595, 836), (1479, 782), (1440, 775), (1402, 772),
+     (1385, 778), (1352, 810), (1305, 820), (1280, 800), (1212, 805), (1185, 795), (1135, 802), (1100, 782), (1093, 700)]]),
 }
 def mask(box, pts):
     x, y, w, h = box; m = Image.new('L', (w + 32, h + 32), 0)
@@ -29,7 +30,7 @@ if len(sys.argv) > 1:   # preview: both glows (made strong) over the room
     room = Image.open('images/play-center-room.jpg').convert('RGBA')
     for k, (b, p) in SHAPES.items():
         g = pics[k]; g.putalpha(g.getchannel('A').point(lambda v: min(255, v * 3))); room.alpha_composite(g, (b[0] - 16, b[1] - 16))
-    room.crop((1080, 590, 1660, 880)).convert('RGB').save(sys.argv[1]); sys.exit()
+    room.crop((0, 330, 1660, 1060)).convert('RGB').save(sys.argv[1]); sys.exit()
 s = open('index.html').read(); line = 'const PC_GLOW = ' + json.dumps({k: url(v) for k, v in pics.items()}) + ';'
 s = re.sub(r'const PC_GLOW = .*;', lambda m: line, s) if 'const PC_GLOW = ' in s else s.replace('const CAFE_GLOW = ', line + '\nconst CAFE_GLOW = ', 1)
 open('index.html', 'w').write(s); print('PC_GLOW written')
