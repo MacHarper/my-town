@@ -333,6 +333,7 @@
     #tbPlay .tp-btns button[hidden] { display: none; }
     #tbPlay .tp-btns button:active { transform: translateY(4px); box-shadow: none; }
     #tbPlay .tp-x { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: 16px; background: #5f5a6b; box-shadow: 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    #tbPlay .tp-x { z-index: 2; }   /* above the game picture (Mac, Nov 29, 2026) */
     #tbPlay .tp-x[hidden] { display: none; }
     #tbPlay .tp-x svg { width: 22px; height: 22px; }
     /* eating a treat (Mac, Nov 27, 2026): your doll takes bites, crumbs fall, hearts float up */
@@ -395,7 +396,7 @@
     const run = () => {
       const S = pic.getBoundingClientRect(), D = (data.avatar ? doll : pic).getBoundingClientRect();
       const fw = food.offsetWidth, fh = food.offsetHeight;
-      const mx = D.left - S.left + (data.avatar ? D.width * .5 + fw * .42 : D.width * .5), my = D.top - S.top + D.height * (data.avatar ? .15 : .45);   // held up beside the mouth, not over the face
+      const mx = D.left - S.left + (data.avatar ? D.width * .6 + fw * .2 : D.width * .5), my = D.top - S.top + D.height * (data.avatar ? .35 : .45);   // at the doll's mouth (mouth is 35% down the doll picture), just to the side (Mac, Nov 29)
       const at = (x, y) => `translate(${x - fw / 2}px, ${y - fh / 2}px)`;
       food.style.left = '0px'; food.style.top = '0px'; food.style.transform = '';
       const sx = S.width * .78, sy = S.height * .8, bites = [1, .72, .48, .26, 0];
@@ -453,7 +454,7 @@
     if (!drag) return; const d = drag; drag = null;
     if (!d.ghost) return;   // a tap: the click below shows the hint
     let ok = false; try { ok = e.type === 'pointerup' && tbUseItem(d.id, e.clientX, e.clientY); } catch (err) {}
-    if (ok) { d.ghost.remove(); tbRemoveItem(d.id); return; }
+    if (ok) { d.ghost.remove(); if (ok !== 'keep') tbRemoveItem(d.id); return; }   // 'keep': used here but stays in the backpack (a game at the Play Center)
     const b = $('tbBag').getBoundingClientRect();   // not on the spot: it goes back into the backpack
     d.ghost.style.transition = 'left .35s ease-in, top .35s ease-in, opacity .35s, transform .35s'; d.ghost.style.left = (b.left + b.width / 2) + 'px'; d.ghost.style.top = (b.top + b.height / 2) + 'px';
     d.ghost.style.transform = 'translate(-50%, -50%) scale(.4)'; d.ghost.style.opacity = '0'; setTimeout(() => d.ghost.remove(), 400);
@@ -464,7 +465,7 @@
     const slot = e.target.closest('.tb-slot'); if (!slot) return;
     const id = slotId(slot);
     if (!id) return;
-    const hint = canUse(id); if (hint) { tbToast(hint); wiggle(slot); return; }   // usable here: no pop-up, just how to use it
+    const hint = canUse(id); if (hint && !item(id).play) { tbToast(hint); wiggle(slot); return; }   // usable here: no pop-up, just how to use it
     if (item(id).play) return tbAskPlay(id);
     setTimeout(() => { if (!e.tbHandled) tbItemInfo(id); }, 0);   // a game can use the tap itself (the Vet Clinic gives the toy to the pet)
   });

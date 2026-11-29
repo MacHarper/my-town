@@ -609,7 +609,7 @@
     const run = () => {
       const S = pic.getBoundingClientRect(), D = (data.avatar ? doll : pic).getBoundingClientRect();
       const fw = food.offsetWidth, fh = food.offsetHeight;
-      const mx = D.left - S.left + (data.avatar ? D.width * .5 + fw * .42 : D.width * .5), my = D.top - S.top + D.height * (data.avatar ? .15 : .45);   // held up beside the mouth, not over the face
+      const mx = D.left - S.left + (data.avatar ? D.width * .6 + fw * .2 : D.width * .5), my = D.top - S.top + D.height * (data.avatar ? .35 : .45);   // at the doll's mouth (mouth is 35% down the doll picture), just to the side (Mac, Nov 29)
       const at = (x, y) => `translate(${x - fw / 2}px, ${y - fh / 2}px)`;
       food.style.left = '0px'; food.style.top = '0px'; food.style.transform = '';
       const sx = S.width * .78, sy = S.height * .8, bites = [1, .72, .48, .26, 0];
