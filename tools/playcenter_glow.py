@@ -4,13 +4,16 @@ python3 tools/playcenter_glow.py [preview.png]"""
 import base64, io, json, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
-SHAPES = {   # spot box (x, y, w, h) and outline points in room coordinates
-  'shelf': ((1466, 638, 160, 218), [(1478, 652), (1500, 648), (1612, 654), (1614, 842), (1588, 849), (1488, 818), (1479, 800)]),
-  'table': ((1122, 628, 276, 100), [(1137, 655), (1352, 641), (1385, 673), (1374, 690), (1300, 698), (1268, 712), (1150, 709), (1137, 690)]),
+SHAPES = {   # spot box (x, y, w, h) and the outline(s) in room coordinates; the table, its chairs and the games bookcase light up as one thing (Mac, Nov 29)
+  'games': ((1080, 596, 545, 248), [
+    [(1093, 648), (1128, 650), (1137, 655), (1168, 640), (1170, 608), (1222, 606), (1228, 640), (1350, 645), (1360, 635), (1372, 628), (1398, 632),
+     (1402, 700), (1402, 768), (1385, 775), (1352, 810), (1305, 820), (1280, 800), (1212, 805), (1185, 795), (1135, 802), (1100, 782), (1093, 700)],
+    [(1479, 655), (1530, 660), (1611, 676), (1613, 833), (1595, 836), (1479, 782)]]),
 }
 def mask(box, pts):
     x, y, w, h = box; m = Image.new('L', (w + 32, h + 32), 0)
-    ImageDraw.Draw(m).polygon([(px - x + 16, py - y + 16) for px, py in pts], fill=255); return m
+    for poly in pts: ImageDraw.Draw(m).polygon([(px - x + 16, py - y + 16) for px, py in poly], fill=255)
+    return m
 def glow(m):
     inner = m.filter(ImageFilter.MaxFilter(11)); outer = m.filter(ImageFilter.MaxFilter(23))
     ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
