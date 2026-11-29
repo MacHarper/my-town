@@ -247,6 +247,8 @@
   #doneBtn.blink { animation: doneBlink 1.1s ease-in-out infinite; }
   @keyframes doneBlink { 50% { filter: brightness(1.15); box-shadow: 0 4px 0 #468a5e, 0 0 0 6px #fff6b0, 0 0 0 11px rgba(255, 201, 77, .55); } }
   html.toasting #coach { opacity: 0; }
+  html.tutorial body #game { padding-bottom: 158px; }   /* All Done stays clear of the toolbar's doll card */
+  @media (max-width: 600px) { html.tutorial body #game { padding-bottom: 122px; } }
   @media (prefers-reduced-motion: reduce) { #doneBtn.blink { animation: none; box-shadow: 0 4px 0 #468a5e, 0 0 0 6px #fff6b0; } }
 </style>
 </head>
