@@ -68,9 +68,9 @@ function drawRoom() {
   el('image', { href: ART.joystick, x: JOY.x, y: JOY.y, width: JOY.w, height: JOY.h }, joyG);
   btnG = el('g', { class: 'btn' }, all);
   el('circle', { cx: BTN.x, cy: BTN.y, r: BTN.r + 18, fill: 'transparent' }, btnG);
-  // the first time: a pink arrow points at the joystick
+  // the first time: the yellow arrow points at the joystick, centered over it (Mac, Nov 29, 2026)
   arrow = el('g', { class: 'pick-arrow' }, all);
-  arrow.innerHTML = `<path d="M833 690 l-50 -60 h30 v-60 h40 v60 h30 z" fill="#e0457b" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>`;
+  arrow.innerHTML = `<g transform="translate(${JOY.x + JOY.w / 2} 682) scale(1.2)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" transform="translate(0 7)" fill="#d9a531" stroke="#d9a531" stroke-width="12" stroke-linejoin="round"/><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="#fff1c2" stroke-width="7" stroke-linecap="round"/></g>`;
   arrow.style.display = 'none';
   drawClaw(); setTasks();
 }
@@ -90,7 +90,8 @@ function drawClaw() {
   clawFront.style.display = holding() ? '' : 'none';
   if (won) { won.x = clawX; won.y = clawY + 162 * s; placeToy(won); }
 }
-function setJoy(a, z = 0) { joyG.lastChild.setAttribute('transform', `rotate(${a * 24} ${JOY.px} ${JOY.py}) translate(0 ${z * 12})`); }
+// pushing to the back or front leans the stick away or toward you: it looks a little shorter, and its base stays on the machine (Mac, Nov 29, 2026: it came off)
+function setJoy(a, z = 0) { joyG.lastChild.setAttribute('transform', `rotate(${a * 24} ${JOY.px} ${JOY.py}) translate(${JOY.px} ${JOY.py}) scale(${1 + .05 * Math.max(0, z)} ${1 - .13 * Math.abs(z)}) translate(${-JOY.px} ${-JOY.py})`); }
 
 // ---------- task bar and guide ----------
 const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5fae7a"/><path d="M10 18.5 L16 24 L26 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';

@@ -50,13 +50,19 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 - **Buildings:** every building screen has the full-width task bar (logo badge, name, divider, step pills), like the Vet Clinic.
 - **Pop-out tasks** (the bath): title centered at the top, dark round close button at the top right, step pills starting at the left, tools in a column on the left, the pet or person in the middle, the directions line centered at the bottom.
 - **Payment and closing:** the Vet Clinic thanks card: career doll on the left, career-name pill, "Thanks for your help!", the money, then the help-more button and pink "Back to town".
+- **Career cards** (Mac, Nov 29, 2026): 15% bigger than before (up to 736 px wide, doll 345 px tall, title up to 58 px, words 24 px, button 64 px tall), with more faded purple (lavender `#f3edf8`) around the doll: 22 px padding on its sides and top. The Careers page in the toolbar shows the same dolls, names and words.
+- **Thanks pop-outs:** bigger and roomier, over a clear room (activity-rules.md section 5).
 - **Intro pop-ups:** with no career doll, the welcome card (building logo on lavender on the left, "WELCOME TO THE", the building name in its color, a short line, one button). When a career card exists it replaces the intro and looks like the Vet Clinic's "MEET A Veterinarian" card.
 - **Highlights:** every highlight uses the same line width and the same soft yellow as the salon chair's glow (thin `#fff6b0` line with a faint fill), following the object's outline in rooms.
 - **First tap in a building:** the guide line with the pink block arrow under it, pointing at the thing to tap (the salon's "Tap the chair for a new hairstyle.").
 - **Showing how to move:** a glowing yellow mitt outline that moves the way the player should (the salon's rub-in hint).
 
-## Arrows (Nov 25, 2026)
+## Arrows (Nov 25, 2026; updated Mac, Nov 29, 2026)
 - Every arrow has depth, like the town's pick arrow: a thick rounded block arrow in one color, a copy about 20% darker just under it (7 units lower), and one small light streak on top. No flat line arrows.
+- **Every arrow is the task bar's sunny yellow** `#ffc94d`, its darker copy `#d9a531`, the streak `#fff1c2` (Mac, Nov 29, 2026). In town rooms it is `ARROW_SVG` in index.html.
+- **10% bigger** than before (town rooms scale .66, the Vet Clinic 1.1).
+- **Centered over what it points at**, and high enough that at the very bottom of its bounce its tip is still clear of any label, tool name tag or glow (at least about 12 units). Never let a bouncing arrow touch or cover a label or highlight.
+- An arrow can point any way (the tutorial's arrow from its card to the Department Store); it always bounces toward the thing and stops short of it.
 - An arrow that points at something outside a card (like the toolbar) sits outside the card, right next to the thing, and bobs toward it.
 
 ## Pop-up messages (Nov 25, 2026)

@@ -57,6 +57,7 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 - When the job is done, one card shows the career person from the career card (in their outfit, on a lavender `#f3edf8` panel). Above the thanks, the **career name** sits in a soft pill in the career's color ("Veterinarian"). It says **"Thanks for your help!"** in big green (`#5fae7a`) letters, with a short line about what you did.
 - A spinning dollar bill shows "+$10". **1.4 s** after the card opens, **6 bills** fly from it into the money button in the toolbar, **0.11 s** apart, each taking **0.76 s**, with a rising tick sound as each one lands. Then the money is added.
 - Only once all the money is in do the buttons fade in (0.35 s): **a help-more button** in the career's color ("Care for another pet") and **"Back to town"** (pink `#e0457b`).
+- **Bigger, roomier, over a clear room** (Mac, Nov 29, 2026): the card is up to 780 px wide with 34 px by 42 px padding, 30 px between the doll and the words, a 310 px doll with more lavender around it, and bigger words (title up to 46 px). While it is up, everything the job put on the screen goes away: charts, tool name tags, pop-outs and the direction line. Only the room, the patient or pet, and the card show. When there is no pet to show under it (the Hospital), the card sits in the middle of the room, clear of the task bar.
 - Shops (the Hair Salon) take money only at their Pay step. Trying things is free.
 
 ## 6. Messages and words
@@ -75,6 +76,7 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 
 ## 8. Glows in the room
 - Room glows always follow each item's real outline (a traced glow picture, like the Vet Clinic sink), never a rectangle around the area (Mac, Nov 26, 2026).
+- **Only highlight what you need to begin** (Mac, Nov 29, 2026): a building lights up a thing only when the player must use it to start (the Vet Clinic's crates, the Hospital's doors, the current tool). Rooms where you can pick anything (the Play Center, the Department Store) light nothing until you point at it; then only that thing glows.
 - In a town room, only the things you can use right now get a glow. Things that aren't built yet (the Vet Clinic room's food, sink and tub) never light up; only the crates do. The current task's spot glows steadily. When it's time to pick a pet, a bobbing arrow points at the crates instead. While you hover one thing, only that thing lights up.
 - Once a spot is done or in use, its glow goes away.
 
@@ -106,5 +108,6 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 ## 11. Buttons (Mac, Nov 29, 2026)
 - **Same padding on every button.** More words make the button bigger; the space around the words never shrinks (no words touching the edges).
 - **A button that takes you to another building** shows that building's logo and wears that building's button color (Go to the Department Store is the store's blue-gray `#6d87aa` with its basket logo; Play at Play Center and Back to Play Center are the Play Center's blue `#4a9be0` with its logo, `items/logo-play-center.webp`). A logo on a button is only a picture: it is not its own button and has no shadow of its own.
+- **A logo on a button sits on its own white badge** (Mac, Nov 29, 2026): a white rounded square (13 px corners, 5 px padding) with a little depth under it, so it never blends into the button's color. On a button it is only a picture and does nothing by itself. All games get this from the toolbar (`img.bl-logo`).
 - **A logo on its own** (a building logo in the task bar) has the same raised depth and shadow as a button and presses in when you tap it.
 - **The toolbar always works**: it sits above every pop-up's dim (z-index 58), everywhere in the game. Only the opening tutorial and the first dress up keep it faded.
