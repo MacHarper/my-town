@@ -95,6 +95,9 @@
   /* the guide: one short line that says what to do next, at the bottom center like every room (activity-rules.md 1) */
   .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
     padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: 16px; background: #d38161; box-shadow: 0 4px 0 #ad5f42; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .guide .keep-done:active { transform: translateY(4px); box-shadow: 0 1px 0 #ad5f42; }
+  .guide.hide .keep-done { pointer-events: none; }
   .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #ad5f42; }
   .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
   .guide.nudge { animation: nudge .45s ease-out; }
@@ -946,9 +949,10 @@ function moveTo(g, dx, dy, ms, scale) {
 }
 
 // ---------- guide line and toast ----------
-function guide(text, big) {
+function guide(text, big, onDone) {   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
   guideEl.classList.add('hide');
-  setTimeout(() => { guideEl.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide'); }, guideEl.textContent ? 250 : 0);
+  setTimeout(() => { guideEl.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
+    if (onDone) { const b = document.createElement('button'); b.className = 'keep-done'; b.textContent = 'Done'; b.onclick = () => { b.remove(); quiet(); onDone(); }; guideEl.appendChild(b); } }, guideEl.textContent ? 250 : 0);
 }
 function quiet() { guideEl.classList.add('hide'); }
 function nudge() { guideEl.classList.remove('nudge'); void guideEl.offsetWidth; guideEl.classList.add('nudge'); beep(SAD, 'sine'); }
@@ -1036,7 +1040,8 @@ function rubber(spots, onSpot, onDone, minMs, opts) {
     if (!r.pos) { r.loop = 0; return; }
     const now = performance.now(), dt = Math.min(60, now - r.last); r.last = now;
     const [x, y, rad] = r.pos;
-    spots.forEach((s, i) => { if (r.got.has(i) || !hit(s, x, y, rad)) return;
+    spots.forEach((s, i) => { if (r.got.has(i) && r.fired && hit(s, x, y, rad)) { opts.grow && opts.grow(s, i, 1); return; }   // keep going after the step is done
+      if (r.got.has(i) || !hit(s, x, y, rad)) return;
       const p = Math.min(1, (r.prog[i] || 0) + dt / opts.dwell); r.prog[i] = p; opts.grow && opts.grow(s, i, p);
       if (p >= 1) { r.got.add(i); onSpot && onSpot(s, i, r.got.size / spots.length); } });
     r.loop = requestAnimationFrame(tick);
@@ -1783,7 +1788,7 @@ function decoStart(i) {
 }
 ['frost', 'chocFrost', 'pinkIcing', 'sprinkles', 'sugar', 'drizzle', 'berries'].forEach(top => HANDLERS[top] = {
   next: true,
-  pick() { return step === 3 && R.tops[deco] === top; },
+  pick() { return step === 3 && (R.tops[deco] === top || R.tops[keepDeco] === top); },
   grab(d) {
     if (top !== 'berries' && top !== 'sprinkles') return; const b = d.g.querySelector('.art').getBBox(); d.c = [b.x + b.width / 2, b.y + b.height / 2];
     tilt(d.g, top === 'berries' ? 80 : 180, d.c[0], d.c[1], 250);   // the bowl tips over (Mac, Nov 26); the sprinkles turn upside down (Mac, Nov 27)
@@ -1807,17 +1812,23 @@ function decoStart(i) {
   },
   drop(d) { tipAt = null; if (top === 'berries' || top === 'sprinkles') tilt(d.g, 0, d.c[0], d.c[1], 200); rub.release(); return false; },
 });
+// a topping is done: you can keep putting it on, or move on (Mac, Nov 29, 2026); nothing moves on by itself
+let keepDeco = -1;
 function decoNext() {
-  const top = R.tops[deco]; T(top).classList.remove('pick', 'on'); beep(GOOD);
-  if (deco + 1 < R.tops.length) { lights([R.tops[deco + 1]]); quiet(); const nx = deco + 1; T(R.tops[nx]).classList.add('pick'); HANDLERS[R.tops[nx]].start = true; deco = -1; pendingDeco = nx; return; }
-  bakeFinished();
+  const top = R.tops[deco]; beep(GOOD); keepDeco = deco;
+  if (deco + 1 < R.tops.length) {
+    const nx = deco + 1, nt = R.tops[nx]; lights([top, nt]); T(nt).classList.add('pick'); HANDLERS[nt].start = true; deco = -1; pendingDeco = nx;
+    guide(`Keep going, or pick up the ${TOPS[nt].name.toLowerCase()}.`); return;
+  }
+  deco = -1;
+  guide('Keep going, or tap Done.', false, () => { T(top).classList.remove('pick', 'on'); keepDeco = -1; bakeFinished(); });
 }
 let pendingDeco = -1;
 const _pick = HANDLERS.frost.pick;
 // the next topping waits until you pick up its tool (no step moves on by itself)
 room.addEventListener('pointerdown', e => {
   if (pendingDeco < 0) return; const g = e.target.closest('.thing'); if (!g || g.dataset.id !== R.tops[pendingDeco]) return;
-  const i = pendingDeco; pendingDeco = -1; decoStart(i);
+  const i = pendingDeco; pendingDeco = -1; if (keepDeco >= 0) T(R.tops[keepDeco]).classList.remove('pick', 'on'); keepDeco = -1; decoStart(i);
 }, true);
 async function bakeFinished() {
   ready = true; step = STEPS.length - 1; drawTasks(); quiet();
@@ -1993,13 +2004,16 @@ async function packDone() {
 }
 // Close: run the tape roll across the top of the box (the tape shows where it goes)
 function tapeTime() {
+  tapeShut = false;
   toolAt('tape-roll', 560, 850, 160, 'pick on', 'Tape', '#d38161'); T('tape-roll').dataset.id = 'tape';   // on the pop-up's table, next to the box
   const spots = []; for (let i = 0; i < 7; i++) { const [x, y] = cb(100 + i * 38, 92 - i * 11.5); spots.push({ x, y }); }
   const [fx, fy] = cb(112, 150); spots.push({ x: fx, y: fy });   // the tape's end down the front
-  rub = rubber(spots, s => { document.getElementById('tapeDabs').insertAdjacentHTML('beforeend', `<circle cx="${s.x}" cy="${s.y}" r="${CKf() * 70}" fill="#fff"/>`); }, closeDone);
+  rub = rubber(spots, s => { document.getElementById('tapeDabs').insertAdjacentHTML('beforeend', `<circle cx="${s.x}" cy="${s.y}" r="${CKf() * 70}" fill="#fff"/>`); }, () => { beep(GOOD); guide('Keep taping, or tap Done.', false, closeDone); });
 }
-HANDLERS.tape = { next: true, pick() { return step === 1 && rub && !rub.fired; }, move(d) { rub.at(d.x, d.y); }, drop() { rub.release(); return false; } };
+HANDLERS.tape = { next: true, pick() { return step === 1 && rub && !tapeShut; }, move(d) { rub.at(d.x, d.y); }, drop() { rub.release(); return false; } };
+let tapeShut = false;
 async function closeDone() {
+  if (tapeShut) return; tapeShut = true;
   T('tape').classList.add('gone'); room.querySelectorAll('.tag[data-for="tape-roll"]').forEach(x => x.classList.add('gone')); beep(GOOD);
   const [tx, ty] = cb(222, 0); starBurst(tx, ty - 20);
   document.getElementById('tapeDabs').innerHTML = '<rect x="0" y="0" width="2000" height="1116" fill="#fff"/>';   // all the tape shows
