@@ -2454,11 +2454,11 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     // a mouse moves to a building, the building lifts like it does in the town, and the mouse clicks it (for players who can't read yet)
     { say: 'Tap a building to go inside.', pic: () => `<div class="tu-demo"><span class="tu-dglow"></span><img class="tu-dbld" src="${pic('hospital')}" alt=""><span class="tu-dring"></span>
         <svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></div>` },
-    { say: 'Help complete jobs in town.', tb: ['tbJobsBtn'], pic: () => `<div class="tu-dolls">${(window.tbCareers || []).map(j => `<img src="items/career-${j.id}.webp" alt="">`).join('')}</div>` },
-    { say: 'Earn money by helping with jobs.', tb: ['tbCard'], pic: () => `<img class="b" src="${pic('vet')}" alt="">${ARROW}${chip('#5fae7a', '#468a5e', inner('#tbCard .tb-plain') + '+$10')}` },
+    { say: 'Help complete jobs in town.', tb: ['tbJobsBtn'], near: .3, pic: () => `<div class="tu-dolls">${(window.tbCareers || []).map(j => `<img src="items/career-${j.id}.webp" alt="">`).join('')}</div>` },
+    { say: 'Earn money by helping with jobs.', tb: ['tbCard'], near: .55, pic: () => `<img class="b" src="${pic('vet')}" alt="">${ARROW}${chip('#5fae7a', '#468a5e', inner('#tbCard .tb-plain') + '+$10')}` },
     { say: 'Spend your money at the Department Store.', store: 'department', pic: () => `${chip('#5fae7a', '#468a5e', inner('#tbCard .tb-plain') + '$')}${ARROW}${items('items/plush-bunny.webp', 'items/cat-ball-tower.webp', 'items/clothes/hat_frog.webp')}` },
-    { say: 'Things you buy go in your backpack.', tb: ['tbBag'], pic: () => `${items('items/plush-bear.webp', 'items/cat-mouse.webp')}${ARROW}${bagChip()}` },
-    { say: 'More clothes and things you buy are kept in your closet.', tb: ['tbMe'], pic: () => `${items('items/clothes/hat_frog.webp')}${ARROW}${closetChip()}` },
+    { say: 'Things you buy go in your backpack.', tb: ['tbBag'], near: .8, pic: () => `${items('items/plush-bear.webp', 'items/cat-mouse.webp')}${ARROW}${bagChip()}` },
+    { say: 'More clothes and things you buy are kept in your closet.', tb: ['tbMe'], near: 1, pic: () => `${items('items/clothes/hat_frog.webp')}${ARROW}${closetChip()}` },
     { say: 'Time to get dressed!', go: true, pic: () => `${chip('#e0457b', '#b8336a', '<svg viewBox="0 0 24 24"><path d="M4 14C4 7 7.6 3 12 3s8 4 8 10c0 3-.8 6-2 8l-1-7c-3-1-6.5-3-8-6-1 3-3 5-3 6v7c-1.2-2-2-4-2-7z" fill="#fff"/></svg>')}${ARROW}${chip('#4a9be0', '#3479b8', '<svg viewBox="0 0 24 24"><path d="M8 3 4 5 1 9.5 4.5 12 6 10.5V21h12V10.5l1.5 1.5L23 9.5 20 5l-4-2c-1 2-2.4 3-4 3s-3-1-4-3z" fill="#fff"/></svg>')}${ARROW}${chip('#fff', '#f5bcd0', doll)}` },
   ];
   const DONE = { say: 'You are ready to play!', end: true, pic: () => d.avatar ? `<img class="b" style="height:92%" src="${d.avatar}" alt="">` : chip('#fff', '#f5bcd0', doll) };
@@ -2513,10 +2513,12 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     if (!moved) { card.style.left = card.style.top = ''; card.style.removeProperty('--ph'); return; }
     const W = innerWidth, H = innerHeight;
     if (c.tb) {   // the card's bottom sits well above the toolbar so the arrow fits between them
-      const tb = document.getElementById('tb').getBoundingClientRect(), bottom = tb.top - 160;
+      const n = c.near == null ? 1 : c.near, tb = document.getElementById('tb').getBoundingClientRect(), bottom = tb.top - (230 - 70 * n);
       card.style.setProperty('--ph', Math.max(90, Math.min(250, bottom - 16 - 240)) + 'px');
-      const cw = card.offsetWidth, ch = card.offsetHeight;
-      card.style.left = Math.max(12, Math.min(W - cw - 12, (W - cw) / 2 - 60)) + 'px'; card.style.top = Math.max(12, bottom - ch) + 'px';
+      // near: from the jobs card on, each card sits a little closer to its lit toolbar button (Mac, Nov 30, 2026)
+      // it slides from the middle toward the toolbar's corner and down, a little more each card
+      const cw = card.offsetWidth, ch = card.offsetHeight, mid = (W - cw) / 2, x = mid + (W - cw - 12 - mid) * n;
+      card.style.left = Math.max(12, x) + 'px'; card.style.top = Math.max(12, bottom - ch) + 'px';
       pointAt(c.tb);
     } else {   // beside the store, on the side with more room
       const g = document.querySelector(`#map .bld[data-id="${c.store}"] .lift image`); if (!g) return;
