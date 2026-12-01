@@ -1818,10 +1818,10 @@ function decoNext() {
   const top = R.tops[deco]; beep(GOOD); keepDeco = deco;
   if (deco + 1 < R.tops.length) {
     const nx = deco + 1, nt = R.tops[nx]; lights([top, nt]); T(nt).classList.add('pick'); HANDLERS[nt].start = true; deco = -1; pendingDeco = nx;
-    guide(`Keep going, or pick up the ${TOPS[nt].name.toLowerCase()}.`); return;
+    guide(`Pick up the ${TOPS[nt].name.toLowerCase()}.`); return;
   }
   deco = -1;
-  guide('Keep going, or tap Done.', false, () => { T(top).classList.remove('pick', 'on'); keepDeco = -1; bakeFinished(); });
+  guide('', false, () => { T(top).classList.remove('pick', 'on'); keepDeco = -1; bakeFinished(); });
 }
 let pendingDeco = -1;
 const _pick = HANDLERS.frost.pick;
@@ -2008,7 +2008,7 @@ function tapeTime() {
   toolAt('tape-roll', 560, 850, 160, 'pick on', 'Tape', '#d38161'); T('tape-roll').dataset.id = 'tape';   // on the pop-up's table, next to the box
   const spots = []; for (let i = 0; i < 7; i++) { const [x, y] = cb(100 + i * 38, 92 - i * 11.5); spots.push({ x, y }); }
   const [fx, fy] = cb(112, 150); spots.push({ x: fx, y: fy });   // the tape's end down the front
-  rub = rubber(spots, s => { document.getElementById('tapeDabs').insertAdjacentHTML('beforeend', `<circle cx="${s.x}" cy="${s.y}" r="${CKf() * 70}" fill="#fff"/>`); }, () => { beep(GOOD); guide('Keep taping, or tap Done.', false, closeDone); });
+  rub = rubber(spots, s => { document.getElementById('tapeDabs').insertAdjacentHTML('beforeend', `<circle cx="${s.x}" cy="${s.y}" r="${CKf() * 70}" fill="#fff"/>`); }, () => { beep(GOOD); guide('', false, closeDone); });
 }
 HANDLERS.tape = { next: true, pick() { return step === 1 && rub && !tapeShut; }, move(d) { rub.at(d.x, d.y); }, drop() { rub.release(); return false; } };
 let tapeShut = false;

@@ -1386,8 +1386,8 @@ function bathStep() {
   // once a step is done you can keep going or move on; nothing moves on by itself (Mac, Nov 29, 2026)
   const TOOL_WORD = { soap: 'shower', rinse: 'towel', towel: 'brush', brush: 'clippers' };
   const say = document.getElementById('btSay');
-  if (s && bt.ready && next) say.textContent = `Keep going, or pick up the ${TOOL_WORD[s.id] || next.name.toLowerCase()}.`;
-  else if (s && bt.ready) { say.innerHTML = 'Keep going, or tap Done.<button class="bt-done" id="btDone">Done</button>'; document.getElementById('btDone').onclick = () => (s.id === 'nails' ? groomDone : bathDone)(); }
+  if (s && bt.ready && next) say.textContent = `Pick up the ${TOOL_WORD[s.id] || next.name.toLowerCase()}.`;
+  else if (s && bt.ready) { say.innerHTML = '<button class="bt-done" id="btDone">Done</button>'; document.getElementById('btDone').onclick = () => (s.id === 'nails' ? groomDone : bathDone)(); }
   else say.textContent = !s ? '' : s.say(pet.name);
   document.querySelectorAll('.bt-tool').forEach(g => {
     const i = STEPS().findIndex(x => x.id === g.dataset.tool);
