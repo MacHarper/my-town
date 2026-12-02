@@ -2173,7 +2173,8 @@ function own(p) { p = typeof p === 'string' ? BY_ID[p] : p; return !!p && OWN.ha
 function groupOwned(p) { return groupKey(p) ? PIECES.some(q => q.cat === p.cat && q.group === p.group && own(q)) : own(p); }
 if (!TUTORIAL) {   // My Closet: only your pieces, and only the filters that have some
   for (let i = PIECES.length - 1; i >= 0; i--) if (!own(PIECES[i])) PIECES.splice(i, 1);
-  Object.keys(FILTERS).forEach(cat => {
+  if (!SALON) { Object.keys(FILTERS).forEach(c => { FILTERS[c] = []; delete NO_ALL[c]; }); currentFilter = 'all'; }   // My Closet: no sub-filters, all tops together, all shoes together (Mac, Dec 1, 2026)
+  else Object.keys(FILTERS).forEach(cat => {
     FILTERS[cat] = FILTERS[cat].filter(f => PIECES.some(p => (p.tab || p.cat) === cat && (TAGS[p.id] || []).includes(f)));
     if (NO_ALL[cat] && !FILTERS[cat].includes(NO_ALL[cat])) { if (FILTERS[cat].length) NO_ALL[cat] = FILTERS[cat][0]; else delete NO_ALL[cat]; }
   });
@@ -2324,7 +2325,7 @@ function putOn(o, under) {   // dress the doll in a saved outfit, quietly
   ['bottom', 'top', 'shoes', 'hair', 'hat'].forEach(s => { const id = o[s]; if (id && BY_ID[id] && BY_ID[id].cat === s && wearing[s] !== id) wear(id); });
   rolling = false;
   underBottom = under && BY_ID[under] ? under : null;
-  markTray(); updateProgress();
+  markTray(); updateProgress(); ensureDressed();
 }
 document.getElementById('undoBtn').onclick = () => {
   const btn = document.getElementById('undoBtn');
@@ -2383,7 +2384,7 @@ function rollOutfit() {
   for (let tries = 0; tries < 12; tries++) {
   SLOTS.forEach(sl => { if (sl !== 'hair' && wearing[sl]) takeOff(sl, true); });   // the dice keeps the hairstyle
   if (!wearing.hair && !HAIR_LOCKED) wear(pick(hair).id);
-  const fem = inList(BY_ID[wearing.hair], DICE_FEM_HAIR);
+  const fem = !!wearing.hair && inList(BY_ID[wearing.hair], DICE_FEM_HAIR);
   const ok = p => own(p) && !inList(p, DICE_NEVER) && !has(p, 'underwear') && (fem ? !isMascOnly(p) : !isFemOnly(p));
   const tops = PIECES.filter(p => p.cat === 'top' && !p.full && !p.tab && ok(p));
   const bottoms = PIECES.filter(p => p.cat === 'bottom' && ok(p));
@@ -2408,7 +2409,7 @@ function rollOutfit() {
   }
   rolling = false;
   sparkles(); sndWin();
-  markTray(); updateProgress();
+  markTray(); updateProgress(); ensureDressed();
 }
 /* ---------- wearing ---------- */
 function wear(id, picked) {   // picked: chosen from the color row, so the toast names the color
@@ -2437,7 +2438,29 @@ function wear(id, picked) {   // picked: chosen from the color row, so the toast
   if (!rolling && BOUGHT_SETS.includes(id)) { rolling = true; SET_EXTRAS[id].forEach(x => wear(x)); rolling = false; }   // the outfit's own hat and shoes
   markTray(); updateProgress();
 }
+// My Closet (Mac, Dec 1, 2026): the doll always wears a top, pants and shoes. You can change them, but not take them off.
+const MUST_WEAR = () => !SALON && !TUTORIAL;
+function mustKeep(slot) {
+  if (!MUST_WEAR()) return false;
+  if (slot === 'top' || slot === 'shoes') return true;
+  return slot === 'bottom' && !isFull(wearing.top) && !isUnder(wearing.bottom);
+}
+function ensureDressed() {   // fill a missing top, pants or shoes with one of your own pieces
+  if (!MUST_WEAR()) return;
+  const was = rolling; rolling = true;
+  const first = f => PIECES.find(p => own(p) && f(p));
+  if (!wearing.top) { const p = first(p => p.cat === 'top' && !p.full && !p.tab); if (p) wear(p.id); }
+  if (!isFull(wearing.top) && (!wearing.bottom || isUnder(wearing.bottom))) { const p = first(p => p.cat === 'bottom' && !isUnder(p.id)); if (p) wear(p.id); }
+  if (!wearing.shoes) { const p = first(p => p.cat === 'shoes'); if (p) wear(p.id); }
+  rolling = was; markTray(); updateProgress();
+}
+{ const wear0 = wear; wear = function (id, picked) { const r = wear0(id, picked); if (!rolling) ensureDressed(); return r; }; }   // pants that replace overalls get a top back
 function takeOff(slot, quiet) {
+  if (!quiet && mustKeep(slot)) {   // tap another one to change it instead
+    stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 420); sndMiss();
+    toast(slot === 'top' ? 'Your doll always wears a top. Pick another one to change it.' : slot === 'bottom' ? 'Your doll always wears pants. Pick another pair to change them.' : 'Your doll always wears shoes. Pick another pair to change them.');
+    return;
+  }
   const old = stage.querySelector('.worn[data-slot="' + slot + '"]:not(.leaving)');
   if (old) {
     old.classList.add('leaving');
@@ -2554,9 +2577,9 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 function clearAll(quiet) {
   if (!quiet && Object.values(wearing).some(Boolean)) remember();
   underBottom = null;
-  SLOTS.forEach(s => { if (wearing[s] && !(s === 'hair' && HAIR_LOCKED)) takeOff(s, true); });   // the hair stays (only the salon changes it)
+  SLOTS.forEach(s => { if (wearing[s] && !(s === 'hair' && HAIR_LOCKED) && !(MUST_WEAR() && ['top', 'bottom', 'shoes'].includes(s))) takeOff(s, true); });   // the hair stays (only the salon changes it); in My Closet so do the top, pants and shoes
   markTray(); updateProgress();
-  if (!quiet) { sndOff(); toast('All clean.'); }
+  if (!quiet) { sndOff(); toast(MUST_WEAR() ? 'Your doll keeps a top, pants and shoes on.' : 'All clean.'); }
 }
 document.getElementById('clearBtn').onclick = () => clearAll(false);
 document.getElementById('diceBtn').onclick = () => {
@@ -2725,7 +2748,7 @@ if (CLOSET) (function () {
   window.closetOpen = () => {
     if (busy || root.classList.contains('dressing')) return; busy = true;
     sndPut(); closet.classList.add('open');
-    setTimeout(() => { root.classList.add('dressing'); busy = false; }, 420);
+    setTimeout(() => { root.classList.add('dressing'); busy = false; ensureDressed(); }, 420);
   };
   window.closetClose = () => {
     root.classList.remove('dressing'); hint();

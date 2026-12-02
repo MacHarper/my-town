@@ -377,7 +377,6 @@
       <div class="panel ms-panel" role="dialog" aria-labelledby="msTitle">
         <div class="pk-head">
           <h3 id="msTitle">Measure the food</h3>
-          <button class="pk-close" id="msClose" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#5fae7a" stroke-width="4" stroke-linecap="round"/></svg></button>
         </div>
         <div class="ms-say ms-top" id="msSay"></div>
         <svg class="ms-stage" id="msStage" viewBox="0 0 1100 520" preserveAspectRatio="xMidYMid meet"></svg>
@@ -392,7 +391,6 @@
       <div class="panel bt-panel" role="dialog" aria-labelledby="btTitle">
         <div class="pk-head">
           <h3 id="btTitle">Bath time</h3>
-          <button class="pk-close" id="btClose" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#5fae7a" stroke-width="4" stroke-linecap="round"/></svg></button>
         </div>
         <div class="bt-steps" id="btSteps"></div>
         <svg class="ms-stage" id="btStage" viewBox="0 0 1100 520" preserveAspectRatio="xMidYMid meet"></svg>
@@ -951,7 +949,7 @@ function lessonStep() {
   }
 }
 document.getElementById('msNext').addEventListener('click', () => { ms.step++; lessonStep(); });
-document.getElementById('msClose').addEventListener('click', () => { stopPour(); closeOverlay(document.getElementById('measure')); });
+document.getElementById('msClose')?.addEventListener('click', () => { stopPour(); closeOverlay(document.getElementById('measure')); });
 
 function startPour(e) {
   if (!ms || ms.step < 1 || ms.done || ms.pouring) return;
@@ -1582,7 +1580,7 @@ function starPts(cx, cy, R, r) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; p.push(`${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr}`); }
   return p.join(' ');
 }
-document.getElementById('btClose').addEventListener('click', () => { dropTool(); busy = false; closeOverlay(document.getElementById('bath')); setTask(task, true); });
+document.getElementById('btClose')?.addEventListener('click', () => { dropTool(); busy = false; closeOverlay(document.getElementById('bath')); setTask(task, true); });
 document.getElementById('adAgain').addEventListener('click', () => {
   closeOverlay(document.getElementById('allDone'));
   clearPet(); TASKS = TASK_LISTS.dog; nameTarget('bath', 'Bath');
