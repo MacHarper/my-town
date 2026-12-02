@@ -60,7 +60,7 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 ## Arrows (Nov 25, 2026; updated Mac, Nov 29, 2026)
 - Every arrow has depth, like the town's pick arrow: a thick rounded block arrow in one color, a copy about 20% darker just under it (7 units lower), and one small light streak on top. No flat line arrows.
 - **Every arrow is the task bar's sunny yellow** `#ffc94d`, its darker copy `#d9a531`, the streak `#fff1c2` (Mac, Nov 29, 2026). In town rooms it is `ARROW_SVG` in index.html.
-- **10% bigger** than before (town rooms scale .66, the Vet Clinic 1.1).
+- **10% bigger** than before, then **5% bigger again** (Mac, Dec 1, 2026): town rooms scale .693, the Vet Clinic 1.155, the tutorial pointer 111 x 123 px, the puzzles 1.407, Crane Game 1.26, Four in a Row 1.428.
 - **Centered over what it points at**, and high enough that at the very bottom of its bounce its tip is still clear of any label, tool name tag or glow (at least about 12 units). Never let a bouncing arrow touch or cover a label or highlight.
 - An arrow can point any way (the tutorial's arrow from its card to the Department Store); it always bounces toward the thing and stops short of it.
 - An arrow that points at something outside a card (like the toolbar) sits outside the card, right next to the thing, and bobs toward it.

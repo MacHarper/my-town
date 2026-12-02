@@ -411,7 +411,7 @@
   #tut.open .tu-card { transform: scale(1); }
   .tu-map { width: 100%; height: 100%; background: center / contain no-repeat; position: relative; }
   .tu-map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #tuPtr { position: fixed; z-index: 118; width: 106px; height: 117px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #tuPtr { position: fixed; z-index: 118; width: 111px; height: 123px; pointer-events: none; opacity: 0; transition: opacity .3s; }
   #tuPtr.on { opacity: 1; animation: tuBob 1s ease-in-out infinite; }
   #tuPtr svg { width: 100%; height: 100%; overflow: visible; }
   @keyframes tuBob { 50% { transform: translateY(12px); } }
@@ -1694,7 +1694,7 @@ function drawRoom(id) {
     const w = g.text.length * 19 + 60, lx = W / 2, ly = H - 150 - (all.length - 1 - i) * 84;
     s += `<g class="guide-say"><rect x="${lx - w / 2}" y="${ly - 32}" width="${w}" height="72" rx="22" fill="rgba(74,59,92,.16)"/><rect x="${lx - w / 2}" y="${ly - 36}" width="${w}" height="72" rx="22" fill="#fffaf5"/>
       <text x="${lx}" y="${ly + 12}" text-anchor="middle" font-size="34" font-weight="bold" fill="#4a3b5c">${g.text}</text></g>
-      <g class="guide-arrow"><g class="pick-arrow"><g transform="translate(${g.x} ${g.y + 62}) scale(.66)">${ARROW_SVG}</g></g></g>`;
+      <g class="guide-arrow"><g class="pick-arrow"><g transform="translate(${g.x} ${g.y + 62}) scale(.693)">${ARROW_SVG}</g></g></g>`;
   });
   if (r.tools) s += hospToolsSvg(r);
   roomSvg.innerHTML = s;

@@ -914,7 +914,7 @@ function drawRoom() {
   pieces = makePieces();
   pieces.forEach(p => { layer.appendChild(p.g); place(p); });
   arrow = el('g', { class: 'pick-arrow side' }, room);   // the first time: a pink arrow points at a piece
-  arrow.innerHTML = `<g transform="translate(598 175)"><g transform="translate(0 9) rotate(90) scale(1.34)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#d9a531" stroke="#d9a531" stroke-width="12" stroke-linejoin="round"/></g><g transform="rotate(90) scale(1.34)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="#fff1c2" stroke-width="7" stroke-linecap="round"/></g></g>`;   // the yellow arrow, pointing left, its darker edge underneath (Mac, Nov 29, 2026)
+  arrow.innerHTML = `<g transform="translate(598 175)"><g transform="translate(0 9) rotate(90) scale(1.407)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#d9a531" stroke="#d9a531" stroke-width="12" stroke-linejoin="round"/></g><g transform="rotate(90) scale(1.407)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="#fff1c2" stroke-width="7" stroke-linecap="round"/></g></g>`;   // the yellow arrow, pointing left, its darker edge underneath (Mac, Nov 29, 2026)
   arrow.style.display = 'none';
 }
 

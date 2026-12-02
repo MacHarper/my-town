@@ -884,7 +884,7 @@ function drawRoom() {
   colHl = el('rect', { class: 'colhl', x: 0, y: BY + 8, width: 217.6 * K - 12, height: 1168 * K - 16, rx: 30, fill: '#fff6b0', opacity: 0, 'fill-opacity': .38 }, room);
   winG = el('g', {}, room);
   arrow = el('g', { class: 'pick-arrow' }, room);       // the first time: a pink arrow points at your tray
-  arrow.innerHTML = `<g transform="translate(${TRAY.you.x + TRAY.you.w / 2} 252) scale(1.36)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" transform="translate(0 7)" fill="#d9a531" stroke="#d9a531" stroke-width="12" stroke-linejoin="round"/><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="#fff1c2" stroke-width="7" stroke-linecap="round"/></g>`;   // the yellow arrow (Mac, Nov 29, 2026)
+  arrow.innerHTML = `<g transform="translate(${TRAY.you.x + TRAY.you.w / 2} 252) scale(1.428)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" transform="translate(0 7)" fill="#d9a531" stroke="#d9a531" stroke-width="12" stroke-linejoin="round"/><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="#fff1c2" stroke-width="7" stroke-linecap="round"/></g>`;   // the yellow arrow (Mac, Nov 29, 2026)
   drag = null;
 }
 function fillTray(who) {

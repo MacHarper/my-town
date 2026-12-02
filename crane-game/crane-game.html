@@ -953,7 +953,7 @@ function drawRoom() {
   el('circle', { cx: BTN.x, cy: BTN.y, r: BTN.r + 18, fill: 'transparent' }, btnG);
   // the first time: the yellow arrow points at the joystick, centered over it (Mac, Nov 29, 2026)
   arrow = el('g', { class: 'pick-arrow' }, all);
-  arrow.innerHTML = `<g transform="translate(${JOY.x + JOY.w / 2} 682) scale(1.2)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" transform="translate(0 7)" fill="#d9a531" stroke="#d9a531" stroke-width="12" stroke-linejoin="round"/><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="#fff1c2" stroke-width="7" stroke-linecap="round"/></g>`;
+  arrow.innerHTML = `<g transform="translate(${JOY.x + JOY.w / 2} 682) scale(1.26)"><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" transform="translate(0 7)" fill="#d9a531" stroke="#d9a531" stroke-width="12" stroke-linejoin="round"/><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="#fff1c2" stroke-width="7" stroke-linecap="round"/></g>`;
   arrow.style.display = 'none';
   drawClaw(); setTasks();
 }
