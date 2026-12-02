@@ -497,9 +497,16 @@
   };
   // ---- backpack for games: 6 spaces; tbAddItem says false when it is full ----
   window.tbBag = () => data.backpack.slice();
-  window.tbBagFull = () => data.backpack.length >= 6;
+  // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
+  const shelfFree = () => { if (!Array.isArray(data.shelf) || data.shelf.length !== 20) data.shelf = Array.from({ length: 20 }, (_, i) => (data.shelf || [])[i] || null); return data.shelf.indexOf(null); };
+  window.tbBagFull = () => data.backpack.length >= 6 && shelfFree() < 0;
   window.tbAddItem = id => {
-    if (data.backpack.length >= 6) return false;
+    if (data.backpack.length >= 6) {
+      const free = shelfFree(); if (free < 0) return false;
+      const old = data.backpack.shift(); data.shelf[free] = old;
+      const it = ITEMS.find(i => i.id === old);
+      setTimeout(() => window.tbToast && tbToast((it && it.name ? it.name : 'Your oldest thing') + ' went to your closet shelf.'), 900);
+    }
     data.backpack.push(id); tbSave(); renderBag(data.backpack.length - 1);
     wiggle($('tbBag')); tbSparkle($('tbBag'), 14); return true;
   };
@@ -925,7 +932,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
 const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
 const SAD = [[330, 0, .15], [262, .12, .2]], GOOD = [[523, 0, .12], [659, .1, .12], [784, .2, .2]], TICK = [[880, 0, .06]];
-const RUB_DONE = .7, RUB_MIN = 3000, HAND_R = 46;
+const RUB_DONE = .4, RUB_MIN = 2000, HAND_R = 46;   // 40% and 2 s, never forced to keep going (Mac, Dec 1, 2026)
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let busy = false;
@@ -1784,7 +1791,7 @@ function decoStart(i) {
   deco = i; const top = R.tops[i];
   T(top).classList.add('pick'); lights([top]); guide(TOPS[top].say);
   for (const k in decoMarks) delete decoMarks[k];
-  rub = rubber(decoSpots(), (s, i, part) => { if (top === 'berries') room.querySelectorAll('.thing[data-id="berries"] .bb').forEach(b => { if (+b.dataset.i >= Math.ceil(5 * (1 - part / RUB_DONE))) b.style.opacity = 0; }); }, () => decoNext(), top === 'sugar' ? 6000 : RUB_MIN, { dwell: top === 'berries' ? 300 : 550, grow: (s, i, p) => growMark(top, s, i, p) });   // powdered sugar goes slower, so you sift longer (Mac, Nov 26)
+  rub = rubber(decoSpots(), (s, i, part) => { if (top === 'berries') room.querySelectorAll('.thing[data-id="berries"] .bb').forEach(b => { if (+b.dataset.i >= Math.ceil(5 * (1 - part / RUB_DONE))) b.style.opacity = 0; }); }, () => decoNext(), RUB_MIN, { dwell: top === 'berries' ? 300 : 550, grow: (s, i, p) => growMark(top, s, i, p) });   // powdered sugar goes slower, so you sift longer (Mac, Nov 26)
 }
 ['frost', 'chocFrost', 'pinkIcing', 'sprinkles', 'sugar', 'drizzle', 'berries'].forEach(top => HANDLERS[top] = {
   next: true,
@@ -1821,7 +1828,9 @@ function decoNext() {
     guide(`Pick up the ${TOPS[nt].name.toLowerCase()}.`); return;
   }
   deco = -1;
-  guide('', false, () => { T(top).classList.remove('pick', 'on'); keepDeco = -1; bakeFinished(); });
+  guide('');   // the last topping: no Done button; it finishes a moment after you put it down (Mac, Dec 1, 2026)
+  const end = () => { if (keepDeco < 0) return; if (drag) return setTimeout(end, 400); T(top).classList.remove('pick', 'on'); keepDeco = -1; bakeFinished(); };
+  setTimeout(end, 500);
 }
 let pendingDeco = -1;
 const _pick = HANDLERS.frost.pick;
@@ -2008,7 +2017,7 @@ function tapeTime() {
   toolAt('tape-roll', 560, 850, 160, 'pick on', 'Tape', '#d38161'); T('tape-roll').dataset.id = 'tape';   // on the pop-up's table, next to the box
   const spots = []; for (let i = 0; i < 7; i++) { const [x, y] = cb(100 + i * 38, 92 - i * 11.5); spots.push({ x, y }); }
   const [fx, fy] = cb(112, 150); spots.push({ x: fx, y: fy });   // the tape's end down the front
-  rub = rubber(spots, s => { document.getElementById('tapeDabs').insertAdjacentHTML('beforeend', `<circle cx="${s.x}" cy="${s.y}" r="${CKf() * 70}" fill="#fff"/>`); }, () => { beep(GOOD); guide('', false, closeDone); });
+  rub = rubber(spots, s => { document.getElementById('tapeDabs').insertAdjacentHTML('beforeend', `<circle cx="${s.x}" cy="${s.y}" r="${CKf() * 70}" fill="#fff"/>`); }, () => { beep(GOOD); guide(''); const end = () => drag ? setTimeout(end, 400) : closeDone(); setTimeout(end, 500); });   // no Done button (Mac, Dec 1, 2026)
 }
 HANDLERS.tape = { next: true, pick() { return step === 1 && rub && !tapeShut; }, move(d) { rub.at(d.x, d.y); }, drop() { rub.release(); return false; } };
 let tapeShut = false;

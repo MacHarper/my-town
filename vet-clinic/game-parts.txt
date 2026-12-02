@@ -1236,8 +1236,8 @@ const GROOM_STEPS = [   // cats: brush, then trim the nails (no tub, no water)
   { id: 'nails', name: 'Nails', say: n => `Trim ${n}'s nails. Snip each front paw.`, ok: n => '' },
 ];
 const STEPS = () => kind === 'cat' ? GROOM_STEPS : BATH_STEPS;
-const RUB_DONE = .7;   // how much of the pet you have to rub
-const RUB_MIN_MS = 3000;   // and for at least 3 seconds; the step only finishes when you let go of the tool (Mac, Nov 26, 2026)
+const RUB_DONE = .4;   // how much of the pet you have to rub (lowered Dec 1, 2026 so a step that looks done is done)
+const RUB_MIN_MS = 2000;   // at least 2 seconds (Mac, Dec 1, 2026)   // and for at least 3 seconds; the step only finishes when you let go of the tool (Mac, Nov 26, 2026)
 let bt = null;
 
 const PAWS = {};   // filled in by build.py: each pose picture's paw width and paw middle, in picture pixels
@@ -1387,7 +1387,7 @@ function bathStep() {
   const TOOL_WORD = { soap: 'shower', rinse: 'towel', towel: 'brush', brush: 'clippers' };
   const say = document.getElementById('btSay');
   if (s && bt.ready && next) say.textContent = `Pick up the ${TOOL_WORD[s.id] || next.name.toLowerCase()}.`;
-  else if (s && bt.ready) { say.innerHTML = '<button class="bt-done" id="btDone">Done</button>'; document.getElementById('btDone').onclick = () => (s.id === 'nails' ? groomDone : bathDone)(); }
+  else if (s && bt.ready) say.textContent = s.say(pet.name);   // the last step: no Done button; it finishes when you let go (Mac, Dec 1, 2026)
   else say.textContent = !s ? '' : s.say(pet.name);
   document.querySelectorAll('.bt-tool').forEach(g => {
     const i = STEPS().findIndex(x => x.id === g.dataset.tool);
@@ -1415,8 +1415,10 @@ btStage.addEventListener('pointerdown', e => {
   const t = e.target.closest('.bt-tool');
   if (!bt || !t) return;
   const i = STEPS().findIndex(x => x.id === t.dataset.tool);
+  if (!bt.ready && i === bt.step + 1 && bt.rubT0 && Date.now() - bt.rubT0 >= RUB_MIN_MS && STEPS()[bt.step].id !== 'nails') stepReady(STEPS()[bt.step].id);   // used it a while: you may move on (Mac, Dec 1, 2026)
   if (bt.ready && i === bt.step + 1) nextBathStep();   // picking up the next tool moves on
   if (i !== bt.step) return;
+  clearTimeout(bt.autoT); clearTimeout(bt.checkT);   // picked up again: not finished yet
   e.preventDefault();
   const p = btPoint(e);
   if (t.id === 'btHead') {
@@ -1499,11 +1501,22 @@ function rubAt(x, y, reach) {
   if (!bt.ready && step === 'nails' && part >= 1) stepReady(step);   // snipping: every paw, right away
 }
 // rubbing steps finish when you let go, after at least 3 s of rubbing and 70% of the pet (never cut off mid-rub)
+// Dec 1, 2026 (Mac): never forced to keep going. A step counts once it looks done (40%) after 2 s; letting go early finishes it when the 2 s are up.
+// The last step (drying, brushing, the nails) finishes by itself when you let go, with no Done button.
 function rubCheck() {
   const s = STEPS()[bt.step];
-  if (!s || bt.ready || s.id === 'nails' || !bt.rubT0) return;
-  const part = bt.cells.filter(c => c.done).length / bt.cells.length;
-  if (part >= RUB_DONE && Date.now() - bt.rubT0 >= RUB_MIN_MS) stepReady(s.id);
+  if (!s || !bt.rubT0) return;
+  if (bt.ready) return lastStepEnd();
+  const part = bt.cells.filter(c => c.done).length / bt.cells.length, left = RUB_MIN_MS - (Date.now() - bt.rubT0);
+  if (s.id === 'nails' ? !(part >= 1 || (part >= .5 && left <= 0)) : part < RUB_DONE) return;
+  if (left > 0) { clearTimeout(bt.checkT); bt.checkT = setTimeout(() => { if (!bt.drag) rubCheck(); }, left); return; }
+  stepReady(s.id);
+  lastStepEnd();
+}
+function lastStepEnd() {   // a short pause, so picking the tool back up keeps going
+  const s = STEPS()[bt.step];
+  if (!s || !bt.ready || STEPS()[bt.step + 1] || bt.drag) return;
+  clearTimeout(bt.autoT); bt.autoT = setTimeout(() => { if (bt.ready && !bt.drag && STEPS()[bt.step] === s) (s.id === 'nails' ? groomDone : bathDone)(); }, 700);
 }
 
 function stepReady(step) {

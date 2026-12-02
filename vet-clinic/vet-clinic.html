@@ -710,9 +710,16 @@
   };
   // ---- backpack for games: 6 spaces; tbAddItem says false when it is full ----
   window.tbBag = () => data.backpack.slice();
-  window.tbBagFull = () => data.backpack.length >= 6;
+  // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
+  const shelfFree = () => { if (!Array.isArray(data.shelf) || data.shelf.length !== 20) data.shelf = Array.from({ length: 20 }, (_, i) => (data.shelf || [])[i] || null); return data.shelf.indexOf(null); };
+  window.tbBagFull = () => data.backpack.length >= 6 && shelfFree() < 0;
   window.tbAddItem = id => {
-    if (data.backpack.length >= 6) return false;
+    if (data.backpack.length >= 6) {
+      const free = shelfFree(); if (free < 0) return false;
+      const old = data.backpack.shift(); data.shelf[free] = old;
+      const it = ITEMS.find(i => i.id === old);
+      setTimeout(() => window.tbToast && tbToast((it && it.name ? it.name : 'Your oldest thing') + ' went to your closet shelf.'), 900);
+    }
     data.backpack.push(id); tbSave(); renderBag(data.backpack.length - 1);
     wiggle($('tbBag')); tbSparkle($('tbBag'), 14); return true;
   };
@@ -1998,8 +2005,8 @@ const GROOM_STEPS = [   // cats: brush, then trim the nails (no tub, no water)
   { id: 'nails', name: 'Nails', say: n => `Trim ${n}'s nails. Snip each front paw.`, ok: n => '' },
 ];
 const STEPS = () => kind === 'cat' ? GROOM_STEPS : BATH_STEPS;
-const RUB_DONE = .7;   // how much of the pet you have to rub
-const RUB_MIN_MS = 3000;   // and for at least 3 seconds; the step only finishes when you let go of the tool (Mac, Nov 26, 2026)
+const RUB_DONE = .4;   // how much of the pet you have to rub (lowered Dec 1, 2026 so a step that looks done is done)
+const RUB_MIN_MS = 2000;   // at least 2 seconds (Mac, Dec 1, 2026)   // and for at least 3 seconds; the step only finishes when you let go of the tool (Mac, Nov 26, 2026)
 let bt = null;
 
 const PAWS = {"dachshundSit": [323, 220.5, 220, 289], "ralphieBath": [325, 237.5, 243, 306], "ralphieDone": [324, 225.0, 225, 284], "bellaSit": [313, 189.5, 189, 243], "bellaBath": [289, 189.5, 189, 239], "bellaDone": [289, 189.5, 189, 218], "zuzuSit": [322, 190.0, 190, 273], "zuzuBath": [333, 210.5, 212, 284], "zuzuDone": [322, 194.0, 193, 271], "spudSit": [334, 198.0, 198, 280], "spudBath": [327, 232.5, 228, 302], "spudDone": [334, 202.0, 202, 282], "millySit": [301, 174.5, 173, 224], "millyBath": [304, 189.0, 187, 240], "millyDone": [301, 178.5, 177, 224], "suzySit": [196, 210.0, 209, 248], "suzyBath": [202, 224.0, 223, 256], "suzyDone": [196, 214.0, 213, 248], "willowSit": [318, 217.0, 216, 302], "willowBath": [323, 219.5, 219, 318], "willowDone": [324, 221.0, 221, 297], "lunaSit": [369, 227.5, 182, 252], "lunaGroom": [383, 238.5, 191, 262], "lunaPlay": [383, 238.5, 190, 262], "lunaDone": [370, 233.0, 187, 252], "peachesSit": [323, 255.5, 176, 240], "peachesGroom": [334, 267.0, 184, 248], "peachesPlay": [130, 379.0, 186, 288], "peachesPlayDown": [130, 379.0, 186, 288], "peachesDone": [323, 259.5, 180, 240], "felixSit": [380, 208.0, 267, 288], "felixGroom": [391, 214.5, 266, 301], "felixPlay": [372, 193.0, 231, 304], "felixDone": [380, 210.0, 266, 288], "tuckerSit": [365, 227.5, 185, 252], "tuckerGroom": [379, 238.5, 191, 262], "tuckerPlay": [378, 239.0, 189, 262], "tuckerDone": [365, 232.5, 188, 252], "finnSit": [369, 227.5, 183, 252], "finnGroom": [382, 242.0, 195, 260], "finnPlay": [382, 239.0, 190, 261], "finnDone": [369, 232.5, 187, 252], "roxySit": [321, 201.5, 197, 247], "roxyBath": [322, 231.0, 241, 263], "roxyDone": [365, 225.5, 221, 248], "misoSit": [329, 257.5, 170, 244], "misoGroom": [339, 269.5, 178, 252], "misoPlay": [340, 270.0, 179, 252], "misoDone": [329, 262.5, 175, 243], "griffinSit": [271, 162.5, 162, 276], "griffinBath": [281, 173.5, 172, 284], "griffinDone": [271, 167.5, 167, 277], "jaxSit": [372, 228.0, 183, 248], "jaxGroom": [384, 239.0, 192, 260], "jaxPlay": [282, 221.0, 234, 296], "jaxDone": [379, 241.5, 199, 254], "finleySit": [333, 255.5, 167, 239], "finleyGroom": [348, 268.0, 174, 243], "finleyPlay": [348, 268.0, 175, 244], "finleyDone": [338, 261.0, 170, 232]};   // filled in by build.py: each pose picture's paw width and paw middle, in picture pixels
@@ -2149,7 +2156,7 @@ function bathStep() {
   const TOOL_WORD = { soap: 'shower', rinse: 'towel', towel: 'brush', brush: 'clippers' };
   const say = document.getElementById('btSay');
   if (s && bt.ready && next) say.textContent = `Pick up the ${TOOL_WORD[s.id] || next.name.toLowerCase()}.`;
-  else if (s && bt.ready) { say.innerHTML = '<button class="bt-done" id="btDone">Done</button>'; document.getElementById('btDone').onclick = () => (s.id === 'nails' ? groomDone : bathDone)(); }
+  else if (s && bt.ready) say.textContent = s.say(pet.name);   // the last step: no Done button; it finishes when you let go (Mac, Dec 1, 2026)
   else say.textContent = !s ? '' : s.say(pet.name);
   document.querySelectorAll('.bt-tool').forEach(g => {
     const i = STEPS().findIndex(x => x.id === g.dataset.tool);
@@ -2177,8 +2184,10 @@ btStage.addEventListener('pointerdown', e => {
   const t = e.target.closest('.bt-tool');
   if (!bt || !t) return;
   const i = STEPS().findIndex(x => x.id === t.dataset.tool);
+  if (!bt.ready && i === bt.step + 1 && bt.rubT0 && Date.now() - bt.rubT0 >= RUB_MIN_MS && STEPS()[bt.step].id !== 'nails') stepReady(STEPS()[bt.step].id);   // used it a while: you may move on (Mac, Dec 1, 2026)
   if (bt.ready && i === bt.step + 1) nextBathStep();   // picking up the next tool moves on
   if (i !== bt.step) return;
+  clearTimeout(bt.autoT); clearTimeout(bt.checkT);   // picked up again: not finished yet
   e.preventDefault();
   const p = btPoint(e);
   if (t.id === 'btHead') {
@@ -2261,11 +2270,22 @@ function rubAt(x, y, reach) {
   if (!bt.ready && step === 'nails' && part >= 1) stepReady(step);   // snipping: every paw, right away
 }
 // rubbing steps finish when you let go, after at least 3 s of rubbing and 70% of the pet (never cut off mid-rub)
+// Dec 1, 2026 (Mac): never forced to keep going. A step counts once it looks done (40%) after 2 s; letting go early finishes it when the 2 s are up.
+// The last step (drying, brushing, the nails) finishes by itself when you let go, with no Done button.
 function rubCheck() {
   const s = STEPS()[bt.step];
-  if (!s || bt.ready || s.id === 'nails' || !bt.rubT0) return;
-  const part = bt.cells.filter(c => c.done).length / bt.cells.length;
-  if (part >= RUB_DONE && Date.now() - bt.rubT0 >= RUB_MIN_MS) stepReady(s.id);
+  if (!s || !bt.rubT0) return;
+  if (bt.ready) return lastStepEnd();
+  const part = bt.cells.filter(c => c.done).length / bt.cells.length, left = RUB_MIN_MS - (Date.now() - bt.rubT0);
+  if (s.id === 'nails' ? !(part >= 1 || (part >= .5 && left <= 0)) : part < RUB_DONE) return;
+  if (left > 0) { clearTimeout(bt.checkT); bt.checkT = setTimeout(() => { if (!bt.drag) rubCheck(); }, left); return; }
+  stepReady(s.id);
+  lastStepEnd();
+}
+function lastStepEnd() {   // a short pause, so picking the tool back up keeps going
+  const s = STEPS()[bt.step];
+  if (!s || !bt.ready || STEPS()[bt.step + 1] || bt.drag) return;
+  clearTimeout(bt.autoT); bt.autoT = setTimeout(() => { if (bt.ready && !bt.drag && STEPS()[bt.step] === s) (s.id === 'nails' ? groomDone : bathDone)(); }, 700);
 }
 
 function stepReady(step) {

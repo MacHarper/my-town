@@ -300,9 +300,16 @@
   };
   // ---- backpack for games: 6 spaces; tbAddItem says false when it is full ----
   window.tbBag = () => data.backpack.slice();
-  window.tbBagFull = () => data.backpack.length >= 6;
+  // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
+  const shelfFree = () => { if (!Array.isArray(data.shelf) || data.shelf.length !== 20) data.shelf = Array.from({ length: 20 }, (_, i) => (data.shelf || [])[i] || null); return data.shelf.indexOf(null); };
+  window.tbBagFull = () => data.backpack.length >= 6 && shelfFree() < 0;
   window.tbAddItem = id => {
-    if (data.backpack.length >= 6) return false;
+    if (data.backpack.length >= 6) {
+      const free = shelfFree(); if (free < 0) return false;
+      const old = data.backpack.shift(); data.shelf[free] = old;
+      const it = ITEMS.find(i => i.id === old);
+      setTimeout(() => window.tbToast && tbToast((it && it.name ? it.name : 'Your oldest thing') + ' went to your closet shelf.'), 900);
+    }
     data.backpack.push(id); tbSave(); renderBag(data.backpack.length - 1);
     wiggle($('tbBag')); tbSparkle($('tbBag'), 14); return true;
   };

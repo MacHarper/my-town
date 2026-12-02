@@ -65,7 +65,12 @@ function drawRoom() {
   // the joystick and the red button
   joyG = el('g', { class: 'joy' }, all);
   el('rect', { x: JOY.x - 60, y: JOY.y - 30, width: JOY.w + 120, height: JOY.h + 60, fill: 'transparent' }, joyG);   // easy to grab
-  el('image', { href: ART.joystick, x: JOY.x, y: JOY.y, width: JOY.w, height: JOY.h }, joyG);
+  // the stick and the ball are drawn apart so pushing to the back or front can look like it (Mac, Dec 1, 2026)
+  const knob = el('g', {}, joyG), jd = el('defs', {}, knob);
+  el('rect', { x: JOY.x - 20, y: JOY.y + 62, width: JOY.w + 40, height: JOY.h }, el('clipPath', { id: 'joyStick', clipPathUnits: 'userSpaceOnUse' }, jd));
+  el('rect', { x: JOY.x - 20, y: JOY.y - 20, width: JOY.w + 40, height: 87 }, el('clipPath', { id: 'joyBall', clipPathUnits: 'userSpaceOnUse' }, jd));
+  el('image', { href: ART.joystick, x: JOY.x, y: JOY.y, width: JOY.w, height: JOY.h, 'clip-path': 'url(#joyStick)' }, el('g', {}, knob));
+  el('image', { href: ART.joystick, x: JOY.x, y: JOY.y, width: JOY.w, height: JOY.h, 'clip-path': 'url(#joyBall)' }, el('g', {}, knob));
   btnG = el('g', { class: 'btn' }, all);
   el('circle', { cx: BTN.x, cy: BTN.y, r: BTN.r + 18, fill: 'transparent' }, btnG);
   // the first time: the yellow arrow points at the joystick, centered over it (Mac, Nov 29, 2026)
@@ -91,7 +96,13 @@ function drawClaw() {
   if (won) { won.x = clawX; won.y = clawY + 162 * s; placeToy(won); }
 }
 // pushing to the back or front leans the stick away or toward you: it looks a little shorter, and its base stays on the machine (Mac, Nov 29, 2026: it came off)
-function setJoy(a, z = 0) { joyG.lastChild.setAttribute('transform', `rotate(${a * 24} ${JOY.px} ${JOY.py}) translate(${JOY.px} ${JOY.py}) scale(${1 + .05 * Math.max(0, z)} ${1 - .13 * Math.abs(z)}) translate(${-JOY.px} ${-JOY.py})`); }
+function setJoy(a, z = 0) {   // left and right: the stick leans; back (z < 0): the ball goes up and gets smaller; front (z > 0): it comes down toward you and gets bigger
+  const knob = joyG.lastChild, stick = knob.children[1], ball = knob.children[2], cx = JOY.x + JOY.w / 2, cy = JOY.y + 36;
+  knob.setAttribute('transform', `rotate(${a * 24} ${JOY.px} ${JOY.py})`);
+  const sy = z > 0 ? 1 - .75 * z : 1 - .45 * z, dy = z > 0 ? 22 * z : 14 * z, s = 1 + (z > 0 ? .22 : .2) * z;
+  stick.setAttribute('transform', `translate(${JOY.px} ${JOY.py}) scale(${1 - .15 * Math.abs(z)} ${sy}) translate(${-JOY.px} ${-JOY.py})`);
+  ball.setAttribute('transform', `translate(0 ${dy}) translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`);
+}
 
 // ---------- task bar and guide ----------
 const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5fae7a"/><path d="M10 18.5 L16 24 L26 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
