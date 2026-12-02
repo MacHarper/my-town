@@ -245,6 +245,11 @@
   html.tutorial .tray-line { display: block; height: 4px; border-radius: 2px; background: #e6dcef; margin: 12px 0; flex: none; }
   html.tutorial .tray-end { display: flex; justify-content: flex-end; padding-top: 10px; flex: none; }
   #doneBtn.blink { animation: doneBlink 1.1s ease-in-out infinite; }
+  /* My Closet: the tab with what's missing glows until you put one on (Mac, Dec 1, 2026) */
+  .tab.need { animation: tabNeed 1.1s ease-in-out infinite; }
+  .tab.need:not(.active) { background: #ffe58a; color: #6b4a00; }
+  @keyframes tabNeed { 50% { box-shadow: 0 0 0 4px #ffd34d, 0 0 0 9px rgba(255, 201, 77, .45); transform: translateY(-2px) scale(1.05); } }
+  @media (prefers-reduced-motion: reduce) { .tab.need { animation: none; box-shadow: 0 0 0 5px #fff6b0; } }
   @keyframes doneBlink { 50% { filter: brightness(1.15); box-shadow: 0 4px 0 #468a5e, 0 0 0 6px #fff6b0, 0 0 0 11px rgba(255, 201, 77, .55); } }
   html.toasting #coach { opacity: 0; }
   html.tutorial body #game { padding-bottom: 158px; }   /* All Done stays clear of the toolbar's doll card */
@@ -2309,6 +2314,11 @@ function filled(s) { return !!wearing[s] || (s === 'bottom' && isFull(wearing.to
 function updateProgress() {
   document.querySelectorAll('.slot-dot').forEach(d => d.classList.toggle('on', filled(d.dataset.slot)));
   document.getElementById('hint').style.display = Object.values(wearing).some(Boolean) ? 'none' : 'block';
+  document.querySelectorAll('.tab.need').forEach(tb => { if (!closetMissing().some(m => m[1] === tb.dataset.cat)) tb.classList.remove('need'); });
+}
+function closetMissing() {   // what the toolbar doll still needs: [words, tab]
+  const full = wearing.top && BY_ID[wearing.top].full;
+  return [!wearing.top && ['a top', 'top'], !full && (!wearing.bottom || isUnder(wearing.bottom)) && ['pants', 'bottom'], !wearing.shoes && ['shoes', 'shoes']].filter(Boolean);
 }
 
 /* ---------- undo ---------- */
@@ -2574,8 +2584,9 @@ document.getElementById('doneBtn').onclick = () => {
     return;
   }
   if (!TUTORIAL && !SALON) {   // My Closet: your toolbar doll always has a top, pants and shoes on (Mac, Dec 1, 2026); dressing up can be anything
-    const full = wearing.top && BY_ID[wearing.top].full, miss = [!wearing.top && 'a top', !full && (!wearing.bottom || isUnder(wearing.bottom)) && 'pants', !wearing.shoes && 'shoes'].filter(Boolean);
+    const need = closetMissing(), miss = need.map(m => m[0]);
     if (miss.length) {
+      document.querySelectorAll('.tab[data-cat]').forEach(tb => tb.classList.toggle('need', need.some(m => m[1] === tb.dataset.cat)));
       stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 420);
       sndMiss(); toast('Put on ' + (miss.length > 1 ? miss.slice(0, -1).join(', ') + ' and ' + miss[miss.length - 1] : miss[0]) + ' first.');
       return;
