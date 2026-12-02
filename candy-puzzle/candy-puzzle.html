@@ -406,7 +406,7 @@
   window.tbSave = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   const $ = id => document.getElementById(id);
 
-  // ---- every item in town: id, name, what it is (dogToy, catToy, sports, toy, game, clothing), price; pictures are items/<id>.webp ----
+  // ---- every item in town: id, name, what it is (dogToy, catToy, vehicle, toy, game, clothing), price; pictures are items/<id>.webp ----
   const ITEMS = [
     { id: 'cat-mouse', name: 'Toy Mouse', kind: 'catToy', price: 3 },
     { id: 'cat-zoom-ball', name: 'Zoom Ball', kind: 'catToy', price: 4 },
@@ -418,6 +418,11 @@
     { id: 'game-four-in-a-row', name: '4 in a Row', kind: 'game', price: 20, play: 'four-in-a-row/four-in-a-row.html' },   // play: the game it opens
     { id: 'puzzle-candy', name: 'Candy Puzzle', kind: 'game', price: 15, play: 'candy-puzzle/candy-puzzle.html' },
     { id: 'puzzle-park', name: 'Park Puzzle', kind: 'game', price: 15, play: 'park-puzzle/park-puzzle.html' },
+    // things to ride, sold at the Department Store's Sports sign (Mac, Dec 1, 2026); kept at the Play Center like games and driven on its go-kart track
+    { id: 'vehicle-wagon', name: 'Wagon', kind: 'vehicle', price: 10, play: 'go-kart/go-kart.html?v=vehicle-wagon' },
+    { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 15, play: 'go-kart/go-kart.html?v=vehicle-bike' },
+    { id: 'vehicle-kart', name: 'Go Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
+    { id: 'vehicle-bumper', name: 'Bumper Car', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bumper' },
     // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $1
     // the same toys are sold in the Department Store's Toys section (Mac, Nov 29, 2026); price is the store price
     { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 6 },
@@ -684,12 +689,12 @@
     play.querySelector('img').src = tbItemPic(id);
     play.querySelector('#tpName').textContent = bought ? `You got ${it.name}!` : it.name;
     play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false;
-    play.querySelector('.tp-text').hidden = true; const goB = play.querySelector('.tp-go'); goB.classList.toggle('to-pc', !here); goB.innerHTML = here ? 'Play now' : `<img class="bl-logo" src="${ROOT}items/logo-play-center.webp" alt="">Play at Play Center`;
+    play.querySelector('.tp-text').hidden = true; const goB = play.querySelector('.tp-go'); goB.classList.toggle('to-pc', !here); const go = it.kind === 'vehicle' ? 'Drive' : 'Play'; goB.innerHTML = here ? go + ' now' : `<img class="bl-logo" src="${ROOT}items/logo-play-center.webp" alt="">${go} at Play Center`;
     play.querySelector('.tp-go').onclick = () => {
       beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]);
       if (here) { location.href = ROOT + it.play; return; }
-      if (window.tbGoPlayCenter) { closePlay(); tbGoPlayCenter(); return; }
-      try { sessionStorage.setItem('myTown.openGames', '1'); } catch (e) {}
+      if (window.tbGoPlayCenter) { closePlay(); tbGoPlayCenter(it.kind); return; }
+      try { sessionStorage.setItem('myTown.openGames', it.kind === 'vehicle' ? 'vehicle' : '1'); } catch (e) {}
       location.href = ROOT + 'index.html#playcenter';
     };
     play.classList.add('open'); play.setAttribute('aria-hidden', 'false');

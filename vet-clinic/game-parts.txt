@@ -130,7 +130,7 @@
   .pk-body { flex: 1; min-height: 0; display: flex; align-items: center; gap: 12px; }
   .pk-window { flex: 1; height: 100%; overflow: hidden; }
   .pk-strip { display: flex; height: 100%; transition: transform .45s ease-in-out; }
-  .pk-page { flex: 0 0 100%; height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 12px; padding: 6px; }
+  .pk-page { flex: 0 0 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 12px; padding: 6px; }
   .pk-card { position: relative; min-height: 0; border: none; border-radius: 22px; background: #f3edf8; display: flex; align-items: flex-end; justify-content: center; padding: 8px 8px 46px; transition: transform .15s, box-shadow .15s; }
   .pk-card img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
   .pk-card:not(.empty):hover, .pk-card:not(.empty):focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 5px #fff6b0, 0 8px 18px rgba(74, 59, 92, .2); outline: none; }
@@ -414,7 +414,7 @@
 // The room picture is 1984 x 1116; everything on it uses those numbers.
 // To add a pet: make its pictures with vet-clinic/pet_art.py, put them in ART (build.py), then add a line to PETS:
 // its own name (the breed only shows on its info card), weight in pounds, boy: true or false, breed, one thing it loves,
-// and nose: where its nose is in the eating picture, if not the same as Ralphie's. The picker fills 8 a page.
+// and nose: where its nose is in the eating picture, if not the same as Ralphie's. The picker fills 6 a page (3 across, 2 down).
 const PETS = {
   dog: [ { id: 'ralphie', name: 'Ralphie', art: 'dachshundSit', eat: 'ralphieEat', bath: 'ralphieBath', done: 'ralphieDone', weight: 16,
       boy: true, breed: 'Dachshund', loves: 'playing fetch' },
@@ -656,12 +656,12 @@ function closeOverlay(el) { el.classList.remove('open'); el.setAttribute('aria-h
 function openPicker(k) {
   kind = k; page = 0;
   if (!pet) { TASKS = TASK_LISTS[k]; nameTarget('bath', k === 'cat' ? 'Groom' : 'Bath'); setTask(0, true); }   // picking a cat shows the cat list
-  const list = PETS[k], pages = Math.max(1, Math.ceil(list.length / 8));
+  const list = PETS[k], pages = Math.max(1, Math.ceil(list.length / 6));
   document.getElementById('pkTitle').textContent = k === 'dog' ? 'Pick a dog' : 'Pick a cat';
   let s = '';
   for (let p = 0; p < pages; p++) {
     s += '<div class="pk-page">';
-    for (let i = p * 8; i < p * 8 + 8; i++) {
+    for (let i = p * 6; i < p * 6 + 6; i++) {
       const a = list[i];
       s += a ? `<button class="pk-card" data-pet="${a.id}" aria-label="${a.name}"><img src="${ART[a.art]}" alt="" style="height: ${kind === 'cat' ? 75 : Math.round(Math.min(90, 100 * sizeK(a) ** 2.2))}%"><span class="pk-name">${a.name}</span><span class="pk-sex" aria-hidden="true">${PAW(a.boy ? '#4a9be0' : '#e0457b')}</span></button>`
              : `<div class="pk-card empty" aria-hidden="true">${EMPTY_PAW}</div>`;

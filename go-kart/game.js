@@ -1,0 +1,231 @@
+// ---------- The go-kart track (Mac, Dec 1, 2026) ----------
+// The Play Center's door opens onto the track. You drive a ride you bought at the Department Store's Sports sign (wagon, bike,
+// go kart, bumper car). You see the front of your ride as if you sit in it, and the track moves toward you (the ride stays put).
+// It drives itself at a slow, steady speed: you only turn, with the arrow keys or by holding the left or right side of the screen.
+// The track (Mac's drawing): a long straight with the checkered finish gate, then up and over a big hump, an S down through a dip
+// and over a small hump, and back down onto the straight. One lap ends at the finish gate.
+const $ = id => document.getElementById(id);
+const beep = (n, t) => window.tbBeep && tbBeep(n, t);
+// each ride: its front picture's width and where its top sits (parts of the screen); the rest of the picture goes below the bottom edge
+const RIDES = [
+  { id: 'vehicle-wagon', name: 'Wagon', w: .36, top: .5 },
+  { id: 'vehicle-bike', name: 'Bike', w: .5, top: .55 },
+  { id: 'vehicle-kart', name: 'Go Kart', w: .44, top: .5 },
+  { id: 'vehicle-bumper', name: 'Bumper Car', w: .46, top: .5 },
+];
+const FRONT = { 'vehicle-wagon': ART.frontWagon, 'vehicle-bike': ART.frontBike, 'vehicle-kart': ART.frontKart, 'vehicle-bumper': ART.frontBumper };
+const pic = id => (window.tbItemPic ? tbItemPic(id) : '../items/' + id + '.webp');
+const owned = () => RIDES.filter(r => (window.tbGames ? tbGames() : []).includes(r.id));
+const touch = matchMedia('(pointer: coarse)').matches;
+
+// ---------- the track: segments of road, each with how much it curves (minus is left) ----------
+const SEG = 200, RW = 1600, CAM_H = 950, DEPTH = 1 / Math.tan(50 * Math.PI / 180), DRAW = 230, SPEED = 2100;
+const segs = [];
+const addSeg = curve => segs.push({ i: segs.length, curve });
+function road(enter, hold, leave, curve) {
+  const ease = (a, b, p) => a + (b - a) * (.5 - Math.cos(p * Math.PI) / 2);
+  for (let i = 0; i < enter; i++) addSeg(ease(0, curve, i / enter));
+  for (let i = 0; i < hold; i++) addSeg(curve);
+  for (let i = 0; i < leave; i++) addSeg(ease(curve, 0, i / leave));
+}
+const straight = n => road(0, n, 0, 0);
+const L90 = () => road(12, 26, 12, -3), L45 = () => road(8, 11, 8, -3), R90 = () => road(12, 26, 12, 3);
+straight(30); L90(); straight(6); L90(); L45(); straight(4); R90(); straight(4); L45(); straight(6); L90(); straight(4); L90(); straight(40);
+const N = segs.length, TRACK = N * SEG, START = TRACK - 16 * SEG;   // you start a little before the finish gate and see it ahead
+
+// the little map: walk the track (every curve turns you; together they make one full turn) and draw it from above
+const MAP = (() => {
+  const tot = segs.reduce((a, s) => a + s.curve, 0), pts = [];
+  let x = 0, y = 0, h = 0;
+  segs.forEach(s => { pts.push([x, y]); h += s.curve / tot * 2 * Math.PI; x += Math.cos(h); y -= Math.sin(h); });
+  const ex = x / N, ey = y / N;   // close the loop: spread the small gap left at the end over the whole track
+  return pts.map(([px, py], i) => [px - ex * i, py - ey * i]);
+})();
+
+// ---------- drawing ----------
+const cv = $('road'), g = cv.getContext('2d'), mapCv = $('map'), mg = mapCv.getContext('2d');
+let W = 0, H = 0, HZ = 0, mapBase = null;
+function sizeUp() {
+  const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  W = cv.width = Math.max(1, Math.round(r.width * d)); H = cv.height = Math.max(1, Math.round(r.height * d)); HZ = H * .42;
+  const m = mapCv.getBoundingClientRect(); mapCv.width = Math.max(1, Math.round(m.width * d)); mapCv.height = Math.max(1, Math.round(m.height * d)); mapBase = null;
+}
+new ResizeObserver(sizeUp).observe(cv);
+const CLOUDS = [[.08, .1, 1], [.42, .17, .7], [.7, .07, 1.2], [1.05, .14, .9], [1.4, .09, 1.1], [1.7, .16, .8]];
+function cloud(x, y, s) {
+  g.fillStyle = 'rgba(255, 255, 255, .85)';
+  [[0, 0, 1], [.9, -.35, .8], [1.8, 0, .9], [.9, .15, 1.1]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(x + dx * 40 * s * W / 1000, y + dy * 40 * s * W / 1000, r * 40 * s * W / 1000, 0, 7); g.fill(); });
+}
+function quad(x1, y1, x2, y2, x3, y3, x4, y4, c) { g.fillStyle = c; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
+// a strip across the road between two offsets (parts of the half width), from the near edge (a) to the far edge (b)
+function strip(a, b, o1, o2, c) { const by = b.y - 1; quad(a.x + o1 * a.w, a.y, a.x + o2 * a.w, a.y, b.x + o2 * b.w, by, b.x + o1 * b.w, by, c); }   // 1 px of overlap: no seams
+function barrier(a, b, side, red) {   // the red and white blocks out on the grass: the side facing the road, then the top
+  const o1 = 1.5 * side, o2 = 1.62 * side, ha = a.w * .15, hb = b.w * .15;
+  quad(a.x + o1 * a.w, a.y, b.x + o1 * b.w, b.y, b.x + o1 * b.w, b.y - hb, a.x + o1 * a.w, a.y - ha, red ? '#c44c4f' : '#dfe6ee');
+  quad(a.x + o1 * a.w, a.y - ha, b.x + o1 * b.w, b.y - hb, b.x + o2 * b.w, b.y - hb, a.x + o2 * a.w, a.y - ha, red ? '#d9676a' : '#f4f7fa');
+}
+function gate(p) {   // the checkered finish gate over the road
+  const pw = Math.max(2, p.w * .05), top = p.y - p.w * 1.35, bh = p.w * .34, l = p.x - p.w * 1.3, r = p.x + p.w * 1.3;
+  g.fillStyle = '#9da5b0'; g.fillRect(l - pw / 2, top, pw, p.y - top); g.fillRect(r - pw / 2, top, pw, p.y - top);
+  g.fillStyle = '#c2c8d0'; g.fillRect(l - pw / 2, top, pw * .35, p.y - top); g.fillRect(r - pw / 2, top, pw * .35, p.y - top);
+  const cols = 18, rows = 3, cw = (r - l - pw) / cols, ch = bh / rows;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { g.fillStyle = (i + j) % 2 ? '#fdfdfd' : '#4a4a58'; g.fillRect(l + pw / 2 + i * cw, top + pw + j * ch, cw + .5, ch + .5); }
+}
+function render() {
+  if (W < 2) return;
+  const sky = g.createLinearGradient(0, 0, 0, HZ); sky.addColorStop(0, '#9fcdee'); sky.addColorStop(1, '#bfe0f5');
+  g.fillStyle = sky; g.fillRect(0, 0, W, HZ);
+  CLOUDS.forEach(([x, y, s]) => { const sx = (((x - skyX) % 2) + 2) % 2 - .25; cloud(sx * W, y * H, s); });
+  g.fillStyle = '#909cab'; g.fillRect(0, HZ - H * .075, W, H * .075);   // the gray wall around the track
+  g.fillStyle = '#7f8a99'; g.fillRect(0, HZ - H * .012, W, H * .012);
+  g.fillStyle = '#74a83f'; g.fillRect(0, HZ, W, H - HZ);
+  const base = Math.floor(pos / SEG), pct = (pos % SEG) / SEG, camX = pX * RW, list = [];
+  let x = 0, dx = -segs[base % N].curve * pct;
+  const proj = (z, wx) => { const s = DEPTH / (z - pos); return { x: W / 2 + s * (wx - camX) * W / 2, y: HZ + s * CAM_H * H / 2, w: s * RW * W / 2 }; };
+  for (let n = 0; n < DRAW; n++) {
+    const k = base + n, sg = segs[k % N], z1 = k * SEG, z2 = z1 + SEG;
+    if (z1 - pos > DEPTH) list.push([sg, proj(z1, x), proj(z2, x + dx)]);
+    x += dx; dx += sg.curve;
+  }
+  for (let j = list.length - 1; j >= 0; j--) {   // far to near, so near things cover far ones
+    const [sg, a, b] = list[j], grp = Math.floor(sg.i / 3) % 2;
+    if (grp) { g.fillStyle = '#6ea13b'; g.fillRect(0, b.y, W, a.y - b.y + 1); }
+    const cb = Math.floor(sg.i / 2) % 2;
+    strip(a, b, -1.13, -1, cb ? '#c84d4f' : '#e6edf3'); strip(a, b, 1, 1.13, cb ? '#c84d4f' : '#e6edf3');
+    if (sg.i === 0 || sg.i === 1) {   // the checkered line under the gate
+      const cols = 16;
+      for (let c = 0; c < cols; c++) strip(a, b, -1 + 2 * c / cols, -1 + 2 * (c + 1) / cols, (c + sg.i) % 2 ? '#fdfdfd' : '#4a4a58');
+    } else {
+      strip(a, b, -1, 1, '#5b5e6c');
+      strip(a, b, -.985, -.955, '#f6f6f6'); strip(a, b, .955, .985, '#f6f6f6');
+      if (cb) strip(a, b, -.018, .018, '#f6f6f6');
+    }
+    const red = Math.floor(sg.i / 3) % 2 === 0;
+    barrier(a, b, -1, red); barrier(a, b, 1, red);
+    if (sg.i === 0) gate(a);
+  }
+  drawMap();
+}
+function drawMap() {
+  const mw = mapCv.width, mh = mapCv.height; if (mw < 2) return;
+  const xs = MAP.map(p => p[0]), ys = MAP.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = mw * .1, s = Math.min((mw - 2 * pad) / (x1 - x0), (mh - 2 * pad) / (y1 - y0)), ox = (mw - s * (x1 - x0)) / 2, oy = (mh - s * (y1 - y0)) / 2;
+  const at = i => [ox + (MAP[i][0] - x0) * s, oy + (MAP[i][1] - y0) * s];
+  if (!mapBase) {
+    mapBase = document.createElement('canvas'); mapBase.width = mw; mapBase.height = mh; const m = mapBase.getContext('2d');
+    const line = (c, wd) => { m.strokeStyle = c; m.lineWidth = wd; m.lineJoin = m.lineCap = 'round'; m.beginPath(); MAP.forEach((_, i) => { const [px, py] = at(i); i ? m.lineTo(px, py) : m.moveTo(px, py); }); m.closePath(); m.stroke(); };
+    line('#ffffff', mw * .075); line('#5b5e6c', mw * .045);
+    const [gx, gy] = at(0); m.fillStyle = '#fff'; m.fillRect(gx - mw * .012, gy - mw * .04, mw * .024, mw * .08); m.fillStyle = '#4a4a58'; m.fillRect(gx - mw * .012, gy - mw * .04, mw * .012, mw * .04); m.fillRect(gx, gy, mw * .012, mw * .04);
+  }
+  mg.clearRect(0, 0, mw, mh); mg.drawImage(mapBase, 0, 0);
+  const f = pos / SEG, i = Math.floor(f) % N, [ax, ay] = at(i), [bx, by] = at((i + 1) % N), t = f - Math.floor(f);
+  mg.fillStyle = '#e0457b'; mg.strokeStyle = '#fff'; mg.lineWidth = mw * .018;
+  mg.beginPath(); mg.arc(ax + (bx - ax) * t, ay + (by - ay) * t, mw * .04, 0, 7); mg.fill(); mg.stroke();
+}
+
+// ---------- driving ----------
+let ride = null, state = 'pick', pos = START, pX = 0, speed = 0, traveled = 0, skyX = 0, lean = 0, shake = 0, lastBump = 0, last = 0;
+const held = { key: 0, ptr: 0 }, keys = {};
+const steer = () => Math.max(-1, Math.min(1, held.key + held.ptr));
+function tick(t) {
+  const dt = Math.min(.05, ((t - last) || 16) / 1000); last = t;
+  if (state === 'drive' || state === 'done') {
+    speed += ((state === 'drive' ? SPEED : 0) - speed) * Math.min(1, dt * (state === 'drive' ? 1.2 : 1.4));
+    const sp = speed / SPEED, step = speed * dt; pos += step; traveled += step;
+    const sg = segs[Math.floor(pos / SEG) % N];
+    pX += steer() * dt * 1.35 * sp;   // turning
+    pX -= dt * sp * sg.curve * .16;   // a curve pulls you toward its outside, so you turn to stay on the road
+    if (Math.abs(pX) > 1.06) {   // the curb: you bump along it
+      pX = Math.sign(pX) * 1.06; shake = .25;
+      if (t - lastBump > 900 && state === 'drive') { lastBump = t; beep([[196, 0, .09], [165, .07, .1]], 'sine'); }
+    }
+    skyX += dt * sp * sg.curve * .02;
+    if (state === 'drive' && traveled >= TRACK - START + TRACK) finish();
+  }
+  lean += (steer() * Math.min(1, speed / SPEED + .3) - lean) * Math.min(1, dt * 7); shake = Math.max(0, shake - dt);
+  const r = $('ride');
+  if (ride) {
+    const bob = speed > 50 ? Math.sin(t / 90) * .6 * speed / SPEED : 0, sh = shake ? (Math.random() - .5) * 8 : 0;
+    r.style.transform = `translateX(calc(-50% + ${lean * 14 + sh}px)) translateY(${bob}px) rotate(${lean * 3.5}deg)`;
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D'].includes(e.key)) return;
+  e.preventDefault(); keys[e.key.toLowerCase()] = 1; held.key = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; held.key = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0); });
+addEventListener('blur', () => { for (const k in keys) keys[k] = 0; held.key = held.ptr = 0; });
+// touch: hold the left or right side of the screen
+const side = e => { const r = cv.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); held.ptr = side(e); cv.setPointerCapture?.(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (held.ptr) held.ptr = side(e); });
+['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { held.ptr = 0; }));
+
+// ---------- task bar ----------
+const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5fae7a"/><path d="M10 18.5 L16 24 L26 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FLAG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="8" y="5" width="3" height="31" rx="1.5" fill="#9da5b0"/><g transform="translate(11 6)"><rect width="22" height="15" fill="#fff"/><g fill="#4a4a58"><rect width="5.5" height="5"/><rect x="11" width="5.5" height="5"/><rect x="5.5" y="5" width="5.5" height="5"/><rect x="16.5" y="5" width="5.5" height="5"/><rect y="10" width="5.5" height="5"/><rect x="11" y="10" width="5.5" height="5"/></g></g></svg>');
+function setTasks(stage) {   // 0 pick a ride, 1 drive a lap, 2 done
+  const p = (i, words, img) => `<div class="task${stage > i ? ' done' : stage === i ? ' cur pop' : ''}"${i === 0 && stage > 0 ? ' data-pick="1" style="cursor:pointer"' : ''}>${stage > i ? CHECK : `<img src="${img}" alt="">`}<span>${words}</span></div>`;
+  $('tasks').innerHTML = [p(0, 'Pick a ride', pic(ride ? ride.id : 'vehicle-kart')), p(1, 'Drive a lap', ride ? FRONT[ride.id] : ART.frontKart), p(2, 'Finish line', FLAG)].join('<i class="trail"></i>');
+}
+$('tasks').addEventListener('click', e => { if (e.target.closest('[data-pick]') && state !== 'drive') showPick(); });   // tapping Pick a ride picks again
+
+// ---------- pop-ups ----------
+function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); }
+function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
+const LOCK = '<svg viewBox="0 0 24 24"><path d="M8 11V8.5a4 4 0 0 1 8 0V11" fill="none" stroke="#8f8a9b" stroke-width="2.6" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="3" fill="#8f8a9b"/><circle cx="12" cy="15.5" r="1.6" fill="#ecebef"/></svg>';
+const DEPT_BTN = `<button class="ok to-dept" id="goDept"><img class="bl-logo" src="${ART.dept}" alt="">Go to the Department Store</button>`;
+function goDept() { beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); try { sessionStorage.setItem('myTown.openShop', 'sports'); } catch (e) {} location.href = '../index.html#department'; }
+function showPick() {   // your rides look normal; the ones you don't have are gray with a lock (like the Play Center's games shelf)
+  state = 'pick'; closeOverlay($('hello')); closeOverlay($('allDone'));
+  const mine = owned();
+  $('pickGrid').innerHTML = RIDES.map(r => mine.includes(r)
+    ? `<button class="ride-card" data-ride="${r.id}" aria-label="${r.name}"><img src="${pic(r.id)}" alt=""><span class="rc-name">${r.name}</span></button>`
+    : `<button class="ride-card locked" data-ride="${r.id}" aria-label="${r.name}, locked"><img src="${pic(r.id)}" alt=""><i class="lockcov">${LOCK}</i><span class="rc-name">${r.name}</span></button>`).join('');
+  $('pickNote').hidden = $('pickDept').hidden = mine.length > 0;
+  setTasks(0); openOverlay($('pick'));
+}
+$('pickGrid').addEventListener('click', e => {
+  const c = e.target.closest('.ride-card'); if (!c) return;
+  const r = RIDES.find(x => x.id === c.dataset.ride);
+  if (c.classList.contains('locked')) {   // pop-up: buy it at the Department Store, with a button that takes you there
+    closeOverlay($('pick'));
+    card($('hello'), r, 'This ride is locked.', 'You must buy it at the Department Store.', DEPT_BTN + '<button class="ok back-pick" id="backPick">Back</button>', 'lose');
+    $('goDept').onclick = goDept; $('backPick').onclick = () => { beep([[587, 0, .08]]); showPick(); };
+    beep([[330, 0, .15], [262, .12, .2]], 'sine'); return;
+  }
+  beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); closeOverlay($('pick')); choose(r);
+});
+$('pickDept').addEventListener('click', goDept);
+function card(o, r, title, text, btns, cls) {
+  o.querySelector('.ad-pic img').src = pic(r.id);
+  const t = o.querySelector('.ad-title'); t.textContent = title; t.classList.toggle('lose', cls === 'lose');
+  o.querySelector('.ad-text').textContent = text; o.querySelector('.ad-btns').innerHTML = btns;
+  openOverlay(o);
+}
+function choose(r) {   // you sit in your ride before the gate; a pop-up says how to turn
+  ride = r; state = 'ready'; pos = START; pX = 0; speed = 0; traveled = 0;
+  const im = $('ride'); im.src = FRONT[r.id]; im.style.width = r.w * 100 + '%'; im.style.top = r.top * 100 + '%'; im.hidden = false;
+  setTasks(1);
+  card($('hello'), r, 'Ready to drive!', touch ? 'Hold the left or right side of the screen to turn.' : 'Use the left and right arrow keys to turn.',
+    `<button class="ok" id="hiGo">Let's drive</button>`);
+  $('hiGo').onclick = () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); state = 'drive'; };
+}
+function finish() {   // over the finish line: the ride slows to a stop, then the card
+  state = 'done'; setTasks(2);
+  beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]]);
+  SAVE.set('laps', SAVE.get('laps', 0) + 1);
+  setTimeout(() => {
+    card($('allDone'), ride, 'You did a lap!', `You drove the ${ride.name.toLowerCase()} all the way around the track.`,
+      `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Play Center</button>`);
+    $('adAgain').onclick = () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); owned().length > 1 ? showPick() : choose(ride); };
+    $('adTown').onclick = () => { location.href = '../index.html#playcenter'; };   // back inside the Play Center
+  }, 1600);
+}
+function boot() {   // ?v= a ride you picked in the Play Center; one ride: straight to it; otherwise pick
+  const v = new URLSearchParams(location.search).get('v'), mine = owned(), r = mine.find(x => x.id === v) || (mine.length === 1 ? mine[0] : null);
+  sizeUp(); requestAnimationFrame(tick);
+  if (r) choose(r); else showPick();
+}
