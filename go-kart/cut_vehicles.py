@@ -1,7 +1,7 @@
 """Cut the vehicle pictures (Mac, Dec 1, 2026). python3 go-kart/cut_vehicles.py <upload folder>
 Store sheet 2.jpg (2x2) -> items/vehicle-*.webp; front views (3x3 sheets, one cell each) -> go-kart/art/front-*.webp"""
 import sys, os
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 src = sys.argv[1]
 def clear(im, tol=34, shadow=False):
     im = im.convert('RGBA'); w, h = im.size; px = im.load()
@@ -39,12 +39,24 @@ def holes(im, shadow):   # white (and for the bike, gray ground) showing through
             r, g, b, a = px[x, y]
             if a and (min(r, g, b) > 228 or shadow and abs(r - g) < 22 and abs(g - b) < 22 and 150 < r < 245): px[x, y] = (255, 255, 255, 0)
     return im
+def defringe(im, n):   # trim the pale edge left from the white background (Mac, Dec 3, 2026: a faint white outline showed)
+    a = im.split()[3]; e = a.filter(ImageFilter.MinFilter(n)); soft = e.filter(ImageFilter.GaussianBlur(.7))
+    im = im.copy(); im.putalpha(ImageChops.darker(soft, e.point(lambda v: 255 if v else 0))); return im
+def cutline(im):   # where the picture was cut by its sheet cell: the highest long straight edge on the left or right side, or the bottom
+    a = im.split()[3].load(); w, h = im.size; best = h
+    for x in (0, 1, w - 2, w - 1):
+        run = 0
+        for y in range(h):
+            run = run + 1 if a[x, y] > 150 else 0
+            if run >= 20: best = min(best, y - 19); break
+    return best
 sheet = Image.open(os.path.join(src, '2.jpg')); W, H = sheet.size
 for i, n in enumerate(['wagon', 'bike', 'kart', 'bumper']):
     c = sheet.crop((i % 2 * W // 2, i // 2 * H // 2, (i % 2 + 1) * W // 2, (i // 2 + 1) * H // 2))
-    im = biggest(holes(clear(c, shadow=True), n == 'bike')); im.thumbnail((520, 520)); im.save(f'items/vehicle-{n}.webp', quality=88); print(n, im.size)
+    im = defringe(biggest(holes(clear(c, shadow=True), n == 'bike')), 3); im.thumbnail((520, 520)); im.save(f'items/vehicle-{n}.webp', quality=88); print(n, im.size)
 # front views: (sheet, column, row)
 for n, f, cx, cy in [('wagon', '3.jpg', 1, 2), ('kart', '4.jpg', 1, 2), ('bumper', '5.jpg', 1, 2), ('bike', '6.jpg', 1, 1)]:
     s = Image.open(os.path.join(src, f)); W, H = s.size
     c = s.crop((cx * W // 3, cy * H // 3, (cx + 1) * W // 3, (cy + 1) * H // 3))
-    im = biggest(clear(c)); im.thumbnail((640, 640)); im.save(f'go-kart/art/front-{n}.webp', quality=88); print('front', n, im.size)
+    im = defringe(biggest(clear(c)), 5); im.thumbnail((640, 640)); im.save(f'go-kart/art/front-{n}.webp', quality=88)
+    print('front', n, im.size, 'cut from', round(cutline(im) / im.height, 3))   # the game keeps everything below this line under the screen's bottom edge

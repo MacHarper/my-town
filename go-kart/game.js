@@ -6,12 +6,14 @@
 // and over a small hump, and back down onto the straight. One lap ends at the finish gate.
 const $ = id => document.getElementById(id);
 const beep = (n, t) => window.tbBeep && tbBeep(n, t);
-// each ride: its front picture's width and where its top sits (parts of the screen); the rest of the picture goes below the bottom edge
+// each ride: its front picture's width (part of the screen) and where the picture was cut from Mac's sheet (part of its height, from
+// go-kart/cut_vehicles.py). Everything below the cut sits under the screen's bottom edge, with room to spare, so the cut edges never show,
+// even while the ride leans in a turn (Mac, Dec 3, 2026)
 const RIDES = [
-  { id: 'vehicle-wagon', name: 'Wagon', w: .36, top: .5 },
-  { id: 'vehicle-bike', name: 'Bike', w: .5, top: .55 },
-  { id: 'vehicle-kart', name: 'Go Kart', w: .44, top: .5 },
-  { id: 'vehicle-bumper', name: 'Bumper Car', w: .46, top: .5 },
+  { id: 'vehicle-wagon', name: 'Wagon', w: .36, cut: 1 },
+  { id: 'vehicle-bike', name: 'Bike', w: .5, cut: .8 },
+  { id: 'vehicle-kart', name: 'Go Kart', w: .6, cut: .667 },
+  { id: 'vehicle-bumper', name: 'Bumper Car', w: .55, cut: .812 },
 ];
 const FRONT = { 'vehicle-wagon': ART.frontWagon, 'vehicle-bike': ART.frontBike, 'vehicle-kart': ART.frontKart, 'vehicle-bumper': ART.frontBumper };
 const pic = id => (window.tbItemPic ? tbItemPic(id) : '../items/' + id + '.webp');
@@ -19,7 +21,7 @@ const owned = () => RIDES.filter(r => (window.tbGames ? tbGames() : []).includes
 const touch = matchMedia('(pointer: coarse)').matches;
 
 // ---------- the track: segments of road, each with how much it curves (minus is left) ----------
-const SEG = 200, RW = 1600, CAM_H = 950, DEPTH = 1 / Math.tan(50 * Math.PI / 180), DRAW = 230, SPEED = 2100;
+const SEG = 200, RW = 1600, CAM_H = 950, DEPTH = 1 / Math.tan(50 * Math.PI / 180), DRAW = 230, SPEED = 3000;
 const segs = [];
 const addSeg = curve => segs.push({ i: segs.length, curve });
 function road(enter, hold, leave, curve) {
@@ -29,8 +31,8 @@ function road(enter, hold, leave, curve) {
   for (let i = 0; i < leave; i++) addSeg(ease(curve, 0, i / leave));
 }
 const straight = n => road(0, n, 0, 0);
-const L90 = () => road(12, 26, 12, -3), L45 = () => road(8, 11, 8, -3), R90 = () => road(12, 26, 12, 3);
-straight(30); L90(); straight(6); L90(); L45(); straight(4); R90(); straight(4); L45(); straight(6); L90(); straight(4); L90(); straight(40);
+const L90 = () => road(12, 20, 12, -3), L45 = () => road(8, 8, 8, -3), R90 = () => road(12, 20, 12, 3);   // shorter curves and straights: a lap is about 25 s (Mac, Dec 3, 2026)
+straight(20); L90(); straight(6); L90(); L45(); straight(4); R90(); straight(4); L45(); straight(6); L90(); straight(4); L90(); straight(28);
 const N = segs.length, TRACK = N * SEG, START = TRACK - 16 * SEG;   // you start a little before the finish gate and see it ahead
 
 // the little map: walk the track (every curve turns you; together they make one full turn) and draw it from above
@@ -146,7 +148,7 @@ function tick(t) {
   const r = $('ride');
   if (ride) {
     const bob = speed > 50 ? Math.sin(t / 90) * .6 * speed / SPEED : 0, sh = shake ? (Math.random() - .5) * 8 : 0;
-    r.style.transform = `translateX(calc(-50% + ${lean * 14 + sh}px)) translateY(${bob}px) rotate(${lean * 3.5}deg)`;
+    r.style.transform = `translateX(calc(-50% + ${lean * 14 + sh}px)) translateY(${bob}px) rotate(${lean * 3.5}deg) perspective(900px) rotateX(12deg)`;   // tipped a little forward, onto the road
   }
   render();
   requestAnimationFrame(tick);
@@ -207,12 +209,18 @@ function card(o, r, title, text, btns, cls) {
 }
 function choose(r) {   // you sit in your ride before the gate; a pop-up says how to turn
   ride = r; state = 'ready'; pos = START; pX = 0; speed = 0; traveled = 0;
-  const im = $('ride'); im.src = FRONT[r.id]; im.style.width = r.w * 100 + '%'; im.style.top = r.top * 100 + '%'; im.hidden = false;
+  const im = $('ride'); im.onload = placeRide; im.src = FRONT[r.id]; im.hidden = false; placeRide();
   setTasks(1);
   card($('hello'), r, 'Ready to drive!', touch ? 'Hold the left or right side of the screen to turn.' : 'Use the left and right arrow keys to turn.',
     `<button class="ok" id="hiGo">Let's drive</button>`);
   $('hiGo').onclick = () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); state = 'drive'; };
 }
+function placeRide() {   // the cut line sits 7% of the screen below the bottom edge
+  const im = $('ride'), r = ride, f = $('play'); if (!r || !im.naturalWidth || !f.clientHeight) return;
+  const h = r.w * f.clientWidth * im.naturalHeight / im.naturalWidth / f.clientHeight;
+  im.style.width = r.w * 100 + '%'; im.style.top = (1.07 - r.cut * h) * 100 + '%';
+}
+new ResizeObserver(placeRide).observe($('play'));
 function finish() {   // over the finish line: the ride slows to a stop, then the card
   state = 'done'; setTasks(2);
   beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]]);

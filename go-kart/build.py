@@ -30,7 +30,7 @@ if '// @@GAME@@' not in s:
   /* ---------- Go-kart track (Mac, Dec 1, 2026) ---------- */
   #room { display: none; }
   #road { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #ride { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 -4px 10px rgba(43, 35, 64, .12)); }
+  #ride { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 16px 12px rgba(30, 30, 45, .4)); }   /* its shadow on the road, so it doesn't float */
   #map { position: absolute; left: 1.6%; top: 3%; width: 19%; aspect-ratio: 1.6; border-radius: 16px; background: rgba(255, 255, 255, .82); box-shadow: 0 6px 16px rgba(74, 59, 92, .18); pointer-events: none; }
   .pick-panel { width: min(94%, 860px); background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 22px 22px; transform: scale(.94); transition: transform .25s ease-out; }
   .overlay.open .pick-panel { transform: none; }
