@@ -233,6 +233,7 @@
   #coach.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
   #coach .cpic { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
   #coach .cpic svg { width: 30px; height: 30px; }
+  #coach .cpic[hidden] { display: none; }
   .tut-ring { box-shadow: 0 0 0 5px #fff6b0, 0 0 0 9px rgba(255, 201, 77, .55) !important; animation: tutPulse 1.2s ease-in-out infinite; }
   @keyframes tutPulse { 50% { box-shadow: 0 0 0 7px #fff6b0, 0 0 0 13px rgba(255, 201, 77, .3); } }
   @media (max-width: 600px) { #coach { top: 6px; font-size: 13px; padding: 8px 14px 8px 8px; } #coach .cpic { width: 36px; height: 36px; } }
@@ -574,7 +575,8 @@
   const item = id => ITEMS.find(i => i.id === id) || { id, name: id };
 
   // ---- money: start with $20; every change is a line in the list ----
-  if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; tbSave(); }
+  if (typeof data.money !== 'number') { data.money = 500; data.ledger = [{ w: 'Starting money', a: 500 }]; tbSave(); }   // TEMPORARY: 500 for testing (Mac, Dec 3, 2026); was 20
+  if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Play Center, not in the backpack; old saves move theirs out of the backpack
@@ -613,8 +615,10 @@
   }
   function render() {
     const has = !!data.avatar;   // before your first outfit (the tutorial), the doll in a tee and jeans stands in (Mac, Dec 3, 2026)
-    $('tbMeImg').hidden = false; $('tbEmpty').toggleAttribute('hidden', true);
-    $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
+    // but while you dress your first outfit in Dress Up, the plain placeholder shows (Mac, Dec 3, 2026)
+    const blank = !has && /[?&]mode=tutorial\b/.test(location.search);
+    $('tbMeImg').hidden = blank; $('tbEmpty').toggleAttribute('hidden', !blank);
+    if (!blank) $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
     renderBag(); renderMoney();
   }
   let ac;
@@ -2366,11 +2370,16 @@ let lastWorn = null, lockedNote = false, coachBusy = null, coachAfter = null;
 function coachSay(msg) {
   const coach = document.getElementById('coach'), say = document.getElementById('coachSay'), pic = document.getElementById('coachPic');
   if (!coach) return false;
-  if (!coachBusy) { const was = { t: say.textContent, bg: pic.style.background, html: pic.innerHTML, on: coach.classList.contains('show') }; coachAfter = () => { say.textContent = was.t; pic.style.background = was.bg; pic.innerHTML = was.html; coach.classList.toggle('show', was.on); }; }
-  const lock = lockedNote, a = !lock && lastWorn && ART[lastWorn]; lockedNote = false; lastWorn = null;
+  if (!coachBusy) {
+    // once you start putting on clothes, "Now pick an outfit." doesn't come back (Mac, Dec 3, 2026)
+    const was = { t: say.textContent, bg: pic.style.background, html: pic.innerHTML, on: coach.classList.contains('show') && !(tutStep === 'outfit' && (wearing.top || wearing.bottom)) };
+    // a bubble that was hidden just fades out with what it says now, so an old name never flashes (Mac, Dec 3, 2026)
+    coachAfter = () => { if (was.on) { say.textContent = was.t; pic.style.background = was.bg; pic.innerHTML = was.html; pic.hidden = false; } coach.classList.toggle('show', was.on); };
+  }
+  const lock = lockedNote; lockedNote = false; lastWorn = null;
   say.textContent = msg;
+  pic.hidden = !lock;   // a piece's name shows with no picture: you see it on the doll (Mac, Dec 3, 2026)
   if (lock) { pic.style.background = '#ecebef'; pic.innerHTML = LOCK_SVG; }
-  else if (a) { pic.style.background = '#fff'; pic.innerHTML = `<img src="${a.thumb || a.src}" alt="" style="width:100%;height:100%;object-fit:contain">`; }
   coach.classList.add('show');
   clearTimeout(coachBusy); coachBusy = setTimeout(() => { coachBusy = null; const f = coachAfter; coachAfter = null; if (f) f(); }, lock ? 4000 : 2000);
   return true;
@@ -2577,6 +2586,7 @@ function wear(id, picked) {   // picked: chosen from the color row, so the toast
   const p = BY_ID[id];
   if (!p || !own(p)) { if (!rolling && p) lockedSay(); return; }   // never put on a piece you don't have
   if (wearing[p.cat] === id) return;
+  const was = wearing[p.cat] && BY_ID[wearing[p.cat]], sameItem = !!(was && groupKey(was) && groupKey(was) === groupKey(p));   // only a new color of what you have on
   if (!rolling) {
     remember();
     if (p.cat === 'bottom' && isUnder(id)) underBottom = null;
@@ -2595,7 +2605,8 @@ function wear(id, picked) {   // picked: chosen from the color row, so the toast
   wrap.appendChild(img);
   dollEl.appendChild(wrap);
   updateHairMask();
-  if (!rolling) { sparkles(); sndPut(); lastWorn = id; toast((picked ? (p.clr ? p.clr + ' ' + p.name : p.name) : (groupKey(p) ? p.group : p.name)) + '!'); }
+  // the name shows only for a new piece, and only its name without the color (Mac, Dec 3, 2026)
+  if (!rolling) { sparkles(); sndPut(); lastWorn = id; if (!sameItem) toast((groupKey(p) ? p.group : p.name) + '!'); }
   if (!rolling && BOUGHT_SETS.includes(id)) { rolling = true; SET_EXTRAS[id].forEach(x => wear(x)); rolling = false; }   // the outfit's own hat and shoes
   markTray(); updateProgress();
 }
@@ -3009,7 +3020,7 @@ function tutCheck() {
   const showStep = () => {
     document.querySelectorAll('.tut-ring').forEach(e => e.classList.remove('tut-ring'));
     document.getElementById('coachSay').textContent = S[0];
-    const pic = document.getElementById('coachPic'); pic.style.background = S[1]; pic.innerHTML = S[2];
+    const pic = document.getElementById('coachPic'); pic.style.background = S[1]; pic.innerHTML = S[2]; pic.hidden = false;
     coach.classList.add('show');
     S[3].forEach(q => { const el = document.querySelector(q); if (el) el.classList.add('tut-ring'); });
   };

@@ -536,16 +536,81 @@
   .tu-clroom { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: cover; border-radius: 16px; opacity: 0; box-shadow: 0 6px 18px rgba(74, 59, 92, .2); animation: tuClRoom 5s ease-in-out infinite; pointer-events: none; }
   @keyframes tuClChip { 0%, 46% { transform: none; } 50% { transform: translateY(4px) scale(.96); } 54%, 100% { transform: none; } }
   @keyframes tuClRoom { 0%, 54% { opacity: 0; transform: scale(.15); } 64% { opacity: 1; transform: scale(1); } 95% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+  /* tutorial demos 2 (Mac, Dec 3, 2026): going into the hospital, the Careers pop-up and the Doctor's card, getting paid, a little Dress Up */
+  .tu-in .tu-dbld { animation: tuInLift 5s ease-in-out infinite; } .tu-in .tu-dglow { animation: tuInGlow 5s ease-in-out infinite; }
+  .tu-in .tu-mouse { animation: tuClMouse 5s ease-in-out infinite; } .tu-in .tu-dring { animation: tuClRing 5s ease-out infinite; }
+  @keyframes tuInLift { 0%, 28% { transform: none; } 33%, 92% { transform: translateY(-8px) scale(1.05); } 98%, 100% { transform: none; } }
+  @keyframes tuInGlow { 0%, 28% { opacity: 0; } 33%, 60% { opacity: .55; } 66%, 100% { opacity: 0; } }
+  .tu-jm { position: absolute; left: 110%; top: 110%; z-index: 4; width: 50px; height: 65px; margin: -2px 0 0 -4px; opacity: 0; pointer-events: none; transform-origin: 5px 4px;
+    transition: left .8s ease-in-out, top .8s ease-in-out, opacity .3s, transform .15s; filter: drop-shadow(0 3px 3px rgba(43, 35, 64, .25)); }
+  .tu-jm.on { opacity: 1; } .tu-jm.press { transform: scale(.8); }
+  .tu-dring.tu-jr { z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; animation: none; opacity: 0; }
+  .tu-dring.tu-jr.go { animation: tuJRing .6s ease-out; }
+  @keyframes tuJRing { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
+  .tu-car .cr-btn { position: absolute; right: 6%; bottom: 8%; width: 64px; height: 64px; padding: 7px; box-sizing: border-box; border-radius: 18px; background: #4a9be0; box-shadow: 0 4px 0 #3479b8; transition: opacity .3s; }
+  .tu-car .cr-btn svg { width: 100%; height: 100%; display: block; }
+  .tu-car.b .cr-btn { opacity: 0; }
+  .tu-car .cr-box { position: absolute; left: 5%; right: calc(6% + 84px); top: 5%; bottom: 5%; background: #fff; border-radius: 20px; box-shadow: 0 0 0 2px #e6dcef, 0 10px 24px rgba(74, 59, 92, .2);
+    display: flex; flex-direction: column; align-items: center; padding: 8px 12px 12px; box-sizing: border-box; opacity: 0; transform: translateY(20px) scale(.5); transform-origin: 100% 100%;
+    transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), opacity .25s; }
+  .tu-car.box .cr-box { opacity: 1; transform: none; }
+  .cr-box b { font-size: 18px; color: #4a3b5c; margin-bottom: 6px; }
+  .cr-box > div { flex: 1; min-height: 0; display: flex; gap: 10px; width: 100%; }
+  .cr-box i { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; background: #f3edf8; border-radius: 14px; padding: 6px 4px; font-style: normal; }
+  .cr-box i img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .cr-box i span { background: var(--c); color: #fff; font-size: 11px; font-weight: bold; border-radius: 99px; padding: 2px 8px; white-space: nowrap; }
+  .tu-car .cr-bld { position: absolute; left: 0; right: 0; margin: auto; top: 10%; height: 76%; width: auto; opacity: 0; transform-origin: 50% 100%; transition: opacity .3s, transform .3s, filter .3s; }
+  .tu-car.b .cr-bld { opacity: 1; }
+  .tu-car.lift .cr-bld { transform: translateY(-6px) scale(1.05); filter: drop-shadow(0 0 6px #fff6b0) drop-shadow(0 0 10px rgba(255, 201, 77, .9)); }
+  .tu-car .cr-room { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: cover; border-radius: 16px; opacity: 0; transform: scale(.15); box-shadow: 0 6px 18px rgba(74, 59, 92, .2); transition: opacity .35s, transform .5s ease-out; }
+  .tu-car.room .cr-room { opacity: 1; transform: none; }
+  .tu-car .cr-cc { position: absolute; left: 0; right: 0; top: 12%; bottom: 12%; margin: 0 auto; width: fit-content; background: #fff; border-radius: 18px; display: flex; align-items: center; gap: 14px;
+    padding: 8px 22px 8px 8px; box-sizing: border-box; box-shadow: 0 10px 24px rgba(40, 90, 60, .3); opacity: 0; transform: scale(.5); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), opacity .25s; }
+  .tu-car.card .cr-cc { opacity: 1; transform: none; }
+  .cr-cc img { height: 100%; border-radius: 14px; background: #f3edf8; padding: 4px 3px 0; box-sizing: border-box; }
+  .cr-cc > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .cr-cc small { font-size: 11px; font-weight: bold; color: #8a7a9c; letter-spacing: 1px; }
+  .cr-cc b { font-size: 26px; color: var(--c); }
+  .cr-cc span { margin-top: 6px; padding: 6px 14px; border-radius: 99px; background: var(--c); box-shadow: 0 3px 0 var(--e); color: #fff; font-size: 13px; font-weight: bold; white-space: nowrap; }
+  .tu-pay { gap: 9%; }
+  .py-card { height: 84%; display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 20px; padding: 10px 20px 10px 10px; box-sizing: border-box; box-shadow: 0 8px 22px rgba(74, 59, 92, .18);
+    opacity: 0; transform: scale(.6); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), opacity .25s; }
+  .tu-pay.in .py-card { opacity: 1; transform: none; }
+  .py-card img { height: 100%; border-radius: 14px; background: #f3edf8; padding: 6px 4px 2px; box-sizing: border-box; }
+  .py-card > div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .py-card b { font-size: 24px; color: #5fae7a; white-space: nowrap; }
+  .py-m { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 12px; background: #e6f4ea; font-size: 22px; font-weight: bold; color: #3e6e4b; transition: opacity .3s, transform .3s; }
+  .py-m svg { width: 44px; height: 25px; }
+  .tu-pay.paid .py-m { opacity: 0; transform: scale(.9); }
+  .py-chip { display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 16px 0 12px; border-radius: 18px; background: #5fae7a; box-shadow: 0 4px 0 #468a5e; color: #fff; font-size: 24px; }
+  .py-chip svg { width: 48px; height: 32px; }
+  .py-n { display: grid; } .py-n b { grid-area: 1 / 1; transition: opacity .2s; text-shadow: 0 1px 0 rgba(0, 0, 0, .15); } .py-b { opacity: 0; }
+  .tu-pay.paid .py-a { opacity: 0; } .tu-pay.paid .py-b { opacity: 1; }
+  .tu-pay.paid .py-chip { animation: pyBump .5s ease-out; }
+  @keyframes pyBump { 30% { transform: scale(1.16); } 60% { transform: scale(.96); } }
+  .py-bill { position: absolute; left: var(--x0); top: var(--y0); width: 46px; height: 26px; margin: -13px 0 0 -23px; opacity: 0; pointer-events: none; }
+  .py-bill svg { width: 100%; height: 100%; display: block; }
+  .tu-pay.fly .py-bill { animation: pyFly .76s calc(var(--i) * .11s) cubic-bezier(.5, 0, .7, 1) both; }
+  @keyframes pyFly { 0% { left: var(--x0); top: var(--y0); opacity: 1; transform: none; } 85% { opacity: 1; } 100% { left: var(--x1); top: var(--y1); opacity: 0; transform: scale(.6) rotate(200deg); } }
+  .tu-dress { gap: 5%; }
+  .dr-stage { position: relative; height: 94%; aspect-ratio: .64; background: #fff; border-radius: 22px; box-shadow: 0 4px 0 #e6dcef; }
+  .dr-floor { position: absolute; left: 16%; right: 16%; bottom: 5%; height: 6%; border-radius: 50%; background: #f9c9db; }
+  .dr-doll { position: absolute; left: 0; right: 0; margin: auto; bottom: 6%; height: 86%; width: auto; opacity: 0; transform: scale(.92); transform-origin: 50% 100%; transition: opacity .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .dr-doll.on { opacity: 1; transform: none; }
+  .dr-tray { height: 70%; aspect-ratio: 1.47; background: #fff; border-radius: 22px; padding: 12px; box-sizing: border-box; box-shadow: 0 4px 0 #e6dcef; }
+  .dr-grid { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dr-grid i { border-radius: 16px; background: #f8f4fc; display: flex; align-items: center; justify-content: center; transition: box-shadow .2s, background .2s; }
+  .dr-grid i.on { background: #eaf3fc; box-shadow: 0 0 0 4px #4a9be0; }
+  .dr-grid img { width: 84%; height: 84%; object-fit: contain; }
   /* the last card: pick a job to start in (Mac, Dec 3, 2026) */
   #tuNext[hidden] { display: none !important; }
-  .tu-jobs { display: flex; gap: 14px; height: 100%; align-items: center; justify-content: center; }
-  .tu-job { height: 94%; aspect-ratio: .72; border: none; background: #fff; border-radius: 20px; box-shadow: 0 0 0 4px var(--c), 0 7px 0 var(--e); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 8px 6px 8px; box-sizing: border-box; cursor: pointer; font: bold 14px Verdana, Geneva, sans-serif; color: #fff; animation: tuLit 1.4s ease-in-out infinite; transition: transform .12s; }
-  .tu-job:nth-child(2) { animation-delay: .2s; } .tu-job:nth-child(3) { animation-delay: .4s; }
+  .tu-jobs { display: flex; gap: 30px; height: 100%; align-items: center; justify-content: center; }
+  .tu-job { height: 94%; aspect-ratio: .72; border: none; background: #fff; border-radius: 20px; box-shadow: 0 0 0 4px var(--c), 0 7px 0 var(--e); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 8px 6px 8px; box-sizing: border-box; cursor: pointer; font: bold 14px Verdana, Geneva, sans-serif; color: #fff; transition: transform .12s; }   /* no wave (Mac, Dec 3, 2026) */
   .tu-job img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
   .tu-job span { background: var(--c); border-radius: 10px; padding: 3px 8px; margin-top: 4px; white-space: nowrap; }
   .tu-job:hover { box-shadow: 0 0 0 4px var(--c), 0 7px 0 var(--e), 0 0 0 10px #fff6b0; }
   .tu-job:active { transform: translateY(5px); }
-  @media (max-width: 600px) { .tu-job { font-size: 11px; } .tu-jobs { gap: 8px; } }
+  @media (max-width: 600px) { .tu-job { font-size: 11px; } .tu-jobs { gap: 16px; } }
   @media (prefers-reduced-motion: reduce) { .tu-bbox img, .tu-brow .by-go, .tu-fly2 *, .tu-fly .tu-fitem, .tu-fly .tu-fbag, .tu-clchip, .tu-clroom, .tu-job { animation: none; } }
   .tu-dolls { display: flex; gap: 22px; height: 100%; align-items: flex-end; padding-top: 10px; box-sizing: border-box; }
   .tu-dolls img { height: 92%; width: auto; }
@@ -847,7 +912,8 @@
   const item = id => ITEMS.find(i => i.id === id) || { id, name: id };
 
   // ---- money: start with $20; every change is a line in the list ----
-  if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; tbSave(); }
+  if (typeof data.money !== 'number') { data.money = 500; data.ledger = [{ w: 'Starting money', a: 500 }]; tbSave(); }   // TEMPORARY: 500 for testing (Mac, Dec 3, 2026); was 20
+  if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Play Center, not in the backpack; old saves move theirs out of the backpack
@@ -886,8 +952,10 @@
   }
   function render() {
     const has = !!data.avatar;   // before your first outfit (the tutorial), the doll in a tee and jeans stands in (Mac, Dec 3, 2026)
-    $('tbMeImg').hidden = false; $('tbEmpty').toggleAttribute('hidden', true);
-    $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
+    // but while you dress your first outfit in Dress Up, the plain placeholder shows (Mac, Dec 3, 2026)
+    const blank = !has && /[?&]mode=tutorial\b/.test(location.search);
+    $('tbMeImg').hidden = blank; $('tbEmpty').toggleAttribute('hidden', !blank);
+    if (!blank) $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
     renderBag(); renderMoney();
   }
   let ac;
@@ -1497,7 +1565,8 @@ const ROOMS = {
   // the exam room: Mac's picture without the tools; the tools (cut from her tool picture) sit where they were and you drag them to the patient
   hospitalExam: {
     home: 'hospital',   // the logo in the task bar goes back to the lobby
-    name: 'Hospital', view: [2000, 1116], img: HOSP_EXAM, tools: HOSP_TOOLS,   // the checkup's steps set its guide and spots (hospSetGuide)
+    name: 'Hospital', view: [2000, 1116], crop: [190, 80, 1720, 960], img: HOSP_EXAM, tools: HOSP_TOOLS,   // crop: zoomed in a little (Mac, Dec 3, 2026)
+      // the checkup's steps set its guide and spots (hospSetGuide)
     bar: { logo: HOSP_LOGO, pad: true, bg: 'linear-gradient(160deg, #fdf8f2 0%, #f9e9da 55%, #f1d6c0 100%)' },
     guide: null, spots: [],
   },
@@ -1838,7 +1907,7 @@ function crateSvg(r) {
 }
 function drawRoom(id) {
   const r = ROOMS[id], [W, H] = r.view;
-  roomSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  roomSvg.setAttribute('viewBox', r.crop ? r.crop.join(' ') : `0 0 ${W} ${H}`);   // crop: only part of the picture shows, a little closer
   roomSvg.setAttribute('aria-label', `Inside the ${r.name}`);
   let s = `<image href="${r.img}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
   if (r.crates) s += crateSvg(r);
@@ -1988,7 +2057,7 @@ function fitRoomFrame() {
   const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const top = 0;
   const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - bar.offsetHeight - tbRoom(g, fitRoomFrame);
-  const v = ROOMS[roomId] ? ROOMS[roomId].view : [1984, 1116];
+  const v = ROOMS[roomId] ? (ROOMS[roomId].crop || [0, 0].concat(ROOMS[roomId].view)).slice(-2) : [1984, 1116];
   fr.style.width = Math.max(280, Math.min(w, tbW(g, fr, bar.offsetHeight, v[0] / v[1]), h * v[0] / v[1])) + 'px';
 }
 addEventListener('resize', fitRoomFrame); roomShort.addEventListener('change', fitRoomFrame);
@@ -2047,7 +2116,7 @@ function hospTasks(pop) {
 }
 // the patient's chart (Mac, Nov 29, 2026): Mac's clipboard standing off the wall, roomy, with big words. Each reading is a short
 // answer in a button ("80 bpm"); tap it and a pop-out grows out of the chart that shows what it means with a picture or chart.
-const HCH = { x: 4, y: 196, w: 634, h: 686, bx: 21, by: 213 };   // the picture (with its edge and shadow) and the board's top left
+const HCH = { x: 194, y: 196, w: 634, h: 686, bx: 211, by: 213 };   // moved in with the exam room's crop (Mac, Dec 3, 2026)   // the picture (with its edge and shadow) and the board's top left
 const hospMeasure = (() => { const c = document.createElement('canvas').getContext('2d'); return (s, px) => { c.font = `bold ${px}px Verdana, Geneva, sans-serif`; return c.measureText(s).width; }; })();
 function hospChartSvg() {
   const { x, y, w, h, bx, by } = HCH;
@@ -2319,7 +2388,7 @@ function showRoom(id, fromMap, noCard) {
   if (bar) {
     document.getElementById('rbLogo').src = bar.logo; document.getElementById('rbLogo').classList.toggle('pad', !!bar.pad); document.getElementById('rbLogo').alt = r.name + ' logo';
     document.getElementById('rbName').textContent = r.name;
-    wrapEl.style.background = bar.bg; roomSvg.style.aspectRatio = r.view[0] + ' / ' + r.view[1];
+    wrapEl.style.background = bar.bg; roomSvg.style.aspectRatio = r.crop ? r.crop[2] + ' / ' + r.crop[3] : r.view[0] + ' / ' + r.view[1];
   } else { wrapEl.style.background = ''; roomSvg.style.aspectRatio = ''; }
   hospTasks();
   requestAnimationFrame(fitRoomFrame);
@@ -2654,6 +2723,59 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   const thing = (c, e, body, word, cls) => `<div class="tu-thing">${chip(c, e, body, cls)}<span>${word}</span></div>`;
   const doll = `<img src="${d.avatar || 'items/tut-doll.webp'}" alt="">`;   // before the first outfit: the doll in a tee and jeans (Mac, Dec 3, 2026)
   const item = src => `<img class="tu-item" src="${src}" alt="">`;
+  const MOUSE_SVG = '<path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>';
+  const MOUSE = `<svg class="tu-mouse" viewBox="0 0 40 52">${MOUSE_SVG}</svg>`, JMOUSE = `<svg class="tu-jm" viewBox="0 0 40 52">${MOUSE_SVG}</svg>`;
+  // demos run by timers (Mac, Dec 3, 2026): the mouse (tu-jm) moves to things and taps them; the timers stop when the card changes
+  let demoTs = [];
+  const later = (f, ms) => demoTs.push(setTimeout(f, ms)), stopDemo = () => { demoTs.forEach(clearTimeout); demoTs = []; };
+  const rel = (el, root) => { let x = 0, y = 0; for (let n = el; n && n !== root; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
+  const jm = root => root.querySelector('.tu-jm');
+  function mouseTo(root, el, fx = .5, fy = .5) { const m = jm(root), r = rel(el, root); m.classList.add('on'); m.style.left = r.x + r.w * fx + 'px'; m.style.top = r.y + r.h * fy + 'px'; }
+  function mouseOff(root) { const m = jm(root); m.style.transition = 'none'; m.classList.remove('on'); m.style.left = root.offsetWidth * .9 + 'px'; m.style.top = root.offsetHeight + 30 + 'px'; void m.offsetWidth; m.style.transition = ''; }
+  function tap(root) {
+    const m = jm(root), r = root.querySelector('.tu-jr'); r.style.left = m.style.left; r.style.top = m.style.top;
+    r.classList.remove('go'); m.classList.remove('press'); void r.offsetWidth; r.classList.add('go'); m.classList.add('press'); later(() => m.classList.remove('press'), 180);
+  }
+  function careersDemo(root) {
+    const set = s => { root.className = 'tu-demo tu-car ' + s; };
+    (function loop() {
+      set('a'); mouseOff(root);
+      later(() => mouseTo(root, root.querySelector('.cr-btn')), 300);
+      later(() => tap(root), 1250);
+      later(() => { set('a box'); jm(root).classList.remove('on'); }, 1550);
+      later(() => { set('b'); mouseOff(root); }, 4700);
+      later(() => mouseTo(root, root.querySelector('.cr-bld'), .5, .62), 5000);
+      later(() => { tap(root); set('b lift'); }, 6000);
+      later(() => { set('b lift room'); jm(root).classList.remove('on'); }, 6350);
+      later(() => set('b lift room card'), 6900);
+      later(loop, 10400);
+    })();
+  }
+  function payDemo(root) {
+    (function loop() {
+      root.className = 'tu-demo tu-pay';
+      later(() => root.classList.add('in'), 150);
+      later(() => {   // the bills fly from the thanks card into your money, like after a job
+        const a = rel(root.querySelector('.py-m svg'), root), b = rel(root.querySelector('.py-chip'), root);
+        root.style.setProperty('--x0', a.x + a.w / 2 + 'px'); root.style.setProperty('--y0', a.y + a.h / 2 + 'px');
+        root.style.setProperty('--x1', b.x + b.w / 2 + 'px'); root.style.setProperty('--y1', b.y + b.h / 2 + 'px');
+        root.classList.add('fly');
+      }, 1300);
+      later(() => root.classList.add('paid'), 1300 + 5 * 110 + 760);
+      later(loop, 5600);
+    })();
+  }
+  function dressDemo(root) {
+    let cur = Math.floor(Math.random() * 6);
+    const show = n => { root.querySelectorAll('.dr-doll').forEach(e => e.classList.toggle('on', +e.dataset.i === n)); root.querySelectorAll('.dr-grid i').forEach(e => e.classList.toggle('on', +e.dataset.i === n)); };
+    show(cur); mouseOff(root);
+    (function step() {
+      let n; do n = Math.floor(Math.random() * 6); while (n === cur);
+      cur = n; mouseTo(root, root.querySelector(`.dr-grid i[data-i="${n}"]`), .55, .6);
+      later(() => { tap(root); show(n); }, 950);
+      later(step, 2300);
+    })();
+  }
   const items = (...s) => `<div class="tu-items">${s.map(item).join('')}</div>`;
   const bagChip = () => chip('#ffc94d', '#d9a531', '<span class="bd">' + inner('#tbBag .tb-ic') + '</span>');
   const closetChip = () => chip('#fff', '#f5bcd0', doll, 'tu-closet-s');
@@ -2665,10 +2787,18 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   const CARDS = [
     { say: 'Welcome to the town!', pic: () => `<div class="tu-map" inert style="background-image:url(${MAP_IMG})">${document.getElementById('map').outerHTML.replace(' id="map"', '').replace(' class="zoom"', '')}</div>` },
     // a mouse moves to a building, the building lifts like it does in the town, and the mouse clicks it (for players who can't read yet)
-    { say: 'Tap a building to go inside.', pic: () => `<div class="tu-demo"><span class="tu-dglow"></span><img class="tu-dbld" src="${pic('hospital')}" alt=""><span class="tu-dring"></span>
-        <svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></div>` },
-    { say: 'Help complete jobs in town.', tb: ['tbJobsBtn'], near: .3, pic: () => `<div class="tu-dolls">${(window.tbCareers || []).map(j => `<img src="items/career-${j.id}.webp" alt="">`).join('')}</div>` },
-    { say: 'Earn money by helping with jobs.', tb: ['tbCard'], near: .55, pic: () => `<img class="b" src="${pic('vet')}" alt="">${ARROW}${chip('#5fae7a', '#468a5e', inner('#tbCard .tb-plain') + '+$10')}` },
+    { say: 'Tap a building to go inside.', pic: () => `<div class="tu-demo tu-in"><span class="tu-dglow"></span><img class="tu-dbld" src="${pic('hospital')}" alt=""><span class="tu-dring"></span>
+        ${MOUSE}<img class="tu-clroom" src="${ROOMS.hospital.img}" alt=""></div>` },
+    // the Careers button is tapped and the careers pop-up opens; then the Hospital is tapped, you go in and the Doctor's card pops up (Mac, Dec 3, 2026)
+    { say: 'Help complete jobs in town.', tb: ['tbJobsBtn'], near: .3, run: careersDemo, pic: () => `<div class="tu-demo tu-car"><span class="cr-btn">${inner('#tbJobsBtn svg')}</span>
+        <div class="cr-box"><b>Careers</b><div>${(window.tbCareers || []).map(j => `<i style="--c:${j.c}"><img src="items/career-${j.id}.webp" alt=""><span>${j.name}</span></i>`).join('')}</div></div>
+        <img class="cr-bld" src="${pic('hospital')}" alt=""><img class="cr-room" src="${ROOMS.hospital.img}" alt="">
+        <div class="cr-cc" style="--c:${CAREERS.hospital.color};--e:${CAREERS.hospital.shadow}"><img src="items/career-doctor.webp" alt=""><div><small>MEET A</small><b>Doctor</b><span>Let's help!</span></div></div>
+        <span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
+    // after helping: the thanks card, its bills fly into your money and it goes up by $10 (Mac, Dec 3, 2026)
+    { say: 'Earn money by helping with jobs.', tb: ['tbCard'], near: .55, run: payDemo, pic: () => { const m = window.tbMoney ? tbMoney() : 20;
+      return `<div class="tu-demo tu-pay"><div class="py-card"><img src="items/career-vet.webp" alt=""><div><b>Thank you!</b><span class="py-m">${H_BILL}+$10</span></div></div>
+        <span class="py-chip">${inner('#tbCard .tb-plain')}<span class="py-n"><b class="py-a">$${m}</b><b class="py-b">$${m + 10}</b></span></span>${[0, 1, 2, 3, 4, 5].map(i => `<span class="py-bill" style="--i:${i}">${H_BILL}</span>`).join('')}</div>`; } },
     // a mouse taps Buy on a Flame Skateboard, and the skateboard hops (Mac, Dec 3, 2026)
     { say: 'Spend your money at the Department Store.', store: 'department', pic: () => `<div class="tu-demo">${buyBox()}</div>` },
     // the skateboard flies into the backpack, which bounces as it lands
@@ -2677,13 +2807,15 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
         <div class="tu-bagw"><div class="tu-bpan">${[0, 1, 2, 3, 4, 5].map(i => `<i>${i ? '' : '<img src="items/sport-skate-flame.webp" alt="">'}</i>`).join('')}</div><span class="tu-tbbag">${inner('#tbBag .tb-badge')}</span></div></div>` },
     // a mouse taps the doll button and My Closet opens
     { say: 'More clothes and things you buy are kept in your closet.', tb: ['tbMe'], near: 1, pic: () => `<div class="tu-demo tu-cl"><div class="tu-clchip">${closetChip()}<span class="tu-dring"></span><svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></div><img class="tu-clroom" src="items/tut-closet.webp" alt=""></div>` },
-    { say: 'Time to get dressed!', go: true, pic: () => `${chip('#e0457b', '#b8336a', '<svg viewBox="0 0 24 24"><path d="M4 14C4 7 7.6 3 12 3s8 4 8 10c0 3-.8 6-2 8l-1-7c-3-1-6.5-3-8-6-1 3-3 5-3 6v7c-1.2-2-2-4-2-7z" fill="#fff"/></svg>')}${ARROW}${chip('#4a9be0', '#3479b8', '<svg viewBox="0 0 24 24"><path d="M8 3 4 5 1 9.5 4.5 12 6 10.5V21h12V10.5l1.5 1.5L23 9.5 20 5l-4-2c-1 2-2.4 3-4 3s-3-1-4-3z" fill="#fff"/></svg>')}${ARROW}${chip('#fff', '#f5bcd0', doll)}` },
+    // a little Dress Up: a mouse puts a few outfits on the doll, in a random order (Mac, Dec 3, 2026)
+    { say: 'Time to get dressed!', go: true, run: dressDemo, pic: () => `<div class="tu-demo tu-dress"><div class="dr-stage"><span class="dr-floor"></span>${[0, 1, 2, 3, 4, 5].map(i => `<img class="dr-doll" data-i="${i}" src="items/tut-dress-${i}.webp" alt="">`).join('')}</div>
+        <div class="dr-tray"><div class="dr-grid">${[0, 1, 2, 3, 4, 5].map(i => `<i data-i="${i}"><img src="items/tut-dress-t${i}.webp" alt=""></i>`).join('')}</div></div><span class="tu-dring tu-jr"></span>${JMOUSE}</div>` },
   ];
   // the last card (Mac, Dec 3, 2026): pick a job to start in; tapping one goes to its building
   const DONE = { say: 'Pick a job to start in!', end: true, jobs: true, pic: () => `<div class="tu-jobs">${(window.tbCareers || []).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
   let k = 0, list = d.tutorial === 'dressed' ? [DONE] : CARDS;
   function show() {
-    const c = list[k];
+    const c = list[k]; stopDemo();
     $('tuPic').innerHTML = c.pic(); $('tuSay').textContent = c.say;
     $('tuDots').innerHTML = list.length > 1 ? list.map((_, i) => `<button class="${i === k ? 'on' : ''}" data-k="${i}" aria-label="Card ${i + 1}"><i></i></button>`).join('') : '';
     const b = $('tuNext');
@@ -2692,6 +2824,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     b.setAttribute('aria-label', c.go ? "Let's go" : c.end ? 'Play' : 'Next');
     b.hidden = !!c.jobs;   // the job cards are the buttons
     place(c);
+    if (c.run && !reduce) requestAnimationFrame(() => c.run($('tuPic').firstElementChild));
   }
   // The arrow outside the card can point any way (its tip at x, y, pointing along dx, dy) and bounces toward what it points at,
   // stopping short of it so it never touches a glow (style-guide.md, Arrows). The toolbar can't be tapped during the tutorial.
@@ -2753,7 +2886,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
   }
   addEventListener('resize', () => { if (el.classList.contains('open')) place(list[k]); });
   document.documentElement.classList.add('touring');
-  function finish() { d.tutorial = 'done'; tbSave(); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); pointAt(null); lightStore(null); document.documentElement.classList.remove('touring'); }
+  function finish() { stopDemo(); d.tutorial = 'done'; tbSave(); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); pointAt(null); lightStore(null); document.documentElement.classList.remove('touring'); }
   $('tuNext').onclick = () => {
     const c = list[k];
     if (c.go) {   // Dress Up as "Choose an outfit"; All Done comes back to the town

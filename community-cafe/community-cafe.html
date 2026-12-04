@@ -480,7 +480,8 @@
   const item = id => ITEMS.find(i => i.id === id) || { id, name: id };
 
   // ---- money: start with $20; every change is a line in the list ----
-  if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; tbSave(); }
+  if (typeof data.money !== 'number') { data.money = 500; data.ledger = [{ w: 'Starting money', a: 500 }]; tbSave(); }   // TEMPORARY: 500 for testing (Mac, Dec 3, 2026); was 20
+  if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Play Center, not in the backpack; old saves move theirs out of the backpack
@@ -519,8 +520,10 @@
   }
   function render() {
     const has = !!data.avatar;   // before your first outfit (the tutorial), the doll in a tee and jeans stands in (Mac, Dec 3, 2026)
-    $('tbMeImg').hidden = false; $('tbEmpty').toggleAttribute('hidden', true);
-    $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
+    // but while you dress your first outfit in Dress Up, the plain placeholder shows (Mac, Dec 3, 2026)
+    const blank = !has && /[?&]mode=tutorial\b/.test(location.search);
+    $('tbMeImg').hidden = blank; $('tbEmpty').toggleAttribute('hidden', !blank);
+    if (!blank) $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
     renderBag(); renderMoney();
   }
   let ac;
