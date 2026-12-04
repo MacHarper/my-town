@@ -462,7 +462,7 @@
 <nav id="tb" aria-label="My things">
   <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
   <button class="tb-btn tb-gray tb-save" id="tbSetBtn" aria-label="Settings">
-    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M16.32 7.32 L17.13 2.74 L22.87 2.74 L23.68 7.32 L26.36 8.43 L30.17 5.76 L34.24 9.83 L31.57 13.64 L32.68 16.32 L37.26 17.13 L37.26 22.87 L32.68 23.68 L31.57 26.36 L34.24 30.17 L30.17 34.24 L26.36 31.57 L23.68 32.68 L22.87 37.26 L17.13 37.26 L16.32 32.68 L13.64 31.57 L9.83 34.24 L5.76 30.17 L8.43 26.36 L7.32 23.68 L2.74 22.87 L2.74 17.13 L7.32 16.32 L8.43 13.64 L5.76 9.83 L9.83 5.76 L13.64 8.43Z M20 14.2 A5.8 5.8 0 1 0 20 25.8 A5.8 5.8 0 1 0 20 14.2Z"/></svg>
+    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width=".8" stroke-linejoin="round" d="M32.04 16.28 L36.24 16.54 L36.24 23.46 L32.04 23.72 L31.14 25.88 L33.93 29.03 L29.03 33.93 L25.88 31.14 L23.72 32.04 L23.46 36.24 L16.54 36.24 L16.28 32.04 L14.12 31.14 L10.97 33.93 L6.07 29.03 L8.86 25.88 L7.96 23.72 L3.76 23.46 L3.76 16.54 L7.96 16.28 L8.86 14.12 L6.07 10.97 L10.97 6.07 L14.12 8.86 L16.28 7.96 L16.54 3.76 L23.46 3.76 L23.72 7.96 L25.88 8.86 L29.03 6.07 L33.93 10.97 L31.14 14.12Z M20 12.6 A7.4 7.4 0 1 0 20 27.4 A7.4 7.4 0 1 0 20 12.6Z"/></svg>
   </button>
   <span class="tb-sep" aria-hidden="true"></span>
   <button class="tb-btn tb-blue" id="tbJobsBtn" aria-label="Careers">
@@ -539,7 +539,7 @@
     { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 15, play: 'go-kart/go-kart.html?v=vehicle-bike' },
     { id: 'vehicle-kart', name: 'Go Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
     { id: 'vehicle-bumper', name: 'Bumper Car', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bumper' },
-    // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Accessories, or kept on the closet shelf (never both).
+    // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Other, or kept on the closet shelf (never both).
     // hold: 'board' leans in the skateboard spot beside the shelf (only skateboards go there); the doll holds it like Mac's picture
     { id: 'sport-skate-flame', name: 'Flame Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-space', name: 'Space Skateboard', kind: 'sport', price: 8, hold: 'board' },
@@ -875,7 +875,7 @@
     catToy: 'A toy for cats. Give it to a cat at the Vet Clinic.',
     dogToy: 'A toy for dogs. Give it to a dog at the Vet Clinic.',
     plush: 'A stuffed animal. Win one at the Play Center crane game.',
-    sport: 'Wear it in My Closet under Accessories, or put it on your closet shelf.',
+    sport: 'Wear it in My Closet under Other, or put it on your closet shelf.',
   };
   const about = it => it.about || USE[it.kind] || 'You bought this at the Department Store.';
   window.tbItemInfo = id => {
@@ -1235,7 +1235,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
         <button class="tab" data-cat="top"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 5 1 9.5 4.5 12 6 10.5V21h12V10.5l1.5 1.5L23 9.5 20 5l-4-2c-1 2-2.4 3-4 3s-3-1-4-3z" fill="currentColor"/></svg><span>Tops</span></button>
         <button class="tab" data-cat="bottom"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l1.6 18H14l-2-10.5L10 21H4.4z" fill="currentColor"/></svg><span>Bottoms</span></button>
         <button class="tab" data-cat="dress"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h1.6c.4 1.4.8 2 1.4 2s1-.6 1.4-2H15l-.6 5.5L19.5 21h-15l5.1-13.5z" fill="currentColor"/></svg><span>Outfits</span></button>
-        <button class="tab" data-cat="hat"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15c0-5.5 3.4-9 7.5-9s7.5 3.5 7.5 9zM2.5 16h19a1.5 1.5 0 0 1 0 3h-19a1.5 1.5 0 0 1 0-3z" fill="currentColor"/></svg><span>Accessories</span></button>
+        <button class="tab" data-cat="hat"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15c0-5.5 3.4-9 7.5-9s7.5 3.5 7.5 9zM2.5 16h19a1.5 1.5 0 0 1 0 3h-19a1.5 1.5 0 0 1 0-3z" fill="currentColor"/></svg><span>Other</span></button>
         <button class="tab" data-cat="shoes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17v-6.2C2 9.3 3.2 8 4.8 8.3L9 9c.9 2 3 3 6 3.5l4 .9c1.9.5 3 2 3 3.6zM2 18h20v1.5c0 .8-.7 1.5-1.5 1.5h-17C2.7 21 2 20.3 2 19.5z" fill="currentColor"/></svg><span>Shoes</span></button>
       </div>
       <div id="salonPanel"></div><div class="filters" id="filters"></div>
@@ -2353,7 +2353,22 @@ const LOCK_SVG = '<svg viewBox="0 0 24 24"><path d="M8 11V8.5a4 4 0 0 1 8 0V11" 
 function addLock(el) { el.classList.add('locked'); const c = document.createElement('i'); c.className = 'lockcov'; c.innerHTML = LOCK_SVG; el.appendChild(c); }
 function lockedSay(el) {
   if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 420); }
-  sndMiss(); toast('This one is locked. You can buy it at the Department Store.');
+  sndMiss(); lockedNote = true; toast('This one is locked. You can buy it at the Department Store.');
+}
+/* Choose an outfit (Mac, Dec 3, 2026): the bubble that says "Now pick an outfit." shows the name of the piece you put on for 2 seconds,
+   or the locked note with a lock for 4 seconds, then goes back to what it said. A step change meanwhile waits until then. */
+let lastWorn = null, lockedNote = false, coachBusy = null, coachAfter = null;
+function coachSay(msg) {
+  const coach = document.getElementById('coach'), say = document.getElementById('coachSay'), pic = document.getElementById('coachPic');
+  if (!coach) return false;
+  if (!coachBusy) { const was = { t: say.textContent, bg: pic.style.background, html: pic.innerHTML, on: coach.classList.contains('show') }; coachAfter = () => { say.textContent = was.t; pic.style.background = was.bg; pic.innerHTML = was.html; coach.classList.toggle('show', was.on); }; }
+  const lock = lockedNote, a = !lock && lastWorn && ART[lastWorn]; lockedNote = false; lastWorn = null;
+  say.textContent = msg;
+  if (lock) { pic.style.background = '#ecebef'; pic.innerHTML = LOCK_SVG; }
+  else if (a) { pic.style.background = '#fff'; pic.innerHTML = `<img src="${a.thumb || a.src}" alt="" style="width:100%;height:100%;object-fit:contain">`; }
+  coach.classList.add('show');
+  clearTimeout(coachBusy); coachBusy = setTimeout(() => { coachBusy = null; const f = coachAfter; coachAfter = null; if (f) f(); }, lock ? 4000 : 2000);
+  return true;
 }
 
 const GROUPS = {};   // pieces that are the same item in different colors or patterns
@@ -2575,7 +2590,7 @@ function wear(id, picked) {   // picked: chosen from the color row, so the toast
   wrap.appendChild(img);
   dollEl.appendChild(wrap);
   updateHairMask();
-  if (!rolling) { sparkles(); sndPut(); toast((picked ? (p.clr ? p.clr + ' ' + p.name : p.name) : (groupKey(p) ? p.group : p.name)) + '!'); }
+  if (!rolling) { sparkles(); sndPut(); lastWorn = id; toast((picked ? (p.clr ? p.clr + ' ' + p.name : p.name) : (groupKey(p) ? p.group : p.name)) + '!'); }
   if (!rolling && BOUGHT_SETS.includes(id)) { rolling = true; SET_EXTRAS[id].forEach(x => wear(x)); rolling = false; }   // the outfit's own hat and shoes
   markTray(); updateProgress();
 }
@@ -2615,6 +2630,7 @@ function sparkles() {
 
 let toastTimer;
 function toast(msg) {
+  if (TUTORIAL && coachSay(msg)) return;   // Choose an outfit: words show in the coach bubble instead (Mac, Dec 3, 2026)
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   if (!SALON) {   // over the top of the doll's box, clear of the buttons (Mac, Nov 29, 2026); My Closet too, so it never covers the title (Mac, Dec 1, 2026)
@@ -2955,18 +2971,19 @@ function tutCheck() {
     done: null,   // no bubble: All Done blinks (Mac, Nov 29, 2026)
   }[step];
   const coach = document.getElementById('coach');
-  coach.classList.remove('show');
+  if (!coachBusy) coach.classList.remove('show');
   document.querySelectorAll('.tut-ring').forEach(e => e.classList.remove('tut-ring'));
   clearTimeout(tutTimer);
   document.getElementById('doneBtn').classList.toggle('blink', step === 'done');
-  if (!S) return;
-  tutTimer = setTimeout(() => {
+  if (!S) { if (coachBusy) coachAfter = () => coach.classList.remove('show'); return; }
+  const showStep = () => {
     document.querySelectorAll('.tut-ring').forEach(e => e.classList.remove('tut-ring'));
     document.getElementById('coachSay').textContent = S[0];
     const pic = document.getElementById('coachPic'); pic.style.background = S[1]; pic.innerHTML = S[2];
     coach.classList.add('show');
     S[3].forEach(q => { const el = document.querySelector(q); if (el) el.classList.add('tut-ring'); });
-  }, tutStep === 'hair' ? 500 : 250);
+  };
+  tutTimer = setTimeout(() => { if (coachBusy) coachAfter = showStep; else showStep(); }, tutStep === 'hair' ? 500 : 250);
 }
 const updateProgressPlain = updateProgress;
 updateProgress = function () { updateProgressPlain(); tutCheck(); };

@@ -581,7 +581,7 @@
 <nav id="tb" aria-label="My things">
   <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
   <button class="tb-btn tb-gray tb-save" id="tbSetBtn" aria-label="Settings">
-    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M16.32 7.32 L17.13 2.74 L22.87 2.74 L23.68 7.32 L26.36 8.43 L30.17 5.76 L34.24 9.83 L31.57 13.64 L32.68 16.32 L37.26 17.13 L37.26 22.87 L32.68 23.68 L31.57 26.36 L34.24 30.17 L30.17 34.24 L26.36 31.57 L23.68 32.68 L22.87 37.26 L17.13 37.26 L16.32 32.68 L13.64 31.57 L9.83 34.24 L5.76 30.17 L8.43 26.36 L7.32 23.68 L2.74 22.87 L2.74 17.13 L7.32 16.32 L8.43 13.64 L5.76 9.83 L9.83 5.76 L13.64 8.43Z M20 14.2 A5.8 5.8 0 1 0 20 25.8 A5.8 5.8 0 1 0 20 14.2Z"/></svg>
+    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width=".8" stroke-linejoin="round" d="M32.04 16.28 L36.24 16.54 L36.24 23.46 L32.04 23.72 L31.14 25.88 L33.93 29.03 L29.03 33.93 L25.88 31.14 L23.72 32.04 L23.46 36.24 L16.54 36.24 L16.28 32.04 L14.12 31.14 L10.97 33.93 L6.07 29.03 L8.86 25.88 L7.96 23.72 L3.76 23.46 L3.76 16.54 L7.96 16.28 L8.86 14.12 L6.07 10.97 L10.97 6.07 L14.12 8.86 L16.28 7.96 L16.54 3.76 L23.46 3.76 L23.72 7.96 L25.88 8.86 L29.03 6.07 L33.93 10.97 L31.14 14.12Z M20 12.6 A7.4 7.4 0 1 0 20 27.4 A7.4 7.4 0 1 0 20 12.6Z"/></svg>
   </button>
   <span class="tb-sep" aria-hidden="true"></span>
   <button class="tb-btn tb-blue" id="tbJobsBtn" aria-label="Careers">
@@ -658,7 +658,7 @@
     { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 15, play: 'go-kart/go-kart.html?v=vehicle-bike' },
     { id: 'vehicle-kart', name: 'Go Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
     { id: 'vehicle-bumper', name: 'Bumper Car', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bumper' },
-    // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Accessories, or kept on the closet shelf (never both).
+    // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Other, or kept on the closet shelf (never both).
     // hold: 'board' leans in the skateboard spot beside the shelf (only skateboards go there); the doll holds it like Mac's picture
     { id: 'sport-skate-flame', name: 'Flame Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-space', name: 'Space Skateboard', kind: 'sport', price: 8, hold: 'board' },
@@ -994,7 +994,7 @@
     catToy: 'A toy for cats. Give it to a cat at the Vet Clinic.',
     dogToy: 'A toy for dogs. Give it to a dog at the Vet Clinic.',
     plush: 'A stuffed animal. Win one at the Play Center crane game.',
-    sport: 'Wear it in My Closet under Accessories, or put it on your closet shelf.',
+    sport: 'Wear it in My Closet under Other, or put it on your closet shelf.',
   };
   const about = it => it.about || USE[it.kind] || 'You bought this at the Department Store.';
   window.tbItemInfo = id => {

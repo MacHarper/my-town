@@ -493,6 +493,38 @@
   @keyframes tuMouse { 0% { transform: translate(190px, 130px); opacity: 0; } 8% { opacity: 1; } 38% { transform: translate(0, 0); } 56% { transform: scale(1); }
     61% { transform: scale(.8); } 67% { transform: scale(1); } 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
   @keyframes tuDRing { 0%, 59% { opacity: 0; transform: scale(.3); } 63% { opacity: .95; } 82%, 100% { opacity: 0; transform: scale(1.6); } }
+  /* tutorial demos (Mac, Dec 3, 2026): buying a Flame Skateboard, it flying into the backpack, the doll button opening My Closet */
+  .tu-bbox { height: 92%; aspect-ratio: .78; background: #fff; border-radius: 20px; box-shadow: 0 4px 0 #e6dcef; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px 8px 10px; box-sizing: border-box; position: relative; }
+  .tu-bbox img { flex: 1; min-height: 0; width: 100%; object-fit: contain; transform-origin: 50% 100%; animation: tuBHop 3.6s ease-in-out infinite; }
+  .tu-bbox b { font-size: 13px; color: #4a3b5c; margin: 2px 0 5px; white-space: nowrap; }
+  .tu-bgo { position: relative; display: inline-flex; align-items: center; gap: 6px; background: #5fae7a; color: #fff; font-weight: bold; font-size: 15px; padding: 6px 14px; border-radius: 12px; box-shadow: 0 3px 0 #468a5e; animation: tuBPress 3.6s ease-in-out infinite; }
+  .tu-bgo i { font-style: normal; background: #fff; color: #468a5e; border-radius: 8px; padding: 1px 6px; font-size: 13px; }
+  .tu-bgo .tu-mouse, .tu-clchip .tu-mouse { width: 46px; height: 60px; }
+  .tu-bgo .tu-dring, .tu-clchip .tu-dring { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  @keyframes tuBPress { 0%, 58% { transform: none; box-shadow: 0 3px 0 #468a5e; } 62% { transform: translateY(3px); box-shadow: 0 0 0 #468a5e; } 68%, 100% { transform: none; box-shadow: 0 3px 0 #468a5e; } }
+  @keyframes tuBHop { 0%, 66% { transform: none; } 74% { transform: translateY(-14px) rotate(-6deg); } 82% { transform: none; } 88% { transform: translateY(-6px); } 94%, 100% { transform: none; } }
+  .tu-fly { width: min(360px, 100%); margin: 0 auto; }
+  .tu-fly .tu-fbag { position: absolute; left: 80%; top: 50%; transform: translate(-50%, -50%); animation: tuFBag 3s ease-in-out infinite; }
+  .tu-fly .tu-fitem { position: absolute; left: 18%; top: 50%; transform: translate(-50%, -50%); animation: tuFItem 3s ease-in-out infinite; }
+  @keyframes tuFItem { 0%, 18% { left: 18%; top: 50%; transform: translate(-50%, -50%) scale(1); opacity: 0; } 24% { opacity: 1; } 34% { left: 18%; top: 50%; transform: translate(-50%, -50%) scale(1); }
+    52% { left: 50%; top: 12%; transform: translate(-50%, -50%) scale(.8) rotate(12deg); } 68% { left: 80%; top: 50%; transform: translate(-50%, -50%) scale(.35) rotate(20deg); opacity: 1; } 72%, 100% { left: 80%; top: 50%; transform: translate(-50%, -50%) scale(.2); opacity: 0; } }
+  @keyframes tuFBag { 0%, 66% { transform: translate(-50%, -50%); } 72% { transform: translate(-50%, -50%) scale(1.14, .9); } 78% { transform: translate(-50%, -58%) scale(.96, 1.06); } 86%, 100% { transform: translate(-50%, -50%); } }
+  .tu-clchip { position: relative; animation: tuClChip 4s ease-in-out infinite; }
+  .tu-cl .tu-mouse { animation-duration: 4s; } .tu-cl .tu-dring { animation-duration: 4s; }
+  .tu-clroom { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: cover; border-radius: 16px; opacity: 0; box-shadow: 0 6px 18px rgba(74, 59, 92, .2); animation: tuClRoom 4s ease-in-out infinite; pointer-events: none; }
+  @keyframes tuClChip { 0%, 58% { transform: none; } 62% { transform: translateY(4px) scale(.96); } 68%, 100% { transform: none; } }
+  @keyframes tuClRoom { 0%, 68% { opacity: 0; transform: scale(.15); } 80% { opacity: 1; transform: scale(1); } 94% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+  /* the last card: pick a job to start in (Mac, Dec 3, 2026) */
+  #tuNext[hidden] { display: none !important; }
+  .tu-jobs { display: flex; gap: 14px; height: 100%; align-items: center; justify-content: center; }
+  .tu-job { height: 94%; aspect-ratio: .72; border: none; background: #fff; border-radius: 20px; box-shadow: 0 0 0 4px var(--c), 0 7px 0 var(--e); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 8px 6px 8px; box-sizing: border-box; cursor: pointer; font: bold 14px Verdana, Geneva, sans-serif; color: #fff; animation: tuLit 1.4s ease-in-out infinite; transition: transform .12s; }
+  .tu-job:nth-child(2) { animation-delay: .2s; } .tu-job:nth-child(3) { animation-delay: .4s; }
+  .tu-job img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .tu-job span { background: var(--c); border-radius: 10px; padding: 3px 8px; margin-top: 4px; white-space: nowrap; }
+  .tu-job:hover { box-shadow: 0 0 0 4px var(--c), 0 7px 0 var(--e), 0 0 0 10px #fff6b0; }
+  .tu-job:active { transform: translateY(5px); }
+  @media (max-width: 600px) { .tu-job { font-size: 11px; } .tu-jobs { gap: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .tu-bbox img, .tu-bgo, .tu-fly .tu-fitem, .tu-fly .tu-fbag, .tu-clchip, .tu-clroom, .tu-job { animation: none; } }
   .tu-dolls { display: flex; gap: 22px; height: 100%; align-items: flex-end; padding-top: 10px; box-sizing: border-box; }
   .tu-dolls img { height: 92%; width: auto; }
   .tu-items { display: flex; gap: 10px; align-items: flex-end; }
@@ -681,7 +713,7 @@
 <nav id="tb" aria-label="My things">
   <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
   <button class="tb-btn tb-gray tb-save" id="tbSetBtn" aria-label="Settings">
-    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M16.32 7.32 L17.13 2.74 L22.87 2.74 L23.68 7.32 L26.36 8.43 L30.17 5.76 L34.24 9.83 L31.57 13.64 L32.68 16.32 L37.26 17.13 L37.26 22.87 L32.68 23.68 L31.57 26.36 L34.24 30.17 L30.17 34.24 L26.36 31.57 L23.68 32.68 L22.87 37.26 L17.13 37.26 L16.32 32.68 L13.64 31.57 L9.83 34.24 L5.76 30.17 L8.43 26.36 L7.32 23.68 L2.74 22.87 L2.74 17.13 L7.32 16.32 L8.43 13.64 L5.76 9.83 L9.83 5.76 L13.64 8.43Z M20 14.2 A5.8 5.8 0 1 0 20 25.8 A5.8 5.8 0 1 0 20 14.2Z"/></svg>
+    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width=".8" stroke-linejoin="round" d="M32.04 16.28 L36.24 16.54 L36.24 23.46 L32.04 23.72 L31.14 25.88 L33.93 29.03 L29.03 33.93 L25.88 31.14 L23.72 32.04 L23.46 36.24 L16.54 36.24 L16.28 32.04 L14.12 31.14 L10.97 33.93 L6.07 29.03 L8.86 25.88 L7.96 23.72 L3.76 23.46 L3.76 16.54 L7.96 16.28 L8.86 14.12 L6.07 10.97 L10.97 6.07 L14.12 8.86 L16.28 7.96 L16.54 3.76 L23.46 3.76 L23.72 7.96 L25.88 8.86 L29.03 6.07 L33.93 10.97 L31.14 14.12Z M20 12.6 A7.4 7.4 0 1 0 20 27.4 A7.4 7.4 0 1 0 20 12.6Z"/></svg>
   </button>
   <span class="tb-sep" aria-hidden="true"></span>
   <button class="tb-btn tb-blue" id="tbJobsBtn" aria-label="Careers">
@@ -758,7 +790,7 @@
     { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 15, play: 'go-kart/go-kart.html?v=vehicle-bike' },
     { id: 'vehicle-kart', name: 'Go Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
     { id: 'vehicle-bumper', name: 'Bumper Car', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bumper' },
-    // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Accessories, or kept on the closet shelf (never both).
+    // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Other, or kept on the closet shelf (never both).
     // hold: 'board' leans in the skateboard spot beside the shelf (only skateboards go there); the doll holds it like Mac's picture
     { id: 'sport-skate-flame', name: 'Flame Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-space', name: 'Space Skateboard', kind: 'sport', price: 8, hold: 'board' },
@@ -1094,7 +1126,7 @@
     catToy: 'A toy for cats. Give it to a cat at the Vet Clinic.',
     dogToy: 'A toy for dogs. Give it to a dog at the Vet Clinic.',
     plush: 'A stuffed animal. Win one at the Play Center crane game.',
-    sport: 'Wear it in My Closet under Accessories, or put it on your closet shelf.',
+    sport: 'Wear it in My Closet under Other, or put it on your closet shelf.',
   };
   const about = it => it.about || USE[it.kind] || 'You bought this at the Department Store.';
   window.tbItemInfo = id => {
@@ -2613,12 +2645,17 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
         <svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></div>` },
     { say: 'Help complete jobs in town.', tb: ['tbJobsBtn'], near: .3, pic: () => `<div class="tu-dolls">${(window.tbCareers || []).map(j => `<img src="items/career-${j.id}.webp" alt="">`).join('')}</div>` },
     { say: 'Earn money by helping with jobs.', tb: ['tbCard'], near: .55, pic: () => `<img class="b" src="${pic('vet')}" alt="">${ARROW}${chip('#5fae7a', '#468a5e', inner('#tbCard .tb-plain') + '+$10')}` },
-    { say: 'Spend your money at the Department Store.', store: 'department', pic: () => `${chip('#5fae7a', '#468a5e', inner('#tbCard .tb-plain') + '$')}${ARROW}${items('items/plush-bunny.webp', 'items/cat-ball-tower.webp', 'items/clothes/hat_frog.webp')}` },
-    { say: 'Things you buy go in your backpack.', tb: ['tbBag'], near: .8, pic: () => `${items('items/plush-bear.webp', 'items/cat-mouse.webp')}${ARROW}${bagChip()}` },
-    { say: 'More clothes and things you buy are kept in your closet.', tb: ['tbMe'], near: 1, pic: () => `${items('items/clothes/hat_frog.webp')}${ARROW}${closetChip()}` },
+    // a mouse taps Buy on a Flame Skateboard, and the skateboard hops (Mac, Dec 3, 2026)
+    { say: 'Spend your money at the Department Store.', store: 'department', pic: () => `<div class="tu-demo"><div class="tu-bbox"><img src="items/sport-skate-flame.webp" alt=""><b>Flame Skateboard</b>
+        <span class="tu-bgo"><i>$8</i>Buy<span class="tu-dring"></span><svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></span></div></div>` },
+    // the skateboard flies into the backpack, which bounces as it lands
+    { say: 'Things you buy go in your backpack.', tb: ['tbBag'], near: .8, pic: () => `<div class="tu-demo tu-fly"><img class="tu-item tu-fitem" src="items/sport-skate-flame.webp" alt="">${bagChip().replace('class="tu-chip ', 'class="tu-chip tu-fbag ')}</div>` },
+    // a mouse taps the doll button and My Closet opens
+    { say: 'More clothes and things you buy are kept in your closet.', tb: ['tbMe'], near: 1, pic: () => `<div class="tu-demo tu-cl"><div class="tu-clchip">${closetChip()}<span class="tu-dring"></span><svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></div><img class="tu-clroom" src="items/tut-closet.webp" alt=""></div>` },
     { say: 'Time to get dressed!', go: true, pic: () => `${chip('#e0457b', '#b8336a', '<svg viewBox="0 0 24 24"><path d="M4 14C4 7 7.6 3 12 3s8 4 8 10c0 3-.8 6-2 8l-1-7c-3-1-6.5-3-8-6-1 3-3 5-3 6v7c-1.2-2-2-4-2-7z" fill="#fff"/></svg>')}${ARROW}${chip('#4a9be0', '#3479b8', '<svg viewBox="0 0 24 24"><path d="M8 3 4 5 1 9.5 4.5 12 6 10.5V21h12V10.5l1.5 1.5L23 9.5 20 5l-4-2c-1 2-2.4 3-4 3s-3-1-4-3z" fill="#fff"/></svg>')}${ARROW}${chip('#fff', '#f5bcd0', doll)}` },
   ];
-  const DONE = { say: 'You are ready to play!', end: true, pic: () => d.avatar ? `<img class="b" style="height:92%" src="${d.avatar}" alt="">` : chip('#fff', '#f5bcd0', doll) };
+  // the last card (Mac, Dec 3, 2026): pick a job to start in; tapping one goes to its building
+  const DONE = { say: 'Pick a job to start in!', end: true, jobs: true, pic: () => `<div class="tu-jobs">${(window.tbCareers || []).map(j => `<button class="tu-job" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}"><img src="items/career-${j.id}.webp" alt=""><span>${j.name}</span></button>`).join('')}</div>` };
   let k = 0, list = d.tutorial === 'dressed' ? [DONE] : CARDS;
   function show() {
     const c = list[k];
@@ -2628,6 +2665,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     b.className = 'tu-btn ' + (c.go || c.end ? 'tu-go' : 'tu-next');
     b.innerHTML = c.go ? "Let's go" + NEXT : c.end ? 'Play' : NEXT;
     b.setAttribute('aria-label', c.go ? "Let's go" : c.end ? 'Play' : 'Next');
+    b.hidden = !!c.jobs;   // the job cards are the buttons
     place(c);
   }
   // The arrow outside the card can point any way (its tip at x, y, pointing along dx, dy) and bounces toward what it points at,
@@ -2701,6 +2739,11 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     if (c.end) { beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]); tbSparkle(document.getElementById('tbMe'), 18); finish(); return; }
     beep([[440, 0, .1], [660, .07, .15]]); k++; show();
   };
+  $('tuPic').addEventListener('click', e => {   // a job card: off to its building
+    const j = e.target.closest('.tu-job'); if (!j) return;
+    beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]); finish();
+    const room = j.dataset.room; if (location.hash === '#' + room) location.reload(); else location.hash = room;
+  });
   $('tuDots').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep([[440, 0, .1], [660, .07, .15]]); k = +b.dataset.k; show(); };   // tap a dot to go back or ahead
   show(); setTimeout(() => { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }, 350);
 })();
