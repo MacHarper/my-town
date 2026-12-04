@@ -150,8 +150,9 @@
   .xr-card { background: #fffaf5; border-radius: 26px; box-shadow: 0 14px 34px rgba(120, 60, 120, .25); width: min(880px, 100%); padding: 14px 18px 18px; box-sizing: border-box; animation: hPopSoft .45s cubic-bezier(.3, 1.5, .5, 1); }
   .xr-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .xr-top h3 { margin: 0; font-size: 26px; color: #2f8f86; }
-  #xrClose { width: 46px; height: 46px; border: 0; border-radius: 50%; background: #e0457b; color: #fff; font: bold 30px Verdana, Geneva, sans-serif; line-height: 1; box-shadow: 0 4px 0 #b8336a; cursor: pointer; }
   #xrStage { width: 100%; max-height: calc(100vh - 190px); display: block; border-radius: 18px; touch-action: none; }
+  .xr-say.nudge { animation: xrNudge .5s ease; }
+  @keyframes xrNudge { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
   .xr-say { margin: 12px 0 0; text-align: center; font-weight: bold; font-size: 20px; color: #4a3b5c; background: #fff; border-radius: 18px; padding: 10px; }
   /* the Hospital's thanks card: a copy of the Vet Clinic's (activity-rules.md 5), in the doctor's teal (Mac, Nov 29, 2026) */
   #roomWrap.framed #roomFrame { position: relative; }
@@ -1261,7 +1262,7 @@
     </div>
     
     <div id="roomFade"></div>
-    <div id="xray" hidden role="dialog" aria-label="X-ray"><div class="xr-card"><div class="xr-top"><h3>X-ray</h3><button id="xrClose" aria-label="Close">&times;</button></div>
+    <div id="xray" hidden role="dialog" aria-label="X-ray"><div class="xr-card"><div class="xr-top"><h3>X-ray</h3></div>
       <svg id="xrStage" viewBox="-220 0 1020 430" xmlns="http://www.w3.org/2000/svg"></svg><p class="xr-say"></p></div></div>
   </div>
 
@@ -2235,10 +2236,15 @@ function xrMove(e) {   // the tube only moves along its track
   if (hit) XR.time += Math.min(250, now - XR.last); XR.last = now;
 }
 document.getElementById('xrStage').addEventListener('pointermove', xrMove);
+function xrHint() {   // not read yet when you let go: the words say to slide it back and forth, and bounce (Mac, Dec 3, 2026)
+  const say = document.getElementById('xray').querySelector('.xr-say');
+  say.textContent = XR.seen.size < HOSP_XRAY.cells.length * .7 ? 'Slide it back and forth over the whole arm.' : 'Keep sliding it back and forth.';
+  say.classList.remove('nudge'); void say.offsetWidth; say.classList.add('nudge');
+}
 function xrUp() {
   if (!XR.held) return; XR.held = false; xrPlace(XR.tx);   // let go: the tube stays where it is on its track, its light goes off
   document.getElementById('xrGlow').style.opacity = '';
-  if (XR.seen.size < HOSP_XRAY.cells.length * .7 || XR.time < 3000) return;
+  if (XR.seen.size < HOSP_XRAY.cells.length * .7 || XR.time < 3000) { xrHint(); return; }
   XR.done = true; document.getElementById('xrGlow').style.opacity = 0;
   const f = document.getElementById('xrFilm'); f.style.transition = 'opacity .6s'; f.setAttribute('opacity', 1);
   document.getElementById('xray').querySelector('.xr-say').textContent = "The arm is not broken. It's just bumped!";
@@ -2247,7 +2253,6 @@ function xrUp() {
 }
 document.getElementById('xrStage').addEventListener('pointerup', xrUp);
 document.getElementById('xrStage').addEventListener('pointercancel', xrUp);
-document.getElementById('xrClose').addEventListener('click', () => { XR.held = false; document.getElementById('xray').hidden = true; });
 
 function showRoom(id, fromMap, noCard) {
   roomId = id; roomLeaving = false; document.documentElement.classList.remove('room-first');
@@ -2285,6 +2290,7 @@ function showRoom(id, fromMap, noCard) {
 
 function showMap() {
   document.documentElement.classList.remove('room-first');
+  XR.held = false; document.getElementById('xray').hidden = true;   // Back to town is the only way out of the x-ray (Mac, Dec 3, 2026)
   shopBack = null; closeShop();
   const cc = document.getElementById('career'); cc.classList.remove('open', 'leave'); cc.setAttribute('aria-hidden', 'true');   // close a career card
   roomId = null; leaving = false; clearTimeout(hintTimer);

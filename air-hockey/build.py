@@ -15,7 +15,7 @@ if '// @@GAME@@' not in s:
     s = s.replace('Crane Game', 'Air Hockey').replace("'craneGame'", "'airHockey'").replace('"craneGame"', '"airHockey"')
     s = s.replace('<h3 class="ad-title" id="hiTitle">Win a toy!</h3>', '<h3 class="ad-title" id="hiTitle">Play air hockey!</h3>')
     s = s.replace('<p class="ad-text">Push the joystick to move the claw. Press the red button to grab a toy. Each try is $1.</p>',
-                  '<p class="ad-text">You are red. Move your paddle to hit the puck into the blue goal. First to score 5 wins!</p>')
+                  '<p class="ad-text">You are red. Move your paddle to hit the puck into the blue goal. First to score 3 wins!</p>')
     s = s.replace('<p class="ad-text">It is in your backpack.</p>', '<p class="ad-text" id="adText"></p>')
     css = """  /* air hockey (Mac, Dec 3, 2026) */
   #room { touch-action: none; cursor: none; }

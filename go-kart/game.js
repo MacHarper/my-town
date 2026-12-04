@@ -137,7 +137,7 @@ function tick(t) {
     const sp = speed / SPEED, step = speed * dt; pos += step; traveled += step;
     const sg = segs[Math.floor(pos / SEG) % N];
     pX += steer() * dt * 1.35 * sp;   // turning
-    pX -= dt * sp * sg.curve * .16;   // a curve pulls you toward its outside, so you turn to stay on the road
+    pX -= dt * sp * sg.curve * .06;   // a curve pulls you a little toward its outside (was .16: felt like drifting, Mac Dec 3)
     // you may drive onto the grass (Mac, Dec 3, 2026): it is bumpy and a little slower; the red and white wall stops you and you bump off it
     const grass = Math.abs(pX) > 1.13;
     if (grass) { speed = Math.min(speed, SPEED * .72); shake = Math.max(shake, .06); }
@@ -148,11 +148,11 @@ function tick(t) {
     skyX += dt * sp * sg.curve * .02;
     if (state === 'drive' && traveled >= TRACK - START + TRACK) finish();
   }
-  lean += (steer() * Math.min(1, speed / SPEED + .3) - lean) * Math.min(1, dt * 7); shake = Math.max(0, shake - dt);
+  lean += (steer() * Math.min(1, speed / SPEED + .3) - lean) * Math.min(1, dt * 10); shake = Math.max(0, shake - dt);
   const r = $('ride');
   if (ride) {
     const bob = speed > 50 ? Math.sin(t / 90) * .6 * speed / SPEED : 0, sh = shake ? (Math.random() - .5) * 8 : 0;
-    r.style.transform = `translateX(calc(-50% + ${lean * 14 + sh}px)) translateY(${bob}px) rotate(${lean * 3.5}deg) perspective(900px) rotateX(12deg)`;   // tipped a little forward, onto the road
+    r.style.transform = `translateX(calc(-50% + ${lean * 5 + sh}px)) translateY(${bob}px) rotate(${lean * 2}deg) perspective(900px) rotateX(12deg)`;   // tipped a little forward, onto the road
   }
   render();
   requestAnimationFrame(tick);

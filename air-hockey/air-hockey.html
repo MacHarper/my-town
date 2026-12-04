@@ -958,7 +958,7 @@
         <div class="ad-body">
           <div class="ad-career">Air Hockey</div>
           <h3 class="ad-title" id="hiTitle">Play air hockey!</h3>
-          <p class="ad-text">You are red. Move your paddle to hit the puck into the blue goal. First to score 5 wins!</p>
+          <p class="ad-text">You are red. Move your paddle to hit the puck into the blue goal. First to score 3 wins!</p>
           <div class="ad-btns"><button class="ok" id="hiGo">Let's play</button></div>
         </div>
       </div>
@@ -996,7 +996,7 @@ const SAVE = {
 // @@GAME@@
 // ---------- Air Hockey (Mac, Dec 3, 2026) ----------
 // The air hockey table in the middle of the Play Center. You are red (left), the computer is blue (right).
-// Move your paddle (mouse, finger or arrow keys) to hit the puck into the blue goal. The first to score 5 wins.
+// Move your paddle (mouse, finger or arrow keys) to hit the puck into the blue goal. The first to score 3 wins.
 // Pictures are Mac's (play-center-art/air-hockey/, cut by air-hockey/cut_art.py): the table, two paddles and the puck seen from above,
 // and the scoreboard. Nothing is paid; the game saves how many games you played and won (airHockey: played, won).
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
@@ -1007,7 +1007,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // the table picture's own numbers (1878 x 1126): the ice inside the walls, and the two goal slots
 const TBL = { w: 1878, h: 1126 }, L = 124, R = 1754, T = 93, B = 1030, CX = 939, CY = 561, CORNER = 100;
 const GOAL = { t: 392, b: 730, depth: 226 };   // the dark slot at each end: from the wall to x 226 (left) or 1652 (right)
-const RP = 44, RM = 66, WIN = 5;                // puck and paddle sizes (radius)
+const RP = 44, RM = 66, WIN = 3;                // puck and paddle sizes (radius)
 // where the table and the scoreboard sit in the room (1984 x 1116)
 const TS = .70, TX = 992 - TBL.w * TS / 2, TY = 1110 - TBL.h * TS;
 const SB = { w: 560, x: 992 - 280, y: 6 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
@@ -1047,7 +1047,7 @@ function draw() {
   place([puckSh, puckImg], puck, RP);
 }
 
-// ---------- the task bar: hit the puck, score a goal, get to 5 ----------
+// ---------- the task bar: hit the puck, score a goal, get to 3 ----------
 const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5fae7a"/><path d="M10 18.5 L16 24 L26 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function setTasks() {
   const stage = state === 'done' ? 3 : score && score[0] ? 2 : hit ? 1 : 0;
@@ -1094,7 +1094,7 @@ function strike(m) {   // a paddle hits the puck: the puck bounces off and takes
   const nx = dx / d, ny = dy / d; puck.x = m.x + nx * min; puck.y = m.y + ny * min;
   const rvx = puck.vx - m.vx, rvy = puck.vy - m.vy, vn = rvx * nx + rvy * ny;
   if (vn < 0) { puck.vx -= 1.85 * vn * nx; puck.vy -= 1.85 * vn * ny; }
-  const sp = Math.hypot(puck.vx, puck.vy), MAX = 2300;
+  const sp = Math.hypot(puck.vx, puck.vy), MAX = 2185;   // 5% slower (Mac, Dec 3)
   if (sp > MAX) { puck.vx *= MAX / sp; puck.vy *= MAX / sp; }
   return vn < -40;
 }
@@ -1120,9 +1120,9 @@ function tick(t) {
     const want = pointer ? clampMe(pointer) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
     for (let i = 0; i < n; i++) {
       moveMallet(me, want, (pointer ? 3600 : 900), h);
-      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 880, h);
+      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 795, h);   // computer 5% slower and 5% easier (Mac, Dec 3)
       if (freeze) continue;
-      puck.x += puck.vx * h; puck.y += puck.vy * h;
+      puck.x += puck.vx * h * .95; puck.y += puck.vy * h * .95;   // the whole puck 5% slower
       const k = Math.pow(.62, h); puck.vx *= k; puck.vy *= k;   // the air keeps it gliding a long time
       if (walls(puck, RP, .88) && t - wallT > 90) { wallT = t; beep([[880, 0, .035]], 'triangle'); }
       if (strike(me)) { beep([[523, 0, .05]], 'triangle'); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
