@@ -144,7 +144,7 @@
      Games fit their frame between the task bar and this bar, so the game is as big as the screen allows and nothing covers it ---- */
   #tb { left: 0; right: 0; bottom: 0; justify-content: flex-end; gap: 14px; padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0;
     box-shadow: 0 -2px 0 #f3edf8, 0 -8px 24px rgba(120, 60, 120, .12); }
-  #tb .tb-me { width: 60px; height: 72px; margin-top: 0; padding: 4px; border-radius: 16px; }
+  #tb .tb-me { width: 101px; height: 134px; margin-top: -61px; padding: 7px; border-radius: 20px; }   /* the doll pokes up out of the bar like before, 5% bigger (Mac, Dec 3, 2026) */
   html body #tb > .backtown { position: static; margin: 0 auto 0 0; align-self: flex-end; height: 64px; min-width: 64px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px;
     padding: 0 18px 0 10px; border-radius: 18px; background: #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
     box-shadow: 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; flex: none; }
@@ -156,7 +156,7 @@
   html body #toast, html body #tbToast { top: var(--tbTop, 14px) !important; box-shadow: 0 0 0 3px #f3edf8, 0 8px 22px rgba(74, 59, 92, .28) !important; }
   @media (max-width: 600px) {
     #tb { gap: 8px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0; }
-    #tb .tb-me { width: 42px; height: 52px; margin-top: 0; padding: 3px; }
+    #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; }
     html body #tb > .backtown { height: 46px; min-width: 46px; padding: 0 8px; border-radius: 14px; }
     html body #tb > .backtown .back-words { display: none; }
     html body #tb > .backtown .back-ic { width: 30px; height: 30px; }
@@ -165,7 +165,7 @@
   html body #game:has(> #frame) > header { display: none !important; }
   html body #game:has(> #frame) { padding: 6px 6px 0 !important; }
   /* a phone on its side: the bar stays slim */
-  @media (max-height: 500px) { #tb { padding-top: 5px; padding-bottom: 6px; } #tb .tb-btn { width: 50px; height: 50px; padding: 5px; } #tb .tb-me { width: 46px; height: 56px; } html body #tb > .backtown { height: 50px; } }
+  @media (max-height: 500px) { #tb { padding-top: 5px; padding-bottom: 6px; } #tb .tb-btn { width: 50px; height: 50px; padding: 5px; } #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; } html body #tb > .backtown { height: 50px; } }
   @media (prefers-reduced-motion: reduce) { #tb, #tb .tb-me.stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
 </style>
 <nav id="tb" aria-label="My things">
@@ -248,6 +248,18 @@
     { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 15, play: 'go-kart/go-kart.html?v=vehicle-bike' },
     { id: 'vehicle-kart', name: 'Go Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
     { id: 'vehicle-bumper', name: 'Bumper Car', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bumper' },
+    // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Accessories, or kept on the closet shelf (never both).
+    // hold: 'board' leans in the skateboard spot beside the shelf (only skateboards go there); the doll holds it like Mac's picture
+    { id: 'sport-skate-flame', name: 'Flame Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-skate-space', name: 'Space Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-skate-skull', name: 'Skull Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-skate-pizza', name: 'Pizza Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-skate-checker', name: 'Checkered Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-skate-sunset', name: 'Sunset Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-skate-camo', name: 'Camo Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-skate-alien', name: 'Alien Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-skate-tiedye', name: 'Tie-Dye Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    { id: 'sport-boxing-gloves', name: 'Boxing Gloves', kind: 'sport', price: 6, hold: 'hands' },
     // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $1
     // the same toys are sold in the Department Store's Toys section (Mac, Nov 29, 2026); price is the store price
     { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 6 },
@@ -343,6 +355,9 @@
   window.tbReadMs = msg => Math.max(4500, 1800 + String(msg).length * 90);
   window.tbToast = msg => { const t = $('tbToast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), tbReadMs(msg)); };
   window.tbSetAvatar = (url, extra) => {
+    // an accessory you wear leaves your shelf or backpack; the one you took off goes back to the shelf (Mac, Dec 3, 2026)
+    const was = (data.outfit || {}).hold || null, now = extra && extra.outfit ? extra.outfit.hold || null : was;
+    if (now !== was) { if (now) takeOut(now); if (was) putAway(was); renderBag(); if (window.tbOnShelf) setTimeout(tbOnShelf, 0); }
     data.avatar = url; Object.assign(data, extra || {}); tbSave(); render();
     const b = $('tbMe'); b.classList.remove('stamp'); void b.offsetWidth; b.classList.add('stamp');
     tbSparkle(b, 18);
@@ -365,11 +380,25 @@
   window.tbBag = () => data.backpack.slice();
   // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
   const shelfFree = () => { if (!Array.isArray(data.shelf) || data.shelf.length !== 20) data.shelf = Array.from({ length: 20 }, (_, i) => (data.shelf || [])[i] || null); return data.shelf.indexOf(null); };
-  window.tbBagFull = () => data.backpack.length >= 6 && shelfFree() < 0;
+  // skateboards don't fit on the shelf: one leans in its own spot beside it (data.skate), and nothing else goes there (Mac, Dec 3, 2026)
+  const isBoard = id => (ITEMS.find(i => i.id === id) || {}).hold === 'board';
+  window.tbIsBoard = isBoard;
+  const oldestToMove = () => data.backpack.findIndex(id => isBoard(id) ? !data.skate : shelfFree() >= 0);
+  window.tbBagFull = () => data.backpack.length >= 6 && oldestToMove() < 0;
+  const putAway = id => {   // onto the closet shelf (a skateboard in its spot), else the backpack
+    if (isBoard(id) && !data.skate) { data.skate = id; return; }
+    const free = isBoard(id) ? -1 : shelfFree();
+    if (free >= 0) data.shelf[free] = id; else data.backpack.push(id);
+  };
+  const takeOut = id => {   // one of it leaves the backpack, the shelf or the skateboard spot
+    let i = data.backpack.indexOf(id); if (i >= 0) { data.backpack.splice(i, 1); return; }
+    shelfFree(); i = data.shelf.indexOf(id); if (i >= 0) { data.shelf[i] = null; return; }
+    if (data.skate === id) data.skate = null;
+  };
   window.tbAddItem = id => {
     if (data.backpack.length >= 6) {
-      const free = shelfFree(); if (free < 0) return false;
-      const old = data.backpack.shift(); data.shelf[free] = old;
+      const k = oldestToMove(); if (k < 0) return false;
+      const old = data.backpack.splice(k, 1)[0]; if (isBoard(old)) data.skate = old; else data.shelf[shelfFree()] = old;
       const it = ITEMS.find(i => i.id === old);
       setTimeout(() => window.tbToast && tbToast((it && it.name ? it.name : 'Your oldest thing') + ' went to your closet shelf.'), 900);
     }
@@ -554,7 +583,8 @@
   const USE = {
     catToy: 'A toy for cats. Give it to a cat at the Vet Clinic.',
     dogToy: 'A toy for dogs. Give it to a dog at the Vet Clinic.',
-    plush: 'A stuffed animal. Win one at the Play Center crane game or buy one at the Department Store.',
+    plush: 'A stuffed animal. Win one at the Play Center crane game.',
+    sport: 'Wear it in My Closet under Accessories, or put it on your closet shelf.',
   };
   const about = it => it.about || USE[it.kind] || 'You bought this at the Department Store.';
   window.tbItemInfo = id => {
