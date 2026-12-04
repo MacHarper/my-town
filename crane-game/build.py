@@ -8,17 +8,19 @@ A = 'play-center-art/crane/'
 def url(im, w=None, q=86):
     if w and im.width > w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
-art, size = {}, {}
+art, size, top = {}, {}, {}
 art['machine'] = url(Image.open(A + 'machine-game.png'), 1000)
 art['joystick'] = url(Image.open(A + 'joystick.png'))
 art['clawOpen'] = url(Image.open(A + 'claw-open-game.png'), 320)
 art['clawClosed'] = url(Image.open(A + 'claw-closed-game.png'), 240)
 for n in ['bear', 'bunny', 'puppy', 'potato', 'yellow', 'pink', 'mint', 'blue']:
     im = Image.open(A + f'plush-{n}.png'); size['plush-' + n] = list(im.size); art['plush-' + n] = url(im, 260)
+    a = im.getchannel('A'); W0, H0 = im.size   # the top of the toy across 40 columns (part of its height; 1 where it is empty) so the claw's shadow lands on its head
+    top['plush-' + n] = [next((round(y / H0, 3) for y in range(H0) if a.getpixel((min(W0 - 1, int((i + .5) * W0 / 40)), y)) > 128), 1) for i in range(40)]
     im.thumbnail((256, 256), Image.LANCZOS); c = Image.new('RGBA', (256, 256)); c.alpha_composite(im, ((256 - im.width) // 2, (256 - im.height) // 2))
     c.save(f'items/plush-{n}.webp', quality=88)   # the backpack picture
 art_js = 'const ART = {\n' + ''.join(f"  {json.dumps(k) if '-' in k else k}: '{v}',\n" for k, v in art.items()) + '};\n'
-game = open('crane-game/game.js').read().replace('const SIZE = {};', 'const SIZE = ' + json.dumps(size) + ';')
+game = open('crane-game/game.js').read().replace('const SIZE = {};', 'const SIZE = ' + json.dumps(size) + ';').replace('const TOP = {};', 'const TOP = ' + json.dumps(top) + ';')
 if not os.path.exists(OUT):
     s = open('candy-puzzle/candy-puzzle.html').read()
     s = s.replace('Candy Puzzle', 'Crane Game').replace("'candyPuzzle'", "'craneGame'").replace('"candyPuzzle"', '"craneGame"')

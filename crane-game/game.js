@@ -16,12 +16,13 @@ const TOYS = [   // id, height in the machine, row (0 back, 1 front)
   ['plush-bear', 195, 0], ['plush-bunny', 210, 0], ['plush-puppy', 160, 0], ['plush-potato', 155, 0],
   ['plush-yellow', 128, 1], ['plush-pink', 128, 1], ['plush-mint', 128, 1], ['plush-blue', 128, 1]];
 const SPOTS = [[[985, 706], [1085, 706], [1185, 706], [1272, 706]], [[968, FLOOR], [1064, FLOOR], [1160, FLOOR], [1258, FLOOR]]];
-const SIZE = {};   // picture sizes, read when the pictures load
+const SIZE = {};
+const TOP = {};   // the top of each toy across 40 columns (filled in by build.py), for the claw's shadow on its head   // picture sizes, read when the pictures load
 
 let clawZ = 1, tiltZ = 0, shadow;   // depth (Mac, Nov 29, 2026): 0 is the back row, 1 the front row; the claw is smaller at the back
 const zScale = () => .8 + .2 * clawZ,   // the claw is clearly smaller over the back row (Mac, Dec 3, 2026)
   zFloor = () => SPOTS[0][0][1] + (FLOOR - SPOTS[0][0][1]) * clawZ;
-let rowG, toys, toyLayer, clawG, clawImg, clawFront, heldLayer, rope, carriage, joyG, arrow, btnG;
+let shadowMask, shadowMaskImg, rowG, toys, toyLayer, clawG, clawImg, clawFront, heldLayer, rope, carriage, joyG, arrow, btnG;
 let clawX = CHUTE, clawY = REST, tilt = 0, busy = false, moved = false, won = null, joyHeld = null, lastT = 0, firstGo = true;
 
 function drawRoom() {
@@ -41,13 +42,13 @@ function drawRoom() {
   carriage = el('rect', { y: RAIL - 12, width: 44, height: 22, rx: 8, fill: '#9599a6' }, all);
   // the toys in a pile on the floor of the glass box, the animals at the back and the round ones in front
   toyLayer = el('g', {}, all);
-  // the toy the claw is over wears a thin outline glow from its own picture, so you can see where the claw will come down (Mac, Dec 3, 2026)
-  const fl = el('filter', { id: 'aimGlow', x: '-20%', y: '-20%', width: '140%', height: '140%' }, toyLayer);
-  fl.innerHTML = '<feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/><feFlood flood-color="#fff6b0"/><feComposite in2="d" operator="in" result="o"/><feGaussianBlur in="o" stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>';
   // the back row, then the claw's shadow, then the front row: at the back, the shadow is on the back row's floor, behind the front toys (Mac, Dec 3, 2026)
   rowG = [el('g', {}, toyLayer), el('g', {}, toyLayer)];
-  // a soft shadow on the floor of the glass box shows where the claw will come down
+  // a soft shadow shows where the claw will come down: on the top of the toy's head when it is over one (Mac, Dec 3, 2026), else on the floor.
+  // On a toy it is cut to the toy's own shape, so it never hangs in the air past its head
   shadow = el('ellipse', { rx: 34, ry: 9, fill: '#3a2a4a', opacity: .3 }, toyLayer);
+  shadowMask = el('mask', { id: 'headMask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 2000, height: 1116, style: 'mask-type: alpha' }, toyLayer);
+  shadowMaskImg = el('image', {}, shadowMask);
   const back = TOYS.filter(t => !t[2]).sort(() => Math.random() - .5), front = TOYS.filter(t => t[2]).sort(() => Math.random() - .5);
   toys = [];
   [back, front].forEach((row, r) => row.forEach(([id, h], i) => {
@@ -95,10 +96,21 @@ function drawClaw() {
   carriage.setAttribute('width', 44 * s); carriage.setAttribute('height', 22 * s);
   shadow.setAttribute('cx', clawX); shadow.setAttribute('cy', zFloor()); shadow.setAttribute('rx', 34 * s); shadow.setAttribute('ry', 9 * s);
   shadow.style.display = busy ? 'none' : '';
-  if (clawZ < .5) { if (shadow.nextSibling !== rowG[1]) toyLayer.insertBefore(shadow, rowG[1]); }
-  else if (toyLayer.lastChild !== shadow) toyLayer.appendChild(shadow);
   const row = clawZ < .5 ? 0 : 1, aim = busy ? null : toys.filter(t => t.row === row && Math.abs(t.x - clawX) < 52).sort((a, b) => Math.abs(a.x - clawX) - Math.abs(b.x - clawX))[0];
-  toys.forEach(t => { if (t === aim) t.img.setAttribute('filter', 'url(#aimGlow)'); else t.img.removeAttribute('filter'); });
+  if (aim && TOP[aim.id]) {   // on the toy's head, right under the claw, drawn just in front of that toy's row
+    const col = Math.max(0, Math.min(39, Math.floor((clawX - (aim.x - aim.w / 2)) / aim.w * 40))), f = TOP[aim.id][col];
+    if (f < 1) {
+      shadow.setAttribute('cy', aim.y - aim.h / 2 + aim.h * f + 12 * s); shadow.setAttribute('opacity', .38);
+      Object.entries({ href: ART[aim.id], x: aim.x - aim.w / 2, y: aim.y - aim.h / 2, width: aim.w, height: aim.h }).forEach(([k, v]) => shadowMaskImg.setAttribute(k, v));
+      shadow.setAttribute('mask', 'url(#headMask)');
+      const after = rowG[aim.row].nextSibling; if (shadow !== after) toyLayer.insertBefore(shadow, after);
+    } else onFloor();
+  } else onFloor();
+  function onFloor() {   // at the back, the floor shadow is behind the front toys
+    shadow.removeAttribute('mask'); shadow.setAttribute('opacity', .3);
+    if (clawZ < .5) { if (shadow.nextSibling !== rowG[1]) toyLayer.insertBefore(shadow, rowG[1]); }
+    else if (toyLayer.lastChild !== shadow) toyLayer.appendChild(shadow);
+  }
   rope.setAttribute('x1', clawX); rope.setAttribute('x2', clawX); rope.setAttribute('y1', RAIL); rope.setAttribute('y2', clawY + 4);
   carriage.setAttribute('x', clawX - 22 * s);
   clawFront.setAttribute('transform', `translate(${clawX - CLAW.closed[2] * K * s} ${clawY}) scale(${K * s})`);
@@ -191,7 +203,7 @@ async function drop() {
   const off = target ? Math.hypot(target.x - clawX, rowOff * 45) : 99, grip = off <= 20 ? 1 : off <= 40 ? .2 : 0;
   if (target && off <= 40) {
     const home = { x: target.x, y: target.y };
-    won = target; toys.splice(toys.indexOf(target), 1); heldLayer.appendChild(target.img); target.img.removeAttribute('filter'); drawClaw();
+    won = target; toys.splice(toys.indexOf(target), 1); heldLayer.appendChild(target.img); drawClaw();
     if (Math.random() >= grip) {   // it slips out partway up and drops back onto the pile
       await moveY(downTo - 120 - Math.random() * 90, 800);
       setClaw('open'); won = null; drawClaw(); beep([[523, 0, .08], [392, .07, .12]], 'sine');

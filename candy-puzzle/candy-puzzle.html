@@ -303,9 +303,6 @@
   #tb .tb-big.pink { --c: #e0457b; --e: #b8336a; }
   #tb .tb-big.gray { --c: #5f5a6b; --e: #46424f; }
   #tb .tb-big svg { width: 24px; height: 24px; }
-  #tb .tb-setmain, #tb .tb-setsure { display: flex; flex-direction: column; gap: 12px; }
-  #tb .tb-setmain[hidden], #tb .tb-setsure[hidden] { display: none; }
-  #tb #tbRestartBtn { margin-top: 4px; }
   #tb .tb-big:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e); }
   #tb .tb-big svg { width: 26px; height: 26px; }
   /* every pop-up message in every game looks the same (Mac, Nov 25, 2026: the Vet Clinic's "Your backpack is empty" box):
@@ -324,6 +321,27 @@
     #tb .tb-me { width: 70px; height: 94px; margin-top: -42px; padding: 5px; }
     #tb .tb-panel { right: 0; } #tb .tb-bag { grid-template-columns: repeat(3, 56px); } #tb .tb-slot { width: 56px; height: 56px; }
   }
+  /* Settings pop-up (Mac, Dec 3, 2026): tabs keep Start over apart from Save and Load */
+  #tbSet { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
+    background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
+  #tbSet.open { opacity: 1; pointer-events: auto; }
+  #tbSet .ts-box { position: relative; width: min(440px, 100%); box-sizing: border-box; padding: 24px 26px 28px; background: #fff; border-radius: 30px; color: #4a3b5c;
+    box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); transform: translateY(30px) scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #tbSet.open .ts-box { transform: none; }
+  #tbSet h3 { margin: 0 0 18px; text-align: center; font-size: 28px; }
+  #tbSet .ts-x { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: 0 4px 0 #46424f; cursor: pointer; }
+  #tbSet .ts-x svg { width: 22px; height: 22px; display: block; margin: auto; }
+  #tbSet .ts-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: #f3edf8; margin-bottom: 18px; }
+  #tbSet .ts-tab { flex: 1; min-height: 46px; border: none; border-radius: 14px; background: none; color: #6b5a80; font: bold 16px Verdana, Geneva, sans-serif; cursor: pointer; }
+  #tbSet .ts-tab.on { background: #fff; color: #4a3b5c; box-shadow: 0 3px 0 #e6dcef; }
+  #tbSet .ts-page { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #tbSet .ts-page[hidden] { display: none; }
+  #tbSet .ts-page p { margin: 0; font-size: 14px; line-height: 1.45; color: #6b5a80; }
+  #tbSet .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border: none; border-radius: 16px; background: var(--c); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 0 var(--e); }
+  #tbSet .tb-big:active { transform: translateY(4px); box-shadow: 0 0 0 var(--e); }
+  #tbSet .tb-big.blue { --c: #4a9be0; --e: #3479b8; } #tbSet .tb-big.pink { --c: #e0457b; --e: #b8336a; }
+  #tbSet .tb-big svg { width: 24px; height: 24px; }
   /* Careers (Mac, Nov 29, 2026): a page with every career card in town; a check shows the jobs you have helped with. Tap one to go to its building */
   #tbJobs { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
     background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
@@ -360,7 +378,6 @@
   #tb { left: 0; right: 0; bottom: 0; justify-content: flex-end; gap: 14px; padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0;
     box-shadow: 0 -2px 0 #f3edf8, 0 -8px 24px rgba(120, 60, 120, .12); }
   #tb .tb-me { width: 60px; height: 72px; margin-top: 0; padding: 4px; border-radius: 16px; }
-  #tb #tbSetPanel { transform-origin: 50% 100%; }
   html body #tb > .backtown { position: static; margin: 0 auto 0 0; align-self: flex-end; height: 64px; min-width: 64px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px;
     padding: 0 18px 0 10px; border-radius: 18px; background: #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
     box-shadow: 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; flex: none; }
@@ -387,7 +404,7 @@
 <nav id="tb" aria-label="My things">
   <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
   <button class="tb-btn tb-gray tb-save" id="tbSetBtn" aria-label="Settings">
-    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" d="M17.2 3h5.6l.9 4.6a13 13 0 0 1 3.4 2l4.4-1.6 2.8 4.9-3.5 3a13 13 0 0 1 0 4l3.5 3-2.8 4.9-4.4-1.6a13 13 0 0 1-3.4 2l-.9 4.8h-5.6l-.9-4.8a13 13 0 0 1-3.4-2l-4.4 1.6-2.8-4.9 3.5-3a13 13 0 0 1 0-4l-3.5-3 2.8-4.9 4.4 1.6a13 13 0 0 1 3.4-2zM20 14.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M16.32 7.32 L17.13 2.74 L22.87 2.74 L23.68 7.32 L26.36 8.43 L30.17 5.76 L34.24 9.83 L31.57 13.64 L32.68 16.32 L37.26 17.13 L37.26 22.87 L32.68 23.68 L31.57 26.36 L34.24 30.17 L30.17 34.24 L26.36 31.57 L23.68 32.68 L22.87 37.26 L17.13 37.26 L16.32 32.68 L13.64 31.57 L9.83 34.24 L5.76 30.17 L8.43 26.36 L7.32 23.68 L2.74 22.87 L2.74 17.13 L7.32 16.32 L8.43 13.64 L5.76 9.83 L9.83 5.76 L13.64 8.43Z M20 14.2 A5.8 5.8 0 1 0 20 25.8 A5.8 5.8 0 1 0 20 14.2Z"/></svg>
   </button>
   <span class="tb-sep" aria-hidden="true"></span>
   <button class="tb-btn tb-blue" id="tbJobsBtn" aria-label="Careers">
@@ -411,22 +428,26 @@
     <div class="tb-lines" id="tbLines"></div>
     <div class="tb-total"><span>Balance</span><span id="tbTotal">$20</span></div>
   </div>
-  <div class="tb-panel tb-savebox" id="tbSetPanel" aria-label="Settings">
-    <h4>Settings</h4>
-    <div class="tb-setmain">
-      <button class="tb-big" id="tbSaveFile"><svg viewBox="0 0 26 26"><path d="M13 4 V16 M7 11 L13 17 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>
-      <button class="tb-big blue" id="tbLoadFile"><svg viewBox="0 0 26 26"><path d="M13 18 V6 M7 11 L13 5 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Load</button>
-      <p>Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
-      <button class="tb-big pink" id="tbRestartBtn"><svg viewBox="0 0 40 40"><path d="M29.5 13.5 A12 12 0 1 0 32 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M33 5 L33 16 L22 16 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>Start over</button>
-    </div>
-    <div class="tb-setsure" hidden>
-      <p>Start over? This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
-      <button class="tb-big pink" id="tbRestartGo">Yes, start over</button>
-      <button class="tb-big gray" id="tbRestartNo">Keep playing</button>
-    </div>
+</nav>
+<!-- Settings (Mac, Dec 3, 2026): a pop-up with tabs, so Start over is never one tap away -->
+<div id="tbSet" aria-hidden="true"><div class="ts-box" role="dialog" aria-labelledby="tbSetTitle">
+  <h3 id="tbSetTitle">Settings</h3>
+  <button class="tj-x ts-x" id="tbSetX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <div class="ts-tabs" role="tablist">
+    <button class="ts-tab on" role="tab" data-tab="game" aria-selected="true">My game</button>
+    <button class="ts-tab" role="tab" data-tab="over" aria-selected="false">Start over</button>
+  </div>
+  <div class="ts-page" data-page="game">
+    <button class="tb-big" id="tbSaveFile"><svg viewBox="0 0 26 26"><path d="M13 4 V16 M7 11 L13 17 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>
+    <button class="tb-big blue" id="tbLoadFile"><svg viewBox="0 0 26 26"><path d="M13 18 V6 M7 11 L13 5 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Load</button>
+    <p>Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
     <input type="file" id="tbFile" accept=".json,application/json" hidden>
   </div>
-</nav>
+  <div class="ts-page" data-page="over" hidden>
+    <p>This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
+    <button class="tb-big pink" id="tbRestartGo"><svg viewBox="0 0 40 40"><path d="M29.5 13.5 A12 12 0 1 0 32 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M33 5 L33 16 L22 16 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>Start over</button>
+  </div>
+</div></div>
 <div id="tbJobs" aria-hidden="true"><div class="tj-box" role="dialog" aria-labelledby="tbJobsTitle">
   <h3 id="tbJobsTitle">Careers</h3>
   <button class="tj-x" id="tbJobsX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
@@ -614,7 +635,7 @@
     el.classList.toggle('open', open); el.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
   window.tbOpenCareers = () => openJobs(true);
-  $('tbJobsBtn').onclick = e => { e.stopPropagation(); wiggle($('tbJobsBtn')); closePanels(); const open = !$('tbJobs').classList.contains('open'); openJobs(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
+  $('tbJobsBtn').onclick = e => { e.stopPropagation(); wiggle($('tbJobsBtn')); closePanels(); $('tbSet').classList.remove('open'); const open = !$('tbJobs').classList.contains('open'); openJobs(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
   $('tbJobsX').onclick = () => { openJobs(false); beep([[660, 0, .1], [440, .07, .15]]); };
   $('tbJobs').addEventListener('click', e => {
     if (!e.target.closest('.tj-box')) { openJobs(false); return; }
@@ -639,7 +660,7 @@
   addEventListener('resize', tbTopFit); setInterval(tbTopFit, 700);
 
   // ---- pop-ups: one open at a time ----
-  const PANELS = { tbBag: 'tbPanel', tbCard: 'tbMoneyPanel', tbSetBtn: 'tbSetPanel' };
+  const PANELS = { tbBag: 'tbPanel', tbCard: 'tbMoneyPanel' };
   function closePanels(except) { Object.values(PANELS).forEach(p => { if (p !== except) $(p).classList.remove('open'); }); }
   Object.entries(PANELS).forEach(([btn, panel]) => {
     $(btn).onclick = e => {
@@ -649,15 +670,16 @@
       beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]);
     };
   });
-  // Settings: Start over asks first, inside the same pop-up; the pop-up sits right above the gear
-  const setSure = on => { $('tbSetPanel').querySelector('.tb-setmain').hidden = on; $('tbSetPanel').querySelector('.tb-setsure').hidden = !on; };
-  $('tbSetBtn').addEventListener('click', () => {
-    setSure(false);
-    const b = $('tbSetBtn').getBoundingClientRect(), t = $('tb').getBoundingClientRect(), w = $('tbSetPanel').offsetWidth || 288;
-    $('tbSetPanel').style.left = Math.max(8, Math.min(t.width - w - 8, b.left - t.left + b.width / 2 - w / 2)) + 'px'; $('tbSetPanel').style.right = 'auto';
+  // Settings pop-up: two tabs, My game (Save, Load) and Start over
+  const setTab = t => document.querySelectorAll('#tbSet .ts-tab').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+    document.querySelector(`#tbSet .ts-page[data-page="${b.dataset.tab}"]`).hidden = !on; });
+  const openSet = open => { if (open) { closePanels(); openJobs(false); setTab('game'); } $('tbSet').classList.toggle('open', open); $('tbSet').setAttribute('aria-hidden', open ? 'false' : 'true'); };
+  $('tbSetBtn').onclick = e => { e.stopPropagation(); wiggle($('tbSetBtn')); const open = !$('tbSet').classList.contains('open'); openSet(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
+  $('tbSetX').onclick = () => { openSet(false); beep([[660, 0, .1], [440, .07, .15]]); };
+  $('tbSet').addEventListener('click', e => {
+    if (!e.target.closest('.ts-box')) { openSet(false); return; }
+    const t = e.target.closest('.ts-tab'); if (t) { setTab(t.dataset.tab); beep([[523, 0, .08]]); }
   });
-  $('tbRestartBtn').onclick = e => { e.stopPropagation(); setSure(true); beep([[440, 0, .1], [330, .07, .15]]); };
-  $('tbRestartNo').onclick = e => { e.stopPropagation(); setSure(false); };
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.tb-panel') && !Object.keys(PANELS).some(b => e.target.closest('#' + b))) closePanels(); });
 
   // ---- Save and Load: a small file you keep, so your game works on any device ----

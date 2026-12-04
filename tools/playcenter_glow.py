@@ -14,11 +14,41 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
      (1385, 778), (1352, 810), (1305, 820), (1280, 800), (1212, 805), (1185, 795), (1135, 802), (1100, 782), (1093, 700)]]),
   'track': ((1600, 250, 362, 748), [   # the open door to the go-kart track at the right: the doorway and its open glass door (Mac, Dec 1, 2026)
     [(1613, 415), (1708, 420), (1708, 318), (1950, 258), (1960, 268), (1960, 992), (1900, 950), (1780, 868), (1778, 862), (1613, 896)]]),
-  'hockey': ((560, 680, 385, 290), [   # the air hockey table in the middle of the floor, with its legs (Mac, Dec 3, 2026)
-    [(700, 690), (926, 690), (933, 706), (918, 806), (910, 836), (893, 852), (873, 856), (872, 952), (848, 962), (840, 884),
-     (643, 884), (640, 955), (615, 962), (608, 884), (582, 866), (571, 840), (603, 760), (688, 698)]]),
+  'hockey': ((540, 660, 420, 330), 'auto'),   # the air hockey table, traced from the picture itself: its gray and white parts, not the orange floor (Mac, Dec 3, 2026)
 }
+def auto_mask(box):   # the thing's own shape: low-color pixels (grays and whites), biggest piece, holes filled
+    x, y, w, h = box; room = Image.open('images/play-center-room.jpg').convert('RGB').crop((x, y, x + w, y + h)); px = room.load()
+    m = Image.new('L', (w, h), 0); mp = m.load()
+    for j in range(h):
+        for i in range(w):
+            r, g, b = px[i, j]; mx, mn = max(r, g, b), min(r, g, b)
+            if mx - mn < 45 or (mx < 120 and b >= r - 20): mp[i, j] = 255   # grays and whites, and the dark slate frame
+    m = m.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))   # close small gaps (puck circles, lines)
+    # keep the biggest piece
+    seen = set(); best = []
+    for j in range(h):
+        for i in range(w):
+            if mp[i, j] and (i, j) not in seen:
+                st, comp = [(i, j)], []; seen.add((i, j))
+                while st:
+                    a, c = st.pop(); comp.append((a, c))
+                    for q in ((a + 1, c), (a - 1, c), (a, c + 1), (a, c - 1)):
+                        if 0 <= q[0] < w and 0 <= q[1] < h and mp[q] and q not in seen: seen.add(q); st.append(q)
+                if len(comp) > len(best): best = comp
+    k = Image.new('L', (w, h), 0); kp = k.load()
+    for q in best: kp[q] = 255
+    # fill holes: anything not reachable from the edge through empty pixels
+    out = set(); st = [(i, j) for i in range(w) for j in (0, h - 1)] + [(i, j) for j in range(h) for i in (0, w - 1)]
+    while st:
+        q = st.pop()
+        if q in out or not (0 <= q[0] < w and 0 <= q[1] < h) or kp[q]: continue
+        out.add(q); st += [(q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)]
+    for j in range(h):
+        for i in range(w):
+            if (i, j) not in out: kp[i, j] = 255
+    big = Image.new('L', (w + 32, h + 32), 0); big.paste(k, (16, 16)); return big
 def mask(box, pts):
+    if pts == 'auto': return auto_mask(box)
     x, y, w, h = box; m = Image.new('L', (w + 32, h + 32), 0)
     for poly in pts: ImageDraw.Draw(m).polygon([(px - x + 16, py - y + 16) for px, py in poly], fill=255)
     return m
