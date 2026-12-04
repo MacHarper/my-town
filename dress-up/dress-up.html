@@ -209,7 +209,7 @@
   .tool.town.back.backtown { width: auto; min-width: 56px; padding: 0 14px 0 8px; }   /* room for the icon and words */
   .tool.town.back.backtown svg { width: 24px; height: 24px; }
   @media (max-width: 900px) { .tool.town.back.backtown .back-words { display: none; } .tool.town.back.backtown { padding: 0 10px; } }
-  .backtown .back-ic { background: none; padding: 0; filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 2px rgba(43, 35, 64, .25)) !important; }   /* the town icon sits straight on the button with a thin white sticker edge, no white box (Mac, Dec 3, 2026) */
+  .backtown .back-ic { background: none; padding: 0; filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(1.8px 1.8px 0 #fff) drop-shadow(-1.8px -1.8px 0 #fff) drop-shadow(0 2px 2px rgba(43, 35, 64, .25)) !important; }   /* the town icon sits straight on the button with a thin white sticker edge, no white box (Mac, Dec 3, 2026) */
   /* one color set (style-guide.md): trash is dark gray, the dice is sunny yellow, both raised like the other buttons */
   .tool.clear { background: #5f5a6b; box-shadow: 0 4px 0 #46424f; }
   .tool.dice { background: #ffc94d; box-shadow: 0 4px 0 #d9a531; transition: transform .105s; }
@@ -402,7 +402,9 @@
   /* a building logo on a button sits straight on the button, no white box (Mac, Dec 3, 2026; was a white badge Nov 29).
      On a button it is only a picture (not its own button); in a task bar the logo is a button and presses in */
   html body img.bl-logo { width: 52px !important; height: 52px !important; padding: 0; box-sizing: border-box; object-fit: contain; flex: none; background: none; border-radius: 0;
-    box-shadow: none; filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 2px rgba(43, 35, 64, .25)); pointer-events: none; }   /* a thin white sticker edge around the logo's own shape, so it shows on any button color */
+    box-shadow: none; filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(1.8px 1.8px 0 #fff) drop-shadow(-1.8px -1.8px 0 #fff) drop-shadow(0 2px 2px rgba(43, 35, 64, .25)); pointer-events: none; }   /* a thin white sticker edge around the logo's own shape, so it shows on any button color */
+  /* a button with a logo keeps the same padding all around, so the logo never pokes past its edge (Mac, Dec 3, 2026; activity-rules.md 11) */
+  html body button:has(> img.bl-logo) { height: auto !important; min-height: 54px; padding-top: 9px !important; padding-bottom: 9px !important; }
   @media (prefers-reduced-motion: reduce) { #tb, #tb .tb-me.stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
 </style>
 <nav id="tb" aria-label="My things">
