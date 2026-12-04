@@ -1910,17 +1910,10 @@ function feedPet() {
   const EH = eatH(), left = EAT.cx - EH * 647 / 440 / 2, top = RUG.bottom - EH;
   const nose = pet.nose || EAT.nose, nx = left + EH * 647 / 440 * nose[0], ny = top + EH * nose[1];
   // the bowl goes behind the pet, and a copy of its front rim goes in front, so the face dips into the bowl
-  // the bowl stands on the floor right in front of the paws (Mac, Dec 3, 2026: some bowls floated). A pet that eats with its head up
-  // (Willow, Jax, Spud...) gets its bowl on a small wooden stand, a raised feeder, so its face still dips into the bowl and nothing floats
-  const bw = FLOOR_BOWL, bh = bw * 236 / 360, bx = nx - bw / 2 - 10, floorY = RUG.bottom + 12 - bh;
-  let by = ny - bh * BOWL_OPEN.cy - 16; if (by > floorY || floorY - by <= 20) by = floorY;
-  const lift = floorY - by, sx0 = bx + bw * .12, sx1 = bx + bw * .92, st = by + bh * .86, sb = RUG.bottom + 12;
-  const stand = lift ? `<ellipse cx="${(sx0 + sx1) / 2}" cy="${sb}" rx="${(sx1 - sx0) / 2 + 6}" ry="7" fill="#5a3a24" opacity=".18"/>
-    <rect x="${sx0 + 8}" y="${st}" width="13" height="${sb - st}" rx="4" fill="#b87445"/><rect x="${sx1 - 21}" y="${st}" width="13" height="${sb - st}" rx="4" fill="#b87445"/>
-    <rect x="${sx0}" y="${st - 6}" width="${sx1 - sx0}" height="16" rx="6" fill="#d9a06a" stroke="#b87445" stroke-width="3"/>` : '';
+  const bw = FLOOR_BOWL, bh = bw * 236 / 360, bx = nx - bw / 2 - 10, by = Math.min(ny - bh * BOWL_OPEN.cy - 16, RUG.bottom + 12 - bh);   // never above the floor
   const ocy = by + bh * BOWL_OPEN.cy, ory = bh * BOWL_OPEN.ry;
   const layer = document.getElementById('petLayer');
-  layer.insertAdjacentHTML('afterbegin', `<g id="foodBowl" class="bowlfood">${stand}<image href="${ART.bowlFood}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
+  layer.insertAdjacentHTML('afterbegin', `<g id="foodBowl" class="bowlfood"><image href="${ART.bowlFood}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
     <ellipse id="bowlKib" cx="${bx + bw * BOWL_OPEN.cx}" cy="${ocy}" rx="${bw * BOWL_OPEN.rx * .85}" ry="${ory * .8}" fill="${kind === 'cat' ? '#a36b48' : '#b98557'}"/></g>`);
   layer.insertAdjacentHTML('beforeend', `<g id="foodRim" class="bowlfood" clip-path="url(#rimClip)"><clipPath id="rimClip"><rect x="${bx - 5}" y="${ocy + ory * .55}" width="${bw + 10}" height="${bh}"/></clipPath>
     <image href="${ART.bowlFood}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/></g>`);
