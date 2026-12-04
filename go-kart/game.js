@@ -126,6 +126,7 @@ function drawMap() {
 }
 
 // ---------- driving ----------
+const WALL = 1.25;   // how far out you can go: the ride's side touches the wall (the wall stands at 1.5 of the road's half width)
 let ride = null, state = 'pick', pos = START, pX = 0, speed = 0, traveled = 0, skyX = 0, lean = 0, shake = 0, lastBump = 0, last = 0;
 const held = { key: 0, ptr: 0 }, keys = {};
 const steer = () => Math.max(-1, Math.min(1, held.key + held.ptr));
@@ -137,9 +138,12 @@ function tick(t) {
     const sg = segs[Math.floor(pos / SEG) % N];
     pX += steer() * dt * 1.35 * sp;   // turning
     pX -= dt * sp * sg.curve * .16;   // a curve pulls you toward its outside, so you turn to stay on the road
-    if (Math.abs(pX) > 1.06) {   // the curb: you bump along it
-      pX = Math.sign(pX) * 1.06; shake = .25;
-      if (t - lastBump > 900 && state === 'drive') { lastBump = t; beep([[196, 0, .09], [165, .07, .1]], 'sine'); }
+    // you may drive onto the grass (Mac, Dec 3, 2026): it is bumpy and a little slower; the red and white wall stops you and you bump off it
+    const grass = Math.abs(pX) > 1.13;
+    if (grass) { speed = Math.min(speed, SPEED * .72); shake = Math.max(shake, .06); }
+    if (Math.abs(pX) > WALL) {   // the wall: a bump that pushes you back a little
+      pX = Math.sign(pX) * (WALL - .05); shake = .3;
+      if (t - lastBump > 700 && state === 'drive') { lastBump = t; beep([[196, 0, .09], [165, .07, .1]], 'sine'); }
     }
     skyX += dt * sp * sg.curve * .02;
     if (state === 'drive' && traveled >= TRACK - START + TRACK) finish();

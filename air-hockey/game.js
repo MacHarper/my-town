@@ -1,0 +1,191 @@
+// ---------- Air Hockey (Mac, Dec 3, 2026) ----------
+// The air hockey table in the middle of the Play Center. You are red (left), the computer is blue (right).
+// Move your paddle (mouse, finger or arrow keys) to hit the puck into the blue goal. The first to score 5 wins.
+// Pictures are Mac's (play-center-art/air-hockey/, cut by air-hockey/cut_art.py): the table, two paddles and the puck seen from above,
+// and the scoreboard. Nothing is paid; the game saves how many games you played and won (airHockey: played, won).
+const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
+const beep = (n, t) => window.tbBeep && tbBeep(n, t);
+const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// the table picture's own numbers (1878 x 1126): the ice inside the walls, and the two goal slots
+const TBL = { w: 1878, h: 1126 }, L = 124, R = 1754, T = 93, B = 1030, CX = 939, CY = 561, CORNER = 100;
+const GOAL = { t: 392, b: 730, depth: 226 };   // the dark slot at each end: from the wall to x 226 (left) or 1652 (right)
+const RP = 44, RM = 66, WIN = 5;                // puck and paddle sizes (radius)
+// where the table and the scoreboard sit in the room (1984 x 1116)
+const TS = .70, TX = 992 - TBL.w * TS / 2, TY = 1110 - TBL.h * TS;
+const SB = { w: 560, x: 992 - 280, y: 6 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
+const SB_RED = [207, 276], SB_BLUE = [688, 276], SB_MID = [450, 122];
+
+let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, pointer = null, keys = {}, last = 0, wallT = 0;
+let puckImg, puckSh, meImg, meSh, cpuImg, cpuSh, numRed, numBlue, flash;
+
+function drawRoom() {
+  room.innerHTML = '';
+  const all = el('g', { transform: 'translate(-8 0)' }, room);
+  // the Play Center's wall and wood floor; the table stands on the floor
+  el('rect', { x: 0, y: 0, width: 2000, height: 1116, fill: '#fbe6d3' }, all);
+  el('rect', { x: 0, y: 1040, width: 2000, height: 76, fill: '#e3a06b' }, all);
+  el('rect', { x: 0, y: 1040, width: 2000, height: 6, fill: '#d38f5c' }, all);
+  el('ellipse', { cx: 1000, cy: 1102, rx: 640, ry: 14, fill: '#b87445', opacity: .35 }, all);
+  // the scoreboard on the wall: red is you, blue is the computer
+  el('image', { href: ART.scoreboard, x: SB.x + 8, y: SB.y, width: SB.w, height: 501 * SBK }, room);
+  const num = (p, c) => { const t = el('text', { x: SB.x + 8 + p[0] * SBK, y: SB.y + p[1] * SBK + 36, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: c }, room); t.textContent = '0'; return t; };
+  numRed = num(SB_RED, '#ff8a80'); numBlue = num(SB_BLUE, '#7cc8f2');
+  const mid = el('text', { x: SB.x + 8 + SB_MID[0] * SBK, y: SB.y + SB_MID[1] * SBK + 6, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 17, fill: '#fff' }, room);
+  mid.textContent = 'First to ' + WIN;
+  // the table, seen from above
+  const tg = el('g', { transform: `translate(${TX + 8} ${TY}) scale(${TS})` }, all);
+  el('image', { href: ART.table, x: 0, y: 0, width: TBL.w, height: TBL.h }, tg);
+  const piece = (src, r) => [el('ellipse', { rx: r * .96, ry: r * .9, fill: '#1e2a3a', opacity: .18 }, tg), el('image', { href: src, width: r * 2, height: r * 2 }, tg)];
+  [cpuSh, cpuImg] = piece(ART.malletBlue, RM); [puckSh, puckImg] = piece(ART.puck, RP); [meSh, meImg] = piece(ART.malletRed, RM);
+  flash = el('text', { x: 1000, y: 640, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 110, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
+}
+function place([sh, img], o, r) {
+  img.setAttribute('x', o.x - r); img.setAttribute('y', o.y - r);
+  sh.setAttribute('cx', o.x + 7); sh.setAttribute('cy', o.y + 10);   // a soft shadow just under it, so it sits on the ice
+}
+function draw() {
+  place([meSh, meImg], me, RM); place([cpuSh, cpuImg], cpu, RM);
+  puckImg.style.display = puckSh.style.display = puck.gone ? 'none' : '';
+  place([puckSh, puckImg], puck, RP);
+}
+
+// ---------- the task bar: hit the puck, score a goal, get to 5 ----------
+const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5fae7a"/><path d="M10 18.5 L16 24 L26 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function setTasks() {
+  const stage = state === 'done' ? 3 : score && score[0] ? 2 : hit ? 1 : 0;
+  const pill = (i, words, pic) => `<div class="task${stage > i ? ' done' : stage === i ? ' cur pop' : ''}">${stage > i ? CHECK : `<img src="${pic}" alt="">`}<span>${words}</span></div>`;
+  const html = [pill(0, 'Hit the puck', ART.puck), pill(1, 'Score a goal', ART.malletRed), pill(2, 'First to ' + WIN, ART.scoreboard)].join('<i class="trail"></i>');
+  if ($('tasks').dataset.s !== String(stage)) { $('tasks').innerHTML = html; $('tasks').dataset.s = stage; }
+}
+let guideT;
+function say(words) { const g = $('guide'); g.classList.add('hide'); clearTimeout(guideT); guideT = setTimeout(() => { g.textContent = words; g.classList.toggle('hide', !words); }, 180); }
+
+// ---------- moving your paddle: it follows the mouse or your finger, on your half of the table ----------
+function toTable(e) {
+  const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(room.getScreenCTM().inverse());
+  return { x: (q.x - TX) / TS, y: (q.y - TY) / TS };
+}
+room.addEventListener('pointerdown', e => { e.preventDefault(); pointer = toTable(e); try { room.setPointerCapture(e.pointerId); } catch (er) {} });
+room.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) pointer = toTable(e); });
+addEventListener('keydown', e => { if (/^Arrow/.test(e.key) && state === 'play') { keys[e.key] = 1; e.preventDefault(); pointer = null; } });
+addEventListener('keyup', e => { keys[e.key] = 0; });
+const clampMe = p => ({ x: Math.max(L + RM, Math.min(CX - RM, p.x)), y: Math.max(T + RM, Math.min(B - RM, p.y)) });
+
+// ---------- the puck bounces off the walls (rounded corners) and goes into a goal slot ----------
+function walls(o, r, bounce) {   // keep a round thing inside the ice; bounce says how lively the bounce is
+  let hitWall = false;
+  const inMouth = o.y > GOAL.t + r * .4 && o.y < GOAL.b - r * .4;
+  if (o.x < L + r && !(bounce && inMouth)) { o.x = L + r; if (o.vx < 0) { o.vx *= -bounce; hitWall = true; } }
+  if (o.x > R - r && !(bounce && inMouth)) { o.x = R - r; if (o.vx > 0) { o.vx *= -bounce; hitWall = true; } }
+  if (o.y < T + r) { o.y = T + r; if (o.vy < 0) { o.vy *= -bounce; hitWall = true; } }
+  if (o.y > B - r) { o.y = B - r; if (o.vy > 0) { o.vy *= -bounce; hitWall = true; } }
+  // the rounded corners
+  const cx = o.x < L + CORNER ? L + CORNER : o.x > R - CORNER ? R - CORNER : null, cy = o.y < T + CORNER ? T + CORNER : o.y > B - CORNER ? B - CORNER : null;
+  if (cx !== null && cy !== null) {
+    const dx = o.x - cx, dy = o.y - cy, d = Math.hypot(dx, dy), max = CORNER - r;
+    if (d > max) {
+      const nx = dx / d, ny = dy / d; o.x = cx + nx * max; o.y = cy + ny * max;
+      const vn = o.vx * nx + o.vy * ny; if (vn > 0) { o.vx -= (1 + bounce) * vn * nx; o.vy -= (1 + bounce) * vn * ny; hitWall = true; }
+    }
+  }
+  return hitWall;
+}
+function strike(m) {   // a paddle hits the puck: the puck bounces off and takes the paddle's speed
+  const dx = puck.x - m.x, dy = puck.y - m.y, d = Math.hypot(dx, dy), min = RM + RP;
+  if (d >= min || d === 0) return false;
+  const nx = dx / d, ny = dy / d; puck.x = m.x + nx * min; puck.y = m.y + ny * min;
+  const rvx = puck.vx - m.vx, rvy = puck.vy - m.vy, vn = rvx * nx + rvy * ny;
+  if (vn < 0) { puck.vx -= 1.85 * vn * nx; puck.vy -= 1.85 * vn * ny; }
+  const sp = Math.hypot(puck.vx, puck.vy), MAX = 2300;
+  if (sp > MAX) { puck.vx *= MAX / sp; puck.vy *= MAX / sp; }
+  return vn < -40;
+}
+
+// ---------- the computer: guards its goal, and hits the puck when it comes to its side. Not too fast, so you can win ----------
+function cpuTarget() {
+  const home = { x: R - 170, y: CY + (puck.y - CY) * .45 };
+  if (puck.x < CX - 40 || freeze) return home;
+  if (puck.x > cpu.x - 20) return { x: Math.min(R - RM, puck.x + RM + RP + 10), y: puck.y + (puck.y > CY ? -RM * 2 : RM * 2) };   // the puck got behind it: go around
+  return { x: puck.x + RP * .6, y: puck.y };   // go at the puck from behind, toward your goal
+}
+function moveMallet(m, to, maxV, dt) {
+  const dx = to.x - m.x, dy = to.y - m.y, d = Math.hypot(dx, dy), step = Math.min(d, maxV * dt);
+  const ox = m.x, oy = m.y; if (d > 0) { m.x += dx / d * step; m.y += dy / d * step; }
+  m.vx = (m.x - ox) / dt; m.vy = (m.y - oy) / dt;
+}
+
+function tick(t) {
+  const dt = Math.min(.033, ((t - last) || 16) / 1000); last = t;
+  if (state === 'play' && puck) {
+    const n = 4, h = dt / n;
+    let kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+    const want = pointer ? clampMe(pointer) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
+    for (let i = 0; i < n; i++) {
+      moveMallet(me, want, (pointer ? 3600 : 900), h);
+      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 880, h);
+      if (freeze) continue;
+      puck.x += puck.vx * h; puck.y += puck.vy * h;
+      const k = Math.pow(.62, h); puck.vx *= k; puck.vy *= k;   // the air keeps it gliding a long time
+      if (walls(puck, RP, .88) && t - wallT > 90) { wallT = t; beep([[880, 0, .035]], 'triangle'); }
+      if (strike(me)) { beep([[523, 0, .05]], 'triangle'); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
+      if (strike(cpu)) beep([[440, 0, .05]], 'triangle');
+      // in a goal slot: a goal
+      const inMouth = puck.y > GOAL.t && puck.y < GOAL.b;
+      if (inMouth && puck.x < GOAL.depth - RP * .2) { goal(1); break; }
+      if (inMouth && puck.x > TBL.w - GOAL.depth + RP * .2) { goal(0); break; }
+      if (inMouth) { if (puck.x < L + RP) puck.x = L + RP; if (puck.x > R - RP) puck.x = R - RP; }
+    }
+    // a puck sitting still on the computer's side wakes it up; one sitting still in the middle line gets a tiny push your way
+    if (!freeze && Math.hypot(puck.vx, puck.vy) < 6 && Math.abs(puck.x - CX) < RP) { puck.vx = -60; }
+  }
+  if (puck) draw();
+  requestAnimationFrame(tick);
+}
+
+async function goal(who) {   // who: 0 you scored (blue goal), 1 the computer scored (red goal)
+  freeze = 1; puck.gone = true; puck.vx = puck.vy = 0; score[who]++;
+  const n = who ? numBlue : numRed; n.textContent = score[who];
+  n.classList.remove('pop'); void n.getBBox(); n.classList.add('pop');
+  if (!who) { beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]]); flashText('Goal!', '#5fae7a'); }
+  else { beep([[392, 0, .14], [330, .12, .2]], 'sine'); flashText('Blue scored', '#4a9be0'); }
+  setTasks();
+  if (score[who] >= WIN) { await wait(1100); return finish(); }
+  await wait(1200);
+  // the one who was scored on gets the puck, still, on their own side; the paddles go back home
+  Object.assign(puck, { x: who ? CX - 300 : CX + 300, y: CY, vx: 0, vy: 0, gone: false });
+  Object.assign(cpu, { x: R - 170, y: CY });
+  freeze = 0;
+  say(who ? 'Your turn. Hit the puck.' : '');
+}
+function flashText(words, c) {
+  flash.textContent = words; flash.setAttribute('fill', c);
+  flash.classList.remove('show'); void flash.getBBox(); flash.classList.add('show');
+}
+function finish() {
+  state = 'done'; setTasks(); say('');
+  const won = score[0] >= WIN;
+  SAVE.set('played', SAVE.get('played', 0) + 1); if (won) SAVE.set('won', SAVE.get('won', 0) + 1);
+  $('adPic').src = won ? ART.malletRed : ART.malletBlue;
+  $('adTitle').textContent = won ? 'You won!' : 'Blue won this time';
+  $('adText').textContent = won ? `You beat the computer ${score[0]} to ${score[1]}.` : `You scored ${score[0]}. Play again to beat it!`;
+  $('adTitle').style.color = won ? '' : '#4a9be0';
+  openOverlay($('allDone')); if (won && window.tbSparkle) tbSparkle($('adTitle'), 22);
+  beep(won ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]]);
+}
+
+// ---------- the start and the end ----------
+function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); }
+function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
+function newGame() {
+  score = [0, 0]; hit = false; freeze = 0; pointer = null; state = 'ready';
+  puck = { x: CX - 300, y: CY, vx: 0, vy: 0 }; me = { x: L + 170, y: CY, vx: 0, vy: 0 }; cpu = { x: R - 170, y: CY, vx: 0, vy: 0 };
+  if (numRed) { numRed.textContent = numBlue.textContent = '0'; }
+  $('tasks').dataset.s = ''; setTasks();
+}
+function start() { state = 'play'; say('Move your red paddle to hit the puck.'); }
+$('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
+$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Play Center
+$('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
+drawRoom();

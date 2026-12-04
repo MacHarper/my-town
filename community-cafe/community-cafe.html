@@ -265,6 +265,11 @@
     display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; }
   #tb .tb-big.blue { --c: #4a9be0; --e: #3479b8; }
   #tb .tb-big.pink { --c: #e0457b; --e: #b8336a; }
+  #tb .tb-big.gray { --c: #5f5a6b; --e: #46424f; }
+  #tb .tb-big svg { width: 24px; height: 24px; }
+  #tb .tb-setmain, #tb .tb-setsure { display: flex; flex-direction: column; gap: 12px; }
+  #tb .tb-setmain[hidden], #tb .tb-setsure[hidden] { display: none; }
+  #tb #tbRestartBtn { margin-top: 4px; }
   #tb .tb-big:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e); }
   #tb .tb-big svg { width: 26px; height: 26px; }
   /* every pop-up message in every game looks the same (Mac, Nov 25, 2026: the Vet Clinic's "Your backpack is empty" box):
@@ -308,18 +313,45 @@
   /* a building logo on a button sits straight on the button, no white box (Mac, Dec 3, 2026; was a white badge Nov 29).
      On a button it is only a picture (not its own button); in a task bar the logo is a button and presses in */
   html body img.bl-logo { width: 52px !important; height: 52px !important; padding: 0; box-sizing: border-box; object-fit: contain; flex: none; background: none; border-radius: 0;
-    box-shadow: none; filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(1.8px 1.8px 0 #fff) drop-shadow(-1.8px -1.8px 0 #fff) drop-shadow(0 2px 2px rgba(43, 35, 64, .25)); pointer-events: none; }   /* a thin white sticker edge around the logo's own shape, so it shows on any button color */
+    box-shadow: none; pointer-events: none; }
+  /* THE logo edge (Mac, Dec 3, 2026: one standard everywhere): one even 2 px white sticker edge around the logo's own shape and a soft shadow.
+     Only four straight edges: stacking diagonal ones too made the edge uneven and look doubled. Every button logo and the Back to town icon use it */
+  html body img.bl-logo, html body .backtown .back-ic, html body #tb > .backtown .back-ic { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 2px rgba(43, 35, 64, .22)) !important; background: none !important; padding: 0 !important; }
   /* a button with a logo keeps the same padding all around, so the logo never pokes past its edge (Mac, Dec 3, 2026; activity-rules.md 11) */
   html body button:has(> img.bl-logo) { height: auto !important; min-height: 54px; padding-top: 9px !important; padding-bottom: 9px !important; }
+  /* ---- the toolbar is one bar across the whole bottom (Mac, Dec 3, 2026): Back to town at its far left, the rest at the right.
+     Games fit their frame between the task bar and this bar, so the game is as big as the screen allows and nothing covers it ---- */
+  #tb { left: 0; right: 0; bottom: 0; justify-content: flex-end; gap: 14px; padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0;
+    box-shadow: 0 -2px 0 #f3edf8, 0 -8px 24px rgba(120, 60, 120, .12); }
+  #tb .tb-me { width: 60px; height: 72px; margin-top: 0; padding: 4px; border-radius: 16px; }
+  #tb #tbSetPanel { transform-origin: 50% 100%; }
+  html body #tb > .backtown { position: static; margin: 0 auto 0 0; align-self: flex-end; height: 64px; min-width: 64px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 18px 0 10px; border-radius: 18px; background: #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
+    box-shadow: 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; flex: none; }
+  html body #tb > .backtown:active { transform: translateY(4px); box-shadow: 0 1px 0 #b8336a, 0 3px 8px rgba(74, 59, 92, .12); }
+  html body #tb > .backtown[hidden], html.closet.dressing body #tb > .cl-back { display: none; }
+  html body #tb > .backtown svg { width: 24px; height: 24px; flex: none; }
+  html body #tb > .backtown .back-ic { width: 38px; height: 38px; flex: none; }
+  /* pop-up words from the top sit just under the task bar (never over it), with a clear edge so they stand out from it */
+  html body #toast, html body #tbToast { top: var(--tbTop, 14px) !important; box-shadow: 0 0 0 3px #f3edf8, 0 8px 22px rgba(74, 59, 92, .28) !important; }
+  @media (max-width: 600px) {
+    #tb { gap: 8px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0; }
+    #tb .tb-me { width: 42px; height: 52px; margin-top: 0; padding: 3px; }
+    html body #tb > .backtown { height: 46px; min-width: 46px; padding: 0 8px; border-radius: 14px; }
+    html body #tb > .backtown .back-words { display: none; }
+    html body #tb > .backtown .back-ic { width: 30px; height: 30px; }
+  }
+  /* games with a frame: no row above it (Back to town is in the toolbar), and the frame reaches the screen's edges */
+  html body #game:has(> #frame) > header { display: none !important; }
+  html body #game:has(> #frame) { padding: 6px 6px 0 !important; }
+  /* a phone on its side: the bar stays slim */
+  @media (max-height: 500px) { #tb { padding-top: 5px; padding-bottom: 6px; } #tb .tb-btn { width: 50px; height: 50px; padding: 5px; } #tb .tb-me { width: 46px; height: 56px; } html body #tb > .backtown { height: 50px; } }
   @media (prefers-reduced-motion: reduce) { #tb, #tb .tb-me.stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
 </style>
 <nav id="tb" aria-label="My things">
-  <!-- Start over: for testing the game from scratch (Mac, Nov 26, 2026); remove this button, its panel and its script lines when done -->
-  <button class="tb-btn tb-blue tb-save" id="tbRestartBtn" aria-label="Start over">
-    <svg class="tb-plain" viewBox="0 0 40 40"><path d="M29.5 13.5 A12 12 0 1 0 32 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M33 5 L33 16 L22 16 Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
-  </button>
-  <button class="tb-btn tb-gray tb-save" id="tbSaveBtn" aria-label="Save or load my game">
-    <svg class="tb-plain" viewBox="0 0 40 40"><rect x="6" y="5" width="28" height="30" rx="5" fill="#fff"/><rect x="12" y="5" width="16" height="10" rx="2" fill="#ddd0ec"/><rect x="22" y="7" width="4" height="6" rx="1" fill="#5f5a6b"/><rect x="11" y="21" width="18" height="10" rx="2.5" fill="#ffc94d"/></svg>
+  <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
+  <button class="tb-btn tb-gray tb-save" id="tbSetBtn" aria-label="Settings">
+    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" d="M17.2 3h5.6l.9 4.6a13 13 0 0 1 3.4 2l4.4-1.6 2.8 4.9-3.5 3a13 13 0 0 1 0 4l3.5 3-2.8 4.9-4.4-1.6a13 13 0 0 1-3.4 2l-.9 4.8h-5.6l-.9-4.8a13 13 0 0 1-3.4-2l-4.4 1.6-2.8-4.9 3.5-3a13 13 0 0 1 0-4l-3.5-3 2.8-4.9 4.4 1.6a13 13 0 0 1 3.4-2zM20 14.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
   </button>
   <span class="tb-sep" aria-hidden="true"></span>
   <button class="tb-btn tb-blue" id="tbJobsBtn" aria-label="Careers">
@@ -343,16 +375,19 @@
     <div class="tb-lines" id="tbLines"></div>
     <div class="tb-total"><span>Balance</span><span id="tbTotal">$20</span></div>
   </div>
-  <div class="tb-panel tb-savebox" id="tbRestartPanel" aria-label="Start over">
-    <h4>Start over?</h4>
-    <p>This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
-    <button class="tb-big pink" id="tbRestartGo">Start over</button>
-  </div>
-  <div class="tb-panel tb-savebox" id="tbSavePanel" aria-label="Save or load">
-    <h4>My game</h4>
-    <button class="tb-big" id="tbSaveFile"><svg viewBox="0 0 26 26"><path d="M13 4 V16 M7 11 L13 17 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>
-    <button class="tb-big blue" id="tbLoadFile"><svg viewBox="0 0 26 26"><path d="M13 18 V6 M7 11 L13 5 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Load</button>
-    <p>Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
+  <div class="tb-panel tb-savebox" id="tbSetPanel" aria-label="Settings">
+    <h4>Settings</h4>
+    <div class="tb-setmain">
+      <button class="tb-big" id="tbSaveFile"><svg viewBox="0 0 26 26"><path d="M13 4 V16 M7 11 L13 17 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>
+      <button class="tb-big blue" id="tbLoadFile"><svg viewBox="0 0 26 26"><path d="M13 18 V6 M7 11 L13 5 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Load</button>
+      <p>Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
+      <button class="tb-big pink" id="tbRestartBtn"><svg viewBox="0 0 40 40"><path d="M29.5 13.5 A12 12 0 1 0 32 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M33 5 L33 16 L22 16 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>Start over</button>
+    </div>
+    <div class="tb-setsure" hidden>
+      <p>Start over? This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
+      <button class="tb-big pink" id="tbRestartGo">Yes, start over</button>
+      <button class="tb-big gray" id="tbRestartNo">Keep playing</button>
+    </div>
     <input type="file" id="tbFile" accept=".json,application/json" hidden>
   </div>
 </nav>
@@ -553,8 +588,22 @@
     if (u.pathname === location.pathname) { if (location.hash === u.hash) location.reload(); else location.hash = u.hash; } else location.href = u.href;
   });
 
+  // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
+  window.tbTakeBack = el => { const tb = $('tb'); if (el && tb && el.parentElement !== tb) tb.prepend(el); };
+  // pop-up words from the top sit just below the task bar; games fit their frame again when the bar's size changes
+  function tbTopFit() {
+    const bar = [...document.querySelectorAll('.taskbar, #roomBar')].find(b => b.offsetParent && b.getBoundingClientRect().height);
+    const tb = $('tb'); document.documentElement.style.setProperty('--tbH', (tb && getComputedStyle(tb).opacity !== '0' && tb.offsetHeight ? tb.offsetHeight : 0) + 'px');
+    document.documentElement.style.setProperty('--tbTop', (bar ? Math.max(14, bar.getBoundingClientRect().bottom + 10) : 14) + 'px');
+  }
+  window.tbTopFit = tbTopFit;
+  // My Closet: the closet room's Back to town moves (the wardrobe's own Back stays in Dress Up)
+  const takeBack = () => { const b = document.querySelector('#closet .cl-back') || document.querySelector('header .backtown, #backMap, .tool.town.back'); if (b) tbTakeBack(b); tbTopFit(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', takeBack); else setTimeout(takeBack);
+  addEventListener('resize', tbTopFit); setInterval(tbTopFit, 700);
+
   // ---- pop-ups: one open at a time ----
-  const PANELS = { tbBag: 'tbPanel', tbCard: 'tbMoneyPanel', tbSaveBtn: 'tbSavePanel', tbRestartBtn: 'tbRestartPanel' };
+  const PANELS = { tbBag: 'tbPanel', tbCard: 'tbMoneyPanel', tbSetBtn: 'tbSetPanel' };
   function closePanels(except) { Object.values(PANELS).forEach(p => { if (p !== except) $(p).classList.remove('open'); }); }
   Object.entries(PANELS).forEach(([btn, panel]) => {
     $(btn).onclick = e => {
@@ -564,6 +613,15 @@
       beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]);
     };
   });
+  // Settings: Start over asks first, inside the same pop-up; the pop-up sits right above the gear
+  const setSure = on => { $('tbSetPanel').querySelector('.tb-setmain').hidden = on; $('tbSetPanel').querySelector('.tb-setsure').hidden = !on; };
+  $('tbSetBtn').addEventListener('click', () => {
+    setSure(false);
+    const b = $('tbSetBtn').getBoundingClientRect(), t = $('tb').getBoundingClientRect(), w = $('tbSetPanel').offsetWidth || 288;
+    $('tbSetPanel').style.left = Math.max(8, Math.min(t.width - w - 8, b.left - t.left + b.width / 2 - w / 2)) + 'px'; $('tbSetPanel').style.right = 'auto';
+  });
+  $('tbRestartBtn').onclick = e => { e.stopPropagation(); setSure(true); beep([[440, 0, .1], [330, .07, .15]]); };
+  $('tbRestartNo').onclick = e => { e.stopPropagation(); setSure(false); };
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.tb-panel') && !Object.keys(PANELS).some(b => e.target.closest('#' + b))) closePanels(); });
 
   // ---- Save and Load: a small file you keep, so your game works on any device ----
@@ -2108,29 +2166,30 @@ document.getElementById('adTown').addEventListener('click', () => { location.hre
 // ---------- frame: as big as the screen allows (the room keeps its shape) ----------
 const frame = document.getElementById('frame');
 const short = matchMedia('(max-height: 600px)'), backBtn = document.querySelector('header .backtown');
-function placeBack() { if (short.matches) document.querySelector('.taskbar').prepend(backBtn); else document.querySelector('header').prepend(backBtn); fitFrame(); }
+function placeBack() { if (window.tbTakeBack) tbTakeBack(backBtn); fitFrame(); }   // Back to town sits at the toolbar's far left (Mac, Dec 3, 2026)
 // the frame stops above the toolbar, so the toolbar never covers the room, its directions or its pop-ups (iPad check, Mac, Dec 1, 2026);
 // short screens (a phone on its side) keep the full size
 // the toolbar's doll button stands taller than the bar: when the frame would reach down to it, the (centered) frame
 // stays short or narrow enough to end before it, whichever keeps the room bigger
 function tbW(g, fr, barH, k) {
   const tb = document.getElementById('tb'), me = document.getElementById('tbMe');
-  if (!tb || !me || !me.offsetWidth || matchMedia('(max-height: 600px)').matches) return Infinity;
+  if (!tb || !me || !me.offsetWidth) return Infinity;
   const ts = getComputedStyle(tb), t = tb.getBoundingClientRect(), m = me.getBoundingClientRect(), gr = g.getBoundingClientRect();
   const meLeft = innerWidth - (parseFloat(ts.right) || 0) - (t.right - m.left), meTop = innerHeight - (parseFloat(ts.bottom) || 0) - (t.bottom - m.top);
   const free = meTop - 8 - fr.getBoundingClientRect().top - barH;   // room height that still ends above the doll button
-  return Math.max(280, free * k, 2 * (meLeft - 10 - (gr.left + gr.width / 2)));
+  return Math.max(280, free * k);   // the toolbar is one bar across the bottom (Dec 3, 2026): the frame always ends above it
 }
 function tbRoom(g, refit) {
-  const tb = document.getElementById('tb'); if (!tb || matchMedia('(max-height: 600px)').matches) return 0;
+  const tb = document.getElementById('tb'); if (!tb) return 0;
   if (!tb.tbFit) { tb.tbFit = 1; new ResizeObserver(() => refit()).observe(tb); }
   if (!tb.offsetHeight) return 0;
-  return Math.max(0, tb.offsetHeight + (parseFloat(getComputedStyle(tb).bottom) || 0) + 8 - parseFloat(getComputedStyle(g).paddingBottom));
+  const gb = g.getBoundingClientRect().bottom - parseFloat(getComputedStyle(g).paddingBottom);   // how far the space reaches into the toolbar
+  return Math.max(0, gb - (innerHeight - tb.offsetHeight - (parseFloat(getComputedStyle(tb).bottom) || 0)) + 8);
 }
 function fitFrame() {
   const g = document.getElementById('game'), cs = getComputedStyle(g), hd = document.querySelector('header');
   const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const top = short.matches ? 0 : hd.offsetHeight + 8;
+  const top = 0;   // no row above the frame: Back to town is in the toolbar
   const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame);
   frame.style.width = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 2000 / 1116), h * 2000 / 1116)) + 'px';
 }
