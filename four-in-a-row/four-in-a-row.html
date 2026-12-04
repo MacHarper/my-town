@@ -389,7 +389,7 @@
 <nav id="tb" aria-label="My things">
   <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
   <button class="tb-btn tb-gray tb-save" id="tbSetBtn" aria-label="Settings">
-    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width=".8" stroke-linejoin="round" d="M32.04 16.28 L36.24 16.54 L36.24 23.46 L32.04 23.72 L31.14 25.88 L33.93 29.03 L29.03 33.93 L25.88 31.14 L23.72 32.04 L23.46 36.24 L16.54 36.24 L16.28 32.04 L14.12 31.14 L10.97 33.93 L6.07 29.03 L8.86 25.88 L7.96 23.72 L3.76 23.46 L3.76 16.54 L7.96 16.28 L8.86 14.12 L6.07 10.97 L10.97 6.07 L14.12 8.86 L16.28 7.96 L16.54 3.76 L23.46 3.76 L23.72 7.96 L25.88 8.86 L29.03 6.07 L33.93 10.97 L31.14 14.12Z M20 12.6 A7.4 7.4 0 1 0 20 27.4 A7.4 7.4 0 1 0 20 12.6Z"/></svg>
+    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" d="M15.91 6.35 L16.93 2.26 L23.07 2.26 L24.09 6.35 L26.75 7.46 L30.37 5.29 L34.71 9.63 L32.54 13.25 L33.65 15.91 L37.74 16.93 L37.74 23.07 L33.65 24.09 L32.54 26.75 L34.71 30.37 L30.37 34.71 L26.75 32.54 L24.09 33.65 L23.07 37.74 L16.93 37.74 L15.91 33.65 L13.25 32.54 L9.63 34.71 L5.29 30.37 L7.46 26.75 L6.35 24.09 L2.26 23.07 L2.26 16.93 L6.35 15.91 L7.46 13.25 L5.29 9.63 L9.63 5.29 L13.25 7.46Z M20 11.13 A8.87 8.87 0 1 0 20 28.87 A8.87 8.87 0 1 0 20 11.13Z"/></svg>
   </button>
   <span class="tb-sep" aria-hidden="true"></span>
   <button class="tb-btn tb-blue" id="tbJobsBtn" aria-label="Careers">
@@ -539,9 +539,9 @@
     return null;
   }
   function render() {
-    const has = !!data.avatar;
-    $('tbMeImg').hidden = !has; $('tbEmpty').toggleAttribute('hidden', has);
-    if (has) $('tbMeImg').src = data.avatar;
+    const has = !!data.avatar;   // before your first outfit (the tutorial), the doll in a tee and jeans stands in (Mac, Dec 3, 2026)
+    $('tbMeImg').hidden = false; $('tbEmpty').toggleAttribute('hidden', true);
+    $('tbMeImg').src = has ? data.avatar : ROOT + 'items/tut-doll.webp';
     renderBag(); renderMoney();
   }
   let ac;
