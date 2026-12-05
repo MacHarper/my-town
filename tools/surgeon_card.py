@@ -7,7 +7,7 @@ from PIL import Image, ImageFilter
 
 src = Image.open('hospital-art/surgeon-gemini.jpg').convert('RGB'); W, H = src.size; px = src.load()
 doc = Image.open('hospital-art/doctor-doll.webp').convert('RGBA')
-dp = doc.load(); face = Counter(dp[x, y][:3] for x in range(70, 105) for y in range(60, 110) if dp[x, y][3] > 250)
+dp = doc.load(); DW, DH = doc.size; face = Counter(dp[x, y][:3] for x in range(int(DW * .40), int(DW * .60)) for y in range(int(DH * .13), int(DH * .24)) if dp[x, y][3] > 250)   # the face, at any card size
 skin = max(face, key=face.get)
 greens = Counter(px[x, y] for x in range(0, W, 3) for y in range(0, H, 3) if px[x, y][1] - max(px[x, y][0], px[x, y][2]) > 80)
 gm = Counter(); [gm.update({(r // 8 * 8, g // 8 * 8, b // 8 * 8): n}) for (r, g, b), n in greens.items()]
