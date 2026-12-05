@@ -28,9 +28,8 @@ def defringe(t, shrink=3):
     out = Image.merge('RGB', chans)
     out.putalpha(ImageChops.darker(a, solid.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.7)))); return out
 
-# the doorway: both open doors and the frame between them
-P = [(26, 55), (120, 40), (250, 28), (362, 20), (362, 445), (342, 475), (250, 475), (140, 432), (28, 435)]
-P = [(1440 + x * 1.4, 260 + y * 1.4) for x, y in P]
+# the lobby's double doors, closed (Mac's new lobby, Dec 4, 2026); tapping them shows them open for a moment, then the hallway
+P = [(1604, 330), (1944, 290), (1944, 892), (1604, 830)]
 x0, y0 = min(p[0] for p in P), min(p[1] for p in P); x1, y1 = max(p[0] for p in P), max(p[1] for p in P)
 DOOR = [round(x0), round(y0), round(x1 - x0), round(y1 - y0)]
 m = Image.new('L', (DOOR[2], DOOR[3]), 0); ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in P], fill=255)
@@ -71,8 +70,8 @@ for tid, name, sb, rb, col, tip in TOOLS:
                 'tip': [round((tip[0] - o[0]) / t.width, 3), round((tip[1] - o[1]) / t.height, 3)], 'img': b64(big, quality=90), 'glow': b64(ring(gm, 24), lossless=True)})
     print(tid, round(w), 'x', round(h), 'at', round(x), round(y))
 
-# the x-ray light board on the back wall (tap it for the x-ray), its outline glow
-BOARD = [655, 345, 316, 178]
+# the x-ray light board on the back wall (tap it for the x-ray), its outline glow; moved right (Mac, Dec 4, 2026)
+BOARD = [1076, 345, 324, 183]
 bm = Image.new('L', (BOARD[2], BOARD[3]), 0); ImageDraw.Draw(bm).rounded_rectangle([0, 0, BOARD[2] - 1, BOARD[3] - 1], 8, fill=255)
 board_glow = b64(ring(bm, 16), lossless=True)
 doc = Image.open('hospital-art/doctor-doll.webp')
@@ -125,6 +124,31 @@ def extra():   # the stethoscope lying on the chest, the x-ray tube on its track
     board, _ = cut((0, 0, bsrc.width, 462), bsrc)   # the bit of wall under it is left out
     return {'steth': {'img': b64(st, quality=90), 'w': round(st.width * s, 1), 'h': round(st.height * s, 1), 'tip': tip},
             'tube': {'img': b64(tb, quality=90), 'w': tb.width, 'h': tb.height}, 'board': b64(board.resize((190, round(190 * board.height / board.width)), Image.LANCZOS), quality=90)}
+
+# ---- the hallway, the operating room and radiology (Mac, Dec 4, 2026) ----
+def glow_of(path, P, keep=None, seed=None):
+    """an outline glow for the thing inside polygon P: the polygon itself (a door), or only the pixels in it that pass keep()
+    (a machine or the sink: its own shape, not the wall or the patient in front), joined to the seed point"""
+    im = Image.open(path).convert('RGB'); x0, y0 = min(p[0] for p in P), min(p[1] for p in P); x1, y1 = max(p[0] for p in P), max(p[1] for p in P)
+    m = Image.new('L', (x1 - x0, y1 - y0), 0); ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in P], fill=255)
+    if keep:
+        c = im.crop((x0, y0, x1, y1)); k = Image.frombytes('L', c.size, bytes(255 if keep(p) else 0 for p in c.getdata()))
+        m = ImageChops.multiply(m, k).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+        if seed:
+            ImageDraw.floodfill(m, (seed[0] - x0, seed[1] - y0), 128); m = m.point(lambda v: 255 if v == 128 else 0)
+        m = m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))   # fill small holes
+    return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(ring(m, 16), lossless=True)}
+cool = lambda p: p[2] >= p[0] - 12                      # gray, blue and teal machines (not the cream wall, red trim or orange floor)
+steel = lambda p: max(p) - min(p) < 40 and sum(p) > 420  # the steel sink
+HALL = {
+    'or': glow_of('images/hospital-hallway.jpg', [(200, 272), (446, 338), (446, 842), (206, 928)]),
+    'rad': glow_of('images/hospital-hallway.jpg', [(694, 358), (918, 358), (918, 772), (694, 772)]),
+    'exam': glow_of('images/hospital-hallway.jpg', [(1604, 344), (1822, 302), (1818, 966), (1604, 860)]),
+}
+SINK = glow_of('images/hospital-or-1.jpg', [(625, 520), (935, 520), (935, 612), (712, 612), (712, 690), (625, 690)], steel, (900, 560))
+MRI = glow_of('images/hospital-radiology.jpg', [(200, 560), (255, 436), (400, 380), (565, 395), (690, 470), (705, 600), (1015, 735), (1025, 820), (945, 875), (955, 960), (600, 975), (585, 925), (330, 960), (225, 945), (195, 800)], cool, (330, 700))
+CT = glow_of('images/hospital-radiology.jpg', [(1160, 738), (1335, 716), (1380, 595), (1420, 495), (1520, 445), (1645, 445), (1745, 500), (1795, 600), (1795, 905), (1560, 925), (1500, 880), (1250, 912), (1205, 860), (1155, 780)], cool, (1720, 700))
+for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
 small = lambda im: b64(im.resize((1400, round(1400 * im.height / im.width)), Image.LANCZOS), quality=86)
 jpg = lambda p: 'data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
 block = ('// HOSPITAL_ROOMS start (made by tools/hospital_rooms.py)\n'
@@ -137,7 +161,10 @@ block = ('// HOSPITAL_ROOMS start (made by tools/hospital_rooms.py)\n'
          f"const HOSP_XRAY = {{ w: {XB[2] - XB[0]}, h: {XB[3] - XB[1]}, film: '{small(xr)}', cells: {json.dumps(cells)} }};\n"
          f"const HOSP_PATIENTS = {json.dumps([{'room': jpg(p), 'ear': b64(ear_for(sk), quality=90), 'earSize': list(ear_for(sk).size), 'arm': small(arm_for(sk))} for p, sk in PATIENTS])};\n"
          f"const HOSP_TOOLS = {json.dumps(out)};\n"
-         f"const HOSP_LOBBY = '{jpg('images/hospital-lobby.jpg')}';\n"
+         f"const HOSP_LOBBY = '{jpg('images/hospital-lobby.jpg')}', HOSP_LOBBY_OPEN = '{jpg('images/hospital-lobby-open.jpg')}';\n"
+         f"const HOSP_HALL = '{jpg('images/hospital-hallway.jpg')}', HOSP_HALL_DOORS = {json.dumps(HALL)};\n"
+         f"const HOSP_OR_ROOMS = {json.dumps([jpg(f'images/hospital-or-{i}.jpg') for i in (1, 2, 3)])}, HOSP_SINK = {json.dumps(SINK)};\n"
+         f"const HOSP_RAD = '{jpg('images/hospital-radiology.jpg')}', HOSP_MRI = {json.dumps(MRI)}, HOSP_CT = {json.dumps(CT)};\n"
          f"const HOSP_EXAM = HOSP_PATIENTS[0].room;\n"
          '// HOSPITAL_ROOMS end\n')
 t = open('index.html').read()
