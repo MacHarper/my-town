@@ -1,7 +1,8 @@
 // ---------- The go-kart track (Mac, Dec 1, 2026) ----------
 // The Play Center's door opens onto the track. You drive a ride you bought at the Department Store's Sports sign (wagon, bike,
 // go kart, bumper car). You see the front of your ride as if you sit in it, and the track moves toward you (the ride stays put).
-// It drives itself at a slow, steady speed: you only turn, with the arrow keys or by holding the left or right side of the screen.
+// Hold the up arrow to drive; let go and it rolls slower and slower, like in neutral. Turn with the left and right arrows (Mac, Dec 4, 2026).
+// The same keys sit under the little map: they light up while pressed and can be pressed on the screen (iPads have no arrow keys).
 // The track (Mac's drawing): a long straight with the checkered finish gate, then up and over a big hump, an S down through a dip
 // and over a small hump, and back down onto the straight. One lap ends at the finish gate.
 const $ = id => document.getElementById(id);
@@ -128,12 +129,16 @@ function drawMap() {
 // ---------- driving ----------
 const WALL = 1.25;   // how far out you can go: the ride's side touches the wall (the wall stands at 1.5 of the road's half width)
 let ride = null, state = 'pick', pos = START, pX = 0, speed = 0, traveled = 0, skyX = 0, lean = 0, shake = 0, lastBump = 0, last = 0;
-const held = { key: 0, ptr: 0 }, keys = {};
-const steer = () => Math.max(-1, Math.min(1, held.key + held.ptr));
+const held = { key: 0, ptr: 0, pad: { left: 0, up: 0, right: 0 } }, keys = {};
+const steer = () => Math.max(-1, Math.min(1, held.key + held.ptr + held.pad.right - held.pad.left));
+const gas = () => !!(keys.arrowup || keys.w || held.pad.up);
 function tick(t) {
   const dt = Math.min(.05, ((t - last) || 16) / 1000); last = t;
   if (state === 'drive' || state === 'done') {
-    speed += ((state === 'drive' ? SPEED : 0) - speed) * Math.min(1, dt * (state === 'drive' ? 1.2 : 1.4));
+    // up arrow held: it speeds up to 10% faster than before; let go: it rolls on and slows down by itself, like in neutral (Mac, Dec 4, 2026)
+    if (state === 'drive' && gas()) speed += (SPEED * 1.1 - speed) * Math.min(1, dt * 1.2);
+    else speed += (0 - speed) * Math.min(1, dt * (state === 'drive' ? .45 : 1.4));
+    if (speed < 5 && !(state === 'drive' && gas())) speed = 0;
     const sp = speed / SPEED, step = speed * dt; pos += step; traveled += step;
     const sg = segs[Math.floor(pos / SEG) % N];
     pX += steer() * dt * 1.35 * sp;   // turning
@@ -154,15 +159,16 @@ function tick(t) {
     const bob = speed > 50 ? Math.sin(t / 90) * .6 * speed / SPEED : 0, sh = shake ? (Math.random() - .5) * 8 : 0;
     r.style.transform = `translateX(calc(-50% + ${lean * 12 + sh}px)) translateY(${bob}px) rotate(${lean * 4.5}deg) perspective(900px) rotateX(12deg)`;   // the front turns more with the arrows (Mac, Dec 4, 2026)   // tipped a little forward, onto the road
   }
+  padShow();
   render();
   requestAnimationFrame(tick);
 }
 addEventListener('keydown', e => {
-  if (!['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D'].includes(e.key)) return;
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'a', 'd', 'w', 'A', 'D', 'W'].includes(e.key)) return;
   e.preventDefault(); keys[e.key.toLowerCase()] = 1; held.key = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; held.key = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0); });
-addEventListener('blur', () => { for (const k in keys) keys[k] = 0; held.key = held.ptr = 0; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = 0; held.key = held.ptr = 0; for (const k in held.pad) held.pad[k] = 0; });
 // touch: hold the left or right side of the screen
 const side = e => { const r = cv.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
 cv.addEventListener('pointerdown', e => { e.preventDefault(); held.ptr = side(e); cv.setPointerCapture?.(e.pointerId); });
@@ -219,39 +225,76 @@ function choose(r) {   // you sit in your ride before the gate; a pop-up says ho
   showHow(r);
   $('hiGo').onclick = () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); state = 'drive'; };
 }
-// how to turn, with no words (Mac, Dec 4, 2026): the left arrow key presses in and the ride's front turns left, then the right one.
-// On a touch screen a finger holds the left side of a little screen, then the right side.
+// how to drive, with no words (Mac, Dec 4, 2026): the four arrow keys of a keyboard. The up key presses in and the road rolls by under the ride,
+// then the left key turns it left and the right key turns it right, with the up key still held.
 const HOW_CSS = `
-  .how { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 3vw, 28px); padding: 4px 0; }
-  .how .key { width: clamp(54px, 8vw, 76px); aspect-ratio: 1; border-radius: 16px; background: #fff; border: 3px solid #d9d2e4; box-shadow: 0 7px 0 #b9afc9, 0 9px 14px rgba(74, 59, 92, .18);
-    display: flex; align-items: center; justify-content: center; animation: 4s ease-in-out infinite; }
-  .how .key svg { width: 52%; }
-  .how .k-left { animation-name: howKeyL; } .how .k-right { animation-name: howKeyR; }
-  .how .car { width: clamp(130px, 19vw, 180px); height: clamp(78px, 11vw, 104px); display: flex; align-items: flex-end; justify-content: center; border-radius: 18px; background: #5b5e6c; overflow: hidden; }   /* a bit of road, so the cut bottom of the picture never shows */
-  .how .car img { width: 92%; transform-origin: 50% 100%; animation: howTurn 4s ease-in-out infinite; }
-  @keyframes howKeyL { 0%, 10%, 42%, 100% { transform: none; box-shadow: 0 7px 0 #b9afc9, 0 9px 14px rgba(74, 59, 92, .18); background: #fff; }
-    14%, 38% { transform: translateY(6px); box-shadow: 0 1px 0 #b9afc9, 0 2px 4px rgba(74, 59, 92, .18); background: #fff4c2; } }
-  @keyframes howKeyR { 0%, 52%, 84%, 100% { transform: none; box-shadow: 0 7px 0 #b9afc9, 0 9px 14px rgba(74, 59, 92, .18); background: #fff; }
-    56%, 80% { transform: translateY(6px); box-shadow: 0 1px 0 #b9afc9, 0 2px 4px rgba(74, 59, 92, .18); background: #fff4c2; } }
-  @keyframes howTurn { 0%, 10%, 46%, 52%, 88%, 100% { transform: none; } 20%, 38% { transform: translateX(-10%) rotate(-12deg); } 62%, 80% { transform: translateX(10%) rotate(12deg); } }
-  .how .scr { position: relative; width: clamp(200px, 32vw, 300px); aspect-ratio: 1.6; border-radius: 18px; background: #5b5e6c; border: 5px solid #4a3b5c; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-  .how .scr .car { width: 100%; height: 100%; background: none; border-radius: 0; }
-  .how .scr .car img { width: 56%; }
-  .how .tap { position: absolute; top: 34%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 244, 194, .9); box-shadow: 0 0 0 5px rgba(255, 255, 255, .5); opacity: 0; animation: 4s ease-in-out infinite; }
-  .how .t-left { left: 8%; animation-name: howTapL; } .how .t-right { right: 8%; animation-name: howTapR; }
-  @keyframes howTapL { 0%, 10%, 42%, 100% { opacity: 0; transform: scale(1.3); } 14%, 38% { opacity: 1; transform: scale(1); } }
-  @keyframes howTapR { 0%, 52%, 84%, 100% { opacity: 0; transform: scale(1.3); } 56%, 80% { opacity: 1; transform: scale(1); } }
-  @media (prefers-reduced-motion: reduce) { .how .key, .how .car img, .how .tap { animation-duration: 8s; } }
+  .kc { position: relative; width: var(--k, 60px); aspect-ratio: 1; border-radius: 12px; background: #d9d2e4; box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(74, 59, 92, .2);
+    border: none; padding: 0; transition: transform .06s, box-shadow .06s; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .kc i { position: absolute; inset: 4px 5px 9px; border-radius: 9px; background: linear-gradient(#ffffff, #f2eff6); box-shadow: inset 0 -2px 0 rgba(74, 59, 92, .08);
+    display: flex; align-items: center; justify-content: center; transition: background .06s; }   /* the key's top, a little lighter than its sides, like a computer key */
+  .kc svg { width: 50%; pointer-events: none; }
+  .kc.on { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); }
+  .kc.on i { background: linear-gradient(#fff6b0, #ffe98a); }
+  .kc.blink { animation: kcBlink .9s ease-in-out infinite; }
+  .kc.blink i { animation: kcBlinkTop .9s ease-in-out infinite; }
+  @keyframes kcBlink { 0%, 100% { box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(74, 59, 92, .2); } 50% { box-shadow: 0 6px 0 #a99dbc, 0 0 0 6px #fff6b0, 0 0 18px 8px rgba(255, 233, 138, .9); } }
+  @keyframes kcBlinkTop { 0%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 50% { background: linear-gradient(#fff6b0, #ffe98a); } }
+  .keys { display: grid; grid-template-columns: repeat(3, var(--k)); grid-template-rows: repeat(2, var(--k)); gap: calc(var(--k) * .14); }
+  .keys .k-up { grid-column: 2; grid-row: 1; } .keys .k-left { grid-column: 1; grid-row: 2; } .keys .k-down { grid-column: 2; grid-row: 2; } .keys .k-right { grid-column: 3; grid-row: 2; }
+  .how { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 4vw, 40px); padding: 4px 0 10px; --k: clamp(46px, 6.6vw, 64px); }
+  .how .kc { animation: 6s linear infinite; } .how .kc i { animation: 6s linear infinite; }
+  .how .k-up { animation-name: howUp; } .how .k-up i { animation-name: howUpTop; }
+  .how .k-left { animation-name: howL; } .how .k-left i { animation-name: howLTop; }
+  .how .k-right { animation-name: howR; } .how .k-right i { animation-name: howRTop; }
+  @keyframes howUp { 0%, 7%, 92%, 100% { transform: none; } 8%, 91% { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
+  @keyframes howUpTop { 0%, 7%, 92%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 8%, 91% { background: linear-gradient(#fff6b0, #ffe98a); } }
+  @keyframes howL { 0%, 33%, 52%, 100% { transform: none; } 34%, 51% { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
+  @keyframes howLTop { 0%, 33%, 52%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 34%, 51% { background: linear-gradient(#fff6b0, #ffe98a); } }
+  @keyframes howR { 0%, 63%, 82%, 100% { transform: none; } 64%, 81% { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
+  @keyframes howRTop { 0%, 63%, 82%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 64%, 81% { background: linear-gradient(#fff6b0, #ffe98a); } }
+  .how .car { width: clamp(150px, 22vw, 210px); height: clamp(96px, 14vw, 132px); display: flex; align-items: flex-end; justify-content: center; border-radius: 18px; overflow: hidden;
+    background: #5b5e6c repeating-linear-gradient(#f6f6f6 0 16px, transparent 16px 40px) 50% 0 / 6px 40px repeat-y; animation: howRoad 6s linear infinite; }   /* a bit of road whose middle line rolls by while the up key is held */
+  .how .car img { width: 92%; transform-origin: 50% 100%; animation: howTurn 6s ease-in-out infinite; }
+  @keyframes howRoad { 0%, 8% { background-position: 50% 0; } 91%, 100% { background-position: 50% 480px; } }
+  @keyframes howTurn { 0%, 34%, 52%, 64%, 82%, 100% { transform: none; } 38%, 48% { transform: translateX(-10%) rotate(-12deg); } 68%, 78% { transform: translateX(10%) rotate(12deg); } }
+  @media (prefers-reduced-motion: reduce) { .how .kc, .how .kc i, .how .car, .how .car img { animation-duration: 12s; } }
+  #pad { position: absolute; left: 1.6%; width: 19%; display: flex; justify-content: center; pointer-events: none; }   /* under the little map, no background (Mac, Dec 4, 2026) */
+  #pad .keys { grid-template-rows: repeat(2, var(--k)); pointer-events: auto; }
+  #pad[hidden] { display: none; }
 `;
 document.head.insertAdjacentHTML('beforeend', `<style>${HOW_CSS}</style>`);
-const ARROW = d => `<svg viewBox="0 0 24 24"><path d="${d ? 'M5 12h13M12 5l7 7-7 7' : 'M19 12H6M12 5l-7 7 7 7'}" fill="none" stroke="#4a3b5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ARROW = rot => `<svg viewBox="0 0 24 24" style="transform:rotate(${rot}deg)"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="#4a3b5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const KEY = (k, rot, tag = 'div') => `<${tag} class="kc k-${k}" data-k="${k}"${tag === 'button' ? ` aria-label="${k} arrow"` : ''}><i>${ARROW(rot)}</i></${tag}>`;
 function showHow(r) {
   const t = $('hello').querySelector('.ad-text'), car = `<div class="car"><img src="${FRONT[r.id]}" alt="" data-cut="${r.cut}"></div>`;
-  t.innerHTML = touch
-    ? `<div class="how" role="img" aria-label="Hold the left or right side of the screen to turn."><div class="scr"><i class="tap t-left"></i><i class="tap t-right"></i>${car}</div></div>`
-    : `<div class="how" role="img" aria-label="Use the left and right arrow keys to turn."><div class="key k-left">${ARROW(0)}</div>${car}<div class="key k-right">${ARROW(1)}</div></div>`;
+  t.innerHTML = `<div class="how" role="img" aria-label="Hold the up arrow to drive. Use the left and right arrows to turn.">${car}<div class="keys">${KEY('up', -90)}${KEY('left', 180)}${KEY('down', 90)}${KEY('right', 0)}</div></div>`;
   const im = t.querySelector('.car img'), sink = () => { if (im.offsetHeight) im.style.marginBottom = -(1 - r.cut + .08) * im.offsetHeight + 'px'; };   // the cut line sits under the road's bottom edge
   im.onload = sink; requestAnimationFrame(sink);
+}
+// the keys under the map: left, up and right, pressed with the keyboard or right here on the screen
+const pad = document.createElement('div'); pad.id = 'pad'; pad.hidden = true;
+pad.innerHTML = `<div class="keys">${KEY('up', -90, 'button')}${KEY('left', 180, 'button')}${KEY('right', 0, 'button')}</div>`;
+mapCv.insertAdjacentElement('afterend', pad);
+pad.querySelectorAll('.kc').forEach(b => {
+  const k = b.dataset.k, off = () => { held.pad[k] = 0; };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); held.pad[k] = 1; b.setPointerCapture?.(e.pointerId); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, off));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+});
+function padPlace() {   // keep the keys just under the map, sized to it
+  const m = mapCv, w = m.offsetWidth; if (!w) return;
+  pad.style.top = (m.offsetTop + m.offsetHeight + Math.max(10, w * .08)) + 'px';
+  pad.style.setProperty('--k', Math.round(Math.min(78, Math.max(44, w * .27))) + 'px');
+}
+new ResizeObserver(padPlace).observe(mapCv);
+function padShow() {   // pressed keys light up; the up key blinks while you're driving and not pressing it
+  pad.hidden = !ride || state === 'pick';
+  if (pad.hidden) return;
+  const on = { up: gas(), left: steer() < 0, right: steer() > 0 };
+  pad.querySelectorAll('.kc').forEach(b => {
+    const k = b.dataset.k; b.classList.toggle('on', on[k]);
+    b.classList.toggle('blink', k === 'up' && state === 'drive' && !on.up);
+  });
 }
 function placeRide() {   // the cut line sits 7% of the screen below the bottom edge
   const im = $('ride'), r = ride, f = $('play'); if (!r || !im.naturalWidth || !f.clientHeight) return;

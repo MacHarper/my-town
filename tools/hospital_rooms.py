@@ -187,6 +187,7 @@ block = ('// HOSPITAL_ROOMS start (made by tools/hospital_rooms.py)\n'
          f"const HOSP_EXTRA = {json.dumps(extra())};\n"
          f"const HOSP_CLIPBOARD = '{b64(clipboard(), quality=92)}';\n"
          f"const HOSP_DOCTOR = '{b64(doc, quality=92)}';\n"
+         f"const HOSP_SURGEON = '{b64(Image.open('hospital-art/surgeon-doll.webp'), quality=92)}';\n"   # surgeon card, made by tools/surgeon_card.py (Mac, Dec 4, 2026)
          f"const HOSP_XRAY = {{ w: {XB[2] - XB[0]}, h: {XB[3] - XB[1]}, film: '{small(xr)}', cells: {json.dumps(cells)} }};\n"
          f"const HOSP_PATIENTS = {json.dumps([{'room': jpg(p), 'ear': b64(ear_for(sk), quality=90), 'earSize': list(ear_for(sk).size), 'arm': small(arm_for(sk))} for p, sk in PATIENTS])};\n"
          f"const HOSP_TOOLS = {json.dumps(out)};\n"

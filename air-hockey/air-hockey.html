@@ -1138,7 +1138,7 @@ function tick(t) {
     for (let i = 0; i < n; i++) {
       moveMallet(me, want, (pointer ? 2700 : 800), h);   // a little less jumpy (Mac, Dec 4, 2026)
       if (warm) keepOff(me);   // the first 2 s: move your paddle around, but it can't touch the puck yet
-      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 795, h);   // computer 5% slower and 5% easier (Mac, Dec 3)
+      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 715, h);   // computer 10% slower again, 10% easier (Mac, Dec 4)
       if (freeze || warm) continue;
       puck.x += puck.vx * h * .95; puck.y += puck.vy * h * .95;   // the whole puck 5% slower
       const k = Math.pow(.62, h); puck.vx *= k; puck.vy *= k;   // the air keeps it gliding a long time
