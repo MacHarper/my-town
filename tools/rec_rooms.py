@@ -1,0 +1,72 @@
+"""Rec Center rooms (Mac, Dec 5, 2026): the lobby you enter (rec-center-art/lobby.jpg) and the upstairs gym (rec-center-art/upstairs-gym.jpg).
+Writes REC_LOBBY, REC_GYM, REC_LOGO (the building's round dumbbell sign) and REC_GLOW (stairs up, stairs down) into index.html
+between the REC_ROOMS markers. Same outline glow as the Play Center (tools/playcenter_glow.py).
+Run tools/sharpen_pictures.py after this.   python3 tools/rec_rooms.py [preview.png]"""
+import base64, io, json, re, sys
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
+
+SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
+  'up': ('lobby', (1350, 325, 480, 500), [   # the staircase on the right of the lobby: rails, steps and the bottom posts (the desk stays out)
+    (1360, 765), (1360, 612), (1658, 376), (1695, 382), (1820, 335), (1822, 390), (1700, 430), (1695, 495),
+    (1600, 620), (1525, 695), (1445, 815), (1425, 815), (1370, 770)]),
+  'down': ('upstairs-gym', (1295, 720, 490, 396), [   # the stair railing at the front right of the gym: the way back down
+    (1300, 728), (1765, 728), (1765, 755), (1752, 760), (1755, 945), (1778, 1070), (1778, 1116), (1455, 1116),
+    (1440, 1020), (1380, 985), (1340, 980), (1305, 800)]),
+}
+def mask(box, pts):
+    x, y, w, h = box; m = Image.new('L', (w + 32, h + 32), 0)
+    ImageDraw.Draw(m).polygon([(px - x + 16, py - y + 16) for px, py in pts], fill=255); return m
+def glow(m):
+    inner = m.filter(ImageFilter.MaxFilter(11)); outer = m.filter(ImageFilter.MaxFilter(23))
+    ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
+    a = ImageChops.lighter(ring, inner.point(lambda v: 63 if v > 128 else 0))
+    im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return im
+def logo():   # the round hanging sign from the building picture, made round and cut out
+    src = Image.open('images/rec-center-source.jpg').convert('RGB').crop((1145, 690, 1240, 840)); px = src.load(); w, h = src.size
+    m = Image.new('L', (w, h), 0); mp = m.load()
+    for j in range(h):
+        for i in range(w):
+            r, g, b = px[i, j]
+            if r > 150 and r - b > 40: mp[i, j] = 255   # the tan wood
+    m = m.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
+    bb = m.getbbox(); m = m.crop(bb); src = src.crop(bb)
+    # fill the dumbbell hole: the disc is convex, so fill each row between its first and last wood pixel
+    mp = m.load(); W, H = m.size
+    for j in range(H):
+        xs = [i for i in range(W) if mp[i, j]]
+        for i in range(xs[0], xs[-1] + 1) if xs else []: mp[i, j] = 255
+    S = 4; big = src.resize((W * S, H * S), Image.LANCZOS); bm = m.resize((W * S, H * S), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2))
+    out = big.convert('RGBA'); out.putalpha(bm)
+    side = max(out.size); out = out.resize((side, side), Image.LANCZOS)   # the sign hangs sideways a little: make it round
+    out = out.resize((960, 960), Image.LANCZOS)
+    cx, cy, R = 960 * FACE[0], 960 * FACE[1], 960 * FACE[2]   # only the sign's front face: a clean circle, no side edge or hanger
+    cm = Image.new('L', (960, 960), 0); ImageDraw.Draw(cm).ellipse((cx - R, cy - R, cx + R, cy + R), fill=255)
+    out.putalpha(ImageChops.multiply(out.getchannel('A'), cm.filter(ImageFilter.GaussianBlur(1.5))))
+    return out.crop((round(cx - R), round(cy - R), round(cx + R), round(cy + R))).resize((240, 240), Image.LANCZOS)
+FACE = (.61, .52, .40)
+def url(im, fmt='WEBP', **kw):
+    b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:image/{fmt.lower()};base64,' + base64.b64encode(b.getvalue()).decode()
+
+pics = {k: glow(mask(b, p)) for k, (_, b, p) in SHAPES.items()}
+if len(sys.argv) > 1:   # preview: the glows (made strong) over both rooms, and the logo
+    sheet = Image.new('RGB', (2000 + 260, 1116 * 2 // 2), 'white'); rooms = []
+    for name in ('lobby', 'upstairs-gym'):
+        room = Image.open(f'rec-center-art/{name}.jpg').convert('RGBA')
+        for k, (n, b, p) in SHAPES.items():
+            if n != name: continue
+            g = pics[k].copy(); g.putalpha(g.getchannel('A').point(lambda v: min(255, v * 3))); room.alpha_composite(g, (b[0] - 16, b[1] - 16))
+        rooms.append(room.resize((1000, 558)))
+    for i, r in enumerate(rooms): sheet.paste(r.convert('RGB'), (0, i * 558))
+    lg = logo(); sheet.paste(lg, (1020, 20), lg); sheet.crop((0, 0, 1280, 1116)).save(sys.argv[1]); sys.exit()
+q = dict(quality=88, optimize=True, progressive=True)
+block = '\n'.join([
+  '// REC_ROOMS start (made by tools/rec_rooms.py)',
+  f"const REC_LOBBY = '{url(Image.open('rec-center-art/lobby.jpg').convert('RGB'), 'JPEG', **q)}';",
+  f"const REC_GYM = '{url(Image.open('rec-center-art/upstairs-gym.jpg').convert('RGB'), 'JPEG', **q)}';",
+  f"const REC_LOGO = '{url(logo(), 'WEBP', quality=90)}';",
+  'const REC_GLOW = ' + json.dumps({k: url(v, 'WEBP', lossless=True) for k, v in pics.items()}) + ';',
+  '// REC_ROOMS end'])
+s = open('index.html').read()
+if '// REC_ROOMS start' in s: s = re.sub(r'// REC_ROOMS start.*?// REC_ROOMS end', lambda m: block, s, flags=re.S)
+else: s = s.replace('const ROOMS = {', block + '\nconst ROOMS = {', 1)
+open('index.html', 'w').write(s); print('REC_ROOMS written', len(s) // 1024, 'KB')
