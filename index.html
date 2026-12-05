@@ -2186,7 +2186,7 @@ addEventListener('resize', fitRoomFrame); roomShort.addEventListener('change', f
 // ---------- Hospital checkup (Mac, Nov 29, 2026) ----------
 // A patient fell and hurt an arm. Four steps in the task bar: heart, temperature, ears, arm x-ray.
 // Only the current tool glows and can be picked up. Bring it onto the patient and it snaps to the right place by itself
-// (heart, mouth or ear), then takes a reading with a bar that fills, so you never hold it on the wrong part or wonder how long.
+// (mouth or ear); the stethoscope slides around the chest to find the heart. No timing bars (Mac, Dec 5, 2026).
 // Each thing you learn is written on the patient's chart (left side). The patient has no name; the game says "the patient".
 const HOSP_STEPS = [
   { id: 'heart', name: 'Heart', tool: 'stethoscope', at: [958, 566], say: "Listen to the patient's heart.", line: 'Heart', learn: '80 bpm' },
@@ -2327,7 +2327,11 @@ function hospPt(e) { const p = roomSvg.createSVGPoint(); p.x = e.clientX; p.y = 
 function hospNudge() { const g = roomSvg.querySelector('.guide-say'); if (g) { g.classList.remove('nudge'); void g.getBBox(); g.classList.add('nudge'); } }
 const hospPose = (t, x, y) => `translate(${x} ${y}) scale(1.3) translate(${-(t.x + t.w * t.tip[0])} ${-(t.y + t.h * t.tip[1])})`;   // its tip at (x, y)
 let hospHeld = null, hospRead = null;
+// No timing bars (Mac, Dec 5, 2026). Heart: move the stethoscope over the chest to find the heart (it beats bigger the closer
+// you get). Temperature: the thermometer goes in and reads at once. Ears: shine the otoscope's light all around inside the ear.
+const HOSP_CHEST = [50, 40, 55];   // left/right, up, down   // how far from the heart the stethoscope can roam on the chest
 roomSvg.addEventListener('pointerdown', e => {
+  if (hospRead && hospRead.mode === 'look' && !hospRead.done) { e.preventDefault(); try { roomSvg.setPointerCapture(e.pointerId); } catch (_) {} hospRead.down = true; hospMove(e); return; }
   const g = e.target.closest('.htool'); if (!g || !roomId || hospRead) return;
   if (g.classList.contains('done')) { hospNudge(); return; }   // not this tool yet: the words bounce
   e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2336,55 +2340,99 @@ roomSvg.addEventListener('pointerdown', e => {
   g.classList.remove('back'); g.classList.add('held'); g.parentNode.appendChild(g);   // carried on top
   hospMove(e);
 });
-function hospMove(e) {   // you carry the tool by its tip; over the patient it snaps to the right place
+function hospSayNow(text) {   // change the words at the bottom while a tool is in use
+  const g = roomSvg.querySelector('.guide-say'); if (!g) return; const [a, b] = g.querySelectorAll('rect'), t = g.querySelector('text'), w = text.length * 19 + 60, lx = +t.getAttribute('x');
+  [a, b].forEach(r => { r.setAttribute('x', lx - w / 2); r.setAttribute('width', w); }); t.textContent = text;
+}
+function hospMove(e) {   // you carry the tool by its tip; over the patient it goes to work
+  const p = hospPt(e), R = hospRead;
+  if (R && R.mode === 'look' && R.down && !R.done) { hospLook(R, p); return; }
   if (!hospHeld) return;
-  const { g, t, s } = hospHeld, p = hospPt(e), [x0, y0, x1, y1] = HOSP_PATIENT;
-  if (p.x > x0 - 40 && p.x < x1 + 40 && p.y > y0 - 40 && p.y < y1 + 40) {
-    if (t.id === 'stethoscope') { g.classList.add('snapped'); g.setAttribute('transform', `translate(${s.at[0]} ${s.at[1]})`); }
-    else g.setAttribute('transform', hospPose(t, ...s.at));
-    hospHeld = null;
-    hospRead = { g, t, s, start: performance.now(), beat: -1 }; requestAnimationFrame(hospTick);
+  const H = hospHeld, { g, t, s } = H, [x0, y0, x1, y1] = HOSP_PATIENT;
+  const over = p.x > x0 - 40 && p.x < x1 + 40 && p.y > y0 - 40 && p.y < y1 + 40;
+  if (t.id === 'stethoscope') {   // on the chest you slide it around listening for the heart
+    if (!over) { if (H.chest) { H.chest = false; g.classList.remove('snapped'); document.getElementById('hFind').innerHTML = ''; } g.setAttribute('transform', hospPose(t, p.x, p.y)); return; }
+    const x = Math.max(s.at[0] - HOSP_CHEST[0], Math.min(s.at[0] + HOSP_CHEST[0], p.x)), y = Math.max(s.at[1] - HOSP_CHEST[1], Math.min(s.at[1] + HOSP_CHEST[2], p.y));
+    g.classList.add('snapped'); g.setAttribute('transform', `translate(${x} ${y})`); H.near = 1 - Math.min(1, Math.hypot(x - s.at[0], y - s.at[1]) / 75);
+    if (!H.chest) { H.chest = true; H.t0 = H.t0 || performance.now(); hospSayNow('Slide it around to find the heart.'); requestAnimationFrame(hospSearch); }
+    if (Math.hypot(x - s.at[0], y - s.at[1]) < 24) {   // found it: it settles on the heart
+      g.setAttribute('transform', `translate(${s.at[0]} ${s.at[1]})`); hospHeld = null;
+      hospRead = { g, t, s, start: performance.now(), mode: 'show' }; beep([[523, 0, .12], [784, .1, .16]]); requestAnimationFrame(hospTick); }
+    return;
+  }
+  if (over) {
+    g.setAttribute('transform', hospPose(t, ...s.at)); hospHeld = null;
+    if (t.id === 'otoscope') { hospRead = { g, t, s, start: performance.now(), mode: 'look', down: true, lit: [], cells: new Set(), first: 0 }; hospSayNow('Shine the light all around the ear.'); hospFind(hospRead); }
+    else { hospRead = { g, t, s, start: performance.now(), mode: 'show' }; requestAnimationFrame(hospTick); }
     return;
   }
   g.setAttribute('transform', hospPose(t, p.x, p.y));
 }
 roomSvg.addEventListener('pointermove', hospMove);
-function hospDrop() {   // let go before reaching the patient: it goes straight back to its place
+function hospDrop() {   // let go before reaching the patient (or before finding the heart): it goes straight back to its place
+  const R = hospRead;
+  if (R && R.mode === 'look' && R.down && !R.done) { R.down = false;
+    if (R.cells.size >= .4 * HOSP_EAR_CELLS && R.first && performance.now() - R.first >= 2000) { R.done = true; R.start = performance.now() - 1; hospFind(R); setTimeout(() => hospEnd(R), 1400); }
+    else if (R.first) { hospNudge(); } return; }
   const h = hospHeld; if (!h) return; hospHeld = null;
-  h.g.classList.remove('held'); h.g.classList.add('back'); h.g.removeAttribute('transform');
+  h.g.classList.remove('held', 'snapped'); h.g.classList.add('back'); h.g.removeAttribute('transform'); document.getElementById('hFind').innerHTML = '';
+  if (h.chest) { hospSetGuide(); hospSayNow(h.s.say); }
 }
 roomSvg.addEventListener('pointerup', hospDrop);
 roomSvg.addEventListener('pointercancel', hospDrop);
-const HOSP_READ_MS = 3000;
-function hospTick(now) {   // the reading: a bar fills over 3 s while the tool does its check, then the answer shows
-  const h = hospRead; if (!h || roomId !== 'hospitalExam') return;
-  const ms = now - h.start, k = Math.min(1, ms / HOSP_READ_MS);
-  hospFind(h, ms, k);
-  if (ms < HOSP_READ_MS + 1400) { requestAnimationFrame(hospTick); return; }
+function hospSearch(now) {   // while you look for the heart: it beats bigger and louder the closer you are
+  const H = hospHeld; if (!H || !H.chest || roomId !== 'hospitalExam') return;
+  const c = H.near || 0, ms = now - H.t0, beat = Math.floor(ms / 750);
+  if (beat !== H.beat) { H.beat = beat; if (c > .35) beep([[98, 0, .1], [82, .16, .12]], 'sine'); }
+  const sc = (1 + .25 * Math.max(0, 1 - (ms % 750) / 220)) * (1.2 + 1.6 * c), cx = 1185, cy = 345;
+  document.getElementById('hFind').innerHTML = `<g pointer-events="none"><rect x="${cx - 150}" y="${cy - 104}" width="300" height="220" rx="34" fill="#fffaf5" stroke="${H.t.color}" stroke-width="5"/>
+    <g transform="translate(${cx} ${cy + 4}) scale(${sc})" opacity="${.3 + .7 * c}">${HOSP_ICONS.heart}</g></g>`;
+  requestAnimationFrame(hospSearch);
+}
+const HOSP_EAR_CELLS = 30;   // the ear close-up is split 5 x 6; light 40% of it (and 2 s) to finish
+function hospEarBox() { const P = HOSP_PATIENTS[hospWho], [ew, eh] = P.earSize, s = 180 / eh; return { P, w: ew * s, h: eh * s, x: 1185 - ew * s / 2, y: 345 - 98 }; }
+function hospLook(R, p) {   // the light shows the inside of the ear wherever it shines
+  const E = hospEarBox(); R.lp = [p.x, p.y];
+  if (p.x > E.x - 20 && p.x < E.x + E.w + 20 && p.y > E.y - 20 && p.y < E.y + E.h + 20) {
+    if (!R.first) R.first = performance.now();
+    const last = R.lit[R.lit.length - 1]; if (!last || Math.hypot(p.x - last[0], p.y - last[1]) > 8) R.lit.push([p.x, p.y]);
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) { const cx = E.x + (i + .5) * E.w / 5, cy = E.y + (j + .5) * E.h / 6; if (Math.hypot(p.x - cx, p.y - cy) < 34) R.cells.add(i * 6 + j); }
+  }
+  hospFind(R);
+}
+function hospTick(now) {   // a quick reading once the tool is in place: no bar to wait for
+  const h = hospRead; if (!h || h.mode !== 'show' || roomId !== 'hospitalExam') return;
+  const ms = now - h.start; hospFind(h, ms, Math.min(1, ms / (h.s.id === 'temp' ? 900 : 1)));
+  if (ms < (h.s.id === 'temp' ? 2100 : 1500)) { requestAnimationFrame(hospTick); return; }
+  hospEnd(h);
+}
+function hospEnd(h) {
+  if (hospRead !== h || roomId !== 'hospitalExam') return;
   hospRead = null; document.getElementById('hFind').innerHTML = '';
   h.g.classList.remove('held', 'snapped'); h.g.classList.add('back'); h.g.removeAttribute('transform');   // the tool goes back to its place
   hospLearn(h.s);
 }
-function hospFind(h, ms, k) {   // the reading card beside the patient's head
-  const el = document.getElementById('hFind'), id = h.s.id, cx = 1185, cy = 345, done = k >= 1;
+function hospFind(h, ms = 0, k = 1) {   // the reading card beside the patient's head
+  const el = document.getElementById('hFind'), id = h.s.id, cx = 1185, cy = 345, done = h.mode === 'show' ? k >= 1 : h.done;
   let inner = '';
-  if (id === 'heart') {   // the heart beats and the count goes up to 80 beats a minute
-    const beat = Math.floor(ms / 750); if (!done && beat > h.beat) { h.beat = beat; beep([[98, 0, .1], [82, .16, .12]], 'sine'); }
+  if (id === 'heart') {   // found: the heart beats and shows 80 beats a minute
+    const beat = Math.floor(ms / 750); if (beat !== h.beat) { h.beat = beat; beep([[98, 0, .1], [82, .16, .12]], 'sine'); }
     const sc = 1 + .2 * Math.max(0, 1 - (ms % 750) / 220);
-    inner = `<g transform="translate(${cx - 68} ${cy - 18}) scale(${2.6 * (done ? 1 : sc)})">${HOSP_ICONS.heart}</g>
-      <text x="${cx + 44}" y="${cy - 2}" text-anchor="middle" font-size="46" font-weight="bold" fill="#e05a5a">${Math.round(80 * k)}</text>
+    inner = `<g transform="translate(${cx - 68} ${cy - 18}) scale(${2.6 * sc})">${HOSP_ICONS.heart}</g>
+      <text x="${cx + 44}" y="${cy - 2}" text-anchor="middle" font-size="46" font-weight="bold" fill="#e05a5a">80</text>
       <text x="${cx + 44}" y="${cy + 26}" text-anchor="middle" font-size="18" font-weight="bold" fill="#6b5a80">beats a minute</text>`;
-  } else if (id === 'temp') {   // the number climbs to 98.6
+  } else if (id === 'temp') {   // the number climbs quickly to 98.6
     inner = `<rect x="${cx - 96}" y="${cy - 52}" width="192" height="70" rx="12" fill="#6c9fd4"/><text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="40" font-weight="bold" fill="#fff">${(95 + 3.6 * k).toFixed(1)}°F</text>
       ${done ? `<text x="${cx}" y="${cy + 46}" text-anchor="middle" font-size="22" font-weight="bold" fill="#2f8f86">Normal</text>` : ''}`;
-  } else if (id === 'ears') {   // looking in with the light: the ear up close, the light shining into it
-    const P = HOSP_PATIENTS[hospWho], [ew, eh] = P.earSize, s = 150 / eh, lr = 10 + 26 * Math.min(1, k * 1.4);
-    inner = `<image href="${P.ear}" x="${cx - ew * s / 2 - 50}" y="${cy - 82}" width="${ew * s}" height="${eh * s}"/>
-      <circle cx="${cx - 50 + ew * s * .02}" cy="${cy - 14}" r="${lr}" fill="#fff6c8" opacity=".45"/>
-      ${done ? `<text x="${cx + 58}" y="${cy + 8}" text-anchor="middle" font-size="24" font-weight="bold" fill="#2f8f86">Clean</text>` : ''}`;
+  } else if (id === 'ears') {   // the ear in shadow; it shows clearly where the light has shone
+    const E = hospEarBox(), img = (ex = '') => `<image href="${E.P.ear}" x="${E.x}" y="${E.y}" width="${E.w}" height="${E.h}"${ex}/>`;
+    inner = `<defs><filter id="hEarDim"><feComponentTransfer><feFuncR type="linear" slope=".38"/><feFuncG type="linear" slope=".36"/><feFuncB type="linear" slope=".42"/></feComponentTransfer></filter>
+        <clipPath id="hEarLit">${done ? `<rect x="${E.x}" y="${E.y}" width="${E.w}" height="${E.h}"/>` : h.lit.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="30"/>`).join('')}</clipPath></defs>
+      ${img(' filter="url(#hEarDim)"')}${img(' clip-path="url(#hEarLit)"')}
+      ${!done && h.lp && h.down ? `<circle cx="${h.lp[0]}" cy="${h.lp[1]}" r="32" fill="#fff6c8" opacity=".45"/>` : ''}
+      ${done ? `<text x="${cx + 92}" y="${cy + 92}" text-anchor="middle" font-size="24" font-weight="bold" fill="#2f8f86">Clean</text>` : ''}`;
   }
   el.innerHTML = `<g pointer-events="none"><rect x="${cx - 150}" y="${cy - 104}" width="300" height="220" rx="34" fill="#fffaf5" stroke="${h.t.color}" stroke-width="5"/>${inner}
-    <rect x="${cx - 110}" y="${cy + 70}" width="220" height="18" rx="9" fill="#ece4f4"/><rect x="${cx - 110}" y="${cy + 70}" width="${220 * k}" height="18" rx="9" fill="${h.t.color}"/>
     ${done ? `<g transform="translate(${cx + 136} ${cy - 92})">${HOSP_ICONS.check}</g>` : ''}</g>`;
 }
 function hospLearn(s) {   // write it on the chart; the next step's pill pops in and its tool lights up
