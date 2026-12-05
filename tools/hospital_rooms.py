@@ -150,7 +150,23 @@ HALL = {
     'rad': glow_of('images/hospital-hallway.jpg', [(694, 358), (918, 358), (918, 772), (694, 772)]),
     'exam': glow_of('images/hospital-hallway.jpg', [(1604, 344), (1822, 302), (1818, 966), (1604, 860)]),
 }
-SINK = [glow_of('images/hospital-or.jpg', [(985, 590), (1330, 590), (1330, 865), (985, 865)], steel, (1150, 640), behind)]   # Mac's new layout, one patient (Dec 4, 2026)
+# the sink's glow comes from the sink's own picture: every gray-blue pixel of the basin and cabinet joined to the middle,
+# with holes filled and the edge smoothed, so there are no specks (color tracing of only the steel left gaps; Mac, Dec 5, 2026)
+def sink_glow(path, box, seed):
+    im = Image.open(path).convert('RGB'); x0, y0, x1, y1 = box; c = im.crop(box)
+    grayblue = lambda p: max(p) - min(p) < 45 and p[2] >= p[0] and sum(p) < 690
+    m = Image.frombytes('L', c.size, bytes(255 if grayblue(p) else 0 for p in c.getdata()))
+    area = Image.new('L', c.size, 0); ImageDraw.Draw(area).polygon([(x - x0, y - y0) for x, y in SINK_AREA], fill=255)
+    m = ImageChops.multiply(m, area)   # only where the sink can be (not the bed rail, faucets or trash can next to it)
+    m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))   # drop specks
+    ImageDraw.floodfill(m, (seed[0] - x0, seed[1] - y0), 128); m = m.point(lambda v: 255 if v == 128 else 0)   # only the sink
+    m = m.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))   # close gaps
+    pad = Image.new('L', (m.width + 2, m.height + 2), 0); pad.paste(m, (1, 1)); ImageDraw.floodfill(pad, (0, 0), 128)
+    m = pad.crop((1, 1, m.width + 1, m.height + 1)).point(lambda v: 0 if v == 128 else 255)   # fill holes
+    m = m.filter(ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 127 else 0)   # smooth edge
+    return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(ring(m, 16), lossless=True)}
+SINK_AREA = [(1028, 607), (1285, 607), (1326, 646), (1313, 713), (1299, 713), (1287, 858), (1023, 858), (1029, 713), (993, 713), (985, 646)]
+SINK = [sink_glow('images/hospital-or.jpg', (980, 600, 1335, 862), (1150, 680))]
 MRI = glow_of('images/hospital-radiology.jpg', [(200, 560), (255, 436), (400, 380), (565, 395), (690, 470), (705, 600), (1015, 735), (1025, 820), (945, 875), (955, 960), (600, 975), (585, 925), (330, 960), (225, 945), (195, 800)], cool, (330, 700))
 CT = glow_of('images/hospital-radiology.jpg', [(1160, 738), (1335, 716), (1380, 595), (1420, 495), (1520, 445), (1645, 445), (1745, 500), (1795, 600), (1795, 905), (1560, 925), (1500, 880), (1250, 912), (1205, 860), (1155, 780)], cool, (1720, 700))
 for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK[0]), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
