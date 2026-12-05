@@ -150,7 +150,7 @@ HALL = {
     'rad': glow_of('images/hospital-hallway.jpg', [(694, 358), (918, 358), (918, 772), (694, 772)]),
     'exam': glow_of('images/hospital-hallway.jpg', [(1604, 344), (1822, 302), (1818, 966), (1604, 860)]),
 }
-SINK = [glow_of(f'images/hospital-or-{i}.jpg', [(620, 520), (940, 520), (940, 690), (620, 690)], steel, (800, 540), behind) for i in (1, 2, 3)]   # one per patient
+SINK = [glow_of('images/hospital-or.jpg', [(985, 590), (1330, 590), (1330, 865), (985, 865)], steel, (1150, 640), behind)]   # Mac's new layout, one patient (Dec 4, 2026)
 MRI = glow_of('images/hospital-radiology.jpg', [(200, 560), (255, 436), (400, 380), (565, 395), (690, 470), (705, 600), (1015, 735), (1025, 820), (945, 875), (955, 960), (600, 975), (585, 925), (330, 960), (225, 945), (195, 800)], cool, (330, 700))
 CT = glow_of('images/hospital-radiology.jpg', [(1160, 738), (1335, 716), (1380, 595), (1420, 495), (1520, 445), (1645, 445), (1745, 500), (1795, 600), (1795, 905), (1560, 925), (1500, 880), (1250, 912), (1205, 860), (1155, 780)], cool, (1720, 700))
 for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK[0]), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
@@ -193,7 +193,7 @@ block = ('// HOSPITAL_ROOMS start (made by tools/hospital_rooms.py)\n'
          f"const HOSP_TOOLS = {json.dumps(out)};\n"
          f"const HOSP_LOBBY = '{jpg('images/hospital-lobby.jpg')}', HOSP_LOBBY_OPEN = '{jpg('images/hospital-lobby-open.jpg')}';\n"
          f"const HOSP_HALL = '{jpg('images/hospital-hallway.jpg')}', HOSP_HALL_DOORS = {json.dumps(HALL)};\n"
-         f"const HOSP_OR_ROOMS = {json.dumps([jpg(f'images/hospital-or-{i}.jpg') for i in (1, 2, 3)])}, HOSP_SINK = {json.dumps(SINK)};\n"
+         f"const HOSP_OR_ROOMS = {json.dumps([jpg('images/hospital-or.jpg')])}, HOSP_SINK = {json.dumps(SINK)};\n"
          f"const HOSP_SCANS = {json.dumps(SCANS)};\n"
          f"const HOSP_OR_PICS = {json.dumps(OR_PICS)};\n"
          f"const HOSP_RAD = '{jpg('images/hospital-radiology.jpg')}', HOSP_MRI = {json.dumps(MRI)}, HOSP_CT = {json.dumps(CT)};\n"
