@@ -1991,7 +1991,7 @@ function drawRoom(id) {
       const [cx, cy, R] = sp.sign, ang = [-150, -100, -40, 20, 80, 150, 200];
       s += `<g class="spot signy${r.guide && r.guide.spots.includes(sp.id) ? ' guide' : ''}" data-spot="${sp.id}" tabindex="0" role="button" aria-label="${sp.name}">
         <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="40" fill="rgba(255,255,255,0)"/><circle cx="${cx}" cy="${cy}" r="${R + 10}" fill="rgba(255,255,255,0)"/>
-        ${id === 'dept' && DEPT_GLOW[sp.id] ? `<image class="ring" href="${DEPT_GLOW[sp.id].img}" x="${DEPT_GLOW[sp.id].box[0]}" y="${DEPT_GLOW[sp.id].box[1]}" width="${DEPT_GLOW[sp.id].box[2]}" height="${DEPT_GLOW[sp.id].box[3]}"/>`   // side-wall signs: glow traced from the sign itself (Mac, Dec 4, 2026)
+        ${id === 'department' && DEPT_GLOW[sp.id] ? `<image class="ring" href="${DEPT_GLOW[sp.id].img}" x="${DEPT_GLOW[sp.id].box[0]}" y="${DEPT_GLOW[sp.id].box[1]}" width="${DEPT_GLOW[sp.id].box[2]}" height="${DEPT_GLOW[sp.id].box[3]}"/>`   // side-wall signs: glow traced from the sign itself (Mac, Dec 4, 2026)
           : `<circle class="ring" cx="${cx}" cy="${cy}" r="${R + 6}" fill="rgba(255,246,176,.18)" stroke="#fff6b0" stroke-width="8"/>`}
         ${ang.map((a, i) => st(Math.round(cx + Math.cos(a * Math.PI / 180) * (R + 34)), Math.round(cy + Math.sin(a * Math.PI / 180) * (R + 34)), i % 2 ? 20 : 28)).join('')}
       </g>`;
