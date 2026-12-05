@@ -51,9 +51,26 @@ OUT['hands'] = {'img': b64(hands, quality=90), 'aspect': round(hands.height / ha
 OUT['gloved'] = {'img': b64(g, quality=90), 'aspect': OUT['hands']['aspect']}
 for k, (t, _) in T.items(): t.save(f'hospital-art/new/or-{k}.png')
 hands.save('hospital-art/new/or-hands.png'); g.save('hospital-art/new/or-gloved.png')
+# the close-up pictures for the pop-ups (Mac's Gemini pictures, Dec 5, 2026): sharp, not the room picture zoomed in
+# the patient (or-patient-close.jpg, 2000 x 1357) cropped to the head, IV and monitor; the sink (or-sink-close.jpg, 2000 x 1792)
+# cropped so the little faucet sits over the middle, where the hands go. Each crop is 700 x 480 in shape (the pop-up's box).
+pc = Image.open('hospital-art/new/or-patient-close.jpg').convert('RGB').crop((200, 230, 1400, 1053))
+sc = Image.open('hospital-art/new/or-sink-close.jpg').convert('RGB').crop((72, 500, 1472, 1460))
+def jb(im):
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=88); return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
+OUT['close'] = {'patient': jb(pc), 'sink': jb(sc)}
+# the hands' outline (white) for keeping the foam on the hands, and the spots on the hands (share of the picture) for counting
+ha = hands.getchannel('A'); sil = Image.new('RGBA', hands.size, (255, 255, 255, 0)); sil.putalpha(ha)
+OUT['handsMask'] = b64(sil.resize((350, round(350 * hands.height / hands.width)), Image.LANCZOS), lossless=True)
+N = 24; cells = []
+for j in range(N):
+    for i in range(N):
+        x, y = (i + .5) * hands.width / N, (j + .5) * hands.height / N
+        if ha.getpixel((int(x), int(y))) > 200 and y < hands.height * .93: cells.append([round(x / hands.width, 3), round(y / hands.height, 3)])
+OUT['handCells'] = cells
 block = '// OR_TOOLS2 start (made by tools/or_tools2.py)\n' + f'const HOSP_OR_PICS2 = {json.dumps(OUT)};\n' + '// OR_TOOLS2 end\n'
 s = open('index.html').read()
 if '// OR_TOOLS2 start' in s: s = re.sub(r'// OR_TOOLS2 start.*?// OR_TOOLS2 end\n', lambda m: block, s, flags=re.S)
 else: s = s.replace('// HOSPITAL_ROOMS end\n', '// HOSPITAL_ROOMS end\n' + block, 1)
 open('index.html', 'w').write(s)
-print('embedded', len(block) // 1024, 'KB;', {k: (v['aspect'], v.get('tip')) for k, v in OUT.items()})
+print('embedded', len(block) // 1024, 'KB; hand cells', len(cells))

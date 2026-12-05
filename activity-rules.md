@@ -67,7 +67,8 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 ## 6. Messages and words
 - **Only directions a new player needs** (Mac, Nov 26, 2026). Write a direction only when someone who has never played wouldn't know what to do ("Tape the box closed."). Skip anything the screen already makes clear (glowing food and a list next to a box) and never tell the player to do what the game does for them (the list checks itself).
 - **No sound words** (Mac, Nov 29, 2026): never write noises like "Gulp gulp", "Lub dub" or "Thump thump" anywhere in a game. Show it instead (a beating heart, a number going up).
-- **Tools snap on** (Mac, Nov 29, 2026, Hospital): when a tool is brought onto the patient (or pet), it snaps to the right spot by itself and takes a reading with a bar that fills, so you can't hold it to the wrong part and you can see how long it takes.
+- **Tools snap on** (Mac, Nov 29, 2026, Hospital): when a tool is brought onto the patient (or pet), it snaps to the right spot by itself, so you can't hold it to the wrong part.
+- **No timing bars** (Mac, Dec 5, 2026): never make the player watch a bar fill to count time; that isn't fun. A tool that goes on is done when it goes on (the heart clip, the mask, the patch), or the player finishes the job with their own hands (gloves are pulled down over each hand; soap squirts onto each palm; hands are moved under the faucet to rinse). The Hospital exam room's readings still use a bar and are next to change.
 - Short words, emerging readers. Use the pet's or player's name ("Rub the soap on Bella.").
 - Toast messages stay up at least 4.5 s (`tbReadMs`: 1.8 s plus 0.09 s per letter). Never a quick flash.
 - "Not yet": two soft falling notes (330 then 262 Hz, sine) plus a toast that says what to do first.
