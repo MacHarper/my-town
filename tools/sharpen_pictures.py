@@ -1,14 +1,14 @@
 """Sharper pictures without a slow game (Mac, Dec 5, 2026). Run LAST, after any room builder:
     python3 tools/sharpen_pictures.py
-Room pictures (about 2000 x 1116) are saved 1.3x bigger with a light sharpen; the operating room, which the game shows
-zoomed in, 1.6x. Career doll cards (about 173 x 453) are saved 1.5x bigger. Pictures already done are skipped
+Room pictures (about 2000 x 1116) are saved 1.7x bigger with a light sharpen; the operating room, which the game shows
+zoomed in, 2x. Career doll cards (about 173 x 453) are saved 2x bigger (Mac asked for sharper again, Dec 5, 2026). Pictures already done are skipped
 (they are bigger than these sizes), so running it again changes nothing. Works on index.html and items/career-*.webp."""
 import base64, glob, io, re
 from PIL import Image, ImageFilter
 
 def bigger(im, k):
     im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-    return im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=55, threshold=2))
+    return im.filter(ImageFilter.UnsharpMask(radius=1.1 * k, percent=60, threshold=2))
 
 def encode(im, fmt):
     b = io.BytesIO()
@@ -30,15 +30,15 @@ for m in re.finditer(r'data:image/(jpeg|webp|png);base64,([A-Za-z0-9+/=]{2000,})
     k = kind(im)
     if not k: continue
     if k == 'room':
-        new = encode(bigger(im.convert('RGB'), 1.6 if OR_AT < m.start() < OR_END else 1.3), m.group(1) if m.group(1) != 'png' else 'jpeg')
+        new = encode(bigger(im.convert('RGB'), 2.0 if OR_AT < m.start() < OR_END else 1.7), m.group(1) if m.group(1) != 'png' else 'jpeg')
         fmt = m.group(1) if m.group(1) != 'png' else 'jpeg'
     else:
-        new = encode(bigger(im.convert('RGBA'), 1.5), 'webp'); fmt = 'webp'
+        new = encode(bigger(im.convert('RGBA'), 2.0), 'webp'); fmt = 'webp'
     out.append(s[last:m.start()]); out.append(f'data:image/{fmt};base64,' + base64.b64encode(new).decode()); last = m.end(); done[k] += 1
 out.append(s[last:]); s = ''.join(out)
 open('index.html', 'w').write(s)
 files = 0
 for f in glob.glob('items/career-*.webp'):
     im = Image.open(f)
-    if kind(im) == 'doll': open(f, 'wb').write(encode(bigger(im.convert('RGBA'), 1.5), 'webp')); files += 1
+    if kind(im) == 'doll': open(f, 'wb').write(encode(bigger(im.convert('RGBA'), 2.0), 'webp')); files += 1
 print('rooms', done['room'], 'dolls', done['doll'], 'card files', files, 'index.html', before // 1024, '->', len(s) // 1024, 'KB')
