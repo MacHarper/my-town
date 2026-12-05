@@ -2454,7 +2454,7 @@ const roomLabel = (t, x, y) => { const w = hospMeasure(t, 28) + 44; return `<g c
 // on the face, then the swab cleans the cut, the stitches close it and the bandage covers it. Like the exam room, a tool
 // snaps onto the right spot and works for 3 s with a bar that fills; a close-up card shows what it does.
 const OR_CUT = [948, 699];   // the cut on the forearm
-const OR_FACE = [812, 612];  // where the mask goes
+const OR_FACE = [826, 640];  // where the mask goes
 const OR_STEPS = [
   { id: 'wash', name: 'Wash hands', say: 'Wash your hands at the sink.', fact: 'Doctors scrub their hands for 20 seconds to wash germs away.', view: [690, 520, 200, 100] },
   { id: 'mask', name: 'Sleep', tool: 'mask', say: 'Put the sleep mask on the patient.', fact: 'Sleep medicine keeps the patient asleep, so they feel nothing.', view: [732, 572, 160, 80] },
@@ -2519,7 +2519,7 @@ function orMarks(live) {
   if (kb) s += `<clipPath id="orBandClip"><rect x="${cx - 32}" y="${cy - 14}" width="${64 * kb}" height="28"/></clipPath><g clip-path="url(#orBandClip)"><rect x="${cx - 30}" y="${cy - 10}" width="60" height="20" rx="7" fill="#fbf7f0" stroke="#ddd3c4" stroke-width="2"/>
       <path d="M${cx - 18} ${cy - 10} V${cy + 10} M${cx - 6} ${cy - 10} V${cy + 10} M${cx + 6} ${cy - 10} V${cy + 10} M${cx + 18} ${cy - 10} V${cy + 10}" stroke="#ece4d7" stroke-width="2"/></g>`;
   s += '</g>';
-  const km = k('mask'); if ((km || L.id === 'mask') && st < OR_STEPS.length + 1 && !L.awake) s += `<g opacity="${L.id === 'mask' ? Math.min(1, .5 + km) : 1}">${orToolSvg(orTool('mask'), OR_FACE[0], OR_FACE[1], .78, 32)}</g>`;
+  const km = k('mask'); if ((km || L.id === 'mask') && st < OR_STEPS.length + 1 && !L.awake) s += `<g opacity="${L.id === 'mask' ? Math.min(1, .5 + km) : 1}">${orToolSvg(orTool("mask"), OR_FACE[0], OR_FACE[1], .6, 75)}</g>`;
   return s;
 }
 function orSvg() {
@@ -2593,11 +2593,12 @@ function orCard(h, ms, k) {   // the close-up card: the spot up close, the bar t
   if (h.s.id === 'wash') {   // the seconds count up to 20
     inner += `<g transform="translate(${vx + vw - 34} ${vy + 28})"><circle r="22" fill="#fffaf5" stroke="#4f9fd6" stroke-width="3"/><text y="9" text-anchor="middle" font-size="24" font-weight="bold" fill="#2f6f9e">${Math.round(20 * k)}</text></g>`;
   }
-  el.innerHTML = `<g pointer-events="none"><rect x="${X}" y="${Y + 8}" width="${W}" height="${ih + 150}" rx="30" fill="rgba(74,59,92,.16)"/><rect x="${X}" y="${Y}" width="${W}" height="${ih + 150}" rx="30" fill="#fffaf5" stroke="${h.t.color}" stroke-width="5"/>
+  const lines = hospWrap(h.s.fact, 24, W - 60), CH = ih + 82 + lines.length * 32;
+  el.innerHTML = `<g pointer-events="none"><rect x="${X}" y="${Y + 8}" width="${W}" height="${CH}" rx="30" fill="rgba(74,59,92,.16)"/><rect x="${X}" y="${Y}" width="${W}" height="${CH}" rx="30" fill="#fffaf5" stroke="${h.t.color}" stroke-width="5"/>
     <clipPath id="orCardClip"><rect x="${X + 20}" y="${Y + 20}" width="${iw}" height="${ih}" rx="20"/></clipPath>
-    <svg x="${X + 20}" y="${Y + 20}" width="${iw}" height="${ih}" viewBox="${vx} ${vy} ${vw} ${vh}" clip-path="url(#orCardClip)">${inner}</svg>
+    <g clip-path="url(#orCardClip)"><svg x="${X + 20}" y="${Y + 20}" width="${iw}" height="${ih}" viewBox="${vx} ${vy} ${vw} ${vh}">${inner}</svg></g>
     <rect x="${X + 40}" y="${Y + ih + 38}" width="${W - 80}" height="18" rx="9" fill="#ece4f4"/><rect x="${X + 40}" y="${Y + ih + 38}" width="${(W - 80) * k}" height="18" rx="9" fill="${h.t.color}"/>
-    ${hospWrap(h.s.fact, 24, W - 60).map((l, i) => `<text x="${X + W / 2}" y="${Y + ih + 92 + i * 32}" text-anchor="middle" font-size="24" font-weight="bold" fill="#4a3b5c">${l}</text>`).join('')}
+    ${lines.map((l, i) => `<text x="${X + W / 2}" y="${Y + ih + 92 + i * 32}" text-anchor="middle" font-size="24" font-weight="bold" fill="#4a3b5c">${l}</text>`).join('')}
     ${done ? `<g transform="translate(${X + W - 26} ${Y + 26}) scale(1.2)">${HOSP_ICONS.check}</g>` : ''}</g>`;
 }
 function hospWrap(t, px, max) { const out = []; let line = ''; t.split(' ').forEach(w => { const n = line ? line + ' ' + w : w; if (hospMeasure(n, px) > max && line) { out.push(line); line = w; } else line = n; }); if (line) out.push(line); return out; }
