@@ -155,6 +155,30 @@ MRI = glow_of('images/hospital-radiology.jpg', [(200, 560), (255, 436), (400, 38
 CT = glow_of('images/hospital-radiology.jpg', [(1160, 738), (1335, 716), (1380, 595), (1420, 495), (1520, 445), (1645, 445), (1745, 500), (1795, 600), (1795, 905), (1560, 925), (1500, 880), (1250, 912), (1205, 860), (1155, 780)], cool, (1720, 700))
 for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK[0]), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
 small = lambda im: b64(im.resize((1400, round(1400 * im.height / im.width)), Image.LANCZOS), quality=86)
+# the scan pictures (Mac's Gemini pictures, Dec 4, 2026): CT chest slice and MRI head, shown on the radiology screen
+scan = lambda f: b64(Image.open(f).convert('RGB').resize((720, 720), Image.LANCZOS), quality=88)
+SCANS = {'chest': scan('hospital-art/new/ct-scan.jpg'), 'head': scan('hospital-art/new/mri-scan.jpg')}
+# the operating room tools (Mac's Gemini sheet, Dec 4, 2026): cut off the white, turned to lie the way they are held, tip = where they touch
+def or_tool(cell, rot, tip, glob):
+    sh = Image.open('hospital-art/new/or-tools.jpg').convert('RGB'); W, H = sh.size
+    c = sh.crop((cell[0] * W // 2, cell[1] * H // 2, (cell[0] + 1) * W // 2, (cell[1] + 1) * H // 2)); w, h = c.size; px = c.load()
+    bg = lambda p: min(p) > 246
+    m = Image.new('L', c.size, 255); mp = m.load(); st = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+    while st:
+        x, y = st.pop()
+        if not (0 <= x < w and 0 <= y < h) or mp[x, y] == 0 or not bg(px[x, y]): continue
+        mp[x, y] = 0; st += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    if glob:   # white showing through closed loops (the strap, the thread, the finger rings)
+        for y in range(h):
+            for x in range(w):
+                if bg(px[x, y]): mp[x, y] = 0
+    t = c.convert('RGBA'); t.putalpha(m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.7)))
+    t = defringe(t, 3).rotate(rot, Image.BICUBIC, expand=True); t = t.crop(t.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+    t.thumbnail((480, 480), Image.LANCZOS); return t, tip
+ORT = {'mask': or_tool((0, 0), 0, (.45, .6), True), 'swab': or_tool((1, 0), 133, (.92, .5), False),
+       'stitches': or_tool((0, 1), -139, (.97, .5), True), 'bandage': or_tool((1, 1), 0, (.5, .5), False)}
+OR_PICS = {k: {'img': b64(t, quality=90), 'aspect': round(t.height / t.width, 3), 'tip': tip} for k, (t, tip) in ORT.items()}
+for k, (t, _) in ORT.items(): t.save(f'hospital-art/new/or-{k}.png')
 jpg = lambda p: 'data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
 block = ('// HOSPITAL_ROOMS start (made by tools/hospital_rooms.py)\n'
          f"const HOSP_DOOR = {json.dumps(DOOR)}, HOSP_DOOR_GLOW = '{door_glow}';\n"
@@ -169,6 +193,8 @@ block = ('// HOSPITAL_ROOMS start (made by tools/hospital_rooms.py)\n'
          f"const HOSP_LOBBY = '{jpg('images/hospital-lobby.jpg')}', HOSP_LOBBY_OPEN = '{jpg('images/hospital-lobby-open.jpg')}';\n"
          f"const HOSP_HALL = '{jpg('images/hospital-hallway.jpg')}', HOSP_HALL_DOORS = {json.dumps(HALL)};\n"
          f"const HOSP_OR_ROOMS = {json.dumps([jpg(f'images/hospital-or-{i}.jpg') for i in (1, 2, 3)])}, HOSP_SINK = {json.dumps(SINK)};\n"
+         f"const HOSP_SCANS = {json.dumps(SCANS)};\n"
+         f"const HOSP_OR_PICS = {json.dumps(OR_PICS)};\n"
          f"const HOSP_RAD = '{jpg('images/hospital-radiology.jpg')}', HOSP_MRI = {json.dumps(MRI)}, HOSP_CT = {json.dumps(CT)};\n"
          f"const HOSP_EXAM = HOSP_PATIENTS[0].room;\n"
          '// HOSPITAL_ROOMS end\n')
