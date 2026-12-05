@@ -126,6 +126,22 @@
   /* radiology's pop-up: the machine with its parts named, the scan screen, then what it shows */
   #rad { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(74, 59, 92, .35); padding: 16px; }
   #rad[hidden] { display: none; }
+  #orPop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(74, 59, 92, .35); padding: 16px; }
+  #orPop[hidden] { display: none; }
+  #orPop .xr-card { width: min(980px, 100%); }
+  #orpStage { width: 100%; max-height: calc(100vh - 220px); display: block; border-radius: 18px; touch-action: none; background: #fffaf5; }
+  #orPop .xr-say { text-align: center; }
+  #orpSteps { flex: 1; display: flex; gap: 8px; align-items: center; margin: 0 16px; }
+  #orpSteps span { padding: 7px 16px; border-radius: 14px; background: #f3edf8; font-weight: bold; font-size: 16px; color: #9b90a8; }
+  #orpSteps span.cur { background: #ffc94d; color: #4a3b5c; box-shadow: 0 3px 0 #d9a531; font-size: 18px; }
+  #orpSteps span.done { background: #fff; color: #5fae7a; box-shadow: 0 0 0 3px #f3edf8 inset; }
+  .op-beat { stroke-dasharray: 180; animation: opBeat 1.2s linear infinite; }
+  @keyframes opBeat { from { stroke-dashoffset: 360; } to { stroke-dashoffset: 0; } }
+  .op-heart { animation: opHeart 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes opHeart { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } }
+  .op-z { animation: opZ 2s ease-in-out infinite; }
+  @keyframes opZ { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(-10px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .op-beat, .op-heart, .op-z { animation: none; } }
   #rad .xr-card { width: min(980px, 100%); }
   #radStage { width: 100%; max-height: calc(100vh - 220px); display: block; border-radius: 18px; touch-action: none; background: #fffaf5; }
   .rad-x { width: 52px; height: 52px; flex: 0 0 auto; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: 0 4px 0 #46424f; color: #fff; font: bold 28px/1 Verdana, Geneva, sans-serif; cursor: pointer; }
@@ -1425,6 +1441,8 @@ document.addEventListener('click', function (e) {
       <svg id="xrStage" viewBox="-220 0 1020 430" xmlns="http://www.w3.org/2000/svg"></svg><p class="xr-say"></p></div></div>
     <div id="rad" hidden role="dialog" aria-label="Radiology"><div class="xr-card"><div class="xr-top"><h3 id="radTitle">MRI</h3><button class="rad-x" id="radX" aria-label="Close">&#x2715;</button></div>
       <svg id="radStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="radSay"></p><button class="rad-next" id="radNext">Next</button></div></div></div>
+    <div id="orPop" hidden role="dialog" aria-label="Operating room"><div class="xr-card"><div class="xr-top"><h3 id="orpTitle">Get ready</h3><div id="orpSteps"></div><button class="rad-x" id="orpX" aria-label="Close">&#x2715;</button></div>
+      <svg id="orpStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="orpSay"></p></div></div></div>
   </div>
 
 
@@ -1623,7 +1641,7 @@ const ROOMS = {
     guide: { spots: ['or', 'rad', 'exam'], text: 'Pick a room.', x: 0, y: 0, noArrow: true },
     spots: [hallDoor('or', 'Operating room', 'hospitalOR', [323, 226]), hallDoor('rad', 'Radiology', 'hospitalRad', [806, 314]), hallDoor('exam', 'Exam room', 'hospitalExam', [1713, 254])],
   },
-  // the operating room: wash your hands, then the tools on the cart (orReset picks one of three patients)
+  // the operating room: five steps, each in its own pop-up (orReset picks one of three patients)
   hospitalOR: {
     home: 'hospital',
     name: 'Hospital', view: [2000, 1116], crop: [550, 236, 1450, 816], img: HOSP_OR_ROOMS[0], or: true,
@@ -2485,151 +2503,255 @@ function radSpot(id, name, M, label) { return { id, name, x: M.box[0], y: M.box[
 const roomLabel = (t, x, y) => { const w = hospMeasure(t, 28) + 44; return `<g class="rlabel" pointer-events="none"><rect x="${x - w / 2}" y="${y - 28}" width="${w}" height="56" rx="28" fill="#fff" stroke="#4a3b5c" stroke-width="4"/><text x="${x}" y="${y + 10}" text-anchor="middle" font-size="28" font-weight="bold" fill="#4a3b5c">${t}</text></g>`; };
 
 // ---------- Operating room ----------
-// A patient has a deep cut on the arm. Wash your hands at the sink, then take the tools from the cart: the sleep mask goes
-// on the face, then the swab cleans the cut, the stitches close it and the bandage covers it. Like the exam room, a tool
-// snaps onto the right spot and works for 3 s with a bar that fills; a close-up card shows what it does.
+// Like the Vet Clinic's bath (Mac, Dec 4, 2026): five steps, each done in its own close-up pop-up with only that step's
+// tools. Get ready at the sink (soap, scrub brush, gloves), Sleep (heart clip on a finger, then the sleep mask), Clean the
+// cut (swab, then the tweezers take out the glass), Stitches (along the dots), Bandage. Tap the sink or the patient (or the
+// yellow step) to open the next one. Rubbing: 40% and 2 s, it ends when you let go; a tool that snaps on fills a bar.
 const OR_CUT = [948, 699];   // the cut on the forearm
-const OR_FACE = [814, 628];  // where the mask goes (over the nose and mouth; moved for the new mask picture, Dec 4, 2026)
-const OR_STEPS = [
-  { id: 'wash', name: 'Wash hands', say: 'Wash your hands at the sink.', fact: 'Doctors scrub their hands for 20 seconds to wash germs away.', view: [690, 520, 200, 100] },
-  { id: 'mask', name: 'Sleep', tool: 'mask', say: 'Put the sleep mask on the patient.', fact: 'Sleep medicine keeps the patient asleep, so they feel nothing.', view: [732, 572, 160, 80] },
-  { id: 'clean', name: 'Clean', tool: 'swab', say: 'Clean the cut on the arm.', fact: 'This soap kills germs on the skin.', view: [868, 659, 160, 80] },
-  { id: 'stitch', name: 'Stitches', tool: 'stitches', say: 'Stitch the cut closed.', fact: 'Stitches hold the cut closed so it can heal.', view: [868, 659, 160, 80] },
-  { id: 'bandage', name: 'Bandage', tool: 'bandage', say: 'Put a bandage on the arm.', fact: 'A bandage keeps the cut clean while it heals.', view: [868, 659, 160, 80] },
-];
-// the tools, lying on the steel cart; tip: the point that touches the patient (in the tool's own units)
-// Mac's Gemini pictures (Dec 4, 2026, cut by tools/hospital_rooms.py): each keeps its width and its bottom on the tray; tip = where it touches the patient
-const orPic = (id, name, color, w, x, bottom) => { const P = HOSP_OR_PICS[id], h = Math.round(w * P.aspect);
-  return { id, name, color, w, h, x, y: bottom - h, tip: [w * P.tip[0], h * P.tip[1]], svg: `<image href="${P.img}" width="${w}" height="${h}"/>` }; };
-const OR_TOOLS = [
-  orPic('mask', 'Mask', '#4f8aa6', 92, 1569, 712),
-  orPic('stitches', 'Stitches', '#3f7fd0', 120, 1652, 747),
-  orPic('swab', 'Swab', '#c8743a', 120, 1748, 763),
-  orPic('bandage', 'Bandage', '#8a7a68', 72, 1866, 768),
-];
-const orTool = id => OR_TOOLS.find(t => t.id === id);
+const OR_FACE = [814, 628];  // where the mask goes (over the nose and mouth)
+const OR_HAND = [1001, 713]; // the patient's fingers (the same place in all three pictures)
+const OR_GLASS = [952, 697]; // the little bit of glass in the cut
+const orPic = (id, w) => { const P = HOSP_OR_PICS[id], h = Math.round(w * P.aspect); return { w, h, tip: [w * P.tip[0], h * P.tip[1]], svg: `<image href="${P.img}" width="${w}" height="${h}"/>` }; };
+const OR_MASK = orPic('mask', 92);
 const orToolSvg = (t, x, y, s = 1, rot = 0, at = t.tip) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s}) translate(${-at[0]} ${-at[1]})">${t.svg}</g>`;
 const OR_DROP = '<path d="M0 -17 C8 -6 13 1 13 7 A13 13 0 0 1 -13 7 C-13 1 -8 -6 0 -17Z" fill="#6fb6e8"/><path d="M-6 6 A6 6 0 0 0 0 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>';
+// a hand, palm toward you, fingers up (stand-in until Mac's Gemini hands; flip = the other hand)
+function orHandSvg(x, y, s, flip, skin, shade) {
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
+    <rect x="-40" y="-66" width="19" height="70" rx="9.5" fill="${skin}"/><rect x="-19" y="-80" width="19" height="84" rx="9.5" fill="${skin}"/>
+    <rect x="2" y="-76" width="19" height="80" rx="9.5" fill="${skin}"/><rect x="23" y="-62" width="18" height="66" rx="9" fill="${skin}"/>
+    <rect x="-44" y="-16" width="88" height="96" rx="38" fill="${skin}"/><ellipse cx="0" cy="40" rx="30" ry="24" fill="${shade}" opacity=".45"/>
+    <rect x="-80" y="-4" width="22" height="64" rx="11" fill="${skin}" transform="rotate(-38 -50 40)"/>
+    <rect x="-24" y="76" width="48" height="40" rx="14" fill="${skin}"/></g>`;
+}
+// the tools in the pop-ups: Mac's Gemini pictures, and stand-ins drawn here for the new ones until their pictures come
+// (each drawn in a 200-wide box; tip = the part that does the work, as a share of the box)
+const OR_KIT = {
+  pump: { name: 'Soap', color: '#4f9fd6', aspect: 1.5, tip: [.07, .33], draw: `<rect x="40" y="118" width="120" height="176" rx="44" fill="#f2f5fa"/><rect x="40" y="118" width="40" height="176" rx="20" fill="#ffffff" opacity=".7"/>
+      <rect x="70" y="170" width="60" height="86" rx="24" fill="#a6d3f0"/><rect x="84" y="86" width="32" height="40" fill="#8cbfe3"/><rect x="58" y="56" width="84" height="36" rx="16" fill="#8cbfe3"/>
+      <rect x="6" y="62" width="80" height="20" rx="10" fill="#8cbfe3"/><rect x="6" y="62" width="20" height="40" rx="10" fill="#8cbfe3"/>` },
+  brush: { name: 'Brush', color: '#3f8fc0', aspect: .56, tip: [.5, .9], draw: `<rect x="26" y="60" width="148" height="48" rx="14" fill="#fbfaf4"/><path d="M50 66 V104 M75 66 V104 M100 66 V104 M125 66 V104 M150 66 V104" stroke="#e9e5d6" stroke-width="5" stroke-linecap="round"/>
+      <rect x="10" y="8" width="180" height="58" rx="29" fill="#8cbfe3"/><rect x="30" y="16" width="120" height="14" rx="7" fill="#b9dbf2"/>` },
+  gloves: { name: 'Gloves', color: '#5a9fd0', aspect: .8, tip: [.5, .5], draw: orHandSvg(58, 78, .62, false, '#a9d3ef', '#7fb5de') + orHandSvg(142, 78, .62, true, '#a9d3ef', '#7fb5de') },
+  clip: { name: 'Heart clip', color: '#c0565a', aspect: .6, tip: [.08, .5], draw: `<path d="M184 66 C204 82 196 110 176 116" stroke="#b9bec8" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <rect x="56" y="26" width="132" height="66" rx="33" fill="#dde1e8"/><rect x="8" y="16" width="78" height="40" rx="20" fill="#cdd2db"/><rect x="8" y="64" width="78" height="40" rx="20" fill="#cdd2db"/>
+      <circle cx="30" cy="60" r="11" fill="#ff8a8a"/><circle cx="30" cy="60" r="20" fill="#ff8a8a" opacity=".25"/>` },
+  tweezers: { name: 'Tweezers', color: '#7a8596', aspect: .2, tip: [.04, .5], draw: `<path d="M194 20 L10 13 M194 20 L10 27" stroke="#b9c0cb" stroke-width="8" stroke-linecap="round"/><path d="M150 18 L60 15" stroke="#e8ecf1" stroke-width="2.5" stroke-linecap="round"/><circle cx="192" cy="20" r="8" fill="#a9b1bd"/>` },
+  mask: { name: 'Mask', color: '#4f8aa6', pic: 'mask' },
+  swab: { name: 'Swab', color: '#c8743a', pic: 'swab' },
+  stitches: { name: 'Stitches', color: '#3f7fd0', pic: 'stitches' },
+  bandage: { name: 'Bandage', color: '#8a7a68', pic: 'bandage' },
+};
+Object.values(OR_KIT).forEach(k => { if (k.pic) { k.aspect = HOSP_OR_PICS[k.pic].aspect; k.tip = HOSP_OR_PICS[k.pic].tip; } });
+const orKitSvg = (k, w) => k.pic ? `<image href="${HOSP_OR_PICS[k.pic].img}" width="${w}" height="${w * k.aspect}" preserveAspectRatio="none"/>`
+  : `<svg width="${w}" height="${w * k.aspect}" viewBox="0 0 200 ${200 * k.aspect}" overflow="visible">${k.draw}</svg>`;
+const OR_STEPS = [
+  { id: 'ready', name: 'Get ready', icon: 'drop', spot: 'sink', open: 'Tap the sink to get ready.', view: [630, 450, 320], hands: true,
+    done: 'Clean hands! Doctors scrub for 20 seconds to wash germs away.',
+    subs: [{ tool: 'pump', kind: 'pump', say: 'Put soap on your hands.' }, { tool: 'brush', kind: 'rub', at: 'hands', say: 'Scrub your hands with the brush.' },
+      { tool: 'gloves', kind: 'drop', at: 'hands', say: 'Put on the gloves.' }] },
+  { id: 'sleep', name: 'Sleep', icon: 'mask', open: 'Tap the patient to help them sleep.', view: [700, 540, 380],
+    done: 'The patient is asleep, so they feel nothing.',
+    subs: [{ tool: 'clip', kind: 'drop', at: 'hand', say: 'Put the heart clip on a finger.' }, { tool: 'mask', kind: 'drop', at: 'face', say: 'Put the sleep mask on the patient.' }] },
+  { id: 'clean', name: 'Clean', icon: 'swab', open: 'Tap the patient to clean the cut.', view: [860, 630, 200],
+    done: 'The cut is clean. This soap kills germs.',
+    subs: [{ tool: 'swab', kind: 'rub', at: 'cut', say: 'Wash the cut with the swab.' }, { tool: 'tweezers', kind: 'glass', say: 'Take out the glass with the tweezers.' }] },
+  { id: 'stitch', name: 'Stitches', icon: 'stitches', open: 'Tap the patient to stitch the cut.', view: [860, 630, 200],
+    done: 'Stitches hold the cut closed so it can heal.', subs: [{ tool: 'stitches', kind: 'dots', say: 'Stitch along the dots.' }] },
+  { id: 'bandage', name: 'Bandage', icon: 'bandage', open: 'Tap the patient to bandage the arm.', view: [860, 630, 200],
+    done: 'A bandage keeps the cut clean while it heals.', subs: [{ tool: 'bandage', kind: 'rub', at: 'band', say: 'Wrap the bandage around the arm.' }] },
+];
+const OR_DOTS = [-14, -7, 0, 7, 14];
 function orIcon(k) {
   if (k === 'check') return `<svg viewBox="-24 -24 48 48">${HOSP_ICONS.check}</svg>`;
-  if (k === 'wash') return `<svg viewBox="-24 -24 48 48">${OR_DROP}</svg>`;
-  const t = orTool(OR_STEPS.find(s => s.id === k).tool), m = Math.max(t.w, t.h) + 8;
-  return `<svg viewBox="${t.w / 2 - m / 2} ${t.h / 2 - m / 2} ${m} ${m}">${t.svg}</svg>`;
+  if (k === 'drop') return `<svg viewBox="-24 -24 48 48">${OR_DROP}</svg>`;
+  const K = OR_KIT[k], h = 100 * K.aspect, m = Math.max(100, h) + 8;
+  return `<svg viewBox="${50 - m / 2} ${h / 2 - m / 2} ${m} ${m}">${orKitSvg(K, 100)}</svg>`;
 }
-let orS = { step: 0 }, orWho = -1, orHeld = null, orRead = null;
+let orS = { step: 0, sub: 0, m: {} }, orWho = -1, orP = null;
 function orReset() {
   let i; do i = Math.floor(Math.random() * HOSP_OR_ROOMS.length); while (i === orWho && HOSP_OR_ROOMS.length > 1); orWho = i;
-  ROOMS.hospitalOR.img = HOSP_OR_ROOMS[i]; orS = { step: 0 }; orHeld = null; orRead = null; orGuide();
-}
-function orTags() {   // name tags side by side at one height above the cart, each over its tool
-  const out = {}; let right = -1e9;
-  [...OR_TOOLS].sort((a, b) => a.x - b.x).forEach(t => { const w = hospMeasure(t.name, 18) + 30; let x = Math.max(t.x + t.w / 2 - w / 2, right + 8); right = x + w; out[t.id] = { x, y: 612, w }; });
-  return out;
+  ROOMS.hospitalOR.img = HOSP_OR_ROOMS[i]; orPopClose();
+  orS = { step: 0, sub: 0, m: { glass: 1, dots: [] } }; orGuide();
 }
 function orGuide() {
   const r = ROOMS.hospitalOR, s = OR_STEPS[orS.step];
-  const sk = HOSP_SINK[Math.max(0, orWho)];   // each patient's own sink glow
-  r.spots = s && s.id === 'wash' ? [{ id: 'sink', name: 'Sink', x: sk.box[0], y: sk.box[1], w: sk.box[2], h: sk.box[3], shape: sk.glow, act: orWash }] : [];
-  if (!s) { r.guide = { spots: [], text: 'All done! The patient is waking up.', x: 0, y: 0, noArrow: true }; return; }
-  if (s.id === 'wash') { r.guide = { spots: ['sink'], text: s.say, x: 780, y: 440, steady: true }; return; }
-  const g = orTags()[s.tool]; r.guide = { spots: [], text: s.say, x: g.x + g.w / 2, y: g.y - 100 };
+  if (!s) { r.spots = []; r.guide = { spots: [], text: 'All done! The patient is waking up.', x: 0, y: 0, noArrow: true }; return; }
+  if (s.spot === 'sink') { const sk = HOSP_SINK[Math.max(0, orWho)];   // each patient's own sink glow
+    r.spots = [{ id: 'sink', name: 'Sink', x: sk.box[0], y: sk.box[1], w: sk.box[2], h: sk.box[3], shape: sk.glow, act: orOpen }];
+    r.guide = { spots: ['sink'], text: s.open, x: 780, y: 440, steady: true }; return; }
+  r.spots = [{ id: 'patient', name: 'Patient', x: 700, y: 600, w: 400, h: 150, glow: false, act: orOpen }];
+  r.guide = { spots: ['patient'], text: s.open, x: 905, y: 520 };
 }
-// what the patient looks like so far: the cut, then cleaned, stitched and bandaged; the mask stays on while they sleep
-function orMarks(live) {
-  const [cx, cy] = OR_CUT, st = orS.step, L = live || {}, k = id => (L.id === id ? L.k : st > OR_STEPS.findIndex(s => s.id === id) ? 1 : 0);
+// how the patient looks so far (room units): the cut and its glass, then cleaned, stitched and bandaged; the clip and mask while asleep
+function orMarks(m) {
+  const [cx, cy] = OR_CUT; m = m || {};
   let s = `<g transform="rotate(4 ${cx} ${cy})">`;
-  const kc = k('clean'), ks = k('stitch'), kb = k('bandage');
-  if (kc) s += `<ellipse cx="${cx}" cy="${cy}" rx="${34 * Math.min(1, kc * 1.3)}" ry="${9 * Math.min(1, kc * 1.3)}" fill="#c4702c" opacity=".42"/>`;
+  if (m.clean) s += `<ellipse cx="${cx}" cy="${cy}" rx="${34 * Math.min(1, m.clean)}" ry="${9 * Math.min(1, m.clean)}" fill="#c4702c" opacity=".42"/>`;
   s += `<path d="M${cx - 18} ${cy} Q${cx} ${cy + 1.5} ${cx + 18} ${cy}" stroke="#b8343a" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-  [-14, -7, 0, 7, 14].forEach((dx, i) => { if (ks * 5 > i + .4) s += `<path d="M${cx + dx - 2.6} ${cy - 3.6} L${cx + dx + 2.6} ${cy + 3.6} M${cx + dx + 2.6} ${cy - 3.6} L${cx + dx - 2.6} ${cy + 3.6}" stroke="#23304a" stroke-width="1.6" stroke-linecap="round"/>`; });
-  if (kb) s += `<clipPath id="orBandClip"><rect x="${cx - 32}" y="${cy - 14}" width="${64 * kb}" height="28"/></clipPath><g clip-path="url(#orBandClip)"><rect x="${cx - 30}" y="${cy - 10}" width="60" height="20" rx="7" fill="#fbf7f0" stroke="#ddd3c4" stroke-width="2"/>
+  if (m.glass) s += `<path d="M${OR_GLASS[0] - 3} ${OR_GLASS[1] - 3.5} L${OR_GLASS[0] + 4} ${OR_GLASS[1] - 1} L${OR_GLASS[0] - 1} ${OR_GLASS[1] + 3.5}Z" fill="#cfeefc" stroke="#9fd3ef" stroke-width=".8" stroke-linejoin="round"/>`;
+  OR_DOTS.forEach((dx, i) => { if ((m.dots || []).includes(i)) s += `<path d="M${cx + dx - 2.6} ${cy - 3.6} L${cx + dx + 2.6} ${cy + 3.6} M${cx + dx + 2.6} ${cy - 3.6} L${cx + dx - 2.6} ${cy + 3.6}" stroke="#23304a" stroke-width="1.6" stroke-linecap="round"/>`; });
+  if (m.band) s += `<clipPath id="orBandClip${m.cl || ''}"><rect x="${cx - 32}" y="${cy - 14}" width="${64 * m.band}" height="28"/></clipPath><g clip-path="url(#orBandClip${m.cl || ''})"><rect x="${cx - 30}" y="${cy - 10}" width="60" height="20" rx="7" fill="#fbf7f0"/>
       <path d="M${cx - 18} ${cy - 10} V${cy + 10} M${cx - 6} ${cy - 10} V${cy + 10} M${cx + 6} ${cy - 10} V${cy + 10} M${cx + 18} ${cy - 10} V${cy + 10}" stroke="#ece4d7" stroke-width="2"/></g>`;
   s += '</g>';
-  const km = k('mask'); if ((km || L.id === 'mask') && st < OR_STEPS.length + 1 && !L.awake) s += `<g opacity="${L.id === 'mask' ? Math.min(1, .5 + km) : 1}">${orToolSvg(orTool("mask"), OR_FACE[0], OR_FACE[1], .6, 75)}</g>`;
+  if (m.clip && !m.awake) s += `<g transform="translate(${OR_HAND[0] - 3} ${OR_HAND[1] - 4}) scale(.075)">${OR_KIT.clip.draw}</g>`;
+  if (m.mask && !m.awake) s += orToolSvg(OR_MASK, OR_FACE[0], OR_FACE[1], .6, 75);
   return s;
 }
-function orSvg() {
-  const T = orTags(), s = OR_STEPS[orS.step], cur = s && s.tool;
-  let out = `<defs><filter id="orGlowF" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="7" result="o"/><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="i"/>
-    <feComposite in="o" in2="i" operator="out" result="r"/><feGaussianBlur in="r" stdDeviation="1.2" result="rb"/><feFlood flood-color="#fff6b0"/><feComposite in2="rb" operator="in"/></filter></defs>`;
-  out += `<g id="orMarks" pointer-events="none">${orMarks()}</g>`;
-  OR_TOOLS.forEach(t => { const g = T[t.id]; out += `<g class="otags" pointer-events="none"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="32" rx="16" fill="${t.color}"/><text x="${g.x + g.w / 2}" y="${g.y + 23}" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">${t.name}</text></g>`; });
-  out += '<g class="otools">' + OR_TOOLS.map(t => `<g class="otool${t.id === cur ? '' : ' done'}" data-tool="${t.id}" role="button" aria-label="${t.name}">
-    <rect x="${t.x - 18}" y="${t.y - 18}" width="${t.w + 36}" height="${t.h + 36}" fill="rgba(255,255,255,0)"/>
-    <g class="tglow" filter="url(#orGlowF)">${orToolSvg(t, t.x, t.y, 1, 0, [0, 0])}</g>${orToolSvg(t, t.x, t.y, 1, 0, [0, 0])}</g>`).join('') + '</g><g id="orFx" pointer-events="none"></g><g id="oCard"></g>';
-  return out;
-}
+function orSvg() { return `<g id="orMarks" pointer-events="none">${orMarks(orS.m)}</g>`; }
 function orTasksHtml(pop) {
   return OR_STEPS.map((s, i) => { const done = i < orS.step, cur = i === orS.step;
-    return (i ? `<i class="trail${done || cur ? ' done' : ''}"></i>` : '') + `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}${cur && pop ? ' pop' : ''}">${orIcon(done ? 'check' : s.id)}<span>${s.name}</span></div>`; }).join('');
+    return (i ? `<i class="trail${done || cur ? ' done' : ''}"></i>` : '') + `<div class="task${cur ? ' cur' : ''}${done ? ' done' : ''}${cur && pop ? ' pop' : ''}" data-or="${i}">${orIcon(done ? 'check' : s.icon)}<span>${s.name}</span></div>`; }).join('');
 }
-const orPose = (t, x, y) => `translate(${x} ${y}) scale(1.3) translate(${-(t.x + t.tip[0])} ${-(t.y + t.tip[1])})`;   // its tip at (x, y)
-roomSvg.addEventListener('pointerdown', e => {
-  if (roomId !== 'hospitalOR') return;
-  const g = e.target.closest('.otool'); if (!g || orRead) return;
-  if (g.classList.contains('done')) { hospNudge(); return; }   // not this tool yet: the words bounce
-  e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {}
-  orHeld = { g, t: orTool(g.dataset.tool), s: OR_STEPS[orS.step] };
-  g.classList.remove('back'); g.classList.add('held'); g.parentNode.appendChild(g);
-  orMove(e);
-});
-function orMove(e) {   // you carry the tool by its tip; over the patient it snaps onto the right spot
-  if (!orHeld) return;
-  const { g, t, s } = orHeld, p = hospPt(e);
-  if (p.x > 700 && p.x < 1080 && p.y > 560 && p.y < 770) {
-    if (t.id === 'mask') g.style.opacity = 0;   // the mask goes onto the face (drawn with the patient)
-    else g.setAttribute('transform', orPose(t, OR_CUT[0] + 2, OR_CUT[1] - 2));
-    orHeld = null; orRead = { g, t, s, start: performance.now() }; requestAnimationFrame(orTick); return;
-  }
-  g.setAttribute('transform', orPose(t, p.x, p.y));
+document.getElementById('rbTasks').addEventListener('click', e => { if (roomId === 'hospitalOR' && e.target.closest('.task.cur')) orOpen(); });   // the yellow step opens it too
+
+// ---- the pop-up: a close-up of the room on the left, this step's tools on the right ----
+const OR_BOX = [20, 20, 700, 480];
+function orView() { const [vx, vy, vw] = OR_STEPS[orS.step].view, s = OR_BOX[2] / vw; return { vx, vy, vw, vh: OR_BOX[3] / s, s }; }
+const orToStage = (x, y) => { const v = orView(); return [OR_BOX[0] + (x - v.vx) * v.s, OR_BOX[1] + (y - v.vy) * v.s]; };
+const OR_HANDS = [[285, 232], [435, 232]];   // the doctor's hands over the sink (pop-up units)
+function orTarget(at) {   // where a tool goes, in pop-up units: [x, y, w, h] for rubbing, or a point for dropping
+  if (at === 'hands') return [190, 82, 340, 230];
+  if (at === 'cut') { const [x, y] = orToStage(...OR_CUT); return [x - 130, y - 48, 260, 96]; }
+  if (at === 'band') { const [x, y] = orToStage(...OR_CUT); return [x - 116, y - 40, 232, 80]; }
+  if (at === 'hand') return orToStage(...OR_HAND);
+  if (at === 'face') return orToStage(OR_FACE[0] - 4, OR_FACE[1] + 4);
 }
-roomSvg.addEventListener('pointermove', orMove);
-function orDrop() { const h = orHeld; if (!h) return; orHeld = null; h.g.classList.remove('held'); h.g.classList.add('back'); h.g.removeAttribute('transform'); }
-roomSvg.addEventListener('pointerup', orDrop);
-roomSvg.addEventListener('pointercancel', orDrop);
-function orWash() {   // tap the sink: the water runs and soap bubbles rise while the bar fills
-  if (orRead || orS.step !== 0) return;
+function orSlots() {   // this step's tools down the right side, each with its name tag above it
+  const subs = OR_STEPS[orS.step].subs, n = subs.length, top = n === 1 ? 160 : 60, gap = n === 1 ? 0 : (420 - 60) / (n - 1) * (n === 3 ? 1 : .7);
+  return subs.map((u, i) => { const K = OR_KIT[u.tool], w = Math.min(170, 92 / K.aspect), h = w * K.aspect, cy = top + 50 + i * gap + (n === 2 ? 60 : 0);
+    return { u, K, w, h, x: 860 - w / 2, y: cy - h / 2 + 22, tag: cy - h / 2 - 22 }; });
+}
+function orOpen() {
+  if (orP || !OR_STEPS[orS.step] || roomId !== 'hospitalOR') return;
   beep([[523, 0, .12], [659, .08, .16]]);
-  roomSvg.querySelectorAll('.spot').forEach(sp => sp.remove()); roomSvg.querySelectorAll('.guide-arrow').forEach(a => a.remove());
-  orRead = { s: OR_STEPS[0], start: performance.now(), t: { color: '#4f9fd6' } }; requestAnimationFrame(orTick);
+  roomSvg.querySelectorAll('.guide-arrow').forEach(a => a.remove());
+  orP = { held: null, busy: false, cells: new Set(), first: 0, fx: [] };
+  document.getElementById('orPop').hidden = false; orPopDraw();
 }
-const OR_MS = 3000;
-function orTick(now) {
-  const h = orRead; if (!h || roomId !== 'hospitalOR') return;
-  const ms = now - h.start, k = Math.min(1, ms / OR_MS);
-  document.getElementById('orMarks').innerHTML = orMarks({ id: h.s.id, k });
-  document.getElementById('orFx').innerHTML = h.s.id === 'wash' ? orWater(ms, k) : '';
-  orCard(h, ms, k);
-  if (ms < OR_MS + 1500) { requestAnimationFrame(orTick); return; }
-  orRead = null; document.getElementById('oCard').innerHTML = ''; document.getElementById('orFx').innerHTML = '';
-  if (h.g) { h.g.style.opacity = ''; h.g.classList.remove('held'); h.g.classList.add('back'); h.g.removeAttribute('transform'); }
-  orS.step++; beep([[523, 0, .15], [659, .1, .15], [784, .2, .25]]); orGuide();
-  setTimeout(() => { if (roomId !== 'hospitalOR') return; drawRoom('hospitalOR'); hospTasks(true); if (orS.step >= OR_STEPS.length) orAllDone(); }, 450);
+function orPopClose() { orP = null; const p = document.getElementById('orPop'); if (p) p.hidden = true; }
+function orSay(t, nudge) { const el = document.getElementById('orpSay'); el.textContent = t; if (nudge) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); } }
+function orPopDraw() {
+  const st = OR_STEPS[orS.step], v = orView(), [bx, by, bw, bh] = OR_BOX, m = orS.m;
+  document.getElementById('orpTitle').textContent = st.name;
+  document.getElementById('orpSteps').innerHTML = st.subs.length > 1 ? st.subs.map((u, i) => `<span class="${i < orS.sub ? 'done' : i === orS.sub ? 'cur' : ''}">${i < orS.sub ? '&#10003; ' : ''}${OR_KIT[u.tool].name}</span>`).join('') : '';
+  let s = `<clipPath id="orpClip"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="20"/></clipPath><g clip-path="url(#orpClip)">
+    <svg x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="${v.vx} ${v.vy} ${v.vw} ${v.vh}"><image href="${ROOMS.hospitalOR.img}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/><g id="orpMarks">${orMarks({ ...m, cl: 'P' })}</g></svg>`;
+  if (st.hands) { const g = m.gloves, sk = g ? '#a9d3ef' : '#e7b48f', sh = g ? '#7fb5de' : '#cf9670';
+    s += `<g id="orpHands">${orHandSvg(OR_HANDS[0][0], OR_HANDS[0][1], 1, false, sk, sh)}${orHandSvg(OR_HANDS[1][0], OR_HANDS[1][1], 1, true, sk, sh)}</g>`; }
+  s += `<g id="orpFx"></g>`;
+  if (m.clip && !m.awake && st.id === 'sleep') s += `<g transform="translate(${bx + bw - 200} ${by + 18})"><rect width="180" height="104" rx="18" fill="#2f3d48"/><rect x="8" y="8" width="164" height="88" rx="12" fill="#1d2830"/>
+      <path class="op-beat" d="M16 56 H58 L68 34 L80 78 L90 52 H164" stroke="#7fe0a0" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M148 20 C148 15 155 13 157 18 C159 13 166 15 166 20 C166 26 157 31 157 31 C157 31 148 26 148 20Z" fill="#ff8a8a" class="op-heart"/></g>`;
+  if (m.mask && !m.awake && st.id === 'sleep') { const [fx, fy] = orTarget('face'); s += `<g class="op-z" pointer-events="none"><text x="${fx + 60}" y="${fy - 70}" font-size="34" font-weight="bold" fill="#6b8fd0">z</text><text x="${fx + 86}" y="${fy - 104}" font-size="26" font-weight="bold" fill="#6b8fd0">z</text></g>`; }
+  const u = st.subs[orS.sub];
+  if (u && u.kind === 'glass' || st.id === 'clean' && orS.sub > 0) { s += `<g transform="translate(${bx + bw - 130} ${by + bh - 70})"><ellipse cx="0" cy="22" rx="86" ry="14" fill="rgba(74,59,92,.14)"/>
+      <path d="M-84 0 C-86 -26 -40 -30 0 -14 C40 -30 86 -26 84 0 C82 24 40 30 0 22 C-40 30 -82 24 -84 0Z" fill="#cfd5de"/><path d="M-66 -2 C-66 -16 -36 -18 0 -6 C36 -18 66 -16 66 -2 C64 12 36 16 0 10 C-36 16 -64 12 -66 -2Z" fill="#b9c1cc"/>
+      ${m.inDish ? '<path d="M-6 -2 L10 2 L0 9Z" fill="#cfeefc" stroke="#9fd3ef" stroke-width="2"/>' : ''}</g>`;
+    s += roomLabel('Dish', bx + bw - 130, by + bh - 128); }
+  if (u && u.kind === 'dots') OR_DOTS.forEach((dx, i) => { if (!m.dots.includes(i)) { const [x, y] = orToStage(OR_CUT[0] + dx, OR_CUT[1] + dx * .07); s += `<circle id="opdot${i}" cx="${x}" cy="${y - 16}" r="9" fill="#fff" stroke="#3f7fd0" stroke-width="4"/>`; } });
+  s += '</g>';
+  // the tools: only this step's, name tags above; only the one to use now wears its ring
+  orSlots().forEach((t, i) => { const cur = i === orS.sub && !orP.busy, tw = hospMeasure(t.K.name, 18) + 30;
+    if ((i < orS.sub || i === orS.sub && orP.busy) && st.subs[i].kind === 'drop') return;   // it is on the patient now
+    s += `<g pointer-events="none"><rect x="${860 - tw / 2}" y="${t.tag - 16}" width="${tw}" height="32" rx="16" fill="${t.K.color}"/><text x="860" y="${t.tag + 7}" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">${t.K.name}</text></g>`;
+    s += `<g class="opt${cur ? ' cur' : ''}" data-i="${i}" style="cursor:${cur ? 'grab' : 'default'}"><rect x="${t.x - 16}" y="${t.y - 16}" width="${t.w + 32}" height="${t.h + 32}" rx="40" fill="${cur ? 'rgba(255,246,176,.18)' : 'rgba(255,255,255,0)'}" stroke="${cur ? '#fff6b0' : 'none'}" stroke-width="13" class="opring"/>
+      <g class="opimg" transform="translate(${t.x} ${t.y})">${orKitSvg(t.K, t.w)}</g></g>`; });
+  s += `<g id="orpBar"></g>`;
+  document.getElementById('orpStage').innerHTML = s;
+  orSay(u ? u.say : st.done);
 }
-function orWater(ms, k) {   // water from the tap into the basin, and soap bubbles rising (it stops when the washing is done)
-  if (k >= 1) return '';
-  let s = `<rect x="778" y="562" width="6" height="36" rx="3" fill="#9fd3f0" opacity=".9"/><rect x="779.5" y="${562 + (ms / 6) % 30}" width="3" height="8" rx="1.5" fill="#fff" opacity=".8"/>`;
-  for (let i = 0; i < 9; i++) { const ph = ((ms / 1400) + i / 9) % 1, x = 700 + (i * 53) % 200, y = 600 - ph * 46, r = 4 + (i % 3) * 2;
-    s += `<circle cx="${x + Math.sin(ph * 6 + i) * 6}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".55" stroke="#bfe3f7" stroke-width="1.5" opacity="${1 - ph}"/>`; }
-  return s;
+function orPt(e) { const s = document.getElementById('orpStage'), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(s.getScreenCTM().inverse()); }
+const orHits = (x, y, r) => { const [tx, ty, tw, th] = r; return x > tx && x < tx + tw && y > ty && y < ty + th; };
+document.getElementById('orpStage').addEventListener('pointerdown', e => {
+  if (!orP || orP.busy) return;
+  const g = e.target.closest('.opt'); if (!g) return;
+  if (!g.classList.contains('cur')) { orSay(OR_STEPS[orS.step].subs[orS.sub].say, true); return; }
+  e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+  const t = orSlots()[orS.sub]; orP.held = { g, t, u: t.u, last: performance.now() };
+  g.querySelector('.opring').style.opacity = 0; g.parentNode.appendChild(g); orMove(e);
+});
+function orMove(e) {   // you carry the tool by its tip; it does its job where the tip is
+  const H = orP && orP.held; if (!H) return;
+  const p = orPt(e), { t, u } = H, now = performance.now(), dt = Math.min(250, now - H.last); H.last = now;
+  H.g.querySelector('.opimg').setAttribute('transform', `translate(${p.x - t.w * t.K.tip[0]} ${p.y - t.h * t.K.tip[1]})`);
+  const m = orS.m, fx = document.getElementById('orpFx');
+  if (u.kind === 'drop') { const [x, y] = u.at === 'hands' ? [360, 232] : orTarget(u.at);
+    if (Math.hypot(p.x - x, p.y - y) < 70) orSnap(u); return; }
+  if (u.kind === 'pump') { if (orHits(p.x, p.y + 40, orTarget('hands'))) { orStart(); orP.time = (orP.time || 0) + dt;
+      if (orP.time > (orP.blobs || 0) * 380) { orP.blobs = (orP.blobs || 0) + 1; const h = OR_HANDS[orP.blobs % 2];
+        fx.insertAdjacentHTML('beforeend', `<ellipse cx="${h[0] + (Math.random() - .5) * 40}" cy="${h[1] + 10 + (Math.random() - .5) * 30}" rx="${12 + Math.random() * 8}" ry="${8 + Math.random() * 5}" fill="#e3f3fd" stroke="#bfe3f7" stroke-width="2"/>`); } } return; }
+  if (u.kind === 'rub') { const R = orTarget(u.at), [rx, ry, rw, rh] = R; let hit = false;
+    for (let c = 0; c < 7; c++) for (let r = 0; r < 8; r++) { const cx = rx + (c + .5) * rw / 7, cy = ry + (r + .5) * rh / 8, k = c * 8 + r;
+      if (u.at === 'hands' && !OR_HANDS.some(h => Math.abs(cx - h[0]) < 52 && cy > h[1] - 78 && cy < h[1] + 110)) continue;   // only on the hands
+      if (Math.hypot(p.x - cx, p.y - cy) < 46) { hit = true; if (!orP.cells.has(k)) { orP.cells.add(k);
+        if (u.at === 'hands') fx.insertAdjacentHTML('beforeend', [0, 1, 2].map(j => `<circle cx="${cx + (j - 1) * 9 + Math.random() * 6}" cy="${cy + (j % 2) * 8 - Math.random() * 6}" r="${5 + Math.random() * 5}" fill="#fff" fill-opacity=".75" stroke="#bfe3f7" stroke-width="1.5"/>`).join(''));
+        if (u.at === 'cut') fx.insertAdjacentHTML('beforeend', `<ellipse cx="${cx}" cy="${cy}" rx="22" ry="12" fill="#c4702c" opacity=".3"/>`); } } }
+    if (hit) { orStart(); orP.time = (orP.time || 0) + dt; }
+    if (u.at === 'band') { const cols = new Set([...orP.cells].map(k => Math.floor(k / 8))); m.band = cols.size / 7; orMarksP(); }
+    return; }
+  if (u.kind === 'dots') { OR_DOTS.forEach((dx, i) => { const [x, y] = orToStage(OR_CUT[0] + dx, OR_CUT[1] + dx * .07);
+      if (!m.dots.includes(i) && Math.hypot(p.x - x, p.y - (y - 16)) < 30) { m.dots.push(i); orStart(); beep([[740 + i * 60, 0, .08]]); orMarksP(); const d = document.getElementById('opdot' + i); if (d) d.remove(); } }); return; }
+  if (u.kind === 'glass') { const [gx, gy] = orToStage(...OR_GLASS);
+    if (m.glass && Math.hypot(p.x - gx, p.y - gy) < 34) { m.glass = 0; H.glass = true; orStart(); beep([[880, 0, .08]]); orMarksP(); }
+    let sh = H.g.querySelector('.opglass'); if (H.glass && !sh) { H.g.insertAdjacentHTML('beforeend', '<path class="opglass" d="M-7 -6 L9 -1 L-1 8Z" fill="#cfeefc" stroke="#9fd3ef" stroke-width="2"/>'); sh = H.g.querySelector('.opglass'); }
+    if (sh) sh.setAttribute('transform', `translate(${p.x} ${p.y})`); }
 }
-function orCard(h, ms, k) {   // the close-up card: the spot up close, the bar that fills, and what it does
-  const el = document.getElementById('oCard'), done = k >= 1, [vx, vy, vw, vh] = h.s.view, X = 1030, Y = 262, W = 460, iw = 420, ih = iw * vh / vw;
-  let inner = `<image href="${ROOMS.hospitalOR.img}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/>${orMarks({ id: h.s.id, k })}${h.s.id === 'wash' ? orWater(ms, k) : ''}`;
-  if (h.s.id === 'wash') {   // the seconds count up to 20
-    inner += `<g transform="translate(${vx + vw - 34} ${vy + 28})"><circle r="22" fill="#fffaf5" stroke="#4f9fd6" stroke-width="3"/><text y="9" text-anchor="middle" font-size="24" font-weight="bold" fill="#2f6f9e">${Math.round(20 * k)}</text></g>`;
-  }
-  const lines = hospWrap(h.s.fact, 24, W - 60), CH = ih + 82 + lines.length * 32;
-  el.innerHTML = `<g pointer-events="none"><rect x="${X}" y="${Y + 8}" width="${W}" height="${CH}" rx="30" fill="rgba(74,59,92,.16)"/><rect x="${X}" y="${Y}" width="${W}" height="${CH}" rx="30" fill="#fffaf5" stroke="${h.t.color}" stroke-width="5"/>
-    <clipPath id="orCardClip"><rect x="${X + 20}" y="${Y + 20}" width="${iw}" height="${ih}" rx="20"/></clipPath>
-    <g clip-path="url(#orCardClip)"><svg x="${X + 20}" y="${Y + 20}" width="${iw}" height="${ih}" viewBox="${vx} ${vy} ${vw} ${vh}">${inner}</svg></g>
-    <rect x="${X + 40}" y="${Y + ih + 38}" width="${W - 80}" height="18" rx="9" fill="#ece4f4"/><rect x="${X + 40}" y="${Y + ih + 38}" width="${(W - 80) * k}" height="18" rx="9" fill="${h.t.color}"/>
-    ${lines.map((l, i) => `<text x="${X + W / 2}" y="${Y + ih + 92 + i * 32}" text-anchor="middle" font-size="24" font-weight="bold" fill="#4a3b5c">${l}</text>`).join('')}
-    ${done ? `<g transform="translate(${X + W - 26} ${Y + 26}) scale(1.2)">${HOSP_ICONS.check}</g>` : ''}</g>`;
+function orHandCells() { const [rx, ry, rw, rh] = orTarget('hands'); let n = 0; for (let c = 0; c < 7; c++) for (let r = 0; r < 8; r++) { const cx = rx + (c + .5) * rw / 7, cy = ry + (r + .5) * rh / 8; if (OR_HANDS.some(h => Math.abs(cx - h[0]) < 52 && cy > h[1] - 78 && cy < h[1] + 110)) n++; } return n; }
+function orStart() { if (!orP.first) orP.first = performance.now(); }
+function orMarksP() { const el = document.getElementById('orpMarks'); if (el) el.innerHTML = orMarks({ ...orS.m, cl: 'P' }); }
+function orSnap(u) {   // the tool goes on and stays; a bar fills for 2 s, then that part is done
+  const H = orP.held; orP.held = null; orP.busy = true; H.g.remove();
+  const m = orS.m; if (u.tool === 'gloves') m.gloves = 1; if (u.tool === 'clip') m.clip = 1; if (u.tool === 'mask') m.mask = 1;
+  beep(u.tool === 'clip' ? [[880, 0, .08], [880, .5, .08], [880, 1, .08]] : [[523, 0, .12], [784, .1, .16]]);
+  orPopDraw(); const t0 = performance.now(), col = H.t.K.color;
+  (function bar(now) { if (!orP) return; const k = Math.min(1, (now - t0) / 2000), el = document.getElementById('orpBar');
+    if (el) el.innerHTML = `<rect x="${OR_BOX[0] + 170}" y="${OR_BOX[1] + OR_BOX[3] - 40}" width="360" height="18" rx="9" fill="#ece4f4"/><rect x="${OR_BOX[0] + 170}" y="${OR_BOX[1] + OR_BOX[3] - 40}" width="${360 * k}" height="18" rx="9" fill="${col}"/>`;
+    if (k < 1) requestAnimationFrame(bar); else orSubDone(); })(t0);
 }
-function hospWrap(t, px, max) { const out = []; let line = ''; t.split(' ').forEach(w => { const n = line ? line + ' ' + w : w; if (hospMeasure(n, px) > max && line) { out.push(line); line = w; } else line = n; }); if (line) out.push(line); return out; }
-function orAllDone() {   // the mask comes off, one burst of stars over the patient, then the thanks card
-  document.getElementById('orMarks').innerHTML = orMarks({ awake: true });
+function orUp() {
+  const H = orP && orP.held; if (!H) return; orP.held = null;
+  const u = H.u, m = orS.m, used = orP.first ? performance.now() - orP.first : 0;
+  const back = () => { H.g.querySelector('.opimg').setAttribute('transform', `translate(${H.t.x} ${H.t.y})`); H.g.querySelector('.opring').style.opacity = ''; const sh = H.g.querySelector('.opglass'); if (sh) sh.remove(); };
+  if (u.kind === 'glass') {
+    if (H.glass) { const over = orP.lastP && Math.hypot(orP.lastP.x - (OR_BOX[0] + OR_BOX[2] - 130), orP.lastP.y - (OR_BOX[1] + OR_BOX[3] - 70)) < 95;
+      if (over) { m.inDish = 1; beep([[1319, 0, .06], [1568, .05, .1]]); back(); orSubDone(); return; }
+      m.glass = 1; orMarksP(); orSay('Drop the glass in the dish.', true); }
+    back(); return; }
+  if (u.kind === 'drop') { back(); orSay(u.say, true); return; }
+  let ok;
+  if (u.kind === 'pump') ok = (orP.time || 0) > 600;
+  if (u.kind === 'rub') ok = orP.cells.size >= .4 * (u.at === 'hands' ? orHandCells() : 56) || u.at === 'band' && m.band >= .4;
+  if (u.kind === 'dots') ok = m.dots.length === OR_DOTS.length;
+  back();
+  if (!ok) { orSay(u.kind === 'dots' ? 'Stitch every dot.' : u.say, true); return; }
+  if (u.at === 'cut') m.clean = 1;
+  if (u.at === 'band') { m.band = 1; orMarksP(); }
+  setTimeout(orSubDone, Math.max(0, 2000 - used));   // at least 2 s of use; it ends when you let go
+  orP.busy = true;
+}
+document.getElementById('orpStage').addEventListener('pointermove', e => { if (orP) orP.lastP = orPt(e); orMove(e); });
+document.getElementById('orpStage').addEventListener('pointerup', orUp);
+document.getElementById('orpStage').addEventListener('pointercancel', orUp);
+function orSubDone() {
+  if (!orP) return;
+  const st = OR_STEPS[orS.step];
+  orS.sub++; orP.busy = false; orP.cells = new Set(); orP.first = 0; orP.time = 0;
+  if (orS.sub < st.subs.length) { beep([[659, 0, .1], [880, .08, .14]]); const keepFx = document.getElementById('orpFx').innerHTML; orPopDraw(); if (st.id === 'ready') document.getElementById('orpFx').innerHTML = keepFx; return; }
+  // all done in the pop-up: every part checked, one burst of stars, and 1.6 s later it closes
+  beep([[523, 0, .15], [659, .1, .15], [784, .2, .25]]);
+  orP.busy = true; orPopDraw(); if (st.id === 'ready') document.getElementById('orpFx').innerHTML = '';
+  const [cx, cy] = st.hands ? [360, 280] : st.id === 'sleep' ? orTarget('face') : orToStage(...OR_CUT);
+  document.getElementById('orpFx').insertAdjacentHTML('beforeend', [...Array(8)].map((_, i) => { const a = i * Math.PI / 4;
+    return `<polygon class="hpop" points="${starPts(cx + Math.cos(a) * 150, cy + Math.sin(a) * 120, 28, 12)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join(''));
+  setTimeout(() => {
+    if (!orP || roomId !== 'hospitalOR') return;
+    orPopClose(); orS.step++; orS.sub = 0; orGuide(); drawRoom('hospitalOR'); hospTasks(true);
+    if (orS.step >= OR_STEPS.length) orAllDone();
+  }, 1600);
+}
+function orAllDone() {   // the mask and clip come off, one burst of stars over the patient, then the thanks card
+  orS.m.awake = 1; document.getElementById('orMarks').innerHTML = orMarks(orS.m);
   const st = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   st.innerHTML = [...Array(8)].map((_, i) => { const a = i * Math.PI / 4, x = 950 + Math.cos(a) * 170, y = 660 + Math.sin(a) * 150;
     return `<polygon class="hpop" points="${starPts(x, y, 30, 13)}" fill="#ffd34d" stroke="#f2c14e" stroke-width="4" stroke-linejoin="round"/>`; }).join('');
@@ -2737,6 +2859,7 @@ document.getElementById('radNext').addEventListener('click', () => {
   if (rad.step === 2) { beep([[659, 0, .12], [784, .08, .16]]); radClose(); return; }
   rad.step++; beep([[659, 0, .1], [880, .08, .14]]); radStep();
 });
+document.getElementById('orpX').addEventListener('click', () => { beep([[440, 0, .12], [330, .08, .18]], 'sine'); orPopClose(); if (roomId === 'hospitalOR') drawRoom('hospitalOR'); });
 document.getElementById('radX').addEventListener('click', () => { beep([[440, 0, .12], [330, .08, .18]], 'sine'); radClose(); });
 
 
@@ -2778,7 +2901,7 @@ function showRoom(id, fromMap, noCard) {
 
 function showMap() {
   document.documentElement.classList.remove('room-first');
-  XR.held = false; document.getElementById('xray').hidden = true; radClose(); orHeld = orRead = null;   // Back to town is the only way out of the x-ray (Mac, Dec 3, 2026)
+  XR.held = false; document.getElementById('xray').hidden = true; radClose(); orPopClose();   // Back to town is the only way out of the x-ray (Mac, Dec 3, 2026)
   shopBack = null; closeShop();
   const cc = document.getElementById('career'); cc.classList.remove('open', 'leave'); cc.setAttribute('aria-hidden', 'true');   // close a career card
   roomId = null; leaving = false; clearTimeout(hintTimer);
@@ -2844,7 +2967,7 @@ document.getElementById('rbTask')?.addEventListener('click', () => {   // tappin
 document.getElementById('rbLogo').closest('.rb-logo').addEventListener('click', () => {   // the logo: back to this building's opening screen
   if (!roomId) return;
   const home = ROOMS[roomId].home || roomId;
-  hospRead = null; hospHeld = null; orHeld = orRead = null; radClose(); document.getElementById('xray').hidden = true; hospCloseDone(); shopBack = null; closeShop();
+  hospRead = null; hospHeld = null; orPopClose(); radClose(); document.getElementById('xray').hidden = true; hospCloseDone(); shopBack = null; closeShop();
   beep([[523, 0, .12], [659, .08, .16]]);
   history.replaceState(null, '', '#' + home);
   showRoom(home);
