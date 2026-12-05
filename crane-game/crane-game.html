@@ -406,6 +406,12 @@
   /* a phone on its side: the bar stays slim */
   @media (max-height: 500px) { #tb { padding-top: 5px; padding-bottom: 6px; } #tb .tb-btn { width: 50px; height: 50px; padding: 5px; } #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; } html body #tb > .backtown { height: 50px; } }
   @media (prefers-reduced-motion: reduce) { #tb, #tb .tb-me.stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
+  /* the building's logo and its name are one button in the task bar, pressing in together (Mac, Dec 4, 2026) */
+  .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: 16px; background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
+  .bldg:active, .rb-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; }
+  .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
 </style>
 <nav id="tb" aria-label="My things">
   <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
@@ -499,7 +505,7 @@
     { id: 'sport-skate-alien', name: 'Alien Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-tiedye', name: 'Tie-Dye Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-boxing-gloves', name: 'Boxing Gloves', kind: 'sport', price: 6, hold: 'hands' },
-    // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $1
+    // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $5 (Dec 4)
     // the same toys are sold in the Department Store's Toys section (Mac, Nov 29, 2026); price is the store price
     { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 6 },
     { id: 'plush-bunny', name: 'Bunny', kind: 'plush', price: 6 },
@@ -931,6 +937,13 @@
   render();
 })();
 </script>
+<script>
+// tapping the building's name does what tapping its logo does (Mac, Dec 4, 2026)
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.bldg, .rb-btn'); if (!b || e.target.closest('.bldg-logo, .rb-logo')) return;
+  var l = b.querySelector('.bldg-logo, .rb-logo'); if (l) l.click();
+});
+</script>
 <!-- ===== end toolbar ===== -->
 
 <div id="game">
@@ -953,7 +966,7 @@
         <div class="ad-body">
           <div class="ad-career">Crane Game</div>
           <h3 class="ad-title" id="hiTitle">Win a toy!</h3>
-          <p class="ad-text">Push the joystick to move the claw. Press the red button to grab a toy. Each try is $1.</p>
+          <p class="ad-text">Push the joystick to move the claw. Press the red button to grab a toy. Each try is $5.</p>
           <div class="ad-btns"><button class="ok" id="hiGo">Let's play</button></div>
         </div>
       </div>
@@ -997,7 +1010,7 @@ const SAVE = {
 
 // @@GAME@@
 // ---------- The crane game (Mac, Nov 29, 2026) ----------
-// The Play Center's crane machine. Hold the joystick and push it left, right, up (to the back) or down (to the front) to move the claw, then press the red button ($1 a try).
+// The Play Center's crane machine. Hold the joystick and push it left, right, up (to the back) or down (to the front) to move the claw, then press the red button ($5 a try, Mac Dec 4, 2026).
 // The claw goes down, closes, and lifts the toy under it, carries it to the chute, and drops it in. It comes out of the prize door
 // and goes into your backpack. Pictures are in play-center-art/crane/ (cut from Mac's Gemini pictures).
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
@@ -1034,7 +1047,7 @@ function drawRoom() {
   el('image', { href: ART.machine, x: MX, y: MY, width: MW, height: MH }, all);
   // the sign: what a try costs
   const sign = el('text', { x: 1000, y: 132, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 62, fill: '#e0574f' }, all);
-  sign.textContent = 'Crane Game  $1';
+  sign.textContent = 'Crane Game  $5';
   // the rail along the top of the glass and the claw's little cart on it
   el('rect', { x: 655, y: RAIL - 6, width: 692, height: 12, rx: 6, fill: '#a9aeb8' }, all);
   carriage = el('rect', { y: RAIL - 12, width: 44, height: 22, rx: 8, fill: '#9599a6' }, all);
@@ -1183,9 +1196,9 @@ const moveX = (to, ms) => glide(to, ms, v => { if (v !== undefined) { clawX = v;
 async function drop() {
   if (busy || document.querySelector('.overlay.open')) return;
   if (window.tbBagFull && tbBagFull()) return no('Your backpack is full.');
-  if (window.tbMoney && tbMoney() < 1) return no('You need $1 to play.');
+  if (window.tbMoney && tbMoney() < 5) return no('You need $5 to play.');
   busy = true; letGo(); setTasks(2); say(''); firstGo = false; arrow.style.display = 'none';
-  if (window.tbSpend) tbSpend(1, 'Played the crane game', { p: 'the Play Center' });
+  if (window.tbSpend) tbSpend(5, 'Played the crane game', { p: 'the Play Center' });
   btnG.classList.remove('press'); void btnG.getBBox(); btnG.classList.add('press');
   beep([[392, 0, .08], [523, .07, .1]]);
   // the toy right under the claw (the closest one; in front first)

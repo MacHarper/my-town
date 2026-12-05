@@ -1,5 +1,5 @@
 // ---------- The crane game (Mac, Nov 29, 2026) ----------
-// The Play Center's crane machine. Hold the joystick and push it left, right, up (to the back) or down (to the front) to move the claw, then press the red button ($1 a try).
+// The Play Center's crane machine. Hold the joystick and push it left, right, up (to the back) or down (to the front) to move the claw, then press the red button ($5 a try, Mac Dec 4, 2026).
 // The claw goes down, closes, and lifts the toy under it, carries it to the chute, and drops it in. It comes out of the prize door
 // and goes into your backpack. Pictures are in play-center-art/crane/ (cut from Mac's Gemini pictures).
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
@@ -36,7 +36,7 @@ function drawRoom() {
   el('image', { href: ART.machine, x: MX, y: MY, width: MW, height: MH }, all);
   // the sign: what a try costs
   const sign = el('text', { x: 1000, y: 132, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 62, fill: '#e0574f' }, all);
-  sign.textContent = 'Crane Game  $1';
+  sign.textContent = 'Crane Game  $5';
   // the rail along the top of the glass and the claw's little cart on it
   el('rect', { x: 655, y: RAIL - 6, width: 692, height: 12, rx: 6, fill: '#a9aeb8' }, all);
   carriage = el('rect', { y: RAIL - 12, width: 44, height: 22, rx: 8, fill: '#9599a6' }, all);
@@ -185,9 +185,9 @@ const moveX = (to, ms) => glide(to, ms, v => { if (v !== undefined) { clawX = v;
 async function drop() {
   if (busy || document.querySelector('.overlay.open')) return;
   if (window.tbBagFull && tbBagFull()) return no('Your backpack is full.');
-  if (window.tbMoney && tbMoney() < 1) return no('You need $1 to play.');
+  if (window.tbMoney && tbMoney() < 5) return no('You need $5 to play.');
   busy = true; letGo(); setTasks(2); say(''); firstGo = false; arrow.style.display = 'none';
-  if (window.tbSpend) tbSpend(1, 'Played the crane game', { p: 'the Play Center' });
+  if (window.tbSpend) tbSpend(5, 'Played the crane game', { p: 'the Play Center' });
   btnG.classList.remove('press'); void btnG.getBBox(); btnG.classList.add('press');
   beep([[392, 0, .08], [523, .07, .1]]);
   // the toy right under the claw (the closest one; in front first)

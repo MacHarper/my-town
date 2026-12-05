@@ -385,6 +385,12 @@
   /* a phone on its side: the bar stays slim */
   @media (max-height: 500px) { #tb { padding-top: 5px; padding-bottom: 6px; } #tb .tb-btn { width: 50px; height: 50px; padding: 5px; } #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; } html body #tb > .backtown { height: 50px; } }
   @media (prefers-reduced-motion: reduce) { #tb, #tb .tb-me.stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
+  /* the building's logo and its name are one button in the task bar, pressing in together (Mac, Dec 4, 2026) */
+  .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: 16px; background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
+  .bldg:active, .rb-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; }
+  .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
 </style>
 <nav id="tb" aria-label="My things">
   <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
@@ -478,7 +484,7 @@
     { id: 'sport-skate-alien', name: 'Alien Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-tiedye', name: 'Tie-Dye Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-boxing-gloves', name: 'Boxing Gloves', kind: 'sport', price: 6, hold: 'hands' },
-    // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $1
+    // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $5 (Dec 4)
     // the same toys are sold in the Department Store's Toys section (Mac, Nov 29, 2026); price is the store price
     { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 6 },
     { id: 'plush-bunny', name: 'Bunny', kind: 'plush', price: 6 },
@@ -909,6 +915,13 @@
   });
   render();
 })();
+</script>
+<script>
+// tapping the building's name does what tapping its logo does (Mac, Dec 4, 2026)
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.bldg, .rb-btn'); if (!b || e.target.closest('.bldg-logo, .rb-logo')) return;
+  var l = b.querySelector('.bldg-logo, .rb-logo'); if (l) l.click();
+});
 </script>
 <!-- ===== end toolbar ===== -->
 

@@ -26,7 +26,7 @@ if not os.path.exists(OUT):
     s = s.replace('Candy Puzzle', 'Crane Game').replace("'candyPuzzle'", "'craneGame'").replace('"candyPuzzle"', '"craneGame"')
     s = s.replace("{ id: 'puzzle-candy', name: 'Crane Game'", "{ id: 'puzzle-candy', name: 'Candy Puzzle'")
     s = s.replace('<h3 class="ad-title" id="hiTitle">Build the puzzle!</h3>', '<h3 class="ad-title" id="hiTitle">Win a toy!</h3>')
-    s = s.replace('<p class="ad-text">Drag the pieces into the box. Pieces snap together when they fit.</p>', '<p class="ad-text">Push the joystick to move the claw. Press the red button to grab a toy. Each try is $1.</p>')
+    s = s.replace('<p class="ad-text">Drag the pieces into the box. Pieces snap together when they fit.</p>', '<p class="ad-text">Push the joystick to move the claw. Press the red button to grab a toy. Each try is $5.</p>')
     s = s.replace('<p class="ad-text">You put the whole puzzle together.</p>', '<p class="ad-text">It is in your backpack.</p>')
     pass
     css = """  /* crane game */

@@ -126,7 +126,7 @@ def extra():   # the stethoscope lying on the chest, the x-ray tube on its track
             'tube': {'img': b64(tb, quality=90), 'w': tb.width, 'h': tb.height}, 'board': b64(board.resize((190, round(190 * board.height / board.width)), Image.LANCZOS), quality=90)}
 
 # ---- the hallway, the operating room and radiology (Mac, Dec 4, 2026) ----
-def glow_of(path, P, keep=None, seed=None):
+def glow_of(path, P, keep=None, seed=None, clip=None):
     """an outline glow for the thing inside polygon P: the polygon itself (a door), or only the pixels in it that pass keep()
     (a machine or the sink: its own shape, not the wall or the patient in front), joined to the seed point"""
     im = Image.open(path).convert('RGB'); x0, y0 = min(p[0] for p in P), min(p[1] for p in P); x1, y1 = max(p[0] for p in P), max(p[1] for p in P)
@@ -137,18 +137,23 @@ def glow_of(path, P, keep=None, seed=None):
         if seed:
             ImageDraw.floodfill(m, (seed[0] - x0, seed[1] - y0), 128); m = m.point(lambda v: 255 if v == 128 else 0)
         m = m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))   # fill small holes
-    return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(ring(m, 16), lossless=True)}
+    g = ring(m, 16)
+    if clip:   # the glow stays off things in front, like the patient's head (Mac, Dec 4, 2026)
+        c = im.crop((x0 - 16, y0 - 16, x1 + 16, y1 + 16)); k = Image.frombytes('L', c.size, bytes(255 if clip(p) else 0 for p in c.getdata()))
+        g.putalpha(ImageChops.darker(g.getchannel('A'), k.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))))
+    return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(g, lossless=True)}
 cool = lambda p: p[2] >= p[0] - 12                      # gray, blue and teal machines (not the cream wall, red trim or orange floor)
-steel = lambda p: max(p) - min(p) < 40 and sum(p) > 420  # the steel sink
+steel = lambda p: max(p) - min(p) < 40 and sum(p) > 420 and p[2] - p[0] < 30  # the steel sink (not the light blue pillow)
+behind = lambda p: steel(p) or (p[0] > 225 and p[1] > 190 and p[2] > 135) or (p[0] > 160 and p[1] < 110 and p[2] < 110)   # sink, cream wall, red trim: not the patient
 HALL = {
     'or': glow_of('images/hospital-hallway.jpg', [(200, 272), (446, 338), (446, 842), (206, 928)]),
     'rad': glow_of('images/hospital-hallway.jpg', [(694, 358), (918, 358), (918, 772), (694, 772)]),
     'exam': glow_of('images/hospital-hallway.jpg', [(1604, 344), (1822, 302), (1818, 966), (1604, 860)]),
 }
-SINK = glow_of('images/hospital-or-1.jpg', [(625, 520), (935, 520), (935, 612), (712, 612), (712, 690), (625, 690)], steel, (900, 560))
+SINK = [glow_of(f'images/hospital-or-{i}.jpg', [(620, 520), (940, 520), (940, 690), (620, 690)], steel, (800, 540), behind) for i in (1, 2, 3)]   # one per patient
 MRI = glow_of('images/hospital-radiology.jpg', [(200, 560), (255, 436), (400, 380), (565, 395), (690, 470), (705, 600), (1015, 735), (1025, 820), (945, 875), (955, 960), (600, 975), (585, 925), (330, 960), (225, 945), (195, 800)], cool, (330, 700))
 CT = glow_of('images/hospital-radiology.jpg', [(1160, 738), (1335, 716), (1380, 595), (1420, 495), (1520, 445), (1645, 445), (1745, 500), (1795, 600), (1795, 905), (1560, 925), (1500, 880), (1250, 912), (1205, 860), (1155, 780)], cool, (1720, 700))
-for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
+for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK[0]), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
 small = lambda im: b64(im.resize((1400, round(1400 * im.height / im.width)), Image.LANCZOS), quality=86)
 jpg = lambda p: 'data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
 block = ('// HOSPITAL_ROOMS start (made by tools/hospital_rooms.py)\n'
