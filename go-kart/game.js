@@ -152,7 +152,7 @@ function tick(t) {
   const r = $('ride');
   if (ride) {
     const bob = speed > 50 ? Math.sin(t / 90) * .6 * speed / SPEED : 0, sh = shake ? (Math.random() - .5) * 8 : 0;
-    r.style.transform = `translateX(calc(-50% + ${lean * 5 + sh}px)) translateY(${bob}px) rotate(${lean * 2}deg) perspective(900px) rotateX(12deg)`;   // tipped a little forward, onto the road
+    r.style.transform = `translateX(calc(-50% + ${lean * 12 + sh}px)) translateY(${bob}px) rotate(${lean * 4.5}deg) perspective(900px) rotateX(12deg)`;   // the front turns more with the arrows (Mac, Dec 4, 2026)   // tipped a little forward, onto the road
   }
   render();
   requestAnimationFrame(tick);
@@ -215,9 +215,43 @@ function choose(r) {   // you sit in your ride before the gate; a pop-up says ho
   ride = r; state = 'ready'; pos = START; pX = 0; speed = 0; traveled = 0;
   const im = $('ride'); im.onload = placeRide; im.src = FRONT[r.id]; im.hidden = false; placeRide();
   setTasks(1);
-  card($('hello'), r, 'Ready to drive!', touch ? 'Hold the left or right side of the screen to turn.' : 'Use the left and right arrow keys to turn.',
-    `<button class="ok" id="hiGo">Let's drive</button>`);
+  card($('hello'), r, 'Ready to drive!', '', `<button class="ok" id="hiGo">Let's drive</button>`);
+  showHow(r);
   $('hiGo').onclick = () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); state = 'drive'; };
+}
+// how to turn, with no words (Mac, Dec 4, 2026): the left arrow key presses in and the ride's front turns left, then the right one.
+// On a touch screen a finger holds the left side of a little screen, then the right side.
+const HOW_CSS = `
+  .how { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 3vw, 28px); padding: 4px 0; }
+  .how .key { width: clamp(54px, 8vw, 76px); aspect-ratio: 1; border-radius: 16px; background: #fff; border: 3px solid #d9d2e4; box-shadow: 0 7px 0 #b9afc9, 0 9px 14px rgba(74, 59, 92, .18);
+    display: flex; align-items: center; justify-content: center; animation: 4s ease-in-out infinite; }
+  .how .key svg { width: 52%; }
+  .how .k-left { animation-name: howKeyL; } .how .k-right { animation-name: howKeyR; }
+  .how .car { width: clamp(130px, 19vw, 180px); height: clamp(78px, 11vw, 104px); display: flex; align-items: flex-end; justify-content: center; border-radius: 18px; background: #5b5e6c; overflow: hidden; }   /* a bit of road, so the cut bottom of the picture never shows */
+  .how .car img { width: 92%; transform-origin: 50% 100%; animation: howTurn 4s ease-in-out infinite; }
+  @keyframes howKeyL { 0%, 10%, 42%, 100% { transform: none; box-shadow: 0 7px 0 #b9afc9, 0 9px 14px rgba(74, 59, 92, .18); background: #fff; }
+    14%, 38% { transform: translateY(6px); box-shadow: 0 1px 0 #b9afc9, 0 2px 4px rgba(74, 59, 92, .18); background: #fff4c2; } }
+  @keyframes howKeyR { 0%, 52%, 84%, 100% { transform: none; box-shadow: 0 7px 0 #b9afc9, 0 9px 14px rgba(74, 59, 92, .18); background: #fff; }
+    56%, 80% { transform: translateY(6px); box-shadow: 0 1px 0 #b9afc9, 0 2px 4px rgba(74, 59, 92, .18); background: #fff4c2; } }
+  @keyframes howTurn { 0%, 10%, 46%, 52%, 88%, 100% { transform: none; } 20%, 38% { transform: translateX(-10%) rotate(-12deg); } 62%, 80% { transform: translateX(10%) rotate(12deg); } }
+  .how .scr { position: relative; width: clamp(200px, 32vw, 300px); aspect-ratio: 1.6; border-radius: 18px; background: #5b5e6c; border: 5px solid #4a3b5c; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+  .how .scr .car { width: 100%; height: 100%; background: none; border-radius: 0; }
+  .how .scr .car img { width: 56%; }
+  .how .tap { position: absolute; top: 34%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 244, 194, .9); box-shadow: 0 0 0 5px rgba(255, 255, 255, .5); opacity: 0; animation: 4s ease-in-out infinite; }
+  .how .t-left { left: 8%; animation-name: howTapL; } .how .t-right { right: 8%; animation-name: howTapR; }
+  @keyframes howTapL { 0%, 10%, 42%, 100% { opacity: 0; transform: scale(1.3); } 14%, 38% { opacity: 1; transform: scale(1); } }
+  @keyframes howTapR { 0%, 52%, 84%, 100% { opacity: 0; transform: scale(1.3); } 56%, 80% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .how .key, .how .car img, .how .tap { animation-duration: 8s; } }
+`;
+document.head.insertAdjacentHTML('beforeend', `<style>${HOW_CSS}</style>`);
+const ARROW = d => `<svg viewBox="0 0 24 24"><path d="${d ? 'M5 12h13M12 5l7 7-7 7' : 'M19 12H6M12 5l-7 7 7 7'}" fill="none" stroke="#4a3b5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function showHow(r) {
+  const t = $('hello').querySelector('.ad-text'), car = `<div class="car"><img src="${FRONT[r.id]}" alt="" data-cut="${r.cut}"></div>`;
+  t.innerHTML = touch
+    ? `<div class="how" role="img" aria-label="Hold the left or right side of the screen to turn."><div class="scr"><i class="tap t-left"></i><i class="tap t-right"></i>${car}</div></div>`
+    : `<div class="how" role="img" aria-label="Use the left and right arrow keys to turn."><div class="key k-left">${ARROW(0)}</div>${car}<div class="key k-right">${ARROW(1)}</div></div>`;
+  const im = t.querySelector('.car img'), sink = () => { if (im.offsetHeight) im.style.marginBottom = -(1 - r.cut + .08) * im.offsetHeight + 'px'; };   // the cut line sits under the road's bottom edge
+  im.onload = sink; requestAnimationFrame(sink);
 }
 function placeRide() {   // the cut line sits 7% of the screen below the bottom edge
   const im = $('ride'), r = ride, f = $('play'); if (!r || !im.naturalWidth || !f.clientHeight) return;

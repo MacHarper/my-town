@@ -1016,7 +1016,7 @@ const TS = .70, TX = 992 - TBL.w * TS / 2, TY = 1110 - TBL.h * TS;
 const SB = { w: 560, x: 992 - 280, y: 6 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
 const SB_RED = [207, 276], SB_BLUE = [688, 276], SB_MID = [450, 122];
 
-let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, pointer = null, keys = {}, last = 0, wallT = 0;
+let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, warm = 0, pointer = null, keys = {}, last = 0, wallT = 0;
 let puckImg, puckSh, meImg, meSh, cpuImg, cpuSh, numRed, numBlue, flash;
 
 function drawRoom() {
@@ -1091,12 +1091,13 @@ function walls(o, r, bounce) {   // keep a round thing inside the ice; bounce sa
   }
   return hitWall;
 }
-function strike(m) {   // a paddle hits the puck: the puck bounces off and takes the paddle's speed
+function strike(m, mine) {   // a paddle hits the puck: the puck bounces off and takes the paddle's speed
   const dx = puck.x - m.x, dy = puck.y - m.y, d = Math.hypot(dx, dy), min = RM + RP;
   if (d >= min || d === 0) return false;
   const nx = dx / d, ny = dy / d; puck.x = m.x + nx * min; puck.y = m.y + ny * min;
   const rvx = puck.vx - m.vx, rvy = puck.vy - m.vy, vn = rvx * nx + rvy * ny;
   if (vn < 0) { puck.vx -= 1.85 * vn * nx; puck.vy -= 1.85 * vn * ny; }
+  if (mine && puck.vx < 0) { puck.vx *= .3; puck.vy *= .6; }   // hitting it back toward your own goal by accident is soft (Mac, Dec 4, 2026)
   const sp = Math.hypot(puck.vx, puck.vy), MAX = 2185;   // 5% slower (Mac, Dec 3)
   if (sp > MAX) { puck.vx *= MAX / sp; puck.vy *= MAX / sp; }
   return vn < -40;
@@ -1122,13 +1123,14 @@ function tick(t) {
     let kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
     const want = pointer ? clampMe(pointer) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
     for (let i = 0; i < n; i++) {
-      moveMallet(me, want, (pointer ? 3600 : 900), h);
+      moveMallet(me, want, (pointer ? 2700 : 800), h);   // a little less jumpy (Mac, Dec 4, 2026)
+      if (warm) keepOff(me);   // the first 2 s: move your paddle around, but it can't touch the puck yet
       const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 795, h);   // computer 5% slower and 5% easier (Mac, Dec 3)
-      if (freeze) continue;
+      if (freeze || warm) continue;
       puck.x += puck.vx * h * .95; puck.y += puck.vy * h * .95;   // the whole puck 5% slower
       const k = Math.pow(.62, h); puck.vx *= k; puck.vy *= k;   // the air keeps it gliding a long time
       if (walls(puck, RP, .88) && t - wallT > 90) { wallT = t; beep([[880, 0, .035]], 'triangle'); }
-      if (strike(me)) { beep([[523, 0, .05]], 'triangle'); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
+      if (strike(me, true)) { beep([[523, 0, .05]], 'triangle'); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
       if (strike(cpu)) beep([[440, 0, .05]], 'triangle');
       // in a goal slot: a goal
       const inMouth = puck.y > GOAL.t && puck.y < GOAL.b;
@@ -1183,7 +1185,16 @@ function newGame() {
   if (numRed) { numRed.textContent = numBlue.textContent = '0'; }
   $('tasks').dataset.s = ''; setTasks();
 }
-function start() { state = 'play'; say('Move your red paddle to hit the puck.'); }
+function keepOff(m) {   // push your paddle back so it stops at the puck's edge
+  const dx = m.x - puck.x, dy = m.y - puck.y, d = Math.hypot(dx, dy) || 1, min = RM + RP + 6;
+  if (d < min) { m.x = puck.x + dx / d * min; m.y = puck.y + dy / d * min; m.vx = m.vy = 0; }
+}
+let startN = 0;
+async function start() {   // 2 s to try your paddle before the puck can be hit (Mac, Dec 4, 2026)
+  const go = ++startN; state = 'play'; warm = 1; say('Move your red paddle.');
+  await wait(2000); if (go !== startN || state !== 'play') return;
+  warm = 0; flashText('Go!', '#5fae7a'); beep([[784, 0, .12]], 'triangle'); say('Hit the puck.');
+}
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
 $('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Play Center
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
