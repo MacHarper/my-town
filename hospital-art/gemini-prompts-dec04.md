@@ -137,3 +137,21 @@ Change only the patient on the bed:
 Style: no dark outlines; soft, rounded shapes; flat matte colors, bright but soft; the same low level of detail as image 1. No words, letters or numbers.
 ```
 Same chat, then for each other patient: "Draw the exact same picture, same patient pose and arm, but change only the patient: [a boy with light skin and short dark brown hair] / [a girl with light tan skin and long brown hair], same blue gown, no face drawn."
+
+## 7. Heart and heart patch (new chat, Dec 5, 2026)
+Upload first: hospital-art/new/or-tools.jpg
+
+```
+Image 1 is a sheet of operating room tools from my kids' game. Draw a new sheet of two things in exactly the same style, so it looks made by the same artist on the same day as image 1. Only copy image 1's style.
+
+Put the two things side by side, each alone in its own half with plenty of white space around it:
+1. left: a big friendly cartoon heart, the classic heart shape (like a Valentine), soft pink-red, seen straight from the front, standing straight up; a small soft shine on the upper left; one tiny round darker hole a little right of the middle and a little above it. No face, no blood, no tubes, no veins, nothing real or scary.
+2. right: a heart patch seen straight from the front, lying flat: a small soft light blue square with rounded corners and a lighter blue middle, like a soft fabric sticker.
+
+Style:
+- soft, rounded, puffy shapes like soft clay, with gentle soft shading
+- no dark outlines; every edge is one soft color meeting another
+- flat matte colors, bright but soft, never faded
+- the same low level of detail as image 1
+Plain white background, no shadow, crisp clean edges, nothing cut off. No words, letters or numbers.
+```
