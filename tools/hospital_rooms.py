@@ -113,7 +113,7 @@ def arm_for(SK, BOY=(233, 156, 126)):   # the arm in this patient's skin (the ar
     tone = Image.merge('RGB', [c.point(lambda v, k=SK[i] / BOY[i]: min(255, round(v * k))) for i, c in enumerate(arm.split())])
     return Image.composite(tone, arm, soft)
 # the patients (Mac, Nov 29, 2026): a different one comes in each time; [room picture, face skin color]
-PATIENTS = [('images/hospital-exam.jpg', (233, 156, 126)), ('images/hospital-exam-grandma.jpg', (232, 155, 129)), ('images/hospital-exam-kid2.jpg', (145, 88, 69))]
+PATIENTS = [('images/hospital-exam.jpg', (233, 156, 126)), ('images/hospital-exam-grandma.jpg', (232, 155, 129))]   # two patients (Mac, Dec 4, 2026: no third)
 def extra():   # the stethoscope lying on the chest, the x-ray tube on its track, and the x-ray board for the chart and task bar
     angles = Image.open('hospital-art/stethoscope-angles.jpg').convert('RGB')
     st, o = cut((1370, 160, 1975, 510), angles); s = 28 / 105   # its chest piece as big as the held stethoscope's
