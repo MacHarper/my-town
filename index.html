@@ -2683,10 +2683,10 @@ document.getElementById('rbTasks').addEventListener('click', e => { if (roomId =
 // ---- the pop-up: a sharp close-up picture on the left (Mac's Gemini close-ups, Dec 5, 2026), this step's tools on the right ----
 const OR_BOX = [20, 20, 700, 480];
 // the sink close-up: the little faucet pours at OR_SPOUT; the doctor's hands come up from the bottom edge over the sink (never floating)
-const OR_SPOUT = [370, 106];
+const OR_SPOUT = [375, 110];   // the little faucet's tip (the water starts there; the faucet itself stays as drawn)
 const OR_HW = 300, OR_HH = Math.round(OR_HW * HOSP_OR_PICS2.hands.aspect), OR_HX = 370 - OR_HW / 2, OR_HY = 528 - OR_HH;
 const OR_CELLS = HOSP_OR_PICS2.handCells.map(([x, y]) => [x * OR_HW, y * OR_HH]);   // the spots on the hands (hand units)
-const OR_PALMS = [[.27 * OR_HW, .6 * OR_HH], [.73 * OR_HW, .6 * OR_HH]];
+const OR_PALMS = [[.27 * OR_HW, .55 * OR_HH], [.73 * OR_HW, .55 * OR_HH]];
 // the patient close-up: a spot in Mac's picture (or-patient-close.jpg) to pop-up units; things there are 1.94 times their room size
 const orClose = (X, Y) => [OR_BOX[0] + (X - 200) * 7 / 12, OR_BOX[1] + (Y - 230) * 7 / 12], OR_CZ = 1.94;
 function orTarget(at) {   // where a tool goes, in pop-up units
@@ -2713,8 +2713,8 @@ function orPopClose() { orP = null; const p = document.getElementById('orPop'); 
 function orSay(t, nudge) { const el = document.getElementById('orpSay'); el.textContent = t; if (nudge) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); } }
 const orSub = () => (OR_STEPS[orS.step] || { subs: [] }).subs[orS.sub];
 // the doctor's hands (hand units inside #ohHands): soap and foam stay inside the hands' outline; gloves cover them as you pull
-const orBlobSvg = (b, cl = '') => `<g class="${cl}" data-k="b${b.i}"><ellipse cx="${b.x}" cy="${b.y}" rx="${b.r}" ry="${b.r * .72}" fill="#dff1fb" stroke="#b5dcf3" stroke-width="2"/><ellipse cx="${b.x - b.r * .35}" cy="${b.y - b.r * .25}" rx="${b.r * .3}" ry="${b.r * .18}" fill="#fff"/></g>`;
-const orFoamSvg = (f, cl = '') => `<circle class="${cl}" data-k="f${f.i}" cx="${f.x}" cy="${f.y}" r="${f.r}" fill="#fff" fill-opacity=".88" stroke="#cbe6f6" stroke-width="1.5"/>`;
+const orBlobSvg = (b, cl = '') => `<g class="${cl}" data-k="b${b.i}"><ellipse cx="${b.x}" cy="${b.y}" rx="${b.r}" ry="${b.r * .72}" fill="#dff1fb"/><ellipse cx="${b.x - b.r * .35}" cy="${b.y - b.r * .25}" rx="${b.r * .3}" ry="${b.r * .18}" fill="#fff"/></g>`;
+const orFoamSvg = (f, cl = '') => `<circle class="${cl}" data-k="f${f.i}" cx="${f.x}" cy="${f.y}" r="${f.r}" fill="#fff" fill-opacity=".92"/>`;
 function orGloveSvg() {   // each glove covers its hand down to where you have pulled it, with the rolled cuff at its edge
   const g = orP && orP.gl; if (!g) return '';
   return g.map((p, i) => p >= 1 ? `<image href="${HOSP_OR_PICS2.gloved.img}" width="${OR_HW}" height="${OR_HH}" clip-path="url(#ogh${i})"/>` :
@@ -2795,8 +2795,13 @@ function orMove(e) {   // you carry the tool by its tip; it does its job where t
     return;
   }
   const H = orP.held; if (!H) return;
-  const { t, u } = H, now = performance.now(), dt = Math.min(250, now - H.last); H.last = now; orP.tipP = p;
-  H.g.querySelector('.opimg').setAttribute('transform', `translate(${p.x - t.w * t.K.tip[0]} ${p.y - t.h * t.K.tip[1]})`);
+  const { t, u } = H, now = performance.now(), dt = Math.min(250, now - H.last); H.last = now;
+  let q = p; orP.pumpOn = null;
+  if (u.kind === 'pump') { const [lx, ly] = orLocal(p);   // over a hand, the soap bottle snaps just above that palm
+    if (lx > -40 && lx < OR_HW + 40 && ly > -260 && ly < OR_HH * .85) { const i = lx < OR_HW / 2 ? 0 : 1; orP.pumpOn = i;
+      q = { x: OR_HX + orP.dx + OR_PALMS[i][0], y: OR_HY + OR_PALMS[i][1] - 50 }; } }
+  orP.tipP = q;
+  H.g.querySelector('.opimg').setAttribute('transform', `translate(${q.x - t.w * t.K.tip[0]} ${q.y - t.h * t.K.tip[1]})`);
   if (u.kind === 'drop' || u.kind === 'gloves') { const [x, y] = orTarget(u.at || 'hands');
     if (Math.hypot(p.x - x, p.y - y) < (u.kind === 'gloves' ? 110 : 70)) orSnap(u); return; }
   if (u.kind === 'rub') {   // the brush makes foam wherever it scrubs on the hands, never outside them
@@ -2808,7 +2813,7 @@ function orMove(e) {   // you carry the tool by its tip; it does its job where t
       for (let j = 0; j < n; j++) { const f = { i: m.foam.length, x: lx + (Math.random() - .5) * 34, y: ly + (Math.random() - .5) * 30, r: 5 + Math.random() * 10 }; m.foam.push(f); add += orFoamSvg(f, 'ofoam'); }
       el.insertAdjacentHTML('beforeend', add);
       if (Math.random() < .3) { const fx = document.getElementById('orpFx'), r = 5 + Math.random() * 7;   // a bubble floats up and pops
-        fx.insertAdjacentHTML('beforeend', `<circle class="obub" style="--dx:${Math.round((Math.random() - .5) * 40)}px" cx="${p.x}" cy="${p.y - 10}" r="${r}" fill="#fff" fill-opacity=".35" stroke="#a9d6f2" stroke-width="1.5"/>`);
+        fx.insertAdjacentHTML('beforeend', `<circle class="obub" style="--dx:${Math.round((Math.random() - .5) * 40)}px" cx="${p.x}" cy="${p.y - 10}" r="${r}" fill="#fff" fill-opacity=".7"/>`);
         const b = fx.lastElementChild; setTimeout(() => b.remove(), 1200); }
       const k = orP.cells.size / OR_CELLS.length;   // the soap turns into foam as you scrub
       document.getElementById('ohSoap').style.opacity = Math.max(0, 1 - k * 1.6); }
@@ -2821,13 +2826,12 @@ function orLoop(now) {   // things that happen while you hold still: the soap pu
   requestAnimationFrame(orLoop);
   const dt = Math.min(100, now - (P.lt || now)); P.lt = now; const u = orSub(); if (!u || P.busy) return;
   if (u.kind === 'pump' && P.held && P.tipP) {   // over a hand the pump presses down and a squirt of soap drops onto the palm
-    const [lx, ly] = orLocal(P.tipP); if (lx < -20 || lx > OR_HW + 20 || ly > OR_HH * .7 || ly < -260) return;
+    if (P.pumpOn == null) return; const i = P.pumpOn;
     orStart(); if (now < P.next) return; P.next = now + 480;
     const sq = P.held.g.querySelector('.opsq'); sq.setAttribute('transform', `translate(0 ${P.held.t.h * .06})`); setTimeout(() => sq.setAttribute('transform', ''), 140);
-    const i = lx < OR_HW / 2 ? 0 : 1, on = orOnHands(lx, OR_PALMS[i][1], 14) && Math.abs(lx - OR_PALMS[i][0]) < 75;
-    const tx = on ? Math.max(OR_PALMS[i][0] - 32, Math.min(OR_PALMS[i][0] + 32, lx)) : lx, ty = on ? OR_PALMS[i][1] + (Math.random() - .5) * 40 : OR_HH;
+    const on = true, tx = OR_PALMS[i][0] + (Math.random() - .5) * 36, ty = OR_PALMS[i][1] + (Math.random() - .5) * 24;   // lands on the palm
     const fx = document.getElementById('orpFx'), x0 = P.tipP.x, y0 = P.tipP.y + 6, x1 = tx + OR_HX + P.dx, y1 = ty + OR_HY;
-    fx.insertAdjacentHTML('beforeend', `<ellipse cx="0" cy="0" rx="7" ry="10" fill="#dff1fb" stroke="#b5dcf3" stroke-width="2" transform="translate(${x0} ${y0})"/>`);
+    fx.insertAdjacentHTML('beforeend', `<ellipse cx="0" cy="0" rx="7" ry="10" fill="#dff1fb" transform="translate(${x0} ${y0})"/>`);
     const d = fx.lastElementChild, t0 = now;
     beep([[660, 0, .05]], 'sine');
     (function fall(t) { if (!orP) return; const k = Math.min(1, (t - t0) / 240); d.setAttribute('transform', `translate(${x0 + (x1 - x0) * k} ${y0 + (y1 - y0) * k * k})`);
@@ -2840,11 +2844,10 @@ function orLoop(now) {   // things that happen while you hold still: the soap pu
   if (u.kind === 'rinse') {   // the water runs onto whatever is under the faucet and washes the soap and foam off there
     const wx = OR_SPOUT[0] - OR_HX - P.dx, near = OR_CELLS.filter(c => Math.abs(c[0] - wx) < 12), top = near.length ? Math.min(...near.map(c => c[1])) - 8 : null;
     const yEnd = top === null ? OR_BOX[1] + OR_BOX[3] : OR_HY + top, w = document.getElementById('ohWater');
-    w.innerHTML = `<rect x="${OR_SPOUT[0] - 8}" y="${OR_SPOUT[1]}" width="16" height="${yEnd - OR_SPOUT[1]}" rx="8" fill="#bfe6fa" opacity=".85"/>
-      <path class="owater" d="M${OR_SPOUT[0] - 3} ${OR_SPOUT[1]} V${yEnd}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+    w.innerHTML = `<rect x="${OR_SPOUT[0] - 6}" y="${OR_SPOUT[1]}" width="12" height="${yEnd - OR_SPOUT[1]}" rx="6" fill="#8fd0f5" opacity=".9"/>`;   // like the Vet Clinic's faucet
     if (top === null) return;
     if (now > (P.splash || 0)) { P.splash = now + 90; const fx = document.getElementById('orpFx');   // little splashes where it lands
-      fx.insertAdjacentHTML('beforeend', [-1, 1].map(s => `<circle class="osplash" style="--dx:${s * (10 + Math.random() * 14)}px" cx="${OR_SPOUT[0] + s * 6}" cy="${yEnd}" r="${2.5 + Math.random() * 2}" fill="#a9daf6"/>`).join(''));
+      fx.insertAdjacentHTML('beforeend', [-1, 1].map(s => `<circle class="osplash" style="--dx:${s * (10 + Math.random() * 14)}px" cx="${OR_SPOUT[0] + s * 6}" cy="${yEnd}" r="${2.5 + Math.random() * 2}" fill="#8fd0f5"/>`).join(''));
       const a = fx.lastElementChild, b = a.previousElementSibling; setTimeout(() => { a.remove(); b.remove(); }, 460); }
     const m = orS.m, wash = (list, pre) => list.forEach(o => { if (!o.gone && Math.abs(o.x - wx) < 26 + (o.r || 0) * .5 && o.y > top - 20) { o.gone = 1; P.rinsed = (P.rinsed || 0) + 1;
       const el = document.querySelector(`#orpStage [data-k="${pre}${o.i}"]`); if (el) { el.classList.add('ogone'); setTimeout(() => el.remove(), 420); } } });
