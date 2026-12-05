@@ -62,6 +62,7 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 - Only once all the money is in do the buttons fade in (0.35 s): **a help-more button** in the career's color ("Care for another pet") and **"Back to town"** (pink `#e0457b`).
 - **Bigger, roomier, over a clear room** (Mac, Nov 29, 2026): the card is up to 780 px wide with 34 px by 42 px padding, 30 px between the doll and the words, a 310 px doll with more lavender around it, and bigger words (title up to 46 px). While it is up, everything the job put on the screen goes away: charts, tool name tags, pop-outs and the direction line. Only the room, the patient or pet, and the card show. When there is no pet to show under it (the Hospital), the card sits in the middle of the room, clear of the task bar.
 - Shops (the Hair Salon) take money only at their Pay step. Trying things is free.
+- **A game that costs money starts with a Buy button** (Mac, Dec 4, 2026): the green Buy button with the money card picture and the price ("Buy $5"), like the Department Store's, so a child who can't read yet knows they are spending money. Never "Let's play" or "Play again" on a game that charges; the money is taken when Buy is tapped, and each new try comes back to the Buy button (the Crane Game).
 
 ## 6. Messages and words
 - **Only directions a new player needs** (Mac, Nov 26, 2026). Write a direction only when someone who has never played wouldn't know what to do ("Tape the box closed."). Skip anything the screen already makes clear (glowing food and a list next to a box) and never tell the player to do what the game does for them (the list checks itself).
@@ -85,7 +86,7 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 
 ## 9. Opening a building (Mac, Nov 26, 2026)
 Every building opens the same way, the Vet Clinic way:
-1. The task bar is always there: full width across the top, with the building's logo, its name and the divider. Tapping the logo goes back to the building's opening screen (its first room with the career card), from anywhere in that building (Mac, Nov 29, 2026).
+1. The task bar is always there: full width across the top, with the building's logo, its name and the divider. **The task bar always shows the building, never the game** (Mac, Dec 4, 2026): a game inside a building (the Go-Kart Track, Crane Game, Air Hockey, the puzzles and 4 in a Row at the Play Center) shows that building's logo and name ("Play Center"), so tapping it goes back to the building's main room. The game's own name goes on its cards, not the task bar. Tapping the logo goes back to the building's opening screen (its first room with the career card), from anywhere in that building (Mac, Nov 29, 2026).
 2. The room picture sits under it in the framed game-screen layout.
 3. A pop-up meets you: the career card (career doll, name and a few words), or a welcome card with the building's logo when there is no career doll yet (the Hair Salon).
 4. Closing it leaves a short line and a bobbing arrow pointing at the one thing to tap, which has an outline glow.

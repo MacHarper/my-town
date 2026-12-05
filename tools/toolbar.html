@@ -426,6 +426,7 @@
     { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
     { id: 'chef', name: 'Chef', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /Cafe/i, text: 'Chefs cook food. Our cafe gives food to families who need it.' },
+    { id: 'barista', name: 'Barista', c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
   ];
   window.tbCareers = CAREERS;
   const helped = j => data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));

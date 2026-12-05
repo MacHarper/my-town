@@ -185,9 +185,8 @@ const moveX = (to, ms) => glide(to, ms, v => { if (v !== undefined) { clawX = v;
 async function drop() {
   if (busy || document.querySelector('.overlay.open')) return;
   if (window.tbBagFull && tbBagFull()) return no('Your backpack is full.');
-  if (window.tbMoney && tbMoney() < 5) return no('You need $5 to play.');
-  busy = true; letGo(); setTasks(2); say(''); firstGo = false; arrow.style.display = 'none';
-  if (window.tbSpend) tbSpend(5, 'Played the crane game', { p: 'the Play Center' });
+  if (!paid) return askBuy();   // a try is bought first with the Buy button, so you see you are spending money (Mac, Dec 4, 2026)
+  busy = true; paid = false; letGo(); setTasks(2); say(''); firstGo = false; arrow.style.display = 'none';
   btnG.classList.remove('press'); void btnG.getBBox(); btnG.classList.add('press');
   beep([[392, 0, .08], [523, .07, .1]]);
   // the toy right under the claw (the closest one; in front first)
@@ -211,12 +210,12 @@ async function drop() {
       await glide(home.y, 380, v => { if (v !== undefined) { target.y = v; placeToy(target); } return target.y; });
       toys.push(target);
       await moveY(REST, 800);
-      busy = false; drawClaw(); setTasks(0); moved = false; say('It slipped! Get the claw right over the middle of a toy.'); return;
+      busy = false; drawClaw(); setTasks(0); moved = false; say('It slipped! Get the claw right over the middle of a toy.'); askBuy(1800); return;
     }
   }
   await moveY(REST, 1100);
   if (!won) {   // nothing in the claw: it opens and you try again
-    setClaw('open'); busy = false; drawClaw(); setTasks(0); moved = false; say(target ? 'So close! Get the claw right over the middle of a toy.' : 'Missed! Try again.'); return;
+    setClaw('open'); busy = false; drawClaw(); setTasks(0); moved = false; say(target ? 'So close! Get the claw right over the middle of a toy.' : 'Missed! Try again.'); askBuy(1800); return;
   }
   await wait(150); const backMs = Math.abs(clawX - CHUTE) * 2.4 + 300;
   await Promise.all([moveX(CHUTE, backMs), glide(1, backMs, v => { if (v !== undefined) { clawZ = v; drawClaw(); } return clawZ; })]);
@@ -258,6 +257,20 @@ function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden',
 function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
 function newGame() { drawRoom(); }
 function start() { arrow.style.display = firstGo ? '' : 'none'; say('Push the joystick to move the claw.'); }
-$('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); if (toys.length < 3) newGame(); setTasks(0); start(); });
+// Buy (Mac, Dec 4, 2026): every try is bought with a green Buy button that shows the money card and $5
+let paid = false;
+function buy() {
+  if (window.tbBagFull && tbBagFull()) { no('Your backpack is full.'); return false; }
+  if (window.tbMoney && tbMoney() < 5) { no('You need $5 to play.'); return false; }
+  if (window.tbSpend) tbSpend(5, 'Played the crane game', { p: 'the Play Center' });
+  paid = true; return true;
+}
+function askBuy(ms = 0) {   // the card with the Buy button comes back for the next try
+  setTimeout(() => { if (busy || paid || document.querySelector('.overlay.open')) return;
+    $('hiTitle').textContent = 'Try again!'; openOverlay($('hello')); }, ms);
+}
+const cardIc = document.querySelector('#tbCard .tb-plain');
+document.querySelectorAll('.ok.buy .buy-ic').forEach(b => { b.innerHTML = cardIc ? cardIc.outerHTML : ''; });
+$('adAgain').addEventListener('click', () => { if (!buy()) return; closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); if (toys.length < 3) newGame(); setTasks(0); start(); });
 $('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Play Center (Mac, Nov 29, 2026)
-$('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
+$('hiGo').addEventListener('click', () => { if (!buy()) return; closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });

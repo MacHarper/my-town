@@ -673,6 +673,7 @@
     { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
     { id: 'chef', name: 'Chef', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /Cafe/i, text: 'Chefs cook food. Our cafe gives food to families who need it.' },
+    { id: 'barista', name: 'Barista', c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
   ];
   window.tbCareers = CAREERS;
   const helped = j => data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
@@ -961,7 +962,7 @@ document.addEventListener('click', function (e) {
   </header>
   <div class="frame" id="frame">
   <div class="taskbar">
-    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">Air Hockey</h1></div>
+    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">Play Center</h1></div>
     <i class="bar-div"></i>
     <div class="tasks" id="tasks" aria-label="Things to do"></div>
   </div>
@@ -1244,7 +1245,7 @@ function fitFrame() {
 }
 short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
 new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
-$('bldgLogo').innerHTML = `<img src="${ART.malletRed}" alt="">`;
+$('bldgLogo').innerHTML = `<img src="../items/logo-play-center.webp" alt="Play Center logo">`;
 $('hiPic').src = ART.table;
 
 // ---------- go ----------
