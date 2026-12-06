@@ -21,7 +21,14 @@ def glow(m):
     ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
     a = ImageChops.lighter(ring, inner.point(lambda v: 63 if v > 128 else 0))
     im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return im
-def logo():   # the round hanging sign from the building picture, made round and cut out
+def logo():   # Mac's icon (Dec 6, 2026): the orange dumbbell on a blue circle, cut off its white background
+    im = Image.open('rec-center-art/logo-source.png').convert('RGBA'); px = im.convert('RGB').load(); w, h = im.size
+    blue = [(i, j) for j in range(0, h, 2) for i in range(0, w, 2) if px[i, j][2] > px[i, j][0] + 60]
+    x0, x1 = min(p[0] for p in blue), max(p[0] for p in blue); y0, y1 = min(p[1] for p in blue), max(p[1] for p in blue)
+    S = 4; m = Image.new('L', (w * S, h * S), 0); ImageDraw.Draw(m).ellipse((x0 * S, y0 * S, (x1 + 2) * S, (y1 + 2) * S), fill=255)
+    im.putalpha(m.resize((w, h), Image.LANCZOS))
+    return im.crop((x0, y0, x1 + 2, y1 + 2)).resize((240, 240), Image.LANCZOS)
+def sign_logo():   # the first logo: the round hanging sign from the building picture, made round and cut out
     src = Image.open('images/rec-center-source.jpg').convert('RGB').crop((1145, 690, 1240, 840)); px = src.load(); w, h = src.size
     m = Image.new('L', (w, h), 0); mp = m.load()
     for j in range(h):
