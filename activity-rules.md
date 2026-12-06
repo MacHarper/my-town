@@ -119,3 +119,7 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 - **A logo on a button sits straight on the button, with no white box** (Mac, Dec 3, 2026; the white badge from Nov 29 is gone): it wears one even 2 px white sticker edge (the standard for every button logo and the Back to town icon, set once in the toolbar) that follows its own shape, plus a soft shadow, so it never blends into the button's color. The Back to town icon is the same. On a button it is only a picture and does nothing by itself. All games get this from the toolbar (`img.bl-logo`); task bar logos are not changed.
 - **A logo on its own** (a building logo in the task bar) has the same raised depth and shadow as a button and presses in when you tap it.
 - **The toolbar always works**: it sits above every pop-up's dim (z-index 58), everywhere in the game. Only the opening tutorial and the first dress up keep it faded.
+
+## 12. Scoreboards (Mac, Dec 6, 2026)
+- **First to N in the middle:** a game that ends when someone reaches a score shows "First to N" (or "First to" over the number when the board is small) in the middle center of the scoreboard, level with the score numbers, in a rounded box. Its colors fit the board (a dark box with white words on a light board, a light box with dark words on a dark board).
+- **Colors say who is who:** no YOU or COMPUTER words on a scoreboard. You are red, the computer is blue, the same colors as your pieces in the game.

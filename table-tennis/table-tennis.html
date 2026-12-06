@@ -1041,11 +1041,16 @@ function drawRoom() {
   el('image', { href: ART.back, x: 0, y: 0, width: 2000, height: 1116 }, room);
   el('image', { href: ART.table, x: OX, y: OY, width: 1830 * S, height: 1010 * S }, room);
   ballSh = el('ellipse', { fill: '#173d24', opacity: 0 }, room);
-  // the scoreboard: your points on the red pad, the computer's on the blue one
+  // the scoreboard: your points on the red pad, the computer's on the blue one (you are red)
   const bh = BOARD.w * 1076 / 1485;
   el('image', { href: ART.board, x: BOARD.x, y: BOARD.y, width: BOARD.w, height: bh }, room);
   const word = (x, y, t, size) => { const e = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': size, fill: '#fff' }, room); e.textContent = t; return e; };
-  word(BOARD.x + .237 * BOARD.w, BOARD.y + .085 * bh * 1.08, 'YOU', 20); word(BOARD.x + .762 * BOARD.w, BOARD.y + .085 * bh * 1.08, 'COMPUTER', 20);
+  // the scoreboard rule (Mac, Dec 6, 2026): no YOU or COMPUTER words, the red and blue pads say who is who;
+  // First to 5 sits in the middle of the board, between the pads, in a rounded box
+  const mx = BOARD.x + .5 * BOARD.w, my = BOARD.y + .64 * bh;
+  el('rect', { x: mx - 40, y: my - 34, width: 80, height: 68, rx: 14, fill: '#e9eff7', stroke: '#13202f', 'stroke-width': 3 }, room);
+  const fw = word(mx, my - 14, 'First to', 15); fw.setAttribute('fill', '#24364d');
+  const fn = word(mx, my + 13, WIN, 28); fn.setAttribute('fill', '#24364d');
   numYou = word(BOARD.x + .237 * BOARD.w, BOARD.y + .66 * bh, '0', 84); numThem = word(BOARD.x + .762 * BOARD.w, BOARD.y + .66 * bh, '0', 84);
   // back to front: a ball past the computer, the computer's paddle, a ball on the far side, the net, a ball on your side, your paddle
   for (const k of ['behind', 'cpu', 'far']) layers[k] = el('g', {}, room);

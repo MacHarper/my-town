@@ -29,5 +29,17 @@ left = t.crop((0, 0, 1000, H)); t.paste(ImageOps.mirror(left), (1000, 0))   # th
 t = clear(t); box0 = Image.open(S + 'table-source.jpg').convert('RGBA')
 info['tableCrop'] = t.size
 t.save(O + 'table.webp', quality=88)
-sb = clear(Image.open(S + 'scoreboard-source.jpg')); sb.thumbnail((900, 900), Image.LANCZOS); sb.save(O + 'scoreboard.webp', quality=88); info['scoreboard'] = sb.size
+def fix_board(sb):   # Mac, Dec 6, 2026: the blue side's right edge was glitchy, so the right half mirrors the clean red left half and turns blue;
+    # the drawn box at the top middle is painted out (the game draws its First to box in the middle, the scoreboard rule)
+    sb = sb.copy(); w, h = sb.size; m = w // 2
+    right = ImageOps.mirror(sb.crop((0, 0, m, h))); px = right.load(); RED, BLUE = (247, 95, 82), (64, 165, 216)
+    for y in range(h):
+        for x in range(8, right.width):   # leave the red center line alone (it is at the left edge of the mirrored half)
+            r, g, b, a = px[x, y]; k = (r - g - 30) / (RED[0] - RED[1] - 30)
+            if k > 0: k = min(1, k); px[x, y] = tuple(round(c + (bc - rc) * k) for c, rc, bc in zip((r, g, b), RED, BLUE)) + (a,)
+    sb.paste(right, (m, 0)); px = sb.load()
+    for y in range(84, 164):   # the old top box: the light panel and the center line, copied from the row just under it
+        for x in range(354, 547): px[x, y] = px[x, 178]
+    return sb
+sb = clear(Image.open(S + 'scoreboard-source.jpg')); sb.thumbnail((900, 900), Image.LANCZOS); sb = fix_board(sb); sb.save(O + 'scoreboard.webp', quality=88); info['scoreboard'] = sb.size
 print(json.dumps(info))

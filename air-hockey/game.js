@@ -15,7 +15,7 @@ const RP = 44, RM = 66, WIN = 3;                // puck and paddle sizes (radius
 // where the table and the scoreboard sit in the room (1984 x 1116)
 const TS = .70, TX = 992 - TBL.w * TS / 2, TY = 1110 - TBL.h * TS;
 const SB = { w: 560, x: 992 - 280, y: 6 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
-const SB_RED = [207, 276], SB_BLUE = [688, 276], SB_MID = [450, 122];
+const SB_RED = [207, 276], SB_BLUE = [688, 276], SB_MID = [450, 276];   // the middle of the board, level with the numbers
 
 let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, warm = 0, pointer = null, keys = {}, last = 0, wallT = 0;
 let puckImg, puckSh, meImg, meSh, cpuImg, cpuSh, numRed, numBlue, flash;
@@ -32,7 +32,10 @@ function drawRoom() {
   el('image', { href: ART.scoreboard, x: SB.x + 8, y: SB.y, width: SB.w, height: 501 * SBK }, room);
   const num = (p, c) => { const t = el('text', { x: SB.x + 8 + p[0] * SBK, y: SB.y + p[1] * SBK + 36, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: c }, room); t.textContent = '0'; return t; };
   numRed = num(SB_RED, '#ff8a80'); numBlue = num(SB_BLUE, '#7cc8f2');
-  const mid = el('text', { x: SB.x + 8 + SB_MID[0] * SBK, y: SB.y + SB_MID[1] * SBK + 6, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 17, fill: '#fff' }, room);
+  // the scoreboard rule (Mac, Dec 6, 2026): First to 3 sits in the middle of the board in a rounded box; the colors say who is who
+  const bx = SB.x + 8 + SB_MID[0] * SBK, by = SB.y + SB_MID[1] * SBK;
+  el('rect', { x: bx - 100 * SBK, y: by - 34 * SBK, width: 200 * SBK, height: 68 * SBK, rx: 18 * SBK, fill: '#4a3b34', stroke: '#2f2521', 'stroke-width': 6 * SBK }, room);
+  const mid = el('text', { x: bx, y: by, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 19, fill: '#fff' }, room);
   mid.textContent = 'First to ' + WIN;
   // the table, seen from above
   const tg = el('g', { transform: `translate(${TX + 8} ${TY}) scale(${TS})` }, all);

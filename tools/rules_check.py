@@ -25,5 +25,9 @@ for n, l in enumerate(lines, 1):
 # a game that charges starts with a Buy button with the money card (Mac, Dec 4, 2026)
 if any(re.search(r"\btbSpend\(\d+, '", l) and not l.strip().startswith('//') for l in lines) and 'class="ok buy"' not in src and 'by-go' not in src:
     bad.append('a game that takes money needs the green Buy button with the money card and price (section 5)')
+# scoreboards: colors say who is who, no YOU or COMPUTER words (Mac, Dec 6, 2026, section 12)
+for n, l in enumerate(lines, 1):
+    if re.search(r"""['"`>](YOU|COMPUTER)['"`<]""", l) and not l.strip().startswith('//'):
+        bad.append(f'{n}: YOU or COMPUTER on a scoreboard; the red and blue colors say who is who (section 12)')
 print('\n'.join(bad) if bad else 'rules check: ok')
 sys.exit(1 if bad else 0)
