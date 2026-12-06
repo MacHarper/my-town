@@ -1707,7 +1707,7 @@ const ROOMS = {
   rec: {
     name: 'Rec Center', view: [2000, 1116], img: REC_LOBBY,
     bar: { logo: REC_LOGO, pad: true, bg: 'linear-gradient(160deg, #f6f8fd 0%, #e4ebf8 55%, #d2ddf2 100%)' },
-    guide: { spots: ['up'], text: 'Go up the stairs.', x: 1640, y: 250 },
+    guide: { spots: ['up'], text: 'Go up the stairs.', x: 1640, y: 250, free: true },   // free: the courts and soccer field doorways work too (Mac, Dec 6, 2026)
     spots: [
       { id: 'up', name: 'Stairs up', x: 1350, y: 325, w: 480, h: 500, shape: REC_GLOW.up, room: 'recGym' },
       { id: 'courts', name: 'Courts', x: 52, y: 152, w: 546, h: 586, shape: REC_GLOW.courts, room: 'recCourts' },   // the glass window and door (Mac, Dec 6, 2026)
@@ -3126,7 +3126,7 @@ function useSpot(el) {
   if (roomLeaving || !roomId) return;
   const sp = ROOMS[roomId].spots.find(s => s.id === el.dataset.spot);
   const gd = ROOMS[roomId].guide;
-  if (gd && !gd.spots.includes(sp.id) && !sp.link) {   // guided room: bounce the line that already says what to do (no second message)
+  if (gd && !gd.free && !gd.spots.includes(sp.id) && !sp.link) {   // guided room: bounce the line that already says what to do (no second message)
     const g = roomSvg.querySelector('.guide-say'); if (g) { g.classList.remove('nudge'); void g.getBBox(); g.classList.add('nudge'); }
     return;
   }
