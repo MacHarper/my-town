@@ -16,7 +16,7 @@ if '// @@GAME@@' not in s:
            ("'airHockey'", "'soccer'"), ('"airHockey"', '"soccer"'),
            ('<h3 class="ad-title" id="hiTitle">Play air hockey!</h3>', '<h3 class="ad-title" id="hiTitle">Kick a goal!</h3>'),
            ('<p class="ad-text">You are red. Move your paddle to hit the puck into the blue goal. First to score 3 wins!</p>',
-            '<p class="ad-text">Flick the ball with your finger toward the net. A harder flick kicks it higher. You get 5 kicks!</p>'),
+            '<p class="ad-text">Flick the ball at the target in the goal. A harder flick kicks it higher. You get 5 kicks!</p>'),
            ('<h1 class="bldg-name">Play Center</h1>', '<h1 class="bldg-name">Rec Center</h1>'),
            ('<img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Play Center', '<img class="bl-logo" src="../items/logo-rec-center.webp" alt="">Back to the field'),
            ('.ok.ad-town { background: #4a9be0; box-shadow: 0 5px 0 #3479b8;', '.ok.ad-town { background: #3a64b8; box-shadow: 0 5px 0 #284b91;'),
