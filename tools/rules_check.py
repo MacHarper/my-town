@@ -1,0 +1,29 @@
+"""Check a game's code against activity-rules.md section 10 (the parts a script can see).
+python3 tools/rules_check.py community-cafe/game-parts.txt   (or any game .html / parts file). Prints problems, or 'rules check: ok'."""
+import re, sys
+src = open(sys.argv[1]).read(); bad = []
+lines = src.split('\n')
+for n, l in enumerate(lines, 1):
+    if re.search(r'<(polygon|path|polyline)[^>]*(stroke="#fff6b0"|rgba\(255, ?246, ?176)', l) or (re.search(r'class="flap"', l) and 'fff6b0' in src[src.find(l):src.find(l) + 600]):
+        bad.append(f'{n}: a glow drawn by hand over part of a picture (use the outline glow, glowF; only tool rings in a pop-up are rounded boxes, section 2)')
+    if re.search(r"""(guide|say|showToast)\W.{0,40}['"`]Rub the (?!soap|towel|shampoo|conditioner)""", l) or re.search(r"""say: ['"`]Rub the (?!soap|towel|shampoo|conditioner)""", l):
+        bad.append(f'{n}: "Rub" for something you don\'t rub (say what you do)')
+    near_ = '\n'.join(lines[n - 1:n + 10])
+    if re.search(r"href=\"\$\{ART\.(packing|kitchen|room)\}\".{0,80}clip-path", l) and re.search(r"style\.transform\s*=\s*['`\"]translate\(\d", near_):
+        bad.append(f'{n}: a copied piece of the room picture (only the thing moves)')
+    if re.search(r"getElementById\('(room|game)'\)\.style\.transform", l):
+        bad.append(f'{n}: moves the whole screen')
+# the task bar shows the building, never the game (Mac, Dec 4, 2026)
+BUILDINGS = {'Play Center', 'Community Cafe', 'Vet Clinic', 'Hospital', 'Department Store', 'Hair Salon', 'Rec Center', 'Boutique'}
+for m in re.finditer(r'<h1 class="bldg-name">([^<]+)</h1>', src):
+    if m.group(1).strip() not in BUILDINGS:
+        bad.append(f'{src[:m.start()].count(chr(10)) + 1}: the task bar says "{m.group(1)}"; it must say the building\'s name (section 9)')
+# no close (X) button on a task pop-up: a job is finished, not closed (Mac, Dec 6, 2026); task pop-ups used the \u2715 letter
+for n, l in enumerate(lines, 1):
+    if re.search(r'<button[^>]*>\s*(&#x2715;|\u2715|&times;)', l):   # (shop, Careers and Settings pop-ups keep their drawn X)
+        bad.append(f'{n}: a close (X) button; task pop-ups have none, only Back to town leaves (section 1)')
+# a game that charges starts with a Buy button with the money card (Mac, Dec 4, 2026)
+if any(re.search(r"\btbSpend\(\d+, '", l) and not l.strip().startswith('//') for l in lines) and 'class="ok buy"' not in src and 'by-go' not in src:
+    bad.append('a game that takes money needs the green Buy button with the money card and price (section 5)')
+print('\n'.join(bad) if bad else 'rules check: ok')
+sys.exit(1 if bad else 0)

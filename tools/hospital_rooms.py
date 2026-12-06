@@ -167,8 +167,8 @@ def sink_glow(path, box, seed):
     return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(ring(m, 16), lossless=True)}
 SINK_AREA = [(1028, 607), (1285, 607), (1326, 646), (1313, 713), (1299, 713), (1287, 858), (1023, 858), (1029, 713), (993, 713), (985, 646)]
 SINK = [sink_glow('images/hospital-or.jpg', (980, 600, 1335, 862), (1150, 680))]
-MRI = glow_of('images/hospital-radiology.jpg', [(200, 560), (255, 436), (400, 380), (565, 395), (690, 470), (705, 600), (1015, 735), (1025, 820), (945, 875), (955, 960), (600, 975), (585, 925), (330, 960), (225, 945), (195, 800)], cool, (330, 700))
-CT = glow_of('images/hospital-radiology.jpg', [(1160, 738), (1335, 716), (1380, 595), (1420, 495), (1520, 445), (1645, 445), (1745, 500), (1795, 600), (1795, 905), (1560, 925), (1500, 880), (1250, 912), (1205, 860), (1155, 780)], cool, (1720, 700))
+MRI = glow_of('images/hospital-radiology.jpg', [(202, 575), (220, 510), (255, 465), (320, 432), (410, 410), (480, 398), (540, 392), (600, 408), (650, 445), (685, 500), (702, 570), (707, 650), (702, 715), (720, 722), (1015, 758), (1028, 772), (1025, 795), (1010, 810), (925, 825), (902, 840), (902, 905), (945, 910), (950, 950), (870, 975), (600, 948), (590, 945), (395, 952), (250, 948), (248, 742), (202, 735)])   # traced by hand around the MRI and its bed (Mac, Dec 6, 2026: color tracing caught the door frame)
+CT = glow_of('images/hospital-radiology.jpg', [(1378, 722), (1378, 680), (1385, 620), (1405, 565), (1440, 515), (1485, 478), (1540, 454), (1600, 456), (1660, 460), (1720, 478), (1765, 520), (1785, 580), (1792, 680), (1785, 760), (1765, 810), (1720, 822), (1718, 900), (1610, 888), (1540, 870), (1490, 900), (1485, 922), (1340, 930), (1225, 910), (1216, 893), (1305, 870), (1345, 868), (1310, 802), (1270, 792), (1180, 788), (1158, 775), (1155, 752), (1190, 735)])   # traced by hand: the whole round ring, the housing and the bed (Mac, Dec 6, 2026)
 for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK[0]), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
 small = lambda im: b64(im.resize((1400, round(1400 * im.height / im.width)), Image.LANCZOS), quality=86)
 # the scan pictures (Mac's Gemini pictures, Dec 4, 2026): CT chest slice and MRI head, shown on the radiology screen
@@ -191,7 +191,7 @@ def or_tool(cell, rot, tip, glob):
     t = c.convert('RGBA'); t.putalpha(m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.7)))
     t = defringe(t, 3).rotate(rot, Image.BICUBIC, expand=True); t = t.crop(t.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
     t.thumbnail((480, 480), Image.LANCZOS); return t, tip
-ORT = {'mask': or_tool((0, 0), 0, (.45, .6), True), 'swab': or_tool((1, 0), 133, (.92, .5), False),
+ORT = {'mask': or_tool((0, 0), 0, (.48, .52), True), 'swab': or_tool((1, 0), 133, (.92, .5), False),
        'stitches': or_tool((0, 1), -139, (.97, .5), True), 'bandage': or_tool((1, 1), 0, (.5, .5), False)}
 OR_PICS = {k: {'img': b64(t, quality=90), 'aspect': round(t.height / t.width, 3), 'tip': tip} for k, (t, tip) in ORT.items()}
 for k, (t, _) in ORT.items(): t.save(f'hospital-art/new/or-{k}.png')

@@ -1,5 +1,5 @@
 """Rec Center rooms (Mac, Dec 5, 2026): the lobby you enter (rec-center-art/lobby.jpg) and the upstairs gym (rec-center-art/upstairs-gym.jpg).
-Writes REC_LOBBY, REC_GYM, REC_LOGO (the building's round dumbbell sign) and REC_GLOW (stairs up, stairs down) into index.html
+Writes REC_LOBBY, REC_GYM, REC_COURTS (rec-center-art/courts.jpg, through the lobby's glass window and door), REC_LOGO (the building's round dumbbell sign) and REC_GLOW (stairs up, stairs down) into index.html
 between the REC_ROOMS markers. Same outline glow as the Play Center (tools/playcenter_glow.py).
 Run tools/sharpen_pictures.py after this.   python3 tools/rec_rooms.py [preview.png]"""
 import base64, io, json, re, sys
@@ -12,6 +12,8 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
   'down': ('upstairs-gym', (1295, 720, 490, 396), [   # the stair railing at the front right of the gym: the way back down
     (1300, 728), (1765, 728), (1765, 755), (1752, 760), (1755, 945), (1778, 1070), (1778, 1116), (1455, 1116),
     (1440, 1020), (1380, 985), (1340, 980), (1305, 800)]),
+  'courts': ('lobby', (52, 152, 546, 586), [(52, 152), (485, 320), (498, 330), (598, 366), (598, 730), (568, 736), (500, 738), (475, 720), (460, 700), (230, 702), (200, 692), (150, 680), (90, 692), (52, 696)]),   # the glass window and door at the left of the lobby: the courts (Mac, Dec 6, 2026)
+  'lobby': ('courts', (45, 358, 495, 400), [(45, 358), (410, 440), (540, 440), (540, 742), (222, 758), (215, 735), (45, 742)]),   # the courts' glass window and doors back into the lobby
 }
 def mask(box, pts):
     x, y, w, h = box; m = Image.new('L', (w + 32, h + 32), 0)
@@ -56,20 +58,21 @@ def url(im, fmt='WEBP', **kw):
 
 pics = {k: glow(mask(b, p)) for k, (_, b, p) in SHAPES.items()}
 if len(sys.argv) > 1:   # preview: the glows (made strong) over both rooms, and the logo
-    sheet = Image.new('RGB', (2000 + 260, 1116 * 2 // 2), 'white'); rooms = []
-    for name in ('lobby', 'upstairs-gym'):
+    sheet = Image.new('RGB', (2000 + 260, 1116 * 3 // 2), 'white'); rooms = []
+    for name in ('lobby', 'upstairs-gym', 'courts'):
         room = Image.open(f'rec-center-art/{name}.jpg').convert('RGBA')
         for k, (n, b, p) in SHAPES.items():
             if n != name: continue
             g = pics[k].copy(); g.putalpha(g.getchannel('A').point(lambda v: min(255, v * 3))); room.alpha_composite(g, (b[0] - 16, b[1] - 16))
         rooms.append(room.resize((1000, 558)))
     for i, r in enumerate(rooms): sheet.paste(r.convert('RGB'), (0, i * 558))
-    lg = logo(); sheet.paste(lg, (1020, 20), lg); sheet.crop((0, 0, 1280, 1116)).save(sys.argv[1]); sys.exit()
+    lg = logo(); sheet.paste(lg, (1020, 20), lg); sheet.crop((0, 0, 1280, 1674)).save(sys.argv[1]); sys.exit()
 q = dict(quality=88, optimize=True, progressive=True)
 block = '\n'.join([
   '// REC_ROOMS start (made by tools/rec_rooms.py)',
   f"const REC_LOBBY = '{url(Image.open('rec-center-art/lobby.jpg').convert('RGB'), 'JPEG', **q)}';",
   f"const REC_GYM = '{url(Image.open('rec-center-art/upstairs-gym.jpg').convert('RGB'), 'JPEG', **q)}';",
+  f"const REC_COURTS = '{url(Image.open('rec-center-art/courts.jpg').convert('RGB'), 'JPEG', **q)}';",   # Mac's basketball and tennis courts (Dec 6, 2026)
   f"const REC_LOGO = '{url(logo(), 'WEBP', quality=90)}';",
   'const REC_GLOW = ' + json.dumps({k: url(v, 'WEBP', lossless=True) for k, v in pics.items()}) + ';',
   '// REC_ROOMS end'])
