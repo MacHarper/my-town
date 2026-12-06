@@ -1177,11 +1177,11 @@ openOverlay($('hello'));   // the welcome card first; Let's play starts
 hideLoading();
 </script>
 <script>
-// tapping the building's logo in the task bar goes back to the building's opening screen with its card (Mac, Nov 29, 2026)
+// tapping the building's logo in the task bar goes back to the building's first room, with no welcome or career pop-up (Mac, Nov 29 and Dec 6, 2026)
 (function () {
   var l = document.querySelector('#bldgLogo'); if (!l) return;
   l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building');
-  l.addEventListener('click', function () { location.href = '../index.html#playcenter'; });
+  l.addEventListener('click', function () { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#playcenter'; });
 })();
 </script>
 </body>

@@ -3181,7 +3181,7 @@ document.getElementById('rbLogo').closest('.rb-logo').addEventListener('click', 
   hospRead = null; hospHeld = null; orPopClose(); radClose(); document.getElementById('xray').hidden = true; hospCloseDone(); shopBack = null; closeShop();
   beep([[523, 0, .12], [659, .08, .16]]);
   history.replaceState(null, '', '#' + home);
-  showRoom(home);
+  showRoom(home, false, true);   // no welcome or career pop-up when you come back with the logo (Mac, Dec 6, 2026)
 });
 document.getElementById('backMap').addEventListener('click', () => {
   beep([[440, 0, .12], [330, .08, .18]], 'sine');
@@ -3198,7 +3198,8 @@ function fromHash() {
   }
   let os = null; try { os = sessionStorage.getItem('myTown.openShop'); sessionStorage.setItem('myTown.openShop', ''); } catch (e) {}
   const osp = os && ROOMS[id] && (ROOMS[id].spots || []).find(s => s.id === os && s.shop);   // a game's Go to the Department Store opens that shop (the go-kart track: Sports), with no welcome card
-  if (ROOMS[id]) showRoom(id, false, !!osp); else showMap();
+  let nc = false; try { nc = sessionStorage.getItem('myTown.noCard') === '1'; sessionStorage.removeItem('myTown.noCard'); } catch (e) {}   // a game's building logo brought you back: no pop-up (Mac, Dec 6, 2026)
+  if (ROOMS[id]) showRoom(id, false, !!osp || nc); else showMap();
   if (osp) setTimeout(() => openShop(osp), 450);
   let og = null; try { og = sessionStorage.getItem('myTown.openGames'); sessionStorage.setItem('myTown.openGames', ''); } catch (e) {}
   if (og && og !== 'vehicle' && id === 'playcenter') setTimeout(() => openShop(ROOMS.playcenter.spots.find(s => s.id === 'games')), 450);   // came to play a game you just bought

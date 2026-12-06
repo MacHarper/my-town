@@ -25,7 +25,7 @@ Use only these. If a new thing needs a color, pick from this list instead of add
   - Sunny yellow `#ffc94d` / `#d9a531`: the dice, stars and sparkles (icons on yellow are plum or white).
   - Charcoal gray `#5f5a6b` / `#46424f`: clear, close, back inside a panel.
 - **Purple `#7b5cd6`** is only for the chosen tab in Dress Up (not for buttons).
-- **Building colors** stay the same everywhere (map, room walls, buttons): Boutique pink, Department Store teal walls with a deeper teal roof (recolored from yellow Nov 25, 2026) and cream trim; its room inside is soft lavender with white trim, a pale honey floor and a coral rug (Mac picked it Nov 25, 2026, so it looks different from the pink Boutique and mint Vet Clinic rooms), Vet Clinic mint walls with a green roof, General Store pale yellow and brown, Library lavender and purple. A building's own color is used only for its buttons and title, and must be one of the five button colors when it is a button.
+- **Building colors** stay the same everywhere (map, room walls, buttons): Hair Salon pink, Department Store teal walls with a deeper teal roof (recolored from yellow Nov 25, 2026) and cream trim; its room inside is soft lavender with white trim, a pale honey floor and a coral rug (Mac picked it Nov 25, 2026, so it looks different from the pink Boutique and mint Vet Clinic rooms), Vet Clinic mint walls with a green roof. A building's own color is used only for its buttons and title; a button that goes to a building wears that building's own color and logo (activity-rules.md section 11, Mac, Nov 29, 2026). The Boutique building was replaced by the Hair Salon (Nov 25, 2026); "the Boutique look" still means its picture style.
 - **Cars and other moving things** use the five button colors plus cream and light sky `#a9d3f5`, never neon.
 - **Greens (Nov 23, 2026): three, all taken from the Vet Clinic's own pictures.** Light mint `#bae5ca` (the wall; its pale version `#e5f4ea` for big card backgrounds), soft leaf `#5fae7a` with pressed edge `#468a5e` (every green button, arrow, border and title), and forest `#3e6e4b` (green words). No other greens in buttons, words or backgrounds. Clothing and pictures keep their own colors. Words that are not current or not important use soft plum, not gray-green.
 - **Highlights:** soft yellow ring `#fff6b0`. Done things never light up again.
@@ -67,12 +67,12 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 
 ## Pop-up messages (Nov 25, 2026)
 - One look everywhere (the Vet Clinic's "Your backpack is empty" box): a white box at the top center, dark words `#2b2340`, bold Verdana, 14 px corners, soft shadow, no border. Long messages wrap.
-- Players are learning to read: a message stays up at least 4.5 seconds, plus about a tenth of a second per letter (`tbReadMs` in the toolbar). Never a quick flash.
+- Players are learning to read: a message stays up at least 4.5 seconds, longer for long messages (`tbReadMs` in the toolbar: 1.8 s plus 0.09 s per letter). Never a quick flash. It sits just under the task bar, never over it.
 
 ## Dragging (Nov 23, 2026)
 - Close enough counts: a drop works within about 45 room units of the target (more room below for things that sit on the floor).
 - Things snap into place and the action starts as soon as they get there, without letting go (the water bowl filling at the sink is the model).
-- A wrong drop slides back home. Never stop the player in the middle of a drag before they have had at least 3 more seconds.
+- A wrong drop slides back home. Never stop the player in the middle of a drag: a drag ends only when they let go (activity-rules.md section 4).
 
 ## Buttons (raised pop-outs)
 - Rounded (14 to 20 px corners), no border line. Every button in every game uses this style (Dress Up's trash and All Done are the model).
@@ -84,8 +84,8 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 
 ## Panels and bars
 - White or cream, 22 to 26 px corners, no border line, with a soft shadow `0 10px 30px rgba(120, 60, 120, .15)` and a faint lavender rim `0 0 0 2px #f3edf8`.
-- Pop-ups grow from the button that opened them (a scale bounce), and close by tapping anywhere else.
-- Task bars (Mac, Nov 25, 2026): always stretch all the way across the top, edge to edge, even with only a few steps. Never centered. Logo, name and divider sit at the left and the steps follow from the left; any space left over stays on the right. The Vet Clinic game after you pick a pet is the example. Back to town sits above the task bar at the top left (on short screens, inside the bar's left end). A town room with a task bar uses the same frame, size and spot as its game screen, so nothing moves when you go in. Every building's room has a task bar with its logo and name (Mac, Nov 26, 2026); see activity-rules.md, Opening a building.
+- Pop-ups grow from the button that opened them (a scale bounce). Toolbar pop-ups (backpack, Careers, Settings) close by tapping anywhere else; a task pop-up has no close and stays until its job is done (activity-rules.md section 1).
+- Task bars (Mac, Nov 25, 2026): always stretch all the way across the top, edge to edge, even with only a few steps. Never centered. Logo, name and divider sit at the left and the steps follow from the left; any space left over stays on the right. The Vet Clinic game after you pick a pet is the example. Back to town is at the far left of the toolbar at the bottom (Mac, Dec 3, 2026), not in the task bar. A town room with a task bar uses the same frame, size and spot as its game screen, so nothing moves when you go in. Every building's room has a task bar with its logo and name (Mac, Nov 26, 2026); see activity-rules.md, Opening a building.
 
 ## Motion
 - Feedback is quick (0.2 to 0.6 s): a bounce in (`cubic-bezier(.3, 1.5, .5, 1)`), a squash when landing, a wiggle for "not yet", and sparkles in pink, purple, green, blue and yellow.
@@ -94,9 +94,9 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 - Always respect reduced motion.
 
 ## Screens
-- Scenes (map, rooms) fill the whole screen, with no title bar or instruction text.
-- The toolbar sits in the bottom right corner of every screen. Scenes keep tap targets out of that corner, and pages leave room under their own buttons for it.
-- The Back button (top left) has the arrow, the town icon and the words "Back to town", and always goes to the town map. On small screens only the arrow and icon show.
+- The town map fills the whole screen, with no title bar or instruction text. Rooms and games sit in a frame between the task bar on top and the toolbar at the bottom.
+- The toolbar is one bar across the whole bottom of every screen (Mac, Dec 3, 2026); frames stop above it so it never covers anything.
+- Back to town sits at the toolbar's far left: the arrow, the town icon and the words "Back to town", and it always goes to the town map. On small screens only the arrow and icon show. Game end cards say Back to the building (Back to Play Center).
 - Text is Verdana, bold for buttons, and kept to a minimum: icons first, for emerging readers.
 - Pictures from Gemini: match the Boutique building (Mac, Nov 22, 2026): no dark outlines, soft clay-like rounded shapes, a thick soft roof, low detail. Check every new picture with the town-style-check skill before adding it. Everything Claude draws on top follows this guide.
 
