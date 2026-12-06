@@ -966,6 +966,10 @@ document.addEventListener('click', function (e) {
   #fsBtn .fs-in { display: none; } #fsBtn.on .fs-in { display: block; } #fsBtn.on .fs-out { display: none; }
   /* task bars leave room at their right end for the button */
   .taskbar, #roomBar { padding-right: 66px !important; }
+  /* in full screen a game's frame runs the whole width and sits right on the toolbar; the doll covers its bottom right corner */
+  html.fs body #game#game { padding: 0 0 var(--fsB, 90px) !important; justify-content: flex-end !important; overflow: hidden; }
+  html.fs body #game#game > header { display: none !important; }
+  html.fs body #game#game .frame { width: var(--fsW, 100vw) !important; margin: 0 auto !important; border-radius: 0 !important; flex: none; }
 </style>
 <button id="fsBtn" aria-label="Full screen" title="Full screen" hidden>
   <svg class="fs-out" viewBox="0 0 28 28"><path d="M4 10 V4 H10 M18 4 H24 V10 M24 18 V24 H18 M10 24 H4 V18" fill="none" stroke="#e0457b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -989,8 +993,21 @@ document.addEventListener('click', function (e) {
   place(); addEventListener('resize', place); addEventListener('load', place); setInterval(place, 500);
   var leaving = false; addEventListener('pagehide', function () { leaving = true; }); addEventListener('beforeunload', function () { leaving = true; });
   function go() { try { var p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  // full screen layout for games with a frame
+  var nudged = false;
+  function fit() {
+    var fr = d.querySelector('#game .frame'); if (!fr) return;
+    if (!el.classList.contains('fs')) return;
+    var tb = d.getElementById('tb'), avail = tb && tb.offsetHeight ? Math.round(tb.getBoundingClientRect().top) : innerHeight;
+    el.style.setProperty('--fsB', (innerHeight - avail) + 'px');
+    el.style.setProperty('--fsW', innerWidth + 'px');
+    var bar = fr.querySelector('.taskbar'), bh = bar ? bar.offsetHeight : 0, h = fr.offsetHeight;
+    if (h > avail && h > bh) el.style.setProperty('--fsW', Math.floor((avail - bh) * innerWidth / (h - bh)) + 'px');
+    if (!nudged) { nudged = true; dispatchEvent(new Event('resize')); nudged = false; }
+  }
+  addEventListener('resize', function () { if (!nudged) setTimeout(fit, 60); });
   function sync() {
-    var on = !!now(); b.classList.toggle('on', on); b.title = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-label', b.title);
+    var on = !!now(); el.classList.toggle('fs', on); fit(); if (!on) { nudged = true; dispatchEvent(new Event('resize')); nudged = false; } setTimeout(fit, 300); b.classList.toggle('on', on); b.title = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-label', b.title);
     if (!leaving) try { if (on) localStorage.setItem('myTown.fullScreen', '1'); else localStorage.removeItem('myTown.fullScreen'); } catch (e) {}
   }
   d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync);
