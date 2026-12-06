@@ -9,9 +9,13 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
   'up': ('lobby', (1350, 325, 480, 500), [   # the staircase on the right of the lobby: rails, steps and the bottom posts (the desk stays out)
     (1360, 765), (1360, 612), (1658, 376), (1695, 382), (1820, 335), (1822, 390), (1704, 432), (1704, 580),
     (1528, 702), (1452, 815), (1425, 815), (1370, 770)]),   # the near side follows the orange stringer under the steps down to the desk (Mac, Dec 6, 2026)
-  'down': ('upstairs-gym', (1295, 720, 490, 396), [   # the stair railing at the front right of the gym: the way back down
-    (1300, 728), (1765, 728), (1765, 755), (1752, 760), (1755, 945), (1778, 1070), (1778, 1116), (1455, 1116),
-    (1440, 1020), (1380, 985), (1340, 980), (1305, 800)]),
+  'down': ('upstairs-gym', (1295, 720, 705, 396), [   # the stair railing at the front right of the gym: the way back down (traced from Mac's red lines, Dec 6, 2026)
+    (1303, 727), (1742, 727), (1995, 865), (1995, 1116), (1445, 1116), (1303, 940)]),
+  'pt': ('upstairs-gym', (190, 278, 640, 530), [   # the glass physical therapy room (Mac's red lines, Dec 6, 2026)
+    (197, 286), (630, 284), (821, 407), (822, 635), (645, 800), (197, 801)]),
+  'pingpong': ('lobby', (860, 735, 392, 298), [   # the ping-pong table in the lobby: table tennis (Mac, Dec 6, 2026)
+    (900, 755), (955, 741), (1165, 741), (1214, 754), (1215, 800), (1246, 868), (1246, 890), (1218, 892), (1218, 1026), (1197, 1026),
+    (1197, 892), (918, 892), (918, 1027), (898, 1027), (898, 890), (867, 889), (867, 870), (899, 800)]),
   'courts': ('lobby', (52, 152, 546, 586), [(52, 152), (485, 320), (498, 330), (598, 366), (598, 730), (568, 736), (500, 738), (475, 720), (460, 700), (230, 702), (200, 692), (150, 680), (90, 692), (52, 696)]),   # the glass window and door at the left of the lobby: the courts (Mac, Dec 6, 2026)
   'field': ('lobby', (710, 355, 413, 340), [(710, 355), (1123, 355), (1123, 695), (762, 695), (756, 640), (745, 580), (726, 562), (710, 566)]),   # the back window: the soccer field (Mac, Dec 6, 2026)
   'fieldDoor': ('lobby', (1170, 355, 156, 370), [(1170, 355), (1326, 355), (1326, 725), (1182, 725), (1182, 560), (1170, 558)]),   # the back door: the soccer field
