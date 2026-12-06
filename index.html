@@ -1520,7 +1520,7 @@ const PLACES = [
   { id: 'hospital', name: 'Hospital', spot: 1 },   // rooms hospital (lobby), hospitalHall, hospitalExam, hospitalOR, hospitalRad (Dec 4, 2026)
   { id: 'playcenter', name: 'Play Center', spot: 3, under: true, pathEnd: [401, 772], pathRoad: [570, 710] },
   { id: 'cafe', name: 'Community Cafe', spot: 12, walkY: 786 },   // the chef's building: rooms cafe (front) and cafeKitchen (the chef's card)
-  { id: 'rec', name: 'Rec Center', spot: 4, x: 1546, y: 640, cornerPath: [1440, 872] },   // clear of the road's sidewalk   // right of the ring, bottom right (Mac's spot 11, Dec 4, 2026)   // rooms rec (lobby) and recGym (upstairs), Dec 5, 2026
+  { id: 'rec', name: 'Rec Center', spot: 4, x: 1546, y: 640, cornerPath: [1461, 839], cornerRoad: [1340, 695] },   // clear of the road's sidewalk   // right of the ring, bottom right (Mac's spot 11, Dec 4, 2026)   // rooms rec (lobby) and recGym (upstairs), Dec 5, 2026
 ].map(p => Object.assign({}, SPOTS[p.spot], p));
 
 // ---------- Rooms (the inside of each building) ----------
@@ -1768,8 +1768,9 @@ function building(p) {
       path = `<path d="M${dx},${base - 10} L${dx},${py} L${rx},${py} C${rx + (left ? -40 : 40)},${py} ${ex + ux * 45},${ey + uy * 45} ${ex},${ey}"
         fill="none" stroke="${PATH}" stroke-width="30" stroke-linejoin="round"/>`;
     } else if (p.cornerPath) {   // a short curved path from the door to the corner's sidewalk
-      const [ex, ey] = p.cornerPath;
-      path = `<path d="M${dx},${base - 10} Q${dx},${ey} ${ex},${ey}" fill="none" stroke="${PATH}" stroke-width="30" stroke-linecap="round"/>`;
+      // it ends on the middle of the curved sidewalk, coming in straight from the grass, so nothing pokes past the sidewalk's edge
+      const [ex, ey] = p.cornerPath, [cx, cy] = p.cornerRoad, d = Math.hypot(ex - cx, ey - cy), ux = (ex - cx) / d, uy = (ey - cy) / d;
+      path = `<path d="M${dx},${base - 10} C${dx},${base + 35} ${ex + ux * 55},${ey + uy * 55} ${ex},${ey}" fill="none" stroke="${PATH}" stroke-width="30"/>`;
     } else path = `<rect x="${dx - 20}" y="${base - 6}" width="40" height="${(p.walkY || SIDEWALK_Y) - (base - 6)}" fill="${PATH}"/>`;
     // the shadow hugs the building's base (made from the picture itself), so the building sits on the grass
     ground = `${path}

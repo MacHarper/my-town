@@ -1028,6 +1028,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // your end is 3.35 m away, 1.2 m above the table top; 3946 picture pixels for 1 m at 1 m away; the middle of the table is at x 910.
 const WIN = 5, HALF = .7625, LEN = 2.74, NETD = LEN / 2, NETH = .19, Z0 = 3.35, CAM = 1.2, F = 3946, CX = 910, CY = 220;
 const S = .8, OX = 1000 - CX * S, OY = 1116 - 1010 * S;   // the table picture (from y 990 of Mac's picture) drawn 0.8 as big, at the bottom
+const FASTEST = .55;   // the shortest time (slow-motion seconds) a ball takes to cross the table in a rally
 const PD = -.25, CD = LEN + .2, BR = .028, G = 9.8, SLOW = .45;   // your paddle's plane, the computer's plane, the ball's size, gravity, slow motion
 const scr = (X, Y, D) => { const z = Z0 + D, k = F / z; return { x: OX + (CX + X * k) * S, y: OY + (CY + (CAM - Y) * k - 990) * S, k: k * S }; };
 const NETBOX = { x: OX + 150 * S, y: OY + 65 * S, w: 1515 * S, h: 215 * S };   // the net laid over a ball behind it
@@ -1057,7 +1058,7 @@ function drawRoom() {
   el('image', { href: ART.net, x: NETBOX.x, y: NETBOX.y, width: NETBOX.w, height: NETBOX.h }, room);
   for (const k of ['near', 'me']) layers[k] = el('g', {}, room);
   cpuImg = el('image', { href: ART.paddleBlue, width: 367, height: 589 }, layers.cpu);
-  meImg = el('image', { href: ART.paddleRed, width: 367, height: 589, opacity: .92 }, layers.me);
+  meImg = el('image', { href: ART.paddleRed, width: 367, height: 589 }, layers.me);   // solid, not see-through (Mac, Dec 6, 2026)
   ballG = el('g', {}, layers.near);
   el('image', { href: ART.ball, x: -1, y: -1, width: 2, height: 2 }, ballG);
   flash = el('text', { x: 1000, y: 600, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 110, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
@@ -1135,8 +1136,11 @@ function meHit(dx) {
   me.swing = 1; hits++; setTasks(); beep([[700, 0, .05]], 'triangle');
   // where the ball meets your paddle steers it: the edge sends it to the side; moving the paddle adds to it
   const Xt = Math.max(-.68, Math.min(.68, dx / .15 * .55 + me.vx * .12 + (Math.random() - .5) * .1));
-  flight = Math.max(.48, flight * .97);
-  shoot(Xt, 1.95 + Math.random() * .55, flight);
+  // the rally speeds up a little each hit, but never past FASTEST, so it never gets too hard (Mac, Dec 6, 2026)
+  flight = Math.max(FASTEST, flight * .97);
+  // a faster swipe is a faster shot (Mac, Dec 6, 2026); it always lands on the computer's half, never past the table
+  const power = Math.max(0, Math.min(1, (Math.hypot(me.vx, me.vy) - .6) / 3));
+  shoot(Xt, 1.95 + Math.random() * .4 + power * .15, flight - power * (flight - .4));
   if (hits === 1) say('');
 }
 
@@ -1146,8 +1150,8 @@ function tick(t) {
   if (me) {
     if (keys.ArrowLeft) me.tx = Math.max(-1.05, me.tx - 1.4 * dt); if (keys.ArrowRight) me.tx = Math.min(1.05, me.tx + 1.4 * dt);
     if (keys.ArrowUp) me.ty = Math.min(.6, me.ty + 1 * dt); if (keys.ArrowDown) me.ty = Math.max(-.12, me.ty - 1 * dt);
-    const ox = me.X; me.X += (me.tx - me.X) * Math.min(1, dt * 22); me.Y += (me.ty - me.Y) * Math.min(1, dt * 22);
-    me.vx = me.vx * .8 + (me.X - ox) / Math.max(dt, .001) * .2; me.swing = Math.max(0, me.swing - dt * 5);
+    const ox = me.X, oy = me.Y; me.X += (me.tx - me.X) * Math.min(1, dt * 22); me.Y += (me.ty - me.Y) * Math.min(1, dt * 22);
+    me.vx = me.vx * .8 + (me.X - ox) / Math.max(dt, .001) * .2; me.vy = (me.vy || 0) * .8 + (me.Y - oy) / Math.max(dt, .001) * .2; me.swing = Math.max(0, me.swing - dt * 5);
     // the computer's paddle floats over its end, bobbing a little, and slides over to meet the ball
     const gt = dt * SLOW;
     let goal = 0;
@@ -1166,15 +1170,20 @@ function step(dt) {
     b.Y = BR; b.vy = -b.vy * .72; b.bounced++; beep([[b.D > NETD ? 900 : 1000, 0, .03]], 'square');
   }
   if (state !== 'play') { if (b.D < -1.1 || b.D > LEN + 1.6 || b.Y < -.9) b.fade = Math.max(0, b.fade - dt * 4); return; }
-  // it reaches your paddle
-  if (b.vd < 0 && D0 >= PD && b.D < PD) {
-    const dx = b.X - me.X, dy = b.Y - me.Y;
-    if (Math.abs(dx) < .15 && Math.abs(dy) < .24) { b.D = PD; meHit(dx); }
-    else point('cpu');
+  // it reaches your paddle. The ball is hit when it LOOKS like it touches your paddle on the screen, in its last stretch
+  // before your paddle (Mac, Dec 6, 2026): the ball keeps sliding down the screen as it comes closer, so chasing it down works
+  if (b.vd < 0 && b.D < PD + .45) {
+    const p = scr(me.X, me.Y, PD), q = scr(b.X, b.Y, b.D), face = p.k * .0775;
+    if (Math.hypot(q.x - p.x, q.y - p.y) < face * 1.35 + BR * q.k) { meHit(b.X - me.X); return; }
+    if (D0 >= PD && b.D < PD) {
+      const dx = b.X - me.X, dy = b.Y - me.Y;
+      if (Math.abs(dx) < .17 && Math.abs(dy) < .28) { b.D = PD; meHit(dx); }
+      else point('cpu');
+    }
   }
   // it reaches the computer's paddle; now and then the computer can't get there in time
   else if (b.vd > 0 && D0 <= CD && b.D > CD) {
-    if (Math.abs(b.X - cpu.X) < .14) { b.D = CD; flight = Math.max(.48, flight * .97); newCpuMiss(); cpuHit(); }
+    if (Math.abs(b.X - cpu.X) < .14) { b.D = CD; flight = Math.max(FASTEST, flight * .97); newCpuMiss(); cpuHit(); }
     else point('me');
   }
 }
@@ -1210,7 +1219,7 @@ function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden',
 function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
 function newGame() {
   you = 0; them = 0; hits = 0; wonPoint = false; ball = null; state = 'hello'; flight = .62;
-  me = me || { X: 0, Y: .15, tx: 0, ty: .15, vx: 0, swing: 0 };
+  me = me || { X: 0, Y: .15, tx: 0, ty: .15, vx: 0, vy: 0, swing: 0 };
   cpu = { X: 0, Y: .3, speed: .85, wait: 0, err: 0, swing: 0 };
   if (numYou) { numYou.textContent = '0'; numThem.textContent = '0'; }
   $('tasks').dataset.s = ''; setTasks();

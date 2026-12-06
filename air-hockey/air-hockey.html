@@ -1020,6 +1020,33 @@ const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'),
 const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// ---------- sounds like a real table (Mac, Dec 6, 2026): a plastic clack when the puck is hit or meets a wall, not a computer beep ----------
+let actx, noiseBuf;
+function audio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } }
+function clack(vol, tone, at = 0) {   // a tiny burst of noise through a band filter, with a short knock under it
+  const a = audio(); if (!a) return; const t = a.currentTime + at;
+  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate * .08 | 0, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4); }
+  const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = tone; f.Q.value = 3;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05);
+  n.connect(f).connect(g).connect(a.destination); n.start(t); n.stop(t + .08);
+  const o = a.createOscillator(), og = a.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(tone * .3, t); o.frequency.exponentialRampToValueAtTime(tone * .18, t + .04);
+  og.gain.setValueAtTime(vol * .35, t); og.gain.exponentialRampToValueAtTime(.0001, t + .04);
+  o.connect(og).connect(a.destination); o.start(t); o.stop(t + .06);
+}
+function goalSound(mine) {   // the puck drops into the goal slot: a deep clunk and a rattle down the chute; your goal also rings a bell
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(70, t + .18);
+  g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .25);
+  clack(.7, 700); [.13, .22, .29, .34].forEach((d, i) => clack(.45 - i * .09, 900 - i * 60, d));
+  if (mine) [[1319, .42], [1760, .56]].forEach(([fr, d]) => [1, 2.76].forEach((h, j) => {   // two bright bell notes
+    const b = a.createOscillator(), bg = a.createGain(); b.type = 'sine'; b.frequency.value = fr * h;
+    bg.gain.setValueAtTime(.0001, t + d); bg.gain.exponentialRampToValueAtTime(j ? .03 : .12, t + d + .01); bg.gain.exponentialRampToValueAtTime(.0001, t + d + (j ? .3 : .9));
+    b.connect(bg).connect(a.destination); b.start(t + d); b.stop(t + d + 1);
+  }));
+}
 
 // the table picture's own numbers (1878 x 1126): the ice inside the walls, and the two goal slots
 const TBL = { w: 1878, h: 1126 }, L = 124, R = 1754, T = 93, B = 1030, CX = 939, CY = 561, CORNER = 100;
@@ -1114,10 +1141,13 @@ function strike(m, mine) {   // a paddle hits the puck: the puck bounces off and
   const nx = dx / d, ny = dy / d; puck.x = m.x + nx * min; puck.y = m.y + ny * min;
   const rvx = puck.vx - m.vx, rvy = puck.vy - m.vy, vn = rvx * nx + rvy * ny;
   if (vn < 0) { puck.vx -= 1.85 * vn * nx; puck.vy -= 1.85 * vn * ny; }
+  // a faster swipe hits harder (Mac, Dec 6, 2026): your paddle's speed toward the puck adds a little extra push
+  const push = m.vx * nx + m.vy * ny;
+  if (mine && vn < 0 && push > 300) { const extra = Math.min(500, (push - 300) * .35); puck.vx += nx * extra; puck.vy += ny * extra; }
   if (mine && puck.vx < 0) { puck.vx *= .3; puck.vy *= .6; }   // hitting it back toward your own goal by accident is soft (Mac, Dec 4, 2026)
-  const sp = Math.hypot(puck.vx, puck.vy), MAX = 2185;   // 5% slower (Mac, Dec 3)
+  const sp = Math.hypot(puck.vx, puck.vy), MAX = mine ? 2400 : 2185;   // 5% slower (Mac, Dec 3); your hardest swipes a bit faster (Dec 6)
   if (sp > MAX) { puck.vx *= MAX / sp; puck.vy *= MAX / sp; }
-  return vn < -40;
+  return vn < -40 ? -vn : 0;   // how hard it was hit (0: just touching)
 }
 
 // ---------- the computer: guards its goal, and hits the puck when it comes to its side. Not too fast, so you can win ----------
@@ -1146,9 +1176,10 @@ function tick(t) {
       if (freeze || warm) continue;
       puck.x += puck.vx * h * .95; puck.y += puck.vy * h * .95;   // the whole puck 5% slower
       const k = Math.pow(.62, h); puck.vx *= k; puck.vy *= k;   // the air keeps it gliding a long time
-      if (walls(puck, RP, .88) && t - wallT > 90) { wallT = t; beep([[880, 0, .035]], 'triangle'); }
-      if (strike(me, true)) { beep([[523, 0, .05]], 'triangle'); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
-      if (strike(cpu)) beep([[440, 0, .05]], 'triangle');
+      const sp = Math.hypot(puck.vx, puck.vy), loud = v => Math.min(.9, .18 + v / 2600);   // harder hits are louder
+      if (walls(puck, RP, .88) && t - wallT > 90) { wallT = t; clack(loud(sp) * .7, 1300); }
+      let s = strike(me, true); if (s) { clack(loud(s), 2100); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
+      s = strike(cpu); if (s) clack(loud(s), 1900);
       // in a goal slot: a goal
       const inMouth = puck.y > GOAL.t && puck.y < GOAL.b;
       if (inMouth && puck.x < GOAL.depth - RP * .2) { goal(1); break; }
@@ -1166,8 +1197,9 @@ async function goal(who) {   // who: 0 you scored (blue goal), 1 the computer sc
   freeze = 1; puck.gone = true; puck.vx = puck.vy = 0; score[who]++;
   const n = who ? numBlue : numRed; n.textContent = score[who];
   n.classList.remove('pop'); void n.getBBox(); n.classList.add('pop');
-  if (!who) { beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]]); flashText('Goal!', '#5fae7a'); }
-  else { beep([[392, 0, .14], [330, .12, .2]], 'sine'); flashText('Blue scored', '#4a9be0'); }
+  goalSound(!who);
+  if (!who) flashText('Goal!', '#5fae7a');
+  else flashText('Blue scored', '#4a9be0');
   setTasks();
   if (score[who] >= WIN) { await wait(1100); return finish(); }
   await wait(1200);
