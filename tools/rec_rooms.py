@@ -1,5 +1,5 @@
 """Rec Center rooms (Mac, Dec 5, 2026): the lobby you enter (rec-center-art/lobby.jpg) and the upstairs gym (rec-center-art/upstairs-gym.jpg).
-Writes REC_LOBBY, REC_GYM, REC_COURTS (rec-center-art/courts.jpg, through the lobby's glass window and door), REC_FIELD (rec-center-art/field.jpg, through the lobby's back window and door; its near goal opens soccer/soccer.html), REC_LOGO (the building's round dumbbell sign) and REC_GLOW (stairs up, stairs down) into index.html
+Writes REC_LOBBY, REC_GYM, REC_COURTS (rec-center-art/courts.jpg, through the lobby's glass window and door), REC_FIELD (rec-center-art/field.jpg, through the lobby's back window and door; its field and near goal open soccer/soccer.html, the building goes back to the lobby), REC_LOGO (the building's round dumbbell sign) and REC_GLOW (stairs up, stairs down) into index.html
 between the REC_ROOMS markers. Same outline glow as the Play Center (tools/playcenter_glow.py).
 Run tools/sharpen_pictures.py after this.   python3 tools/rec_rooms.py [preview.png]"""
 import base64, io, json, re, sys
@@ -19,9 +19,11 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
   'courts': ('lobby', (52, 152, 546, 586), [(52, 152), (485, 320), (498, 330), (598, 366), (598, 730), (568, 736), (500, 738), (475, 720), (460, 700), (230, 702), (200, 692), (150, 680), (90, 692), (52, 696)]),   # the glass window and door at the left of the lobby: the courts (Mac, Dec 6, 2026)
   'field': ('lobby', (710, 355, 413, 340), [(710, 355), (1123, 355), (1123, 695), (762, 695), (756, 640), (745, 580), (726, 562), (710, 566)]),   # the back window: the soccer field (Mac, Dec 6, 2026)
   'fieldDoor': ('lobby', (1170, 355, 156, 370), [(1170, 355), (1326, 355), (1326, 725), (1182, 725), (1182, 560), (1170, 558)]),   # the back door: the soccer field
-  'lobbyDoor': ('field', (113, 328, 169, 422), [(113, 328), (282, 328), (282, 745), (113, 750)]),   # the field's glass doors back into the lobby
-  'lobbyWin': ('field', (332, 340, 166, 250), [(332, 340), (498, 340), (498, 588), (424, 590), (412, 575), (400, 555), (372, 550), (345, 560), (332, 575)]),   # the window beside them
-  'kick': ('field', (1662, 636, 338, 414), [(1662, 636), (2000, 636), (2000, 1050), (1810, 1050), (1672, 950)]),   # the near goal: the soccer game
+  'building': ('field', (0, 0, 528, 808), [   # the whole Rec Center building at the left of the field: back into the lobby (Mac, Dec 6, 2026)
+    (0, 0), (240, 0), (526, 184), (524, 218), (512, 218), (512, 322), (526, 327), (524, 347), (512, 347), (512, 586),
+    (300, 690), (280, 722), (122, 796), (0, 806)]),
+  'pitch': ('field', (480, 508, 1520, 544), [   # the soccer field's outside lines, and the near goal: the soccer game (Mac, Dec 6, 2026)
+    (818, 510), (1595, 510), (2000, 590), (2000, 1050), (1790, 1050), (1735, 950), (484, 950)]),
   'lobby': ('courts', (45, 358, 495, 400), [(45, 358), (410, 440), (540, 440), (540, 742), (222, 758), (215, 735), (45, 742)]),   # the courts' glass window and doors back into the lobby
 }
 def mask(box, pts):
