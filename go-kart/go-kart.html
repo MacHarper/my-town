@@ -1217,7 +1217,8 @@ function drawMap() {
 
 // ---------- driving ----------
 const WALL = 1.25;   // how far out you can go: the ride's side touches the wall (the wall stands at 1.5 of the road's half width)
-let ride = null, state = 'pick', pos = START, pX = 0, speed = 0, traveled = 0, skyX = 0, lean = 0, shake = 0, lastBump = 0, last = 0;
+const TOP = SPEED * 1.7;
+let gasT = 0, ride = null, state = 'pick', pos = START, pX = 0, speed = 0, traveled = 0, skyX = 0, lean = 0, shake = 0, lastBump = 0, last = 0;
 const held = { key: 0, ptr: 0, pad: { left: 0, up: 0, right: 0 } }, keys = {};
 const steer = () => Math.max(-1, Math.min(1, held.key + held.ptr + held.pad.right - held.pad.left));
 const gas = () => !!(keys.arrowup || keys.w || held.pad.up);
@@ -1225,13 +1226,14 @@ function tick(t) {
   const dt = Math.min(.05, ((t - last) || 16) / 1000); last = t;
   if (state === 'drive' || state === 'done') {
     // up arrow held: it speeds up to 10% faster than before; let go: it rolls on and slows down by itself, like in neutral (Mac, Dec 4, 2026)
-    if (state === 'drive' && gas()) speed += (SPEED * 1.1 - speed) * Math.min(1, dt * 1.2);
-    else speed += (0 - speed) * Math.min(1, dt * (state === 'drive' ? .45 : 1.4));
+    // Dec 6, 2026 (Mac): the longer you hold the up arrow, the faster it goes, up to TOP
+    if (state === 'drive' && gas()) { gasT += dt; speed = Math.min(TOP, speed + (1100 + 260 * gasT) * dt); }
+    else { gasT = 0; speed += (0 - speed) * Math.min(1, dt * (state === 'drive' ? .45 : 1.4)); }
     if (speed < 5 && !(state === 'drive' && gas())) speed = 0;
     const sp = speed / SPEED, step = speed * dt; pos += step; traveled += step;
     const sg = segs[Math.floor(pos / SEG) % N];
-    pX += steer() * dt * 1.35 * sp;   // turning
-    pX -= dt * sp * sg.curve * .06;   // a curve pulls you a little toward its outside (was .16: felt like drifting, Mac Dec 3)
+    pX += steer() * dt * 1.6 * sp;   // turning
+    pX -= dt * sp * sp * sg.curve * .2;   // a curve pulls you toward its outside, more when you go faster: you have to turn yourself (Mac, Dec 6, 2026)
     // you may drive onto the grass (Mac, Dec 3, 2026): it is bumpy and a little slower; the red and white wall stops you and you bump off it
     const grass = Math.abs(pX) > 1.13;
     if (grass) { speed = Math.min(speed, SPEED * .72); shake = Math.max(shake, .06); }
@@ -1355,10 +1357,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>${HOW_CSS}</style>`);
 const ARROW = rot => `<svg viewBox="0 0 24 24" style="transform:rotate(${rot}deg)"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="#4a3b5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const KEY = (k, rot, tag = 'div') => `<${tag} class="kc k-${k}" data-k="${k}"${tag === 'button' ? ` aria-label="${k} arrow"` : ''}><i>${ARROW(rot)}</i></${tag}>`;
 function showHow(r) {
-  const t = $('hello').querySelector('.ad-text'), car = `<div class="car"><img src="${FRONT[r.id]}" alt="" data-cut="${r.cut}"></div>`;
-  t.innerHTML = `<div class="how" role="img" aria-label="Hold the up arrow to drive. Use the left and right arrows to turn.">${car}<div class="keys">${KEY('up', -90)}${KEY('left', 180)}${KEY('down', 90)}${KEY('right', 0)}</div></div>`;
-  const im = t.querySelector('.car img'), sink = () => { if (im.offsetHeight) im.style.marginBottom = -(1 - r.cut + .08) * im.offsetHeight + 'px'; };   // the cut line sits under the road's bottom edge
-  im.onload = sink; requestAnimationFrame(sink);
+  const t = $('hello').querySelector('.ad-text');   // just the keys, no driving car (Mac, Dec 6, 2026)
+  t.innerHTML = `<div class="how" role="img" aria-label="Hold the up arrow to drive. Use the left and right arrows to turn."><div class="keys">${KEY('up', -90)}${KEY('left', 180)}${KEY('down', 90)}${KEY('right', 0)}</div></div>`;
 }
 // the keys under the map: left, up and right, pressed with the keyboard or right here on the screen
 const pad = document.createElement('div'); pad.id = 'pad'; pad.hidden = true;

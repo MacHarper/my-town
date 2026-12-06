@@ -1,25 +1,27 @@
 // ---------- Soccer (Mac, Dec 6, 2026) ----------
 // The near goal on the Rec Center's soccer field opens this. Mac's field with the goal far away, and Mac's ball on the center spot.
 // Flick the ball with a finger (iPad) or click, drag and let go (track pad or mouse) toward the net. The way you flick is the way it goes;
-// a harder flick goes higher (too hard flies over the bar, too soft stops short). A goal counts when the ball hits the target hanging in the goal. 5 kicks. Nothing is paid; saves soccer: played, best.
+// a harder flick goes higher (too hard flies over the bar, too soft stops short). Kick it past the goalie (Mac's goalie, Dec 6, 2026): he starts
+// in the middle and dives the way he thinks the ball is going; the corners are hardest for him. 5 kicks. Nothing is paid; saves soccer: played, best.
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
 const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-// the field picture's own numbers (2000 x 1116): the goal's posts (inside edges 900 and 1102), the crossbar's underside (559) and the goal line (640).
+// the field picture's own numbers (2000 x 1116, Mac's bigger net, Dec 6, 2026): the goal's posts (inside edges 864 and 1142), the crossbar's underside (519) and the goal line (640).
 // The picture is shown zoomed in a little (ZOOM about 1000, 300), so the goal looks closer (Mac, Dec 6, 2026).
 // The ball rests on the grass at (1000, 820) in the picture, above the directions: the goal is about 2.8 times farther from you than the ball.
 const KICKS = 5, ZOOM = 1.25, ZX = 1000, ZY = 300, BX = 1000, BG = 820, HOR = 541;   // HOR: the horizon where far things meet
 const ZG = (BG - HOR) / (640 - HOR), R0 = 70 * (BG - HOR) / (1036 - HOR);           // ZG: how many times farther the goal is; R0: the ball's size here
 const D0 = 1000, L = (ZG - 1) * D0;                                                  // near sizes: the ball is D0 from you, the goal line L past the ball
-const POST = [(900 - BX) * ZG, (1102 - BX) * ZG], BAR = (640 - 559) * ZG;          // the goal in near sizes: posts and the crossbar's height
-const NET = { x: 880, y: 545, w: 242, h: 103 };   // the white posts and net laid over a ball that is inside the goal (soccer/cut_art.py)
-const GRAV = 1600, TR = 68;                       // gravity (near sizes a second, every second) and the target's size (a little smaller, Mac Dec 6, 2026)
+const POST = [(864 - BX) * ZG, (1142 - BX) * ZG], BAR = (640 - 519) * ZG;          // the goal in near sizes: posts and the crossbar's height
+const NET = { x: 850, y: 505, w: 310, h: 145 };   // the white posts and net laid over a ball that is inside the goal (soccer/cut_art.py)
+const GRAV = 1600, SHRINK = 1.2;                  // gravity (near sizes a second, every second); the ball gets a little smaller than plain distance says as it goes (Mac, Dec 6, 2026)
+const ballR = z => R0 / Math.pow(Math.max(.5, z), SHRINK);
 const scr = (X, Y, z) => ({ x: BX + X / z, y: HOR + (BG - HOR - Y) / z, g: HOR + (BG - HOR) / z, r: R0 / z });   // near sizes at depth z -> the picture
 const zoomed = (x, y) => ({ x: ZX + (x - ZX) * ZOOM, y: ZY + (y - ZY) * ZOOM });   // the picture -> the screen
 
-let ball, kicks, goals, state = 'hello', flicked = false, drag = null, ballG, ballImg, ballSh, netImg, numGoals, numKicks, flash, world, target, tgt, spots = [];
+let ball, kicks, goals, state = 'hello', flicked = false, drag = null, ballG, ballImg, ballSh, ballLayer, netImg, numGoals, numKicks, flash, world, keeper, kpImg, kpSh, kp;
 
 function drawRoom() {
   room.innerHTML = '';
@@ -29,36 +31,90 @@ function drawRoom() {
   const word = (x, y, t, c, size) => { const e = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': size, fill: c }, world); e.textContent = t; return e; };
   word(920, 363, 'GOALS', '#5a3b0c', 12); word(1085, 363, 'KICKS', '#fff', 12);
   numGoals = word(919, 411, '0', '#ffd45c', 40); numKicks = word(1087, 411, KICKS, '#ff9a8f', 40);
-  target = el('g', {}, world);   // the target hangs from the crossbar on two cords
-  ballSh = el('ellipse', { fill: '#1d3a12', opacity: .3 }, world);
-  ballG = el('g', {}, world);
-  ballImg = el('image', { href: ART.ball, x: -1, y: -1, width: 2, height: 2 }, ballG);
   netImg = el('image', { href: ART.net, x: NET.x, y: NET.y, width: NET.w, height: NET.h, opacity: 0 }, world);   // only shows over a ball in the goal
+  keeper = el('g', {}, world);   // the goalie stands on the goal line, in front of the net
+  kpSh = el('ellipse', { fill: '#1d3a12', opacity: .25 }, keeper);
+  kpImg = el('image', { href: ART.goalie5 }, keeper);
+  ballLayer = el('g', {}, world);
+  ballSh = el('ellipse', { fill: '#1d3a12', opacity: .3 }, ballLayer);
+  ballG = el('g', {}, ballLayer);
+  ballImg = el('image', { href: ART.ball, x: -1, y: -1, width: 2, height: 2 }, ballG);
   flash = el('text', { x: 1000, y: 820, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 120, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
 }
-// the target's spot each kick: the 4 corners of the goal in a mixed-up order, then the middle (Mac, Dec 6, 2026)
-function newTarget() {
-  if (!spots.length) {
-    const xs = [POST[0] + TR + 22, POST[1] - TR - 22], lo = TR + 4, hi = BAR - TR - 6;
-    spots = [[xs[0], hi], [xs[1], hi], [xs[0], lo], [xs[1], lo]].sort(() => Math.random() - .5).concat([[(POST[0] + POST[1]) / 2, (lo + hi) / 2]]);
-  }
-  const k = Math.min(KICKS - (kicks ?? KICKS), spots.length - 1);
-  tgt = { X: spots[k][0], Y: spots[k][1], pop: 0 };
-  drawTarget(0);
+// ---------- the goalie (Mac's 9 poses, soccer/cut_goalie.py) ----------
+// Each pose: the point of it that meets the ball (on Mac's sheet), and whether he is in the air (a dive) or on his feet.
+// 1 dives high to his left (your right), 2 jumps up, 3 dives high to your left, 4 dives low to your left (turned around: low to your right),
+// 5 ready in the middle (where he starts), 6 holds a caught ball, 7 reaches up to your right, 8 scoops up a low ball, 9 punches to your left.
+const POSES = [[500, 190, 1], [755, 110, 0], [950, 300, 1], [90, 1100, 1], [756, 1000, 0], [1225, 970, 0], [510, 1445, 1], [762, 1860, 0], [1030, 1490, 1]];
+const GK = 90 / GOALIE[4].h, GC = 1003, GROUND = 643;   // the ready goalie is 90 tall in the picture: about three quarters of the goal (Mac: fits in the net)
+function pose(pi, flip, tx, ty) {   // where pose pi sits so its ball point is at (tx, ty) in the picture
+  const g = GOALIE[pi], w = g.w * GK, h = g.h * GK; let px = (POSES[pi][0] - g.box[0]) * GK; const py = (POSES[pi][1] - g.box[1]) * GK;
+  if (flip) px = w - px;
+  let x = tx - px, y = ty - py;
+  if (!POSES[pi][2]) y = pi === 1 ? Math.max(GROUND - h - 18, Math.min(GROUND - h, y)) : GROUND - h;   // on his feet (a jump goes up a little)
+  else y = Math.min(y, GROUND + 5 - h);
+  x = Math.max(850 - w / 2, Math.min(1156 - w / 2, x));
+  return { pi, flip, w, h, cx: x + w / 2, cy: y + h / 2, air: POSES[pi][2], landed: 0 };
 }
-function drawTarget(t) {
-  const c = scr(tgt.X, tgt.Y - R0, ZG), r = TR / ZG, top = scr(tgt.X, BAR - R0, ZG).y;   // scr places a ball's bottom: take R0 off to place a center
-  target.innerHTML = '';
-  // hit: it pops, a quick puff bigger and gone, and stays gone until the next kick
-  const p = tgt.pop ? Math.min(1, (t - tgt.pop) / 220) : 0; if (p >= 1) return;
-  const g = el('g', { opacity: 1 - p }, target);
-  if (!p) for (const dx of [-.6, .6]) el('line', { x1: c.x + dx * r, y1: top, x2: c.x + dx * r, y2: c.y - r * .8, stroke: '#5b6470', 'stroke-width': 1.2 }, g);
-  const s = 1 + p * .6;   // the rings: red, white, red, white and a red middle
-  [[1, '#d94c45'], [.8, '#fff'], [.6, '#d94c45'], [.4, '#fff'], [.2, '#d94c45']].forEach(([k, f]) => el('circle', { cx: c.x, cy: c.y, r: r * k * s, fill: f, stroke: k === 1 ? '#7a2622' : 'none', 'stroke-width': .9 }, g));
-  if (p) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r * (1.1 + p * 1.2); el('circle', { cx: c.x + Math.cos(a) * d, cy: c.y + Math.sin(a) * d, r: r * .14 * (1 - p), fill: i % 2 ? '#fff' : '#d94c45' }, g); }
+function pickPose(tx, ty) {   // which way he dives for a ball going to (tx, ty)
+  const dx = tx - GC, up = 640 - ty;
+  if (Math.abs(dx) < 30) return up > 80 ? [1, 0] : [4, 0];
+  if (dx > 0) return up > 75 ? [0, 0] : up > 38 ? [6, 0] : [3, 1];
+  return up > 75 ? [2, 0] : up > 38 ? [8, 0] : [3, 0];
+}
+function keeperReady() { kp = Object.assign(pose(4, 0, GC, 0), { from: null, t0: 0, dur: 0, plan: null }); }
+function keeperGo(next, t0, dur) {   // he moves from where he is to the new pose over dur seconds
+  const from = { cx: kp.cx, cy: kp.cy }; Object.assign(kp, next, { from, t0, dur });
+}
+function keeperAt(t) {   // his place right now
+  if (!kp.from) return kp;
+  const k = Math.min(1, (t - kp.t0) / (kp.dur * 1000)), e = 1 - Math.pow(1 - Math.max(0, k), 3);
+  if (k >= 1 && kp.air && !kp.landed && (!fly || fly.res)) { kp.landed = 1; keeperGo({ cy: GROUND + 5 - kp.h / 2 }, t, .3); kp.landed = 1; }   // a dive lands on the grass once the ball has got there
+  return { cx: kp.from.cx + (kp.cx - kp.from.cx) * e, cy: kp.from.cy + (kp.cy - kp.from.cy) * e };
+}
+function drawKeeper(t) {
+  const { cx, cy } = keeperAt(t), x = cx - kp.w / 2, y = cy - kp.h / 2;
+  kpImg.setAttribute('href', ART['goalie' + (kp.pi + 1)]); kpImg.setAttribute('width', kp.w); kpImg.setAttribute('height', kp.h);
+  kpImg.setAttribute('x', kp.flip ? -kp.w / 2 : x); kpImg.setAttribute('y', y);
+  kpImg.setAttribute('transform', kp.flip ? `translate(${cx} 0) scale(-1 1)` : '');
+  const off = Math.max(0, GROUND - (y + kp.h));   // his shadow on the grass, smaller the higher he is
+  kpSh.setAttribute('cx', cx); kpSh.setAttribute('cy', GROUND - 1); kpSh.setAttribute('rx', kp.w * .34 * Math.max(.4, 1 - off / 90)); kpSh.setAttribute('ry', 3.5);
+  kpSh.setAttribute('opacity', .25 * Math.max(.3, 1 - off / 90));
+}
+function touchesKeeper(t, bx, by, r) {   // does the ball (center bx, by, size r in the picture) touch the goalie where he is solid?
+  const { cx, cy } = keeperAt(t), g = GOALIE[kp.pi], cw = kp.w / 32, ch = kp.h / 32, x0 = cx - kp.w / 2, y0 = cy - kp.h / 2;
+  for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) {
+    if (g.grid[j * 32 + (kp.flip ? 31 - i : i)] !== '1') continue;
+    if (Math.hypot(x0 + (i + .5) * cw - bx, y0 + (j + .5) * ch - by) < r * .9 + Math.max(cw, ch) * .5) return true;
+  }
+  return false;
+}
+function predict() {   // where the kicked ball will cross the goal line (a quick dry run of its flight), or null if it stops short
+  const b = Object.assign({}, ball); let T = 0;
+  for (; T < 5 && b.D < L; T += 1 / 120) {
+    const dt = 1 / 120; b.D += b.vd * dt; b.X += b.vx * dt;
+    if (b.rolling) { const v = Math.hypot(b.vd, b.vx), dv = Math.min(v, 900 * dt); if (v > 0) { b.vd -= b.vd / v * dv; b.vx -= b.vx / v * dv; } if (v < 5) return null; }
+    else { b.vy -= GRAV * dt; b.Y += b.vy * dt; if (b.Y <= 0) { b.Y = 0; b.vy = -b.vy * .45; if (b.vy < 120) { b.vy = 0; b.rolling = true; } } }
+  }
+  return b.D >= L ? { X: b.X, Y: b.Y, T } : null;
+}
+function keeperPlan() {   // he guesses: the nearer the middle, the likelier he reads it right. Corners are hardest for him (Mac: score around the goalie)
+  const p = predict(), now = performance.now(); kp.plan = null;
+  if (!p) return;
+  const r = ballR(ZG), q = scr(p.X, p.Y, ZG), tx = q.x, ty = q.y - r;   // the ball's middle when it gets to him
+  const dx = tx - GC, up = 640 - ty, inGoal = tx > 864 && tx < 1142 && ty > 519;
+  const chance = Math.max(.12, Math.min(.72, .72 - .5 * Math.abs(dx) / 139 - .12 * up / 121));
+  let gx = tx + (Math.random() - .5) * 12, gy = ty + (Math.random() - .5) * 10;
+  if (!inGoal) { gx = GC + Math.max(-110, Math.min(110, dx)) * .6; gy = Math.max(540, Math.min(620, ty)); }   // going wide or high: he leans that way
+  else if (Math.random() > chance) {   // he guesses wrong: the other way, or short of it
+    const s = Math.abs(dx) < 30 ? (Math.random() < .5 ? -1 : 1) : -Math.sign(dx);
+    gx = GC + s * (45 + Math.random() * 70); gy = 640 - (18 + Math.random() * 85);
+  } else if (Math.abs(dx) < 30 && up <= 80) { kp.plan = 'catch'; gx = tx; }   // right at him: he catches it
+  const [pi, flip] = kp.plan === 'catch' ? [4, 0] : pickPose(gx, gy);
+  setTimeout(() => { if (state === 'flying' && kp.pi === 4) keeperGo(pose(pi, flip, gx, gy), performance.now(), Math.min(.32, Math.max(.12, p.T - .18))); }, 120);   // a quick moment to see it coming
 }
 function draw(t) {
-  const p = scr(ball.X, ball.Y, ball.z);
+  const p = scr(ball.X, ball.Y, ball.z); p.r = ballR(ball.z);
   ballG.setAttribute('transform', `translate(${p.x} ${p.y - p.r}) rotate(${ball.spin}) scale(${p.r})`);
   ballG.style.opacity = ball.fade;
   // its shadow sits on the grass right under it, smaller and lighter the higher it goes
@@ -67,11 +123,11 @@ function draw(t) {
   ballSh.setAttribute('rx', p.r * (.95 - up * .35)); ballSh.setAttribute('ry', p.r * (.2 - up * .07));
   ballSh.setAttribute('opacity', (.3 - up * .15) * ball.fade);
   netImg.setAttribute('opacity', ball.inNet ? 1 : 0);
-  // past the goal line the ball is behind the target; in front of it, the ball is in front
+  // past the goal line the ball is behind the goalie and the net; in front of it, the ball is in front of him
   const behind = ball.z > ZG;
-  if (behind && target.nextSibling) world.appendChild(target);
-  if (!behind && target.nextSibling !== ballSh) world.insertBefore(target, ballSh);
-  if (tgt) drawTarget(t);
+  if (behind && ballLayer.nextSibling !== netImg) world.insertBefore(ballLayer, netImg);
+  if (!behind && ballLayer.nextSibling) world.appendChild(ballLayer);
+  drawKeeper(t);
 }
 
 // ---------- the task bar: flick the ball, score a goal, take 5 kicks ----------
@@ -79,7 +135,7 @@ const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5f
 function setTasks() {
   const stage = state === 'done' ? 3 : goals ? 2 : flicked ? 1 : 0;
   const pill = (i, words, pic) => `<div class="task${stage > i ? ' done' : stage === i ? ' cur pop' : ''}">${stage > i ? CHECK : `<img src="${pic}" alt="">`}<span>${words}</span></div>`;
-  const html = [pill(0, 'Flick the ball', ART.ball), pill(1, 'Hit the target', ART.goal), pill(2, 'Take ' + KICKS + ' kicks', ART.ball)].join('<i class="trail"></i>');
+  const html = [pill(0, 'Flick the ball', ART.ball), pill(1, 'Score a goal', ART.goal), pill(2, 'Take ' + KICKS + ' kicks', ART.ball)].join('<i class="trail"></i>');
   if ($('tasks').dataset.s !== String(stage)) { $('tasks').innerHTML = html; $('tasks').dataset.s = stage; }
 }
 let guideT;
@@ -117,12 +173,13 @@ function kick(vx, vy) {
   if (speed < 1500) {   // a soft flick rolls along the grass: friction slows it (too soft stops short of the goal)
     const dist = L * (speed - 250) / 850; vd = Math.sqrt(2 * 900 * Math.max(60, dist));
   } else {              // a harder flick is in the air: it crosses the goal line higher (5% more float than before, Mac Dec 6, 2026)
-    vd = Math.min(4500, Math.max(1800, speed)); const T = L / vd, H = .0368 * (speed - 1500);
+    vd = Math.min(4500, Math.max(1800, speed)); const T = L / vd, H = .055 * (speed - 1500);   // the net is taller now (Dec 6, 2026): the same flick reaches the same part of it
     vup = H / T + GRAV * T / 2;   // the launch that, with gravity, crosses the goal line H high
   }
   beep([[330, 0, .06], [220, .03, .08]], 'triangle');
   Object.assign(ball, { D: 0, vd, vx: side * vd, vy: vup, rolling: vup === 0 });
-  fly = { t: performance.now(), last: performance.now(), res: null, crossed: false, hitTarget: false, still: 0, at: 0 };
+  fly = { t: performance.now(), last: performance.now(), res: null, crossed: false, still: 0, at: 0 };
+  keeperPlan();
 }
 function step(dt) {
   const b = ball, f = fly, D1 = b.D + b.vd * dt;
@@ -132,15 +189,24 @@ function step(dt) {
     const inX = X > POST[0] && X < POST[1], nearPost = Math.min(Math.abs(X - POST[0]), Math.abs(X - POST[1])) < R0 * .5;
     if (Yc < BAR + R0 * .5 && nearPost) f.res = 'post';
     else if (inX && Math.abs(Yc - BAR) < R0 * .5) f.res = 'bar';
-    else if (inX && Yc < BAR) { f.res = 'goal'; f.hitTarget = Math.hypot(X - tgt.X, Yc - tgt.Y) < TR + R0 * .8; if (f.hitTarget) tgt.pop = performance.now(); }   // touching the target counts
+    else if (inX && Yc < BAR) {   // under the bar between the posts: did the goalie get to it?
+      const now = performance.now(), r = ballR(ZG), q = scr(X, Yc - R0, ZG);
+      if (kp.plan === 'catch') {   // right at him: he holds it (chest high) or scoops it up (low); the ball is now the one in his hands
+        f.res = 'save'; keeperGo(pose(q.y - r < 640 - 32 ? 5 : 7, 0, q.x, q.y - r), now, .08); b.fade = 0; b.vd = b.vx = b.vy = 0; b.rolling = true;
+      } else if (touchesKeeper(now, q.x, q.y - r, r)) {   // it hits him and bounces back out
+        f.res = 'save'; const side = q.x >= kp.cx ? 1 : -1;
+        b.D = L - 1; b.vd = -Math.max(300, b.vd * .35); b.vx = side * (150 + Math.random() * 250); if (!b.rolling) b.vy = Math.abs(b.vy) * .3 + 150;
+        beep([[262, 0, .06], [196, .04, .1]], 'triangle');
+      } else f.res = 'goal';
+    }
     else f.res = Yc >= BAR ? 'high' : 'wide';
     if (f.res === 'post' || f.res === 'bar') {   // it bounces back off the frame
       b.D = L - 1; b.vd = -b.vd * .35; b.vx = -b.vx * .5 + (X < 0 ? 1 : -1) * (f.res === 'post' ? 140 : 0); if (f.res === 'bar') b.vy = -Math.abs(b.vy) * .4;
       beep([[880, 0, .05], [660, .04, .12]], 'square');
     }
-    f.at = performance.now(); announce(f.res, f.hitTarget);   // the result shows the moment it gets there, not after the ball stops
+    f.at = performance.now(); announce(f.res);   // the result shows the moment it gets there, not after the ball stops
   }
-  if (f.res !== 'post' && f.res !== 'bar' || D1 < L) b.D = D1;
+  if (!['post', 'bar', 'save'].includes(f.res) || D1 < L) b.D = D1;
   if (f.res === 'goal' && b.D > L + 140) { b.D = L + 140; b.vd = 0; b.vx *= .2; b.vy = Math.min(b.vy, 0); }   // the net stops it; it drops inside
   b.X += b.vx * dt;
   if (b.rolling) { const v = Math.hypot(b.vd, b.vx), dv = Math.min(v, 900 * dt); if (v > 0) { b.vd -= b.vd / v * dv; b.vx -= b.vx / v * dv; } }
@@ -162,30 +228,30 @@ function tick(t) {
     const dt = Math.min(.05, (t - fly.last) / 1000); fly.last = t;
     for (let i = 0; i < 4; i++) step(dt / 4);
     const age = t - fly.t, f = fly;
-    if (ball.fade <= 0 || f.still > .25 || age > 4000 || (f.at && t - f.at > 950)) end(f.res || (ball.D < L ? 'short' : 'wide'), f.hitTarget, !f.at);
+    if ((ball.fade <= 0 && f.res !== 'save') || f.still > .25 || age > 4000 || (f.at && t - f.at > 950)) end(f.res || (ball.D < L ? 'short' : 'wide'), !f.at);
   }
   if (ball) draw(t);
   requestAnimationFrame(tick);
 }
-async function end(res, hit, now) {
+async function end(res, now) {
   fly = null;
-  if (now) announce(res, hit);
-  await wait(res === 'goal' && hit ? 350 : 700);
+  if (now) announce(res);
+  await wait(res === 'goal' ? 350 : 700);
   if (kicks <= 0) return finish();
   // the ball fades away and a new one sits on the center spot
   for (let i = 1; i <= 6; i++) { ball.fade = Math.min(ball.fade, 1 - i / 6); await wait(25); }
-  newBall(); newTarget();
+  newBall(); keeperGo(pose(4, 0, GC, 0), performance.now(), .35);   // he walks back to the middle
   for (let i = 1; i <= 6; i++) { ball.fade = i / 6; await wait(25); }
-  state = 'ready'; if (res === 'goal' && hit) say(kicks === 1 ? 'Last kick!' : 'Flick the ball at the target.');
+  state = 'ready'; if (res === 'goal') say(kicks === 1 ? 'Last kick!' : 'Kick it past the goalie.');
 }
-function announce(res, hit) {
-  if (res === 'goal' && hit) {
+function announce(res) {
+  if (res === 'goal') {
     goals++; numGoals.textContent = goals; numGoals.classList.remove('pop'); void numGoals.getBBox(); numGoals.classList.add('pop');
     beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]]); flashText('Goal!', '#5fae7a'); setTasks();
   } else {
     beep([[392, 0, .14], [330, .12, .2]], 'sine');
-    flashText({ goal: 'Missed the target', high: 'Over the bar', wide: 'Missed', post: 'Hit the post', bar: 'Hit the bar' }[res] || 'Too soft', '#4a9be0');
-    say({ goal: 'So close! Aim right at the target.', high: 'A softer flick keeps it low.', wide: 'Flick it at the target.', post: 'Aim a little more inside the goal.', bar: 'A softer flick keeps it lower.' }[res] || 'Flick a little harder.');
+    flashText({ save: 'Saved!', high: 'Over the bar', wide: 'Missed', post: 'Hit the post', bar: 'Hit the bar' }[res] || 'Too soft', '#4a9be0');
+    say({ save: 'Aim away from the goalie.', high: 'A softer flick keeps it low.', wide: 'Flick it at the net.', post: 'Aim a little more inside the goal.', bar: 'A softer flick keeps it lower.' }[res] || 'Flick a little harder.');
   }
 }
 function flashText(words, c) {
@@ -207,12 +273,12 @@ function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden',
 function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
 function newBall() { ball = { X: 0, Y: 0, D: 0, z: 1, vd: 0, vx: 0, vy: 0, spin: 0, fade: ball ? ball.fade : 1, inNet: false, rolling: true }; }
 function newGame() {
-  kicks = KICKS; goals = 0; flicked = false; fly = null; ball = null; spots = []; newBall(); if (target) newTarget(); state = 'hello';
+  kicks = KICKS; goals = 0; flicked = false; fly = null; ball = null; newBall(); keeperReady(); state = 'hello';
   if (numGoals) { numGoals.textContent = '0'; numKicks.textContent = KICKS; }
   $('tasks').dataset.s = ''; setTasks();
 }
-function start() { state = 'ready'; say('Flick the ball at the target.'); }
+function start() { state = 'ready'; say('Kick it past the goalie.'); }
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
 $('adTown').addEventListener('click', () => { location.href = '../index.html#recField'; });   // back on the Rec Center's soccer field
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
-drawRoom(); newTarget();
+drawRoom(); keeperReady();

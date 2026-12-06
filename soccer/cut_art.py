@@ -4,7 +4,7 @@ Also writes items/logo-rec-center.webp for the Back to Rec Center button.   pyth
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-NET = (880, 545, 1122, 648)   # the goal in the field picture (posts 890-1112, crossbar top 552, goal line 640)
+NET = (850, 505, 1160, 650)   # the bigger goal in Mac's new field picture (Dec 6, 2026: posts 860-1146, crossbar top 515, goal line 640)
 
 def ball():
     sh = Image.open('soccer/art/ball-sheet.jpg').convert('RGB').crop((100, 40, 570, 455)); px = sh.load(); w, h = sh.size
@@ -20,17 +20,17 @@ def ball():
     return out.crop((round(cx - r), round(cy - r), round(cx + r), round(cy + r))).resize((300, 300), Image.LANCZOS)
 
 def net():
-    src = Image.open('soccer/art/field-goal.jpg').convert('RGB').crop(NET); px = src.load(); w, h = src.size
+    src = Image.open('soccer/art/field-goal2.jpg').convert('RGB').crop(NET); px = src.load(); w, h = src.size
     a = Image.new('L', (w, h), 0); ap = a.load()
     for j in range(h):
         for i in range(w):
             r, g, b = px[i, j]; lo, hi = min(r, g, b), max(r, g, b)
-            post = i < 902 - NET[0] or i > 1100 - NET[0]
+            post = i < 866 - NET[0] or i > 1140 - NET[0]
             ap[i, j] = max(0, min(255, round((lo - 190) * 255 / 45))) if hi - lo < 30 and (j < 636 - NET[1] or post) else 0   # the goal line painted on the grass stays under the ball
     out = src.convert('RGBA'); out.putalpha(a); return out
 
 b, n = ball(), net()
-Image.open('soccer/art/field-goal.jpg').crop((860, 535, 1140, 655)).save('soccer/art/goal.webp', quality=90)   # the task bar's goal picture
+Image.open('soccer/art/field-goal2.jpg').crop((830, 495, 1180, 660)).save('soccer/art/goal.webp', quality=90)   # the task bar's goal picture
 b.save('soccer/art/ball.webp', quality=92); n.save('soccer/art/net.webp', lossless=True)
 import importlib.util   # the Rec Center logo, the same one the town uses (tools/rec_rooms.py)
 src = open('tools/rec_rooms.py').read(); src = src[:src.index('pics = {')]

@@ -1107,7 +1107,9 @@ const TS = .70, TX = 992 - TBL.w * TS / 2, TY = 1110 - TBL.h * TS;
 const SB = { w: 560, x: 992 - 280, y: 6 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
 const SB_RED = [207, 276], SB_BLUE = [688, 276], SB_MID = [450, 276];   // the middle of the board, level with the numbers
 
-let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, warm = 0, pointer = null, keys = {}, last = 0, wallT = 0;
+let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, warm = 0, pointer = null, keys = {}, last = 0, wallT = 0, clackT = 0;
+// quieter hits (Mac, Dec 6, 2026): every clack is softer, and hits that come quickly one after another (the puck stuck in a corner) are softer still
+function tap(vol, tone, t) { const gap = t - clackT; if (gap < 80) return; clackT = t; clack(vol * .55 * Math.min(1, gap / 500), tone); }
 let puckImg, puckSh, meImg, meSh, cpuImg, cpuSh, numRed, numBlue, flash;
 
 function drawRoom() {
@@ -1195,7 +1197,8 @@ function strike(m, mine) {   // a paddle hits the puck: the puck bounces off and
   const push = m.vx * nx + m.vy * ny;
   if (mine && vn < 0 && push > 300) { const extra = Math.min(500, (push - 300) * .35); puck.vx += nx * extra; puck.vy += ny * extra; }
   if (mine && puck.vx < 0) { puck.vx *= .3; puck.vy *= .6; }   // hitting it back toward your own goal by accident is soft (Mac, Dec 4, 2026)
-  const sp = Math.hypot(puck.vx, puck.vy), MAX = mine ? 2400 : 2185;   // 5% slower (Mac, Dec 3); your hardest swipes a bit faster (Dec 6)
+  const sp = Math.hypot(puck.vx, puck.vy), MAX = mine ? 2400 : 1965;   // the computer's shots 10% slower (Dec 6)
+  // 5% slower (Mac, Dec 3); your hardest swipes a bit faster (Dec 6)
   if (sp > MAX) { puck.vx *= MAX / sp; puck.vy *= MAX / sp; }
   return vn < -40 ? -vn : 0;   // how hard it was hit (0: just touching)
 }
@@ -1222,14 +1225,14 @@ function tick(t) {
     for (let i = 0; i < n; i++) {
       moveMallet(me, want, (pointer ? 2700 : 800), h);   // a little less jumpy (Mac, Dec 4, 2026)
       if (warm) keepOff(me);   // the first 2 s: move your paddle around, but it can't touch the puck yet
-      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 715, h);   // computer 10% slower again, 10% easier (Mac, Dec 4)
+      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 645, h);   // computer 10% slower again, 10% easier (Mac, Dec 4); 10% easier again (Dec 6)
       if (freeze || warm) continue;
       puck.x += puck.vx * h * .95; puck.y += puck.vy * h * .95;   // the whole puck 5% slower
       const k = Math.pow(.62, h); puck.vx *= k; puck.vy *= k;   // the air keeps it gliding a long time
       const sp = Math.hypot(puck.vx, puck.vy), loud = v => Math.min(.9, .18 + v / 2600);   // harder hits are louder
-      if (walls(puck, RP, .88) && t - wallT > 90) { wallT = t; clack(loud(sp) * .7, 1300); }
-      let s = strike(me, true); if (s) { clack(loud(s), 2100); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
-      s = strike(cpu); if (s) clack(loud(s), 1900);
+      if (walls(puck, RP, .88) && t - wallT > 150) { wallT = t; tap(loud(sp) * .7, 1300, t); }
+      let s = strike(me, true); if (s) { tap(loud(s), 2100, t); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
+      s = strike(cpu); if (s) tap(loud(s), 1900, t);
       // in a goal slot: a goal
       const inMouth = puck.y > GOAL.t && puck.y < GOAL.b;
       if (inMouth && puck.x < GOAL.depth - RP * .2) { goal(1); break; }
