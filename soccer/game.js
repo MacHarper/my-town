@@ -9,9 +9,9 @@ const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); f
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // the field picture's own numbers (2000 x 1116, Mac's bigger net, Dec 6, 2026): the goal's posts (inside edges 864 and 1142), the crossbar's underside (519) and the goal line (640).
-// The picture is shown zoomed in a little (ZOOM about 1000, 300), so the goal looks closer (Mac, Dec 6, 2026).
+// The picture is shown zoomed in (ZOOM about 1000, 603), so the goal looks closer and the ball still sits above the directions (Mac, Dec 6, 2026).
 // The ball rests on the grass at (1000, 820) in the picture, above the directions: the goal is about 2.8 times farther from you than the ball.
-const KICKS = 5, ZOOM = 1.25, ZX = 1000, ZY = 300, BX = 1000, BG = 820, HOR = 541;   // HOR: the horizon where far things meet
+const KICKS = 5, ZOOM = 1.6, ZX = 1000, ZY = 603, BX = 1000, BG = 820, HOR = 541;   // HOR: the horizon where far things meet
 const ZG = (BG - HOR) / (640 - HOR), R0 = 70 * (BG - HOR) / (1036 - HOR);           // ZG: how many times farther the goal is; R0: the ball's size here
 const D0 = 1000, L = (ZG - 1) * D0;                                                  // near sizes: the ball is D0 from you, the goal line L past the ball
 const POST = [(864 - BX) * ZG, (1142 - BX) * ZG], BAR = (640 - 519) * ZG;          // the goal in near sizes: posts and the crossbar's height
@@ -51,7 +51,7 @@ const GK = 86 / GOALIE[4].h, GC = 1003, GROUND = 643;   // the ready goalie is 8
 // red boxes he saves (pose 6 holds the ball; the others knock it back out) and teal boxes that go in while he tries that save.
 // A ball outside every box takes the nearest box. Boxes are x0, y0, x1, y1 in the picture (posts 864 and 1142, bar 519, goal line 640).
 const READY = { cx: 1001.0, cy: 604.1 };
-const SAVES = [{"pi":3,"flip":0,"cx":946.4,"cy":610.8,"red":[[917.4,573.4,939.7,600.2],[896.8,616.0,913.6,643.3]],"teal":[[865.0,601.7,944.5,638.2]]},{"pi":0,"flip":0,"cx":1044.0,"cy":614.9,"red":[[1062.9,581.6,1097.8,621.2]],"teal":[[1096.2,558.8,1140.7,621.2],[1118.5,621.2,1140.7,644.0]]},{"pi":3,"flip":1,"cx":1053.4,"cy":617.5,"red":[[1063.1,621.5,1119.4,644.6]],"teal":[[1119.4,621.5,1141.7,644.6],[1066.3,558.5,1096.2,581.3]]},{"pi":8,"flip":0,"cx":933.3,"cy":604.1,"red":[[883.7,574.0,917.1,601.4]],"teal":[[864.6,574.0,883.7,601.4]]},{"pi":5,"flip":0,"cx":996.0,"cy":599.2,"red":[[939.4,564.6,958.5,622.4],[958.5,587.4,980.7,622.4],[976.0,557.0,1016.0,641.5]],"teal":[]},{"pi":1,"flip":0,"cx":998.2,"cy":600.7,"red":[[962.6,553.1,1031.6,586.8]],"teal":[[962.6,519.6,1031.6,553.1]]},{"pi":2,"flip":0,"cx":960.0,"cy":585.2,"red":[[897.1,544.5,962.6,573.4]],"teal":[[864.6,519.6,962.6,544.5],[864.6,544.5,897.1,573.4]]},{"pi":6,"flip":0,"cx":1013.7,"cy":594.4,"red":[[1031.9,544.2,1073.3,582.2]],"teal":[[1031.9,519.9,1142.6,544.2],[1073.3,544.2,1142.6,558.5]]},{"pi":5,"flip":0,"cx":1025.6,"cy":606.1,"red":[[1009.7,583.8,1028.8,644.6],[1044.7,582.2,1062.8,644.6],[1004.0,564.0,1047.2,648.2]],"teal":[]}];
+const SAVES = [{"pi":3,"flip":0,"cx":946.4,"cy":610.8,"red":[[917.4,573.4,939.7,600.2],[896.8,616.0,913.6,643.3]],"teal":[[865.0,601.7,944.5,638.2]]},{"pi":0,"flip":0,"cx":1044.0,"cy":614.9,"red":[[1062.9,581.6,1097.8,621.2]],"teal":[[1096.2,558.8,1140.7,621.2],[1118.5,621.2,1140.7,644.0]]},{"pi":3,"flip":1,"cx":1053.4,"cy":617.5,"red":[[1063.1,621.5,1119.4,644.6]],"teal":[[1119.4,621.5,1141.7,644.6],[1066.3,558.5,1096.2,581.3]]},{"pi":8,"flip":0,"cx":933.3,"cy":604.1,"red":[[883.7,574.0,917.1,601.4]],"teal":[[864.6,574.0,883.7,601.4]]},{"pi":5,"flip":0,"cx":996.0,"cy":599.2,"red":[[939.4,564.6,958.5,622.4],[958.5,587.4,980.7,622.4],[976.0,557.0,1016.0,641.5]],"teal":[]},{"pi":1,"flip":0,"cx":998.2,"cy":600.7,"red":[[962.6,553.1,1031.6,586.8]],"teal":[[962.6,519.6,1031.6,553.1]]},{"pi":2,"flip":0,"cx":960.0,"cy":585.2,"red":[[897.1,544.5,962.6,573.4]],"teal":[[864.6,519.6,962.6,544.5],[864.6,544.5,897.1,573.4]]},{"pi":6,"flip":0,"cx":1013.7,"cy":594.4,"red":[[1031.9,544.2,1073.3,582.2]],"teal":[[1031.9,519.9,1142.6,544.2],[1073.3,544.2,1142.6,558.5]]},{"pi":5,"flip":0,"cx":1025.6,"cy":606.1,"red":[[1009.7,583.8,1028.8,644.6],[1044.7,582.2,1062.8,644.6],[1004.0,564.0,1047.2,648.2]],"teal":[]},{"pi":7,"flip":0,"cx":994.2,"cy":611.3,"red":[[944.5,621.5,1044,656.4]],"teal":[]}];
 
 function at(pi, flip, cx, cy) { const g = GOALIE[pi]; return { pi, flip, w: g.w * GK, h: g.h * GK, cx, cy, air: POSES[pi][2], landed: 0 }; }
 function pickSave(tx, ty) {   // the box the ball (middle at tx, ty) lands in, or the nearest one
@@ -95,9 +95,11 @@ function keeperPlan() {   // he dives the way the ball is going, to the spot in 
   if (!p) return;   // too soft to reach him: he stays ready
   const r = ballR(ZG), q = scr(p.X, p.Y, ZG), pick = pickSave(q.x, q.y - r);
   const inGoal = p.X > POST[0] && p.X < POST[1] && p.Y + R0 < BAR;
-  kp.plan = { save: inGoal && pick.save, hold: inGoal && pick.save && pick.s.pi === 5, to: at(pick.s.pi, pick.s.flip, pick.s.cx, pick.s.cy) };
+  kp.plan = { save: inGoal && pick.save, hold: inGoal && pick.save && (pick.s.pi === 5 || pick.s.pi === 7), to: at(pick.s.pi, pick.s.flip, pick.s.cx, pick.s.cy) };
   const plan = kp.plan;
-  setTimeout(() => { if (state === 'flying' && kp.plan === plan) keeperGo(plan.to, performance.now(), Math.min(.32, Math.max(.12, p.T - .18))); }, 120);   // a quick moment to see it coming
+  // a catch: he gets in front of it ready, and only holds it once it gets to him (so there are never two balls)
+  const go = plan.hold ? at(4, 0, plan.to.cx, READY.cy) : plan.to;
+  setTimeout(() => { if (state === 'flying' && kp.plan === plan) keeperGo(go, performance.now(), Math.min(.32, Math.max(.12, p.T - .18))); }, 120);   // a quick moment to see it coming
 }
 function draw(t) {
   const p = scr(ball.X, ball.Y, ball.z); p.r = ballR(ball.z);
@@ -157,7 +159,7 @@ function kick(vx, vy) {
   const speed = Math.hypot(vx, vy), side = vx / -vy * (BG - HOR) / D0;   // sideways for each step forward
   let vd, vup = 0;
   if (speed < 1500) {   // a soft flick rolls along the grass: friction slows it (too soft stops short of the goal)
-    const dist = L * (speed - 250) / 850; vd = Math.sqrt(2 * 900 * Math.max(60, dist));
+    const dist = Math.max(L * 1.08, L * (speed - 250) / 850); vd = Math.sqrt(2 * 900 * dist);   // even a very soft flick rolls all the way to the goal (Mac, Dec 6, 2026)
   } else {              // a harder flick is in the air: it crosses the goal line higher (5% more float than before, Mac Dec 6, 2026)
     vd = Math.min(4500, Math.max(1800, speed)); const T = L / vd, H = .055 * (speed - 1500);   // the net is taller now (Dec 6, 2026): the same flick reaches the same part of it
     vup = H / T + GRAV * T / 2;   // the launch that, with gravity, crosses the goal line H high
