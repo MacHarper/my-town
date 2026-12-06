@@ -93,6 +93,8 @@ Every building opens the same way, the Vet Clinic way:
 4. Closing it leaves a short line and a bobbing arrow pointing at the one thing to tap, which has an outline glow.
 - No loading or "getting dressed up" screen between a room and its activity.
 
+- **Task bar and step pills look like the Vet Clinic's** (Mac, Dec 6, 2026). Main tasks in the task bar: the building's logo and name, a divider, then pills joined by dots (`.task` + `.trail`), each with its picture in a white circle; the current one is sunny yellow, bigger and raised; done ones are white with a green check. Steps inside a job's pop-up (the bath's Soap, Rinse, Dry, Brush; the operating room's Heart clip, Mask) use the same pills a little smaller, with their pictures, side by side with no dots. Never plain word pills or a typed check mark.
+
 ## 10. Things in rooms look real (Mac, Nov 26, 2026)
 Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>` before publishing any game change; it catches the ones a script can see.
 - **Glows** are only the outline glow (the salon chair's thin `#fff6b0` line made from the thing's own picture, `glowF`). Never draw a glow by hand: no yellow rings, rectangles or polygons over parts of a picture. A glow lines up exactly with the thing because it comes from the thing itself.
