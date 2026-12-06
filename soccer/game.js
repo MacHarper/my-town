@@ -9,8 +9,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // the field picture's own numbers (2000 x 1116): the goal's posts (inside edges 900 and 1102), the crossbar's underside (559) and the goal line (640).
 // The picture is shown zoomed in a little (ZOOM about 1000, 300), so the goal looks closer (Mac, Dec 6, 2026).
-// The ball rests on the grass at (1000, 888) in the picture: the goal is 3.5 times farther from you than the ball.
-const KICKS = 5, ZOOM = 1.25, ZX = 1000, ZY = 300, BX = 1000, BG = 888, HOR = 541;   // HOR: the horizon where far things meet
+// The ball rests on the grass at (1000, 820) in the picture, above the directions: the goal is about 2.8 times farther from you than the ball.
+const KICKS = 5, ZOOM = 1.25, ZX = 1000, ZY = 300, BX = 1000, BG = 820, HOR = 541;   // HOR: the horizon where far things meet
 const ZG = (BG - HOR) / (640 - HOR), R0 = 70 * (BG - HOR) / (1036 - HOR);           // ZG: how many times farther the goal is; R0: the ball's size here
 const D0 = 1000, L = (ZG - 1) * D0;                                                  // near sizes: the ball is D0 from you, the goal line L past the ball
 const POST = [(900 - BX) * ZG, (1102 - BX) * ZG], BAR = (640 - 559) * ZG;          // the goal in near sizes: posts and the crossbar's height
