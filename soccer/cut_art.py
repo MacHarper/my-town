@@ -30,6 +30,7 @@ def net():
     out = src.convert('RGBA'); out.putalpha(a); return out
 
 b, n = ball(), net()
+Image.open('soccer/art/field-goal.jpg').crop((860, 535, 1140, 655)).save('soccer/art/goal.webp', quality=90)   # the task bar's goal picture
 b.save('soccer/art/ball.webp', quality=92); n.save('soccer/art/net.webp', lossless=True)
 import importlib.util   # the Rec Center logo, the same one the town uses (tools/rec_rooms.py)
 src = open('tools/rec_rooms.py').read(); src = src[:src.index('pics = {')]

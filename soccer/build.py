@@ -5,7 +5,7 @@ import base64, os, re
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = 'soccer/soccer.html'
 d = lambda f, t='webp': f'data:image/{t};base64,' + base64.b64encode(open(f, 'rb').read()).decode()
-art = {'field': d('soccer/art/field-goal.jpg', 'jpeg'), 'ball': d('soccer/art/ball.webp'), 'net': d('soccer/art/net.webp')}
+art = {'field': d('soccer/art/field-goal.jpg', 'jpeg'), 'ball': d('soccer/art/ball.webp'), 'net': d('soccer/art/net.webp'), 'goal': d('soccer/art/goal.webp')}
 art_js = 'const ART = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in art.items()) + '};\n'
 game = open('soccer/game.js').read()
 s = open(OUT).read() if os.path.exists(OUT) else ''

@@ -47,7 +47,7 @@ const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5f
 function setTasks() {
   const stage = state === 'done' ? 3 : goals ? 2 : flicked ? 1 : 0;
   const pill = (i, words, pic) => `<div class="task${stage > i ? ' done' : stage === i ? ' cur pop' : ''}">${stage > i ? CHECK : `<img src="${pic}" alt="">`}<span>${words}</span></div>`;
-  const html = [pill(0, 'Flick the ball', ART.ball), pill(1, 'Score a goal', ART.net), pill(2, 'Take ' + KICKS + ' kicks', ART.ball)].join('<i class="trail"></i>');
+  const html = [pill(0, 'Flick the ball', ART.ball), pill(1, 'Score a goal', ART.goal), pill(2, 'Take ' + KICKS + ' kicks', ART.ball)].join('<i class="trail"></i>');
   if ($('tasks').dataset.s !== String(stage)) { $('tasks').innerHTML = html; $('tasks').dataset.s = stage; }
 }
 let guideT;
@@ -81,7 +81,7 @@ function kick(vx, vy) {
   const speed = Math.hypot(vx, vy);
   const aim = vx / -vy;                                              // how far sideways for each step up
   const Xg = aim * 1150;                                             // where it crosses the goal line, in near sizes
-  const Yg = Math.max(0, Math.min(700, (speed - 1500) * .07));      // a harder flick goes higher (a very hard one goes over the bar)
+  const Yg = Math.max(0, Math.min(700, (speed - 1500) * .05));      // a harder flick goes higher (a very hard one goes over the bar)
   const reach = Math.min(1, (speed - 250) / 850);                   // a soft flick stops short of the goal
   beep([[330, 0, .06], [220, .03, .08]], 'triangle');
   anim = { t0: performance.now(), dur: 650 + 500 * (1 - Math.min(1, speed / 4500)), Xg, Yg, reach, spin: aim * 260 + 200 };
