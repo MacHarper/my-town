@@ -953,6 +953,56 @@ document.addEventListener('click', function (e) {
   var l = b.querySelector('.bldg-logo, .rb-logo'); if (l) l.click();
 });
 </script>
+<!-- Full screen button (Mac, Dec 6, 2026): top right on every screen; hides the browser's address and bookmarks bars on a computer or iPad.
+     Leaving a page ends full screen in every browser, so the next tap on the new screen puts it back until you turn it off. -->
+<style>
+  #fsBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: 14px; cursor: pointer;
+    background: #fff; box-shadow: 0 0 0 2px #f3edf8, 0 4px 0 #e6dcef, 0 8px 18px rgba(74, 59, 92, .15); -webkit-tap-highlight-color: transparent;
+    transition: transform .126s, box-shadow .126s; }
+  #fsBtn[hidden] { display: none; }
+  #fsBtn svg { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .21s; }
+  #fsBtn:hover svg, #fsBtn:focus-visible svg { transform: scale(1.12); }
+  #fsBtn:active { transform: translateY(4px); box-shadow: 0 0 0 2px #f3edf8, 0 0 0 #e6dcef, 0 3px 8px rgba(74, 59, 92, .12); }
+  #fsBtn .fs-in { display: none; } #fsBtn.on .fs-in { display: block; } #fsBtn.on .fs-out { display: none; }
+  /* task bars leave room at their right end for the button */
+  .taskbar, #roomBar { padding-right: 66px !important; }
+</style>
+<button id="fsBtn" aria-label="Full screen" title="Full screen" hidden>
+  <svg class="fs-out" viewBox="0 0 28 28"><path d="M4 10 V4 H10 M18 4 H24 V10 M24 18 V24 H18 M10 24 H4 V18" fill="none" stroke="#e0457b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg class="fs-in" viewBox="0 0 28 28"><path d="M10 4 V10 H4 M24 10 H18 V4 M18 24 V18 H24 M4 18 H10 V24" fill="none" stroke="#e0457b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<script>
+(function () {
+  var d = document, el = d.documentElement, b = d.getElementById('fsBtn');
+  var req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+  var now = function () { return d.fullscreenElement || d.webkitFullscreenElement; };
+  var homeApp = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  if (!req || homeApp) return;   // phones without full screen, or opened from the Home Screen (already no bars)
+  b.hidden = false;
+  // sit inside the right end of the task bar when there is one, else in the top right corner
+  function place() {
+    var bars = d.querySelectorAll('.taskbar, #roomBar'), r = null;
+    for (var i = 0; i < bars.length; i++) { var q = bars[i].getBoundingClientRect(); if (q.width > 200 && q.height > 30 && q.top < 200) { r = q; break; } }
+    b.style.top = (r ? Math.round(r.top + (r.height - 44) / 2) : 14) + 'px';
+    b.style.right = (r ? Math.round(innerWidth - r.right + 11) : 14) + 'px';
+  }
+  place(); addEventListener('resize', place); addEventListener('load', place); setInterval(place, 500);
+  var leaving = false; addEventListener('pagehide', function () { leaving = true; }); addEventListener('beforeunload', function () { leaving = true; });
+  function go() { try { var p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function sync() {
+    var on = !!now(); b.classList.toggle('on', on); b.title = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-label', b.title);
+    if (!leaving) try { if (on) localStorage.setItem('myTown.fullScreen', '1'); else localStorage.removeItem('myTown.fullScreen'); } catch (e) {}
+  }
+  d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync);
+  b.addEventListener('click', function (e) { e.stopPropagation(); if (now()) exit.call(d); else go(); });
+  var want = false; try { want = !!localStorage.getItem('myTown.fullScreen'); } catch (e) {}
+  if (want) {
+    var evs = ['pointerup', 'touchend', 'click', 'keydown'];
+    var again = function (e) { if (e.target === b || (b.contains && b.contains(e.target))) return; evs.forEach(function (n) { d.removeEventListener(n, again, true); }); if (!now()) go(); };
+    evs.forEach(function (n) { d.addEventListener(n, again, true); });
+  }
+})();
+</script>
 <!-- ===== end toolbar ===== -->
 
 <div id="game">
