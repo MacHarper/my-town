@@ -1091,7 +1091,7 @@ const SAVE = {
 // The near goal on the Rec Center's soccer field opens this. Mac's field with the goal far away, and Mac's ball on the center spot.
 // Flick the ball with a finger (iPad) or click, drag and let go (track pad or mouse) toward the net. The way you flick is the way it goes;
 // a harder flick goes higher (too hard flies over the bar, too soft stops short). Kick it past the goalie (Mac's goalie, Dec 6, 2026): he starts
-// in the middle and dives the way he thinks the ball is going; the corners are hardest for him. 5 kicks. Nothing is paid; saves soccer: played, best.
+// in the middle and dives the way the ball is going, to the spots in Mac's pictures; her save map says which kicks he stops. 5 kicks. Nothing is paid; saves soccer: played, best.
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
 const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
@@ -1105,7 +1105,7 @@ const ZG = (BG - HOR) / (640 - HOR), R0 = 70 * (BG - HOR) / (1036 - HOR);       
 const D0 = 1000, L = (ZG - 1) * D0;                                                  // near sizes: the ball is D0 from you, the goal line L past the ball
 const POST = [(864 - BX) * ZG, (1142 - BX) * ZG], BAR = (640 - 519) * ZG;          // the goal in near sizes: posts and the crossbar's height
 const NET = { x: 850, y: 505, w: 310, h: 145 };   // the white posts and net laid over a ball that is inside the goal (soccer/cut_art.py)
-const GRAV = 1600, SHRINK = 1.2;                  // gravity (near sizes a second, every second); the ball gets a little smaller than plain distance says as it goes (Mac, Dec 6, 2026)
+const GRAV = 1600, SHRINK = 1.5;                  // gravity (near sizes a second, every second); the ball gets smaller than plain distance says as it goes: at the net it is the size of the ball the goalie holds (Mac's pictures, Dec 6, 2026)
 const ballR = z => R0 / Math.pow(Math.max(.5, z), SHRINK);
 const scr = (X, Y, z) => ({ x: BX + X / z, y: HOR + (BG - HOR - Y) / z, g: HOR + (BG - HOR) / z, r: R0 / z });   // near sizes at depth z -> the picture
 const zoomed = (x, y) => ({ x: ZX + (x - ZX) * ZOOM, y: ZY + (y - ZY) * ZOOM });   // the picture -> the screen
@@ -1135,23 +1135,23 @@ function drawRoom() {
 // 1 dives high to his left (your right), 2 jumps up, 3 dives high to your left, 4 dives low to your left (turned around: low to your right),
 // 5 ready in the middle (where he starts), 6 holds a caught ball, 7 reaches up to your right, 8 scoops up a low ball, 9 punches to your left.
 const POSES = [[500, 190, 1], [755, 110, 0], [950, 300, 1], [90, 1100, 1], [756, 1000, 0], [1225, 970, 0], [510, 1445, 1], [762, 1860, 0], [1030, 1490, 1]];
-const GK = 90 / GOALIE[4].h, GC = 1003, GROUND = 643;   // the ready goalie is 90 tall in the picture: about three quarters of the goal (Mac: fits in the net)
-function pose(pi, flip, tx, ty) {   // where pose pi sits so its ball point is at (tx, ty) in the picture
-  const g = GOALIE[pi], w = g.w * GK, h = g.h * GK; let px = (POSES[pi][0] - g.box[0]) * GK; const py = (POSES[pi][1] - g.box[1]) * GK;
-  if (flip) px = w - px;
-  let x = tx - px, y = ty - py;
-  if (!POSES[pi][2]) y = pi === 1 ? Math.max(GROUND - h - 18, Math.min(GROUND - h, y)) : GROUND - h;   // on his feet (a jump goes up a little)
-  else y = Math.min(y, GROUND + 5 - h);
-  x = Math.max(850 - w / 2, Math.min(1156 - w / 2, x));
-  return { pi, flip, w, h, cx: x + w / 2, cy: y + h / 2, air: POSES[pi][2], landed: 0 };
+const GK = 86 / GOALIE[4].h, GC = 1003, GROUND = 643;   // the ready goalie is 86 tall in the picture, as in Mac's pictures (Dec 6, 2026)
+// Mac's save map (Dec 6, 2026, from her 13 pictures, measured by scratch zones.py): for each pose, where he is (cx, cy: his middle in the picture),
+// red boxes he saves (pose 6 holds the ball; the others knock it back out) and teal boxes that go in while he tries that save.
+// A ball outside every box takes the nearest box. Boxes are x0, y0, x1, y1 in the picture (posts 864 and 1142, bar 519, goal line 640).
+const READY = { cx: 1001.0, cy: 604.1 };
+const SAVES = [{"pi":3,"flip":0,"cx":946.4,"cy":610.8,"red":[[917.4,573.4,939.7,600.2],[896.8,616.0,913.6,643.3]],"teal":[[865.0,601.7,944.5,638.2]]},{"pi":0,"flip":0,"cx":1044.0,"cy":614.9,"red":[[1062.9,581.6,1097.8,621.2]],"teal":[[1096.2,558.8,1140.7,621.2],[1118.5,621.2,1140.7,644.0]]},{"pi":3,"flip":1,"cx":1053.4,"cy":617.5,"red":[[1063.1,621.5,1119.4,644.6]],"teal":[[1119.4,621.5,1141.7,644.6],[1066.3,558.5,1096.2,581.3]]},{"pi":8,"flip":0,"cx":933.3,"cy":604.1,"red":[[883.7,574.0,917.1,601.4]],"teal":[[864.6,574.0,883.7,601.4]]},{"pi":5,"flip":0,"cx":996.0,"cy":599.2,"red":[[939.4,564.6,958.5,622.4],[958.5,587.4,980.7,622.4],[976.0,557.0,1016.0,641.5]],"teal":[]},{"pi":1,"flip":0,"cx":998.2,"cy":600.7,"red":[[962.6,553.1,1031.6,586.8]],"teal":[[962.6,519.6,1031.6,553.1]]},{"pi":2,"flip":0,"cx":960.0,"cy":585.2,"red":[[897.1,544.5,962.6,573.4]],"teal":[[864.6,519.6,962.6,544.5],[864.6,544.5,897.1,573.4]]},{"pi":6,"flip":0,"cx":1013.7,"cy":594.4,"red":[[1031.9,544.2,1073.3,582.2]],"teal":[[1031.9,519.9,1142.6,544.2],[1073.3,544.2,1142.6,558.5]]},{"pi":5,"flip":0,"cx":1025.6,"cy":606.1,"red":[[1009.7,583.8,1028.8,644.6],[1044.7,582.2,1062.8,644.6],[1004.0,564.0,1047.2,648.2]],"teal":[]}];
+
+function at(pi, flip, cx, cy) { const g = GOALIE[pi]; return { pi, flip, w: g.w * GK, h: g.h * GK, cx, cy, air: POSES[pi][2], landed: 0 }; }
+function pickSave(tx, ty) {   // the box the ball (middle at tx, ty) lands in, or the nearest one
+  let best = null, bd = 1e9;
+  for (const s of SAVES) for (const [kind, list] of [['red', s.red], ['teal', s.teal]]) for (const [x0, y0, x1, y1] of list) {
+    const d = Math.hypot(Math.max(x0 - tx, 0, tx - x1), Math.max(y0 - ty, 0, ty - y1));
+    if (d < bd || (d === 0 && bd === 0 && kind === 'red')) { bd = d; best = { s, save: kind === 'red' }; }
+  }
+  return best;
 }
-function pickPose(tx, ty) {   // which way he dives for a ball going to (tx, ty)
-  const dx = tx - GC, up = 640 - ty;
-  if (Math.abs(dx) < 30) return up > 80 ? [1, 0] : [4, 0];
-  if (dx > 0) return up > 75 ? [0, 0] : up > 38 ? [6, 0] : [3, 1];
-  return up > 75 ? [2, 0] : up > 38 ? [8, 0] : [3, 0];
-}
-function keeperReady() { kp = Object.assign(pose(4, 0, GC, 0), { from: null, t0: 0, dur: 0, plan: null }); }
+function keeperReady() { kp = Object.assign(at(4, 0, READY.cx, READY.cy), { from: null, t0: 0, dur: 0, plan: null }); }
 function keeperGo(next, t0, dur) {   // he moves from where he is to the new pose over dur seconds
   const from = { cx: kp.cx, cy: kp.cy }; Object.assign(kp, next, { from, t0, dur });
 }
@@ -1170,14 +1170,6 @@ function drawKeeper(t) {
   kpSh.setAttribute('cx', cx); kpSh.setAttribute('cy', GROUND - 1); kpSh.setAttribute('rx', kp.w * .34 * Math.max(.4, 1 - off / 90)); kpSh.setAttribute('ry', 3.5);
   kpSh.setAttribute('opacity', .25 * Math.max(.3, 1 - off / 90));
 }
-function touchesKeeper(t, bx, by, r) {   // does the ball (center bx, by, size r in the picture) touch the goalie where he is solid?
-  const { cx, cy } = keeperAt(t), g = GOALIE[kp.pi], cw = kp.w / 32, ch = kp.h / 32, x0 = cx - kp.w / 2, y0 = cy - kp.h / 2;
-  for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) {
-    if (g.grid[j * 32 + (kp.flip ? 31 - i : i)] !== '1') continue;
-    if (Math.hypot(x0 + (i + .5) * cw - bx, y0 + (j + .5) * ch - by) < r * .9 + Math.max(cw, ch) * .5) return true;
-  }
-  return false;
-}
 function predict() {   // where the kicked ball will cross the goal line (a quick dry run of its flight), or null if it stops short
   const b = Object.assign({}, ball); let T = 0;
   for (; T < 5 && b.D < L; T += 1 / 120) {
@@ -1187,20 +1179,14 @@ function predict() {   // where the kicked ball will cross the goal line (a quic
   }
   return b.D >= L ? { X: b.X, Y: b.Y, T } : null;
 }
-function keeperPlan() {   // he guesses: the nearer the middle, the likelier he reads it right. Corners are hardest for him (Mac: score around the goalie)
-  const p = predict(), now = performance.now(); kp.plan = null;
-  if (!p) return;
-  const r = ballR(ZG), q = scr(p.X, p.Y, ZG), tx = q.x, ty = q.y - r;   // the ball's middle when it gets to him
-  const dx = tx - GC, up = 640 - ty, inGoal = tx > 864 && tx < 1142 && ty > 519;
-  const chance = Math.max(.12, Math.min(.72, .72 - .5 * Math.abs(dx) / 139 - .12 * up / 121));
-  let gx = tx + (Math.random() - .5) * 12, gy = ty + (Math.random() - .5) * 10;
-  if (!inGoal) { gx = GC + Math.max(-110, Math.min(110, dx)) * .6; gy = Math.max(540, Math.min(620, ty)); }   // going wide or high: he leans that way
-  else if (Math.random() > chance) {   // he guesses wrong: the other way, or short of it
-    const s = Math.abs(dx) < 30 ? (Math.random() < .5 ? -1 : 1) : -Math.sign(dx);
-    gx = GC + s * (45 + Math.random() * 70); gy = 640 - (18 + Math.random() * 85);
-  } else if (Math.abs(dx) < 30 && up <= 80) { kp.plan = 'catch'; gx = tx; }   // right at him: he catches it
-  const [pi, flip] = kp.plan === 'catch' ? [4, 0] : pickPose(gx, gy);
-  setTimeout(() => { if (state === 'flying' && kp.pi === 4) keeperGo(pose(pi, flip, gx, gy), performance.now(), Math.min(.32, Math.max(.12, p.T - .18))); }, 120);   // a quick moment to see it coming
+function keeperPlan() {   // he dives the way the ball is going, to the spot in Mac's pictures; her red boxes are saves, teal ones go in
+  const p = predict(); kp.plan = null;
+  if (!p) return;   // too soft to reach him: he stays ready
+  const r = ballR(ZG), q = scr(p.X, p.Y, ZG), pick = pickSave(q.x, q.y - r);
+  const inGoal = p.X > POST[0] && p.X < POST[1] && p.Y + R0 < BAR;
+  kp.plan = { save: inGoal && pick.save, hold: inGoal && pick.save && pick.s.pi === 5, to: at(pick.s.pi, pick.s.flip, pick.s.cx, pick.s.cy) };
+  const plan = kp.plan;
+  setTimeout(() => { if (state === 'flying' && kp.plan === plan) keeperGo(plan.to, performance.now(), Math.min(.32, Math.max(.12, p.T - .18))); }, 120);   // a quick moment to see it coming
 }
 function draw(t) {
   const p = scr(ball.X, ball.Y, ball.z); p.r = ballR(ball.z);
@@ -1280,12 +1266,16 @@ function step(dt) {
     else if (inX && Math.abs(Yc - BAR) < R0 * .5) f.res = 'bar';
     else if (inX && Yc < BAR) {   // under the bar between the posts: did the goalie get to it?
       const now = performance.now(), r = ballR(ZG), q = scr(X, Yc - R0, ZG);
-      if (kp.plan === 'catch') {   // right at him: he holds it (chest high) or scoops it up (low); the ball is now the one in his hands
-        f.res = 'save'; keeperGo(pose(q.y - r < 640 - 32 ? 5 : 7, 0, q.x, q.y - r), now, .08); b.fade = 0; b.vd = b.vx = b.vy = 0; b.rolling = true;
-      } else if (touchesKeeper(now, q.x, q.y - r, r)) {   // it hits him and bounces back out
-        f.res = 'save'; const side = q.x >= kp.cx ? 1 : -1;
-        b.D = L - 1; b.vd = -Math.max(300, b.vd * .35); b.vx = side * (150 + Math.random() * 250); if (!b.rolling) b.vy = Math.abs(b.vy) * .3 + 150;
-        beep([[262, 0, .06], [196, .04, .1]], 'triangle');
+      const plan = kp.plan;
+      if (plan && plan.save) {
+        if (kp.pi !== plan.to.pi || kp.from && now - kp.t0 < kp.dur * 1000) keeperGo(plan.to, now, .04);   // he is there as it arrives
+        f.res = 'save';
+        if (plan.hold) { b.fade = 0; b.vd = b.vx = b.vy = 0; b.rolling = true; }   // he catches it: the ball is now the one in his hands
+        else {   // it bounces off him and back out
+          const side = q.x >= kp.cx ? 1 : -1;
+          b.D = L - 1; b.vd = -Math.max(300, b.vd * .35); b.vx = side * (150 + Math.random() * 250); if (!b.rolling) b.vy = Math.abs(b.vy) * .3 + 150;
+          beep([[262, 0, .06], [196, .04, .1]], 'triangle');
+        }
       } else f.res = 'goal';
     }
     else f.res = Yc >= BAR ? 'high' : 'wide';
@@ -1329,7 +1319,7 @@ async function end(res, now) {
   if (kicks <= 0) return finish();
   // the ball fades away and a new one sits on the center spot
   for (let i = 1; i <= 6; i++) { ball.fade = Math.min(ball.fade, 1 - i / 6); await wait(25); }
-  newBall(); keeperGo(pose(4, 0, GC, 0), performance.now(), .35);   // he walks back to the middle
+  newBall(); keeperGo(at(4, 0, READY.cx, READY.cy), performance.now(), .35);   // he walks back to the middle
   for (let i = 1; i <= 6; i++) { ball.fade = i / 6; await wait(25); }
   state = 'ready'; if (res === 'goal') say(kicks === 1 ? 'Last kick!' : 'Kick it past the goalie.');
 }
