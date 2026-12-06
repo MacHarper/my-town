@@ -376,6 +376,7 @@
   @keyframes paySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
   .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
   @media (prefers-reduced-motion: reduce) { .toy-given, .petg image.toy-hop, .petg image.toy-tap, .toy-heart, .toy-spark, .pay-card, .pay-card svg { animation: none !important; } }
+  image.ring, image.tglow { filter: url(#glowPlus); }   /* the glow pictures wear the yellower, thicker line (Mac, Dec 6, 2026) */
 </style>
 </head>
 <body>
@@ -1476,7 +1477,7 @@ function tagSvg(t) {
   return `<g class="tag"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="48" rx="24" fill="#fff" stroke="#4a3b5c" stroke-width="4"/>
     <text x="${cx}" y="${y + 33}" text-anchor="middle" font-size="27" font-weight="bold" fill="#4a3b5c">${t.name}</text></g>`;
 }
-const ringSvg = (x, y, w, h) => `<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="40" fill="rgba(255,246,176,.18)" stroke="#fff6b0" stroke-width="14"/>`;
+const ringSvg = (x, y, w, h) => `<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="40" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="15.4"/>`;
 
 const ARROW = `<path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" transform="translate(0 7)" fill="#d9a531" stroke="#d9a531" stroke-width="12" stroke-linejoin="round"/><path d="M-15 -80 H15 V-42 H36 L0 0 L-36 -42 H-15 Z" fill="#ffc94d" stroke="#ffc94d" stroke-width="12" stroke-linejoin="round"/><path d="M-6 -74 V-48" stroke="#fff1c2" stroke-width="7" stroke-linecap="round"/>`;   // the yellow arrow, like every arrow in town (Mac, Nov 29, 2026): pointing down, tip at 0 0
 function drawRoom() {
@@ -2213,7 +2214,7 @@ function showerSvg() {
     <rect x="884" y="102" width="54" height="22" rx="11" fill="#9aa6b2"/>
     <path id="btHose" d="" fill="none" stroke="#a7b2bd" stroke-width="10" stroke-linecap="round"/>
     <g class="bt-tool bt-head" id="btHead" data-tool="rinse" role="button" tabindex="0" aria-label="Shower, move it over the pet to rinse">
-      <circle class="ring" cx="40" cy="-50" r="105" fill="rgba(255,246,176,.18)" stroke="#fff6b0" stroke-width="12"/>
+      <circle class="ring" cx="40" cy="-50" r="105" fill="rgba(255,233,112,.18)" stroke="#ffe970" stroke-width="13.2"/>
       <path d="M8 -12 L88 -122" stroke="#c9d3dc" stroke-width="26" stroke-linecap="round"/>
       <path d="M14 -20 L80 -110" stroke="#e8eef3" stroke-width="7" stroke-linecap="round"/>
       <ellipse cx="0" cy="0" rx="44" ry="24" fill="#b7c0ca" transform="rotate(37)"/>
@@ -3250,5 +3251,9 @@ hideLoading();
   l.addEventListener('click', function () { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#vet'; });
 })();
 </script>
+<!-- the room glows: a bit more yellow and a 10% thicker outside line, so they show on beige and white (Mac, Dec 6, 2026) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="glowPlus" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation=".6"/><feComponentTransfer result="a"><feFuncA type="table" tableValues="0 .12 .24 .34 .5 .64 .78 .88 .95 1 1"/></feComponentTransfer>
+  <feFlood flood-color="#ffe970"/><feComposite in2="a" operator="in"/></filter></svg>
 </body>
 </html>

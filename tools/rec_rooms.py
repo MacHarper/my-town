@@ -24,7 +24,9 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
     (300, 690), (280, 722), (122, 796), (0, 806)]),
   'pitch': ('field', (480, 508, 1520, 544), [   # the soccer field's outside lines, and the near goal: the soccer game (Mac, Dec 6, 2026)
     (818, 510), (1595, 510), (2000, 590), (2000, 1050), (1790, 1050), (1735, 950), (484, 950)]),
-  'lobby': ('courts', (45, 358, 495, 400), [(45, 358), (410, 440), (540, 440), (540, 742), (222, 758), (215, 735), (45, 742)]),   # the courts' glass window and doors back into the lobby
+  'lobby': ('courts', (45, 358, 495, 390), [(45, 358), (412, 438), (540, 438), (540, 705), (412, 712), (412, 725), (220, 735), (45, 742)]),   # the courts' glass window and doors back into the lobby (Mac's new courts, Dec 6, 2026)
+  'hoops': ('courts', (0, 440, 1093, 617), [   # the basketball court inside its lines, and its hoop, backboard and pole: the basketball game (Mac, Dec 6, 2026)
+    (771, 440), (900, 440), (900, 522), (870, 522), (870, 686), (1053, 686), (1093, 1057), (0, 1057), (0, 929), (650, 686), (852, 686), (852, 522), (771, 522)]),
 }
 def mask(box, pts):
     x, y, w, h = box; m = Image.new('L', (w + 32, h + 32), 0)

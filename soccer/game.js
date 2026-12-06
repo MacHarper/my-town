@@ -15,11 +15,11 @@ const ZG = (BG - HOR) / (640 - HOR), R0 = 70 * (BG - HOR) / (1036 - HOR);       
 const D0 = 1000, L = (ZG - 1) * D0;                                                  // near sizes: the ball is D0 from you, the goal line L past the ball
 const POST = [(900 - BX) * ZG, (1102 - BX) * ZG], BAR = (640 - 559) * ZG;          // the goal in near sizes: posts and the crossbar's height
 const NET = { x: 880, y: 545, w: 242, h: 103 };   // the white posts and net laid over a ball that is inside the goal (soccer/cut_art.py)
-const GRAV = 1600, TR = 75;                       // gravity (near sizes a second, every second) and the target's size
+const GRAV = 1600, TR = 68;                       // gravity (near sizes a second, every second) and the target's size (a little smaller, Mac Dec 6, 2026)
 const scr = (X, Y, z) => ({ x: BX + X / z, y: HOR + (BG - HOR - Y) / z, g: HOR + (BG - HOR) / z, r: R0 / z });   // near sizes at depth z -> the picture
 const zoomed = (x, y) => ({ x: ZX + (x - ZX) * ZOOM, y: ZY + (y - ZY) * ZOOM });   // the picture -> the screen
 
-let ball, kicks, goals, state = 'hello', flicked = false, drag = null, ballG, ballImg, ballSh, netImg, numGoals, numKicks, flash, world, target, tgt;
+let ball, kicks, goals, state = 'hello', flicked = false, drag = null, ballG, ballImg, ballSh, netImg, numGoals, numKicks, flash, world, target, tgt, spots = [];
 
 function drawRoom() {
   room.innerHTML = '';
@@ -36,18 +36,26 @@ function drawRoom() {
   netImg = el('image', { href: ART.net, x: NET.x, y: NET.y, width: NET.w, height: NET.h, opacity: 0 }, world);   // only shows over a ball in the goal
   flash = el('text', { x: 1000, y: 820, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 120, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
 }
-// a new spot for the target each kick, somewhere inside the goal
+// the target's spot each kick: the 4 corners of the goal in a mixed-up order, then the middle (Mac, Dec 6, 2026)
 function newTarget() {
-  tgt = { X: POST[0] + TR + 25 + Math.random() * (POST[1] - POST[0] - 2 * TR - 50), Y: TR + 18 + Math.random() * (BAR - 2 * TR - 30), swing: 0, t0: 0 };
+  if (!spots.length) {
+    const xs = [POST[0] + TR + 22, POST[1] - TR - 22], lo = TR + 4, hi = BAR - TR - 6;
+    spots = [[xs[0], hi], [xs[1], hi], [xs[0], lo], [xs[1], lo]].sort(() => Math.random() - .5).concat([[(POST[0] + POST[1]) / 2, (lo + hi) / 2]]);
+  }
+  const k = Math.min(KICKS - (kicks ?? KICKS), spots.length - 1);
+  tgt = { X: spots[k][0], Y: spots[k][1], pop: 0 };
   drawTarget(0);
 }
 function drawTarget(t) {
-  const a = tgt.t0 ? 14 * Math.exp(-(t - tgt.t0) / 500) * Math.sin((t - tgt.t0) / 90) : 0;   // it swings when it is hit
   const c = scr(tgt.X, tgt.Y - R0, ZG), r = TR / ZG, top = scr(tgt.X, BAR - R0, ZG).y;   // scr places a ball's bottom: take R0 off to place a center
   target.innerHTML = '';
-  const g = el('g', { transform: `rotate(${a} ${c.x} ${top})` }, target);
-  for (const dx of [-.6, .6]) el('line', { x1: c.x + dx * r, y1: top, x2: c.x + dx * r, y2: c.y - r * .8, stroke: '#5b6470', 'stroke-width': 1.2 }, g);
-  [[1, '#d94c45'], [.75, '#fff'], [.5, '#d94c45'], [.25, '#ffd45c']].forEach(([k, f]) => el('circle', { cx: c.x, cy: c.y, r: r * k, fill: f, stroke: k === 1 ? '#7a2622' : 'none', 'stroke-width': .9 }, g));
+  // hit: it pops, a quick puff bigger and gone, and stays gone until the next kick
+  const p = tgt.pop ? Math.min(1, (t - tgt.pop) / 220) : 0; if (p >= 1) return;
+  const g = el('g', { opacity: 1 - p }, target);
+  if (!p) for (const dx of [-.6, .6]) el('line', { x1: c.x + dx * r, y1: top, x2: c.x + dx * r, y2: c.y - r * .8, stroke: '#5b6470', 'stroke-width': 1.2 }, g);
+  const s = 1 + p * .6;   // the rings: red, white, red, white and a red middle
+  [[1, '#d94c45'], [.8, '#fff'], [.6, '#d94c45'], [.4, '#fff'], [.2, '#d94c45']].forEach(([k, f]) => el('circle', { cx: c.x, cy: c.y, r: r * k * s, fill: f, stroke: k === 1 ? '#7a2622' : 'none', 'stroke-width': .9 }, g));
+  if (p) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r * (1.1 + p * 1.2); el('circle', { cx: c.x + Math.cos(a) * d, cy: c.y + Math.sin(a) * d, r: r * .14 * (1 - p), fill: i % 2 ? '#fff' : '#d94c45' }, g); }
 }
 function draw(t) {
   const p = scr(ball.X, ball.Y, ball.z);
@@ -82,7 +90,7 @@ function toRoom(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.c
 room.addEventListener('pointerdown', e => {
   e.preventDefault(); if (state !== 'ready') return;
   const q = toRoom(e), p = scr(0, 0, 1), c = zoomed(p.x, p.y - p.r);
-  if (Math.hypot(q.x - c.x, q.y - c.y) > p.r * ZOOM * 1.9) { say('Put your finger on the ball, then flick it.'); return; }
+  if (Math.hypot(q.x - c.x, q.y - c.y) > p.r * ZOOM * 3.2 && q.y < 760) { say('Put your finger on the ball, then flick it.'); return; }   // near the ball, or anywhere low on the screen
   drag = [q]; try { room.setPointerCapture(e.pointerId); } catch (er) {}
 });
 room.addEventListener('pointermove', e => { if (drag) { drag.push(toRoom(e)); if (drag.length > 30) drag.shift(); } });
@@ -114,7 +122,7 @@ function kick(vx, vy) {
   }
   beep([[330, 0, .06], [220, .03, .08]], 'triangle');
   Object.assign(ball, { D: 0, vd, vx: side * vd, vy: vup, rolling: vup === 0 });
-  fly = { t: performance.now(), last: performance.now(), res: null, crossed: false, hitTarget: false, still: 0 };
+  fly = { t: performance.now(), last: performance.now(), res: null, crossed: false, hitTarget: false, still: 0, at: 0 };
 }
 function step(dt) {
   const b = ball, f = fly, D1 = b.D + b.vd * dt;
@@ -124,12 +132,13 @@ function step(dt) {
     const inX = X > POST[0] && X < POST[1], nearPost = Math.min(Math.abs(X - POST[0]), Math.abs(X - POST[1])) < R0 * .5;
     if (Yc < BAR + R0 * .5 && nearPost) f.res = 'post';
     else if (inX && Math.abs(Yc - BAR) < R0 * .5) f.res = 'bar';
-    else if (inX && Yc < BAR) { f.res = 'goal'; f.hitTarget = Math.hypot(X - tgt.X, Yc - tgt.Y) < TR; if (f.hitTarget) tgt.t0 = performance.now(); }
+    else if (inX && Yc < BAR) { f.res = 'goal'; f.hitTarget = Math.hypot(X - tgt.X, Yc - tgt.Y) < TR + R0 * .8; if (f.hitTarget) tgt.pop = performance.now(); }   // touching the target counts
     else f.res = Yc >= BAR ? 'high' : 'wide';
     if (f.res === 'post' || f.res === 'bar') {   // it bounces back off the frame
       b.D = L - 1; b.vd = -b.vd * .35; b.vx = -b.vx * .5 + (X < 0 ? 1 : -1) * (f.res === 'post' ? 140 : 0); if (f.res === 'bar') b.vy = -Math.abs(b.vy) * .4;
       beep([[880, 0, .05], [660, .04, .12]], 'square');
     }
+    f.at = performance.now(); announce(f.res, f.hitTarget);   // the result shows the moment it gets there, not after the ball stops
   }
   if (f.res !== 'post' && f.res !== 'bar' || D1 < L) b.D = D1;
   if (f.res === 'goal' && b.D > L + 140) { b.D = L + 140; b.vd = 0; b.vx *= .2; b.vy = Math.min(b.vy, 0); }   // the net stops it; it drops inside
@@ -153,13 +162,23 @@ function tick(t) {
     const dt = Math.min(.05, (t - fly.last) / 1000); fly.last = t;
     for (let i = 0; i < 4; i++) step(dt / 4);
     const age = t - fly.t, f = fly;
-    if (ball.fade <= 0 || f.still > .25 || age > 4000) end(f.res || (ball.D < L ? 'short' : 'wide'), f.hitTarget);
+    if (ball.fade <= 0 || f.still > .25 || age > 4000 || (f.at && t - f.at > 950)) end(f.res || (ball.D < L ? 'short' : 'wide'), f.hitTarget, !f.at);
   }
   if (ball) draw(t);
   requestAnimationFrame(tick);
 }
-async function end(res, hit) {
+async function end(res, hit, now) {
   fly = null;
+  if (now) announce(res, hit);
+  await wait(res === 'goal' && hit ? 350 : 700);
+  if (kicks <= 0) return finish();
+  // the ball fades away and a new one sits on the center spot
+  for (let i = 1; i <= 6; i++) { ball.fade = Math.min(ball.fade, 1 - i / 6); await wait(25); }
+  newBall(); newTarget();
+  for (let i = 1; i <= 6; i++) { ball.fade = i / 6; await wait(25); }
+  state = 'ready'; if (res === 'goal' && hit) say(kicks === 1 ? 'Last kick!' : 'Flick the ball at the target.');
+}
+function announce(res, hit) {
   if (res === 'goal' && hit) {
     goals++; numGoals.textContent = goals; numGoals.classList.remove('pop'); void numGoals.getBBox(); numGoals.classList.add('pop');
     beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]]); flashText('Goal!', '#5fae7a'); setTasks();
@@ -168,13 +187,6 @@ async function end(res, hit) {
     flashText({ goal: 'Missed the target', high: 'Over the bar', wide: 'Missed', post: 'Hit the post', bar: 'Hit the bar' }[res] || 'Too soft', '#4a9be0');
     say({ goal: 'So close! Aim right at the target.', high: 'A softer flick keeps it low.', wide: 'Flick it at the target.', post: 'Aim a little more inside the goal.', bar: 'A softer flick keeps it lower.' }[res] || 'Flick a little harder.');
   }
-  await wait(1300);
-  if (kicks <= 0) return finish();
-  // the ball fades away and a new one sits on the center spot
-  for (let i = 1; i <= 8; i++) { ball.fade = Math.min(ball.fade, 1 - i / 8); await wait(25); }
-  newBall(); newTarget();
-  for (let i = 1; i <= 8; i++) { ball.fade = i / 8; await wait(25); }
-  state = 'ready'; if (res === 'goal' && hit) say(kicks === 1 ? 'Last kick!' : 'Flick the ball at the target.');
 }
 function flashText(words, c) {
   flash.textContent = words; flash.setAttribute('fill', c);
@@ -195,7 +207,7 @@ function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden',
 function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
 function newBall() { ball = { X: 0, Y: 0, D: 0, z: 1, vd: 0, vx: 0, vy: 0, spin: 0, fade: ball ? ball.fade : 1, inNet: false, rolling: true }; }
 function newGame() {
-  kicks = KICKS; goals = 0; flicked = false; fly = null; ball = null; newBall(); if (target) newTarget(); state = 'hello';
+  kicks = KICKS; goals = 0; flicked = false; fly = null; ball = null; spots = []; newBall(); if (target) newTarget(); state = 'hello';
   if (numGoals) { numGoals.textContent = '0'; numKicks.textContent = KICKS; }
   $('tasks').dataset.s = ''; setTasks();
 }

@@ -28,7 +28,7 @@ Use only these. If a new thing needs a color, pick from this list instead of add
 - **Building colors** stay the same everywhere (map, room walls, buttons): Hair Salon pink, Department Store teal walls with a deeper teal roof (recolored from yellow Nov 25, 2026) and cream trim; its room inside is soft lavender with white trim, a pale honey floor and a coral rug (Mac picked it Nov 25, 2026, so it looks different from the pink Boutique and mint Vet Clinic rooms), Vet Clinic mint walls with a green roof. A building's own color is used only for its buttons and title; a button that goes to a building wears that building's own color and logo (activity-rules.md section 11, Mac, Nov 29, 2026). The Boutique building was replaced by the Hair Salon (Nov 25, 2026); "the Boutique look" still means its picture style.
 - **Cars and other moving things** use the five button colors plus cream and light sky `#a9d3f5`, never neon.
 - **Greens (Nov 23, 2026): three, all taken from the Vet Clinic's own pictures.** Light mint `#bae5ca` (the wall; its pale version `#e5f4ea` for big card backgrounds), soft leaf `#5fae7a` with pressed edge `#468a5e` (every green button, arrow, border and title), and forest `#3e6e4b` (green words). No other greens in buttons, words or backgrounds. Clothing and pictures keep their own colors. Words that are not current or not important use soft plum, not gray-green.
-- **Highlights:** soft yellow ring `#fff6b0`. Done things never light up again.
+- **Highlights:** yellow ring `#ffe970` (a bit more yellow than the old `#fff6b0`, with a 10% thicker outside line, so it shows on beige and white; Mac, Dec 6, 2026). Done things never light up again.
 - **The town icon** is the same picture everywhere: a pink house and a sky blue house with a yellow roof (no green), on a white badge inside colored buttons.
 
 ## Words
@@ -53,7 +53,7 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 - **Career cards** (Mac, Nov 29, 2026): 15% bigger than before (up to 736 px wide, doll 345 px tall, title up to 58 px, words 24 px, button 64 px tall), with more faded purple (lavender `#f3edf8`) around the doll: 22 px padding on its sides and top. The Careers page in the toolbar shows the same dolls, names and words.
 - **Thanks pop-outs:** bigger and roomier, over a clear room (activity-rules.md section 5).
 - **Intro pop-ups:** with no career doll, the welcome card (building logo on lavender on the left, "WELCOME TO THE", the building name in its color, a short line, one button). When a career card exists it replaces the intro and looks like the Vet Clinic's "MEET A Veterinarian" card.
-- **Highlights:** every highlight uses the same line width and the same soft yellow as the salon chair's glow (thin `#fff6b0` line with a faint fill), following the object's outline in rooms.
+- **Highlights:** every highlight uses the same line width and the same yellow as the salon chair's glow (thin `#ffe970` line, 10% thicker since Dec 6, 2026 with a faint fill), following the object's outline in rooms.
 - **First tap in a building:** the guide line with the pink block arrow under it, pointing at the thing to tap (the salon's "Tap the chair for a new hairstyle.").
 - **Showing how to move:** a glowing yellow mitt outline that moves the way the player should (the salon's rub-in hint).
 

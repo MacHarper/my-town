@@ -13,7 +13,7 @@ The Vet Clinic is the standard (Mac, Nov 25, 2026). Every activity in every buil
 
 ## 2. Tools: drag them in to use them
 - Only the tool for the current step can be picked up. It wears a glow ring, and the other tools have none.
-- Glow ring: a rounded box or circle, fill `rgba(255,246,176,.18)`, stroke `#fff6b0`, 12 to 14 thick, 40-unit corners. It shows fully on the current tool, at 75% on hover, and goes away (0) while the tool is held.
+- Glow ring: a rounded box or circle, fill `rgba(255,233,112,.18)`, stroke `#ffe970`, 13 to 15.4 thick (Dec 6, 2026: a bit more yellow, 10% thicker), 40-unit corners. It shows fully on the current tool, at 75% on hover, and goes away (0) while the tool is held.
 - Tools are never faded (Mac, Nov 26, 2026). Tools already used simply have no highlight and can't be picked up.
 - Press on the tool and drag it into the frame. It is carried over the pet (drawn on top) and it is the tool that does the work: wherever it passes, that part gets done. A mouse or finger alone never rubs.
 - Let go anywhere and the tool goes straight back to its place in the tool area. The shower goes back on its hook.
@@ -98,7 +98,7 @@ Every building opens the same way, the Vet Clinic way:
 
 ## 10. Things in rooms look real (Mac, Nov 26, 2026)
 Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>` before publishing any game change; it catches the ones a script can see.
-- **Glows** are only the outline glow (the salon chair's thin `#fff6b0` line made from the thing's own picture, `glowF`). Never draw a glow by hand: no yellow rings, rectangles or polygons over parts of a picture. A glow lines up exactly with the thing because it comes from the thing itself.
+- **Glows** are only the outline glow (the salon chair's thin line made from the thing's own picture, `glowF`; `#ffe970` with a 10% thicker outside line since Dec 6, 2026: glow pictures wear it through the `glowPlus` filter). Never draw a glow by hand: no yellow rings, rectangles or polygons over parts of a picture. A glow lines up exactly with the thing because it comes from the thing itself.
 - **Nothing floats.** Things stand on a floor, counter or shelf with their bottom on it; a box on the floor has its shadow right under its bottom corners.
 - **Real sizes.** Things next to each other keep their real sizes compared to each other (an apple is small, a cereal box is tall), and each wears a small label near it (white pill, dark edge).
 - **Into a container means inside it.** Food put in a box goes down inside, behind the box's front, with only its top showing. It never sits on top of the box.
