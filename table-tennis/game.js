@@ -120,7 +120,8 @@ function cpuHit() {
 function meHit(dx) {
   me.swing = 1; hits++; setTasks(); beep([[700, 0, .05]], 'triangle');
   // where the ball meets your paddle steers it: the edge sends it to the side; moving the paddle adds to it
-  const Xt = Math.max(-.68, Math.min(.68, dx / .15 * .55 + me.vx * .12 + (Math.random() - .5) * .1));
+  // more aim (Mac, Dec 6, 2026): the way you swipe your paddle sends the ball that way much more, and there is almost no luck in it
+  const Xt = Math.max(-.72, Math.min(.72, dx / .15 * .5 + me.vx * .24 + (Math.random() - .5) * .03));
   // the rally speeds up a little each hit, but never past FASTEST, so it never gets too hard (Mac, Dec 6, 2026)
   flight = Math.max(FASTEST, flight * .97);
   // a faster swipe is a faster shot (Mac, Dec 6, 2026); it always lands on the computer's half, never past the table
@@ -192,6 +193,7 @@ function finish() {
   state = 'done'; ball = null; setTasks(); say('');
   const won = you > them;
   SAVE.set('played', SAVE.get('played', 0) + 1); if (won) SAVE.set('won', SAVE.get('won', 0) + 1);
+  setTimeout(() => window.tbTrophy && tbTrophy([won && 'tt1', you - them >= 3 && 'tt2'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
   $('adPic').src = ART.paddleRed;
   $('adTitle').textContent = won ? 'You won!' : 'Good try!';
   $('adText').textContent = `You ${you}, computer ${them}.`;

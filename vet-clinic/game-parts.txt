@@ -146,6 +146,7 @@
   .pk-next:hover { transform: scale(1.06); }
   .pk-next:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a6db3; }
   .pk-next:disabled { opacity: .35; cursor: default; transform: none; }
+  .pk-next.off { visibility: hidden; }   /* the first page has only the forward arrow, the last only the back arrow on the left (Mac, Dec 6, 2026) */
   .pk-next svg { width: 30px; height: 30px; }
   /* the weight card: the weight, and how much food that means (the same card comes back when you measure food) */
   .wt-panel { width: min(92%, 640px); max-height: 92%; align-items: center; gap: 10px; padding: 18px 20px 20px; }
@@ -359,6 +360,7 @@
           <button class="pk-close" id="pkClose" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#5fae7a" stroke-width="4" stroke-linecap="round"/></svg></button>
         </div>
         <div class="pk-body">
+          <button class="pk-next pk-prev" id="pkPrev" aria-label="Back"><svg viewBox="0 0 26 26"><path d="M16 5 L8 13 L16 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="pk-window"><div class="pk-strip" id="pkStrip"></div></div>
           <button class="pk-next" id="pkNext" aria-label="More pets"><svg viewBox="0 0 26 26"><path d="M10 5 L18 13 L10 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
@@ -675,16 +677,21 @@ function openPicker(k) {
   }
   strip.innerHTML = s;
   strip.style.transition = 'none'; strip.style.transform = 'translateX(0)'; void strip.offsetWidth; strip.style.transition = '';
-  nextBtn.disabled = pages < 2;
+  pkArrows();
   openOverlay(picker);
 }
 
-nextBtn.addEventListener('click', () => {
+function pkArrows() {   // forward on the right while there is a next page, back on the left once you are past the first
   const pages = strip.children.length;
-  if (pages < 2) return;
-  page = (page + 1) % pages;
-  strip.style.transform = `translateX(${-100 * page}%)`;
-});
+  nextBtn.classList.toggle('off', page >= pages - 1); document.getElementById('pkPrev').classList.toggle('off', page <= 0);
+}
+function pkGo(d) {
+  const pages = strip.children.length;
+  page = Math.max(0, Math.min(pages - 1, page + d));
+  strip.style.transform = `translateX(${-100 * page}%)`; pkArrows();
+}
+nextBtn.addEventListener('click', () => pkGo(1));
+document.getElementById('pkPrev').addEventListener('click', () => pkGo(-1));
 function closePicker() { closeOverlay(picker); if (pet) kind = pet.kind; }   // not picking after all: the pet you have stays
 document.getElementById('pkClose').addEventListener('click', closePicker);
 picker.addEventListener('click', e => {

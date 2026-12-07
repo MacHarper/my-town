@@ -306,6 +306,7 @@ function finish() {   // over the finish line: the ride slows to a stop, then th
   state = 'done'; setTasks(2);
   beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]]);
   SAVE.set('laps', SAVE.get('laps', 0) + 1);
+  setTimeout(() => window.tbTrophy && tbTrophy(['gk1']), 2600);   // trophy for a lap (Mac, Dec 6, 2026)
   setTimeout(() => {
     card($('allDone'), ride, 'You did a lap!', `You drove the ${ride.name.toLowerCase()} all the way around the track.`,
       `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Play Center</button>`);

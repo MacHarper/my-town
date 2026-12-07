@@ -51,7 +51,7 @@ const GK = 86 / GOALIE[4].h, GC = 1003, GROUND = 643;   // the ready goalie is 8
 // red boxes he saves (pose 6 holds the ball; the others knock it back out) and teal boxes that go in while he tries that save.
 // A ball outside every box takes the nearest box. Boxes are x0, y0, x1, y1 in the picture (posts 864 and 1142, bar 519, goal line 640).
 const READY = { cx: 1001.0, cy: 604.1 };
-const SAVES = [{"pi":3,"flip":0,"cx":946.4,"cy":610.8,"red":[[917.4,573.4,939.7,600.2],[896.8,616.0,913.6,643.3]],"teal":[[865.0,601.7,944.5,638.2]]},{"pi":0,"flip":0,"cx":1044.0,"cy":614.9,"red":[[1062.9,581.6,1097.8,621.2]],"teal":[[1096.2,558.8,1140.7,621.2],[1118.5,621.2,1140.7,644.0]]},{"pi":3,"flip":1,"cx":1053.4,"cy":617.5,"red":[[1063.1,621.5,1119.4,644.6]],"teal":[[1119.4,621.5,1141.7,644.6],[1066.3,558.5,1096.2,581.3]]},{"pi":8,"flip":0,"cx":933.3,"cy":604.1,"red":[[883.7,574.0,917.1,601.4]],"teal":[[864.6,574.0,883.7,601.4]]},{"pi":5,"flip":0,"cx":996.0,"cy":599.2,"red":[[939.4,564.6,958.5,622.4],[958.5,587.4,980.7,622.4],[976.0,557.0,1016.0,641.5]],"teal":[]},{"pi":1,"flip":0,"cx":998.2,"cy":600.7,"red":[[962.6,553.1,1031.6,586.8]],"teal":[[962.6,519.6,1031.6,553.1]]},{"pi":2,"flip":0,"cx":960.0,"cy":585.2,"red":[[897.1,544.5,962.6,573.4]],"teal":[[864.6,519.6,962.6,544.5],[864.6,544.5,897.1,573.4]]},{"pi":6,"flip":0,"cx":1013.7,"cy":594.4,"red":[[1031.9,544.2,1073.3,582.2]],"teal":[[1031.9,519.9,1142.6,544.2],[1073.3,544.2,1142.6,558.5]]},{"pi":5,"flip":0,"cx":1025.6,"cy":606.1,"red":[[1009.7,583.8,1028.8,644.6],[1044.7,582.2,1062.8,644.6],[1004.0,564.0,1047.2,648.2]],"teal":[]},{"pi":7,"flip":0,"cx":994.2,"cy":611.3,"red":[[944.5,621.5,1044,656.4]],"teal":[]}];
+const SAVES = [{"pi":3,"flip":0,"cx":946.4,"cy":610.8,"red":[[917.4,573.4,939.7,600.2],[896.8,616.0,913.6,643.3]],"teal":[[865.0,601.7,944.5,638.2]]},{"pi":0,"flip":0,"cx":1044.0,"cy":614.9,"red":[[1062.9,581.6,1104.0,621.2]],"teal":[[1102.0,558.8,1140.7,621.2],[1118.5,621.2,1140.7,644.0]]},{"pi":3,"flip":1,"cx":1053.4,"cy":617.5,"red":[[1063.1,621.5,1124.0,644.6]],"teal":[[1124.0,621.5,1141.7,644.6],[1066.3,558.5,1096.2,581.3]]},{"pi":8,"flip":0,"cx":933.3,"cy":604.1,"red":[[883.7,574.0,917.1,601.4]],"teal":[[864.6,574.0,883.7,601.4]]},{"pi":5,"flip":0,"cx":996.0,"cy":599.2,"red":[[939.4,564.6,958.5,622.4],[958.5,587.4,980.7,622.4],[976.0,557.0,1016.0,641.5]],"teal":[]},{"pi":1,"flip":0,"cx":998.2,"cy":600.7,"red":[[962.6,553.1,1031.6,586.8]],"teal":[[962.6,519.6,1031.6,553.1]]},{"pi":2,"flip":0,"cx":960.0,"cy":585.2,"red":[[897.1,544.5,962.6,573.4]],"teal":[[864.6,519.6,962.6,544.5],[864.6,544.5,897.1,573.4]]},{"pi":6,"flip":0,"cx":1013.7,"cy":594.4,"red":[[1031.9,544.2,1073.3,582.2]],"teal":[[1031.9,519.9,1142.6,544.2],[1073.3,544.2,1142.6,558.5]]},{"pi":5,"flip":0,"cx":1025.6,"cy":606.1,"red":[[1009.7,583.8,1028.8,644.6],[1044.7,582.2,1062.8,644.6],[1004.0,564.0,1047.2,648.2]],"teal":[]},{"pi":7,"flip":0,"cx":994.2,"cy":611.3,"red":[[944.5,621.5,1044,656.4]],"teal":[]}];
 
 function at(pi, flip, cx, cy) { const g = GOALIE[pi]; return { pi, flip, w: g.w * GK, h: g.h * GK, cx, cy, air: POSES[pi][2], landed: 0 }; }
 function pickSave(tx, ty) {   // the box the ball (middle at tx, ty) lands in, or the nearest one
@@ -94,7 +94,7 @@ function keeperPlan() {   // he dives the way the ball is going, to the spot in 
   const p = predict(); kp.plan = null;
   if (!p) return;   // too soft to reach him: he stays ready
   const r = ballR(ZG), q = scr(p.X, p.Y, ZG), pick = pickSave(q.x, q.y - r);
-  const inGoal = p.X > POST[0] && p.X < POST[1] && p.Y + R0 < BAR;
+  const inGoal = p.X > POST[0] && p.X < POST[1] && p.Y + R0 < BAR - R0 * .35;
   kp.plan = { save: inGoal && pick.save, hold: inGoal && pick.save && (pick.s.pi === 5 || pick.s.pi === 7), to: at(pick.s.pi, pick.s.flip, pick.s.cx, pick.s.cy) };
   const plan = kp.plan;
   // a catch: he gets in front of it ready, and only holds it once it gets to him (so there are never two balls)
@@ -134,7 +134,7 @@ function toRoom(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.c
 room.addEventListener('pointerdown', e => {
   e.preventDefault(); if (state !== 'ready') return;
   const q = toRoom(e), p = scr(0, 0, 1), c = zoomed(p.x, p.y - p.r);
-  if (Math.hypot(q.x - c.x, q.y - c.y) > p.r * ZOOM * 3.2 && q.y < 760) { say('Put your finger on the ball, then flick it.'); return; }   // near the ball, or anywhere low on the screen
+  if (Math.hypot(q.x - c.x, q.y - c.y) > p.r * ZOOM * 3.2 && q.y < 760) { showSwipe(); return; }   // near the ball, or anywhere low on the screen
   drag = [q]; try { room.setPointerCapture(e.pointerId); } catch (er) {}
 });
 room.addEventListener('pointermove', e => { if (drag) { drag.push(toRoom(e)); if (drag.length > 30) drag.shift(); } });
@@ -144,7 +144,7 @@ room.addEventListener('pointerup', e => {
   const dt = Math.max(.016, (q.t - old.t) / 1000);
   let vx = (q.x - old.x) / dt, vy = (q.y - old.y) / dt;
   if (Math.hypot(vx, vy) < 300) { vx = (q.x - first.x) / Math.max(.05, (q.t - first.t) / 1000); vy = (q.y - first.y) / Math.max(.05, (q.t - first.t) / 1000); }   // a slow drag still counts
-  if (vy > -150) { say('Flick it up toward the net.'); return; }
+  if (vy > -150) { showSwipe(); return; }
   kick(vx, vy);
 });
 room.addEventListener('pointercancel', () => { drag = null; });
@@ -154,7 +154,7 @@ room.addEventListener('pointercancel', () => { drag = null; });
 // so the ball's shadow runs right along your flick and the ball crosses the goal line right above where you aimed.
 let fly = null;
 function kick(vx, vy) {
-  state = 'flying'; kicks--; numKicks.textContent = kicks; say('');
+  state = 'flying'; kicks--; numKicks.textContent = kicks; say(''); swipeHintOff();
   if (!flicked) { flicked = true; setTasks(); }
   const speed = Math.hypot(vx, vy), side = vx / -vy * (BG - HOR) / D0;   // sideways for each step forward
   let vd, vup = 0;
@@ -175,8 +175,8 @@ function step(dt) {
     const u = (L - b.D) / (b.vd * dt), X = b.X + b.vx * dt * u, Yc = b.Y + (b.vy - GRAV * dt * u / 2) * dt * u + R0;   // its center there
     f.crossed = true;
     const inX = X > POST[0] && X < POST[1], nearPost = Math.min(Math.abs(X - POST[0]), Math.abs(X - POST[1])) < R0 * .5;
-    if (Yc < BAR + R0 * .5 && nearPost) f.res = 'post';
-    else if (inX && Math.abs(Yc - BAR) < R0 * .5) f.res = 'bar';
+    if (Yc < BAR + R0 * .65 && nearPost) f.res = 'post';
+    else if (inX && Math.abs(Yc - BAR - R0 * .15) < R0 * .5) f.res = 'bar';   // the bar's margin sits a little higher (Mac, Dec 6, 2026): a ball just under it goes in
     else if (inX && Yc < BAR) {   // under the bar between the posts: did the goalie get to it?
       const now = performance.now(), r = ballR(ZG), q = scr(X, Yc - R0, ZG);
       const plan = kp.plan;
@@ -234,7 +234,7 @@ async function end(res, now) {
   for (let i = 1; i <= 6; i++) { ball.fade = Math.min(ball.fade, 1 - i / 6); await wait(25); }
   newBall(); keeperGo(at(4, 0, READY.cx, READY.cy), performance.now(), .35);   // he walks back to the middle
   for (let i = 1; i <= 6; i++) { ball.fade = i / 6; await wait(25); }
-  state = 'ready'; if (res === 'goal') say(kicks === 1 ? 'Last kick!' : 'Kick it past the goalie.');
+  state = 'ready'; if (res === 'goal') say(kicks === 1 ? 'Last kick!' : '');
 }
 function announce(res) {
   if (res === 'goal') {
@@ -253,12 +253,43 @@ function flashText(words, c) {
 function finish() {
   state = 'done'; setTasks(); say('');
   SAVE.set('played', SAVE.get('played', 0) + 1); if (goals > SAVE.get('best', 0)) SAVE.set('best', goals);
+  setTimeout(() => window.tbTrophy && tbTrophy([goals >= 1 && 'sc1', goals >= 3 && 'sc2', goals >= 4 && 'sc3'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
   $('adPic').src = ART.ball;
   $('adTitle').textContent = goals >= 3 ? 'Great kicking!' : goals ? 'Nice kicking!' : 'Good try!';
   $('adText').textContent = `You scored ${goals} ${goals === 1 ? 'goal' : 'goals'} in ${KICKS} kicks.`;
   openOverlay($('allDone')); if (goals && window.tbSparkle) tbSparkle($('adTitle'), 22);
   beep(goals ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]]);
 }
+
+// ---------- the swipe hint (Mac, Dec 6, 2026): a finger shows how to flick, so you don't need to read. Shared by Soccer and Basketball ----------
+// swipeHint(parent, x, y, dx, dy, size): a white glove finger presses on (x, y) and flicks by (dx, dy), over and over, with a fading trail.
+// swipeHintOff() takes it away (on the first flick). Copied into each game's game.js by its build (keep the two the same).
+const SWIPE_HAND = 'M-9 50 V9 a9 9 0 0 1 18 0 V40 a8 8 0 0 1 16 2 V46 a8 8 0 0 1 16 3 V52 a8 8 0 0 1 15 4 V80 q0 30 -30 30 H-2 q-18 0 -28 -18 L-44 66 a9 9 0 0 1 14 -10 Z';
+let swipeG = null, swipeRaf = 0;
+function swipeHint(parent, x, y, dx, dy, size) {
+  swipeHintOff();
+  const NSs = 'http://www.w3.org/2000/svg', mk = (t, a, p) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  swipeG = mk('g', { 'pointer-events': 'none' }, parent);
+  const trail = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#fff', 'stroke-width': 14 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);
+  const ring = mk('circle', { cx: x, cy: y, r: 30 * size, fill: 'none', stroke: '#fff', 'stroke-width': 6 * size, opacity: 0 }, swipeG);
+  const hand = mk('g', {}, swipeG);
+  mk('path', { d: SWIPE_HAND, fill: '#000', opacity: .18, transform: 'translate(6 8)' }, hand);
+  mk('path', { d: SWIPE_HAND, fill: '#fff', stroke: '#3d3354', 'stroke-width': 5, 'stroke-linejoin': 'round' }, hand);
+  const t0 = performance.now(), ease = k => 1 - Math.pow(1 - k, 3);
+  const frame = t => {
+    if (!swipeG) return;
+    const c = ((t - t0) / 1000) % 1.9;   // press .3 s, flick .45 s, fade .35 s, rest
+    const press = Math.min(1, c / .3), go = ease(Math.min(1, Math.max(0, (c - .3) / .45))), fade = Math.max(0, Math.min(1, (c - .75) / .35));
+    const hx = x + dx * go, hy = y + dy * go, a = Math.min(press * 1.5, 1) * (1 - fade);
+    hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${size * (c < .3 ? 1.1 - .1 * press : 1)})`);
+    hand.setAttribute('opacity', a);
+    ring.setAttribute('r', 30 * size * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
+    trail.setAttribute('x2', hx); trail.setAttribute('y2', hy); trail.setAttribute('opacity', c > .3 ? .55 * (1 - fade) : 0);
+    swipeRaf = requestAnimationFrame(frame);
+  };
+  swipeRaf = requestAnimationFrame(frame);
+}
+function swipeHintOff() { if (swipeG) { swipeG.remove(); swipeG = null; cancelAnimationFrame(swipeRaf); } }
 
 // ---------- the start and the end ----------
 function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); }
@@ -269,7 +300,8 @@ function newGame() {
   if (numGoals) { numGoals.textContent = '0'; numKicks.textContent = KICKS; }
   $('tasks').dataset.s = ''; setTasks();
 }
-function start() { state = 'ready'; say('Kick it past the goalie.'); }
+function start() { state = 'ready'; say(''); showSwipe(); }
+function showSwipe() { const c = zoomed(BX, BG - R0); swipeHint(room, c.x, c.y, 0, -300, 1.25); }   // the finger shows the flick at the goal (no words)
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
 $('adTown').addEventListener('click', () => { location.href = '../index.html#recField'; });   // back on the Rec Center's soccer field
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });

@@ -364,6 +364,46 @@
   #tbJobs .tj-text { margin: 0; font-size: 17px; line-height: 1.45; text-align: center; }
   #tbJobs .tj-check { position: absolute; right: 12px; top: 12px; width: 46px; height: 46px; }
   @media (max-width: 600px) { #tbJobs { padding-bottom: 96px; } #tbJobs .tj-box { padding: 18px; } #tbJobs h3 { font-size: 24px; } #tbJobs .tj-doll { height: 170px; } }
+  /* Trophies (Mac, Dec 6, 2026): every trophy in town, gray until you win it (like locked clothes in Dress Up). Tap one: what wins it, where, and a Go to button.
+     The goals of the game are every career and every trophy; you can keep playing after */
+  #tb .tb-purple { --c: #8a6bc9; --e: #6b4fa6; }
+  #tbTro { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
+    background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
+  #tbTro.open { opacity: 1; pointer-events: auto; }
+  #tbTro .tr-box { position: relative; width: min(980px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 26px 30px 30px; background: #fff; border-radius: 30px;
+    box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); color: #4a3b5c; transform: translateY(30px) scale(.7); transform-origin: 70% 100%; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #tbTro.open .tr-box { transform: none; }
+  #tbTro h3 { margin: 0 0 6px; text-align: center; font-size: 30px; color: #4a3b5c; }
+  #tbTro .tr-count { margin: 0 0 18px; text-align: center; font-size: 17px; font-weight: bold; color: #8a6bc9; }
+  #tbTro .tr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+  #tbTro .tr-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 10px 14px; border: none; border-radius: 22px; background: #fff; cursor: pointer;
+    font-family: inherit; color: #4a3b5c; box-shadow: 0 0 0 3px #f3edf8, 0 5px 0 3px #e6dcef, 0 10px 22px rgba(74, 59, 92, .12); transition: transform .126s, box-shadow .126s; }
+  #tbTro .tr-card:hover { transform: translateY(-3px); }
+  #tbTro .tr-card:active { transform: translateY(4px); box-shadow: 0 0 0 3px #f3edf8, 0 1px 0 3px #e6dcef; }
+  #tbTro .tr-card:focus { outline: none; }
+  #tbTro .tr-pic, #tbTroPop .tr-pic, #tbWon .tr-pic { width: 100%; height: 140px; object-fit: contain; pointer-events: none; }
+  #tbTro .tr-name { padding: 4px 14px; border-radius: 999px; background: #f3edf8; font-size: 15px; font-weight: bold; }
+  .tr-gray { filter: grayscale(1) brightness(1.08); opacity: .45; }   /* not won yet: gray, like Dress Up's locked clothes */
+  #tbTroPop, #tbWon { position: fixed; inset: 0; z-index: 125; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: rgba(43, 35, 64, .35);
+    opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
+  #tbTroPop.open, #tbWon.open { opacity: 1; pointer-events: auto; }
+  #tbTroPop .tp-box, #tbWon .tp-box { position: relative; width: min(560px, 100%); box-sizing: border-box; padding: 26px 26px 28px; background: #fff; border-radius: 30px; text-align: center; color: #4a3b5c;
+    box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .3); transform: scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #tbTroPop.open .tp-box, #tbWon.open .tp-box { transform: none; }
+  #tbTroPop .tp-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 16px; }
+  #tbTroPop .tp-row .tr-pic { flex: 1 1 0; min-width: 0; height: 170px; }
+  #tbTroPop .tp-thing { flex: 1 1 0; min-width: 0; height: 150px; object-fit: contain; border-radius: 20px; background: #f3edf8; padding: 10px; box-sizing: border-box; }
+  #tbTroPop .tp-arrow { flex: 0 0 auto; width: 34px; height: 34px; }
+  #tbTroPop .tp-how, #tbWon .tp-how { margin: 0 0 18px; font-size: 21px; font-weight: bold; line-height: 1.4; }
+  #tbTroPop .tp-go, #tbWon .tp-ok { --c: #4a9be0; --e: #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 8px 26px; border: none; border-radius: 16px;
+    background: var(--c); box-shadow: 0 5px 0 var(--e); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer; }
+  #tbTroPop .tp-go:active, #tbWon .tp-ok:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e); }
+  #tbTroPop .tp-go img { width: 34px; height: 34px; }
+  #tbWon .tp-ok { --c: #5fae7a; --e: #468a5e; }
+  #tbWon h3 { margin: 0 0 6px; font-size: 32px; color: #8a6bc9; }
+  #tbWon .tr-pic { height: 200px; animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) backwards .1s; }
+  @keyframes trPop { from { transform: scale(.2) rotate(-12deg); opacity: 0; } }
+  @media (max-width: 600px) { #tbTro { padding-bottom: 96px; } #tbTro .tr-box { padding: 18px; } #tbTro h3 { font-size: 24px; } #tbTro .tr-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; } #tbTro .tr-pic { height: 100px; } #tbTroPop .tp-row .tr-pic { height: 120px; } #tbTroPop .tp-thing { height: 110px; } }
   /* a building logo on a button sits straight on the button, no white box (Mac, Dec 3, 2026; was a white badge Nov 29).
      On a button it is only a picture (not its own button); in a task bar the logo is a button and presses in */
   html body img.bl-logo { width: 52px !important; height: 52px !important; padding: 0; box-sizing: border-box; object-fit: contain; flex: none; background: none; border-radius: 0;
@@ -416,6 +456,9 @@
   <button class="tb-btn tb-blue" id="tbJobsBtn" aria-label="Careers">
     <svg class="tb-plain tb-jobsic" viewBox="0 0 40 40"><rect x="7" y="9" width="28" height="30" rx="6" fill="#3479b8"/><rect x="6" y="7" width="28" height="30" rx="6" fill="#fff"/><rect x="15" y="1.5" width="10" height="9" rx="3" fill="#ddd0ec"/><rect x="16" y="10.5" width="8" height="3" rx="1.5" fill="#3479b8"/><circle cx="20" cy="20" r="5" fill="#e0457b"/><path d="M11 33 Q11 26 20 26 Q29 26 29 33 Z" fill="#e0457b"/><polygon points="30.5,3 32.2,7 36.5,7.4 33.2,10.2 34.2,14.4 30.5,12.2 26.8,14.4 27.8,10.2 24.5,7.4 28.8,7" fill="#ffc94d"/></svg>
   </button>
+  <button class="tb-btn tb-purple" id="tbTroBtn" aria-label="Trophies">
+    <svg class="tb-plain tb-jobsic" viewBox="0 0 40 40"><ellipse cx="20" cy="37" rx="12" ry="2.2" fill="#6b4fa6"/><rect x="10" y="30" width="20" height="6" rx="2" fill="#a0612c"/><rect x="13" y="26" width="14" height="5" rx="1.5" fill="#c27a3c"/><rect x="17.5" y="20" width="5" height="7" fill="#e7a91c"/><path d="M8 9 H4 Q3.5 17 12 19" fill="none" stroke="#ffc94d" stroke-width="2.6" stroke-linecap="round"/><path d="M32 9 H36 Q36.5 17 28 19" fill="none" stroke="#ffc94d" stroke-width="2.6" stroke-linecap="round"/><path d="M9 4 H31 V9 Q31 21 20 22 Q9 21 9 9 Z" fill="#ffc94d"/><path d="M9 4 H31 V7 H9 Z" fill="#e7a91c"/><polygon points="20,8.5 21.4,11.6 24.8,11.9 22.2,14.1 23,17.4 20,15.6 17,17.4 17.8,14.1 15.2,11.9 18.6,11.6" fill="#fff6d0"/></svg>
+  </button>
   <button class="tb-btn tb-green tb-card" id="tbCard" aria-label="My money">
     <svg class="tb-plain" viewBox="0 0 60 40"><rect x="1" y="3" width="58" height="36" rx="7" fill="#468a5e"/><rect x="1" y="1" width="58" height="36" rx="7" fill="#fffaf5"/><rect x="1" y="8" width="58" height="7" fill="#ffc94d"/><rect x="7" y="21" width="13" height="10" rx="2.5" fill="#f2c14e"/><rect x="26" y="24" width="26" height="4" rx="2" fill="#ddd0ec"/></svg>
     <span class="tb-money" id="tbMoney">$20</span>
@@ -458,6 +501,24 @@
   <h3 id="tbJobsTitle">Careers</h3>
   <button class="tj-x" id="tbJobsX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="tj-grid" id="tbJobsGrid"></div>
+</div></div>
+<div id="tbTro" aria-hidden="true"><div class="tr-box" role="dialog" aria-labelledby="tbTroTitle">
+  <h3 id="tbTroTitle">Trophies</h3>
+  <p class="tr-count" id="tbTroCount"></p>
+  <button class="tj-x" id="tbTroX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <div class="tr-grid" id="tbTroGrid"></div>
+</div></div>
+<div id="tbTroPop" aria-hidden="true"><div class="tp-box" role="dialog">
+  <button class="tj-x" id="tbTroPopX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <div class="tp-row" id="tbTroPopRow"></div>
+  <p class="tp-how" id="tbTroPopHow"></p>
+  <button class="tp-go" id="tbTroGo"></button>
+</div></div>
+<div id="tbWon" aria-hidden="true"><div class="tp-box" role="dialog">
+  <h3>New trophy!</h3>
+  <img class="tr-pic" id="tbWonPic" alt="">
+  <p class="tp-how" id="tbWonHow"></p>
+  <button class="tp-ok" id="tbWonOk">Yay!</button>
 </div></div>
 <div id="tbToast" role="status" aria-live="polite"></div>
 <script data-root="../">
@@ -674,7 +735,7 @@
     el.classList.toggle('open', open); el.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
   window.tbOpenCareers = () => openJobs(true);
-  $('tbJobsBtn').onclick = e => { e.stopPropagation(); wiggle($('tbJobsBtn')); closePanels(); $('tbSet').classList.remove('open'); const open = !$('tbJobs').classList.contains('open'); openJobs(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
+  $('tbJobsBtn').onclick = e => { e.stopPropagation(); wiggle($('tbJobsBtn')); closePanels(); $('tbSet').classList.remove('open'); openTro(false); const open = !$('tbJobs').classList.contains('open'); openJobs(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
   $('tbJobsX').onclick = () => { openJobs(false); beep([[660, 0, .1], [440, .07, .15]]); };
   $('tbJobs').addEventListener('click', e => {
     if (!e.target.closest('.tj-box')) { openJobs(false); return; }
@@ -683,6 +744,84 @@
     const u = new URL(ROOT + 'index.html#' + c.dataset.room, location.href);
     if (u.pathname === location.pathname) { if (location.hash === u.hash) location.reload(); else location.hash = u.hash; } else location.href = u.href;
   });
+
+  // ---- Trophies (Mac, Dec 6, 2026): a trophy for each goal in a game. Gray until you win it; tap one to see how to win it and go there.
+  // Games call tbTrophy(['bb1', ...]) when you reach a goal; a new one pops up with a cheer. Saved in data.trophies.
+  // pic: items/trophy-<id>.webp (Mac's pictures); null uses the standard trophy until Mac's picture comes.
+  const REC = { name: 'Rec Center', logo: 'logo-rec-center', c: '#3a64b8', e: '#284b91' }, PLAY = { name: 'Play Center', logo: 'logo-play-center', c: '#4a9be0', e: '#3479b8' };
+  const TROPHIES = [
+    { id: 'bb1', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in Basketball.' },
+    { id: 'bb2', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in Basketball.' },
+    { id: 'bb3', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 45 points in Basketball.' },
+    { id: 'sc1', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 1 goal in Soccer.' },
+    { id: 'sc2', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in Soccer.' },
+    { id: 'sc3', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in Soccer.' },
+    { id: 'tt1', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong.' },
+    { id: 'tt2', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong by 3 points or more.' },
+    { id: 'ah1', game: 'Air Hockey', pic: 0, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Beat the computer at air hockey.' },
+    { id: 'ah2', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Get ahead 3 to 0 at air hockey, then win.' },
+    { id: 'fr1', game: '4 in a Row', pic: 0, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
+    { id: 'gk1', game: 'Go-Kart', pic: 0, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 1 lap at the Go-Kart Track.' },
+  ];
+  // the standard trophy (a gold cup on a wooden base) for trophies whose picture hasn't come yet
+  const TROPHY_STD = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><ellipse cx="100" cy="226" rx="86" ry="11" fill="#e3d6c8"/><path d="M28 196h144v16q0 12-12 12H40q-12 0-12-12z" fill="#94552a"/><rect x="38" y="168" width="124" height="32" rx="7" fill="#b8743a"/><rect x="72" y="178" width="56" height="13" rx="3" fill="#e9c48a"/><path d="M64 170q0-16 36-16t36 16z" fill="#e7a91c"/><rect x="88" y="124" width="24" height="34" fill="#e7a91c"/><path d="M52 40H28q-6 40 34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M148 40h24q6 40-34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M48 24h104v34q0 66-52 74q-52-8-52-74z" fill="#f6c445"/><path d="M62 34h12v30q0 34 18 52q-30-10-30-52z" fill="#fde49a" opacity=".8"/><rect x="42" y="18" width="116" height="14" rx="7" fill="#e7a91c"/><polygon points="100,52 108,69 127,71 113,84 117,103 100,93 83,103 87,84 73,71 92,69" fill="#fff3c4"/></svg>`);
+  const troPic = t => t.pic ? ROOT + 'items/trophy-' + t.id + '.webp' : TROPHY_STD;
+  if (!Array.isArray(data.trophies)) data.trophies = [];
+  const has = id => data.trophies.includes(id);
+  window.tbTrophies = TROPHIES;
+  function renderTro() {
+    $('tbTroCount').textContent = `${TROPHIES.filter(t => has(t.id)).length} of ${TROPHIES.length}`;
+    $('tbTroGrid').innerHTML = TROPHIES.map(t => `<button class="tr-card" data-id="${t.id}" aria-label="${t.game} trophy${has(t.id) ? ', won' : ''}">
+      <img class="tr-pic${has(t.id) ? '' : ' tr-gray'}" src="${troPic(t)}" alt=""><span class="tr-name">${t.game}</span></button>`).join('');
+  }
+  function openTro(open) {
+    const el = $('tbTro'); if (open) renderTro();
+    el.classList.toggle('open', open); el.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  let troAt = null;
+  function openTroPop(t) {   // the trophy next to the thing you play to win it, how to win it, and a button to go there
+    troAt = t; const won = has(t.id);
+    $('tbTroPopRow').innerHTML = `<img class="tr-pic${won ? '' : ' tr-gray'}" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp" alt="">`;
+    $('tbTroPopHow').textContent = (won ? 'You won this one! ' : '') + t.how;
+    const go = $('tbTroGo'); go.style.setProperty('--c', t.at.c); go.style.setProperty('--e', t.at.e);
+    go.innerHTML = `<img class="bl-logo" src="${ROOT}items/${t.at.logo}.webp" alt="">Go to ${t.at.name}`;
+    $('tbTroPop').classList.add('open'); $('tbTroPop').setAttribute('aria-hidden', 'false');
+  }
+  const closeTroPop = () => { $('tbTroPop').classList.remove('open'); $('tbTroPop').setAttribute('aria-hidden', 'true'); };
+  window.tbOpenTrophies = () => openTro(true);
+  $('tbTroBtn').onclick = e => { e.stopPropagation(); wiggle($('tbTroBtn')); closePanels(); $('tbSet').classList.remove('open'); openJobs(false); const open = !$('tbTro').classList.contains('open'); openTro(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
+  $('tbTroX').onclick = () => { openTro(false); beep([[660, 0, .1], [440, .07, .15]]); };
+  $('tbTro').addEventListener('click', e => {
+    if (!e.target.closest('.tr-box')) { openTro(false); return; }
+    const c = e.target.closest('.tr-card'); if (!c) return;
+    beep([[523, 0, .08], [659, .07, .12]]); openTroPop(TROPHIES.find(t => t.id === c.dataset.id));
+  });
+  $('tbTroPopX').onclick = () => { closeTroPop(); beep([[660, 0, .1], [440, .07, .15]]); };
+  $('tbTroPop').addEventListener('click', e => { if (!e.target.closest('.tp-box')) closeTroPop(); });
+  $('tbTroGo').onclick = () => {
+    if (!troAt) return; beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); closeTroPop(); openTro(false);
+    const u = new URL(ROOT + 'index.html#' + troAt.room, location.href);
+    if (u.pathname === location.pathname) { if (location.hash === u.hash) location.reload(); else location.hash = u.hash; } else location.href = u.href;
+  };
+  // a new trophy: it pops up with a cheer, one at a time
+  let wonQ = [];
+  function showWon() {
+    const t = wonQ.shift(); if (!t) { $('tbWon').classList.remove('open'); $('tbWon').setAttribute('aria-hidden', 'true'); return; }
+    const pic = $('tbWonPic'); pic.src = troPic(t); pic.style.animation = 'none'; void pic.offsetWidth; pic.style.animation = '';
+    $('tbWonHow').textContent = t.how;
+    $('tbWon').classList.add('open'); $('tbWon').setAttribute('aria-hidden', 'false');
+    beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .4]]); if (window.tbSparkle) tbSparkle(pic, 26);
+  }
+  window.tbTrophy = ids => {
+    const fresh = [].concat(ids).filter(id => id && !has(id) && TROPHIES.some(t => t.id === id));
+    if (!fresh.length) return false;
+    data.trophies.push(...fresh); tbSave();
+    const idle = !$('tbWon').classList.contains('open');
+    wonQ.push(...fresh.map(id => TROPHIES.find(t => t.id === id)));
+    if (idle) showWon(); wiggle($('tbTroBtn'));
+    return true;
+  };
+  $('tbWonOk').onclick = () => { beep([[659, 0, .08], [784, .07, .12]]); showWon(); };
 
   // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
   window.tbTakeBack = el => { const tb = $('tb'); if (el && tb && el.parentElement !== tb) tb.prepend(el); };

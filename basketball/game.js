@@ -106,7 +106,7 @@ function toRoom(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.c
 room.addEventListener('pointerdown', e => {
   e.preventDefault(); if (state !== 'ready' || !hand) return;
   const q = toRoom(e), p = scr(0, Y0, Z0);
-  if (Math.hypot(q.x - p.x, q.y - p.y) > p.r * 3.2 && q.y < 700) { say('Put your finger on the ball, then flick it up.'); return; }
+  if (Math.hypot(q.x - p.x, q.y - p.y) > p.r * 3.2 && q.y < 700) { showSwipe(); return; }
   drag = [q]; try { room.setPointerCapture(e.pointerId); } catch (er) {}
 });
 room.addEventListener('pointermove', e => { if (drag) { drag.push(toRoom(e)); if (drag.length > 30) drag.shift(); } });
@@ -116,7 +116,7 @@ room.addEventListener('pointerup', e => {
   const dt = Math.max(.016, (q.t - old.t) / 1000);
   let vx = (q.x - old.x) / dt, vy = (q.y - old.y) / dt;
   if (Math.hypot(vx, vy) < 300) { vx = (q.x - first.x) / Math.max(.05, (q.t - first.t) / 1000); vy = (q.y - first.y) / Math.max(.05, (q.t - first.t) / 1000); }   // a slow drag still counts
-  if (vy > -150 || state !== 'ready' || !hand) { if (state === 'ready') say('Flick it up at the hoop.'); return; }
+  if (vy > -150 || state !== 'ready' || !hand) { if (state === 'ready') showSwipe(); return; }
   shoot(vx, vy);
 });
 room.addEventListener('pointercancel', () => { drag = null; });
@@ -125,10 +125,11 @@ room.addEventListener('pointercancel', () => { drag = null; });
 function shoot(vx, vy) {
   const b = hand; hand = null; shots++;
   if (!t0) { t0 = performance.now(); say(''); }   // the clock starts on the first shot
+  swipeHintOff();
   setTasks();
   const p = Math.min(1.7, Math.max(.5, Math.hypot(vx, vy) / IDEAL));
   const zT = ZR + (p - 1) * 420;                             // where it comes down through the rim's height
-  const aim = (vx / -vy) * (890 - 386) * .8;                 // the flick's line, carried up to the rim (a little help toward the middle)
+  const aim = (vx / -vy) * (890 - 386) * .84;                // the flick's line, carried up to the rim (a little help toward the middle; 5% less help, Mac Dec 6, 2026)
   const YA = YR + 330 * Math.min(1.25, p);                   // the top of its arc
   const up = Math.sqrt(2 * GRAV * (YA - Y0)), T = up / GRAV + Math.sqrt(2 * (YA - YR) / GRAV);
   Object.assign(b, { flying: true, vY: up, vz: (zT - Z0) / T, vX: aim * zT / F / T, fade: 1 });
@@ -167,7 +168,7 @@ function step(b, dt) {
 function basket(b) {
   made++; score += POINTS; showBoard(); netT = performance.now(); setTasks();
   beep([[523, 0, .08], [659, .07, .08], [784, .14, .16]]);
-  flashText(b.touched ? 'Nice shot!' : 'Swish!');
+  flashText('+3');   // every basket is a 3-point shot
   say('');
 }
 function flashText(words) { flash.textContent = words; flash.classList.remove('show'); void flash.getBBox(); flash.classList.add('show'); }
@@ -211,20 +212,75 @@ function finish() {
   $('adPic').src = ART.ball;
   $('adTitle').textContent = made >= 8 ? 'Great shooting!' : made ? 'Nice shooting!' : 'Good try!';
   $('adText').textContent = `You made ${made} ${made === 1 ? 'basket' : 'baskets'} in ${SECONDS} seconds: ${score} points!`;
+  showMath();
   openOverlay($('allDone')); if (made && window.tbSparkle) tbSparkle($('adTitle'), 22);
+  setTimeout(() => window.tbTrophy && tbTrophy([score >= 15 && 'bb1', score >= 30 && 'bb2', score >= 45 && 'bb3'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
   beep(made ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]]);
 }
+
+// ---------- the points as a times problem (Mac, Dec 6, 2026): 3 points x your baskets = your points, coming in one piece at a time ----------
+function showMath() {
+  let m = $('bbMath');
+  if (!m) {
+    const st = document.createElement('style');
+    st.textContent = `.bb-math{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 12px;font:bold clamp(22px,3.4vw,34px) Verdana,Geneva,sans-serif;color:#3d3354}
+.bb-math>span{opacity:0;transform:scale(.4);transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}.bb-math>span.in{opacity:1;transform:none}
+.bb-math .n{display:inline-flex;flex-direction:column;align-items:center;background:#fff4e8;border:3px solid #ed802f;border-radius:14px;padding:4px 12px 2px;min-width:44px}
+.bb-math .n small{font-size:11px;color:#8a6a4c;font-weight:bold;letter-spacing:.02em}.bb-math .n img{width:22px;height:22px;vertical-align:-3px;margin-left:3px}
+.bb-math .ans{background:#5fae7a;border-color:#4b9363;color:#fff}.bb-math .ans small{color:#eafff0}`;
+    document.head.appendChild(st);
+    m = document.createElement('div'); m.id = 'bbMath'; m.className = 'bb-math'; $('adText').after(m);
+  }
+  m.style.display = made ? '' : 'none'; if (!made) return;
+  const ball = `<img src="${ART.ball}" alt="">`;
+  m.innerHTML = `<span class="n">${POINTS}<small>3-point shot</small></span><span>×</span><span class="n">${made}${ball}<small>${made === 1 ? 'basket' : 'baskets'}</small></span><span>=</span><span class="n ans"><b>0</b><small>points</small></span>`;
+  const parts = [...m.children];
+  parts.forEach((p, i) => setTimeout(() => { p.classList.add('in'); if (i < 4) beep([[392 + i * 66, 0, .07]], 'triangle'); }, 450 + i * 380));
+  const b = m.querySelector('.ans b'), tStart = 450 + 4 * 380;
+  for (let k = 1; k <= made; k++) setTimeout(() => { b.textContent = k * POINTS; beep([[523 + k * 20, 0, .05]], 'triangle'); }, tStart + 120 + k * Math.min(160, 900 / made));
+}
+
+// ---------- the swipe hint (Mac, Dec 6, 2026): a finger shows how to flick, so you don't need to read. Shared by Soccer and Basketball ----------
+// swipeHint(parent, x, y, dx, dy, size): a white glove finger presses on (x, y) and flicks by (dx, dy), over and over, with a fading trail.
+// swipeHintOff() takes it away (on the first flick). Copied into each game's game.js by its build (keep the two the same).
+const SWIPE_HAND = 'M-9 50 V9 a9 9 0 0 1 18 0 V40 a8 8 0 0 1 16 2 V46 a8 8 0 0 1 16 3 V52 a8 8 0 0 1 15 4 V80 q0 30 -30 30 H-2 q-18 0 -28 -18 L-44 66 a9 9 0 0 1 14 -10 Z';
+let swipeG = null, swipeRaf = 0;
+function swipeHint(parent, x, y, dx, dy, size) {
+  swipeHintOff();
+  const NSs = 'http://www.w3.org/2000/svg', mk = (t, a, p) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  swipeG = mk('g', { 'pointer-events': 'none' }, parent);
+  const trail = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#fff', 'stroke-width': 14 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);
+  const ring = mk('circle', { cx: x, cy: y, r: 30 * size, fill: 'none', stroke: '#fff', 'stroke-width': 6 * size, opacity: 0 }, swipeG);
+  const hand = mk('g', {}, swipeG);
+  mk('path', { d: SWIPE_HAND, fill: '#000', opacity: .18, transform: 'translate(6 8)' }, hand);
+  mk('path', { d: SWIPE_HAND, fill: '#fff', stroke: '#3d3354', 'stroke-width': 5, 'stroke-linejoin': 'round' }, hand);
+  const t0 = performance.now(), ease = k => 1 - Math.pow(1 - k, 3);
+  const frame = t => {
+    if (!swipeG) return;
+    const c = ((t - t0) / 1000) % 1.9;   // press .3 s, flick .45 s, fade .35 s, rest
+    const press = Math.min(1, c / .3), go = ease(Math.min(1, Math.max(0, (c - .3) / .45))), fade = Math.max(0, Math.min(1, (c - .75) / .35));
+    const hx = x + dx * go, hy = y + dy * go, a = Math.min(press * 1.5, 1) * (1 - fade);
+    hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${size * (c < .3 ? 1.1 - .1 * press : 1)})`);
+    hand.setAttribute('opacity', a);
+    ring.setAttribute('r', 30 * size * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
+    trail.setAttribute('x2', hx); trail.setAttribute('y2', hy); trail.setAttribute('opacity', c > .3 ? .55 * (1 - fade) : 0);
+    swipeRaf = requestAnimationFrame(frame);
+  };
+  swipeRaf = requestAnimationFrame(frame);
+}
+function swipeHintOff() { if (swipeG) { swipeG.remove(); swipeG = null; cancelAnimationFrame(swipeRaf); } }
 
 // ---------- the start and the end ----------
 function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); }
 function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
 function newGame() {
   for (const b of balls) { b.g.remove(); b.sh.remove(); }
-  balls = []; hand = null; score = 0; made = 0; shots = 0; left = SECONDS; t0 = 0; state = 'hello';
+  swipeHintOff(); balls = []; hand = null; score = 0; made = 0; shots = 0; left = SECONDS; t0 = 0; state = 'hello';
   if (clockG) showBoard();
   $('tasks').dataset.s = ''; setTasks();
 }
-function start() { state = 'ready'; newHand(); say('Flick the ball up at the hoop.'); }
+function start() { state = 'ready'; newHand(); say(''); showSwipe(); }
+function showSwipe() { swipeHint(room, 1000, 880, 0, -330, 1.25); }   // the finger shows the flick up at the hoop (no words)
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
 $('adTown').addEventListener('click', () => { location.href = '../index.html#recCourts'; });   // back on the Rec Center's courts
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
