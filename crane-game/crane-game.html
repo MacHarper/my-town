@@ -391,8 +391,9 @@
   #tbTro .tr-card:active { transform: translateY(4px); box-shadow: 0 0 0 3px #f3edf8, 0 1px 0 3px #e6dcef; }
   #tbTro .tr-card:focus { outline: none; }
   #tbTro .tr-pic, #tbTroPop .tr-pic, #tbWon .tr-pic { width: 100%; height: 140px; object-fit: contain; pointer-events: none; }
-  #tbTro .tr-name { padding: 4px 14px; border-radius: 999px; background: #f3edf8; font-size: 15px; font-weight: bold; }
-  .tr-gray { filter: brightness(0) invert(1) drop-shadow(2px 0 0 #b9aecb) drop-shadow(-2px 0 0 #b9aecb) drop-shadow(0 2px 0 #b9aecb) drop-shadow(0 -2px 0 #b9aecb); }   /* not won yet: only its outline, no details (Mac, Dec 6, 2026) */
+  #tbTro .tr-name { padding: 4px 12px; border-radius: 999px; background: #f3edf8; font-size: 14px; font-weight: bold; text-align: center; }
+  #tbTroPop h3, #tbWon .tp-name { margin: 0 0 4px; font-size: 26px; font-weight: bold; color: #4a3b5c; }
+  .tr-gray { filter: brightness(0) invert(.84); }   /* not won yet: only its shape, filled gray, no details (Mac, Dec 6, 2026) */
   #tbTroPop, #tbWon { position: fixed; inset: 0; z-index: 125; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: rgba(43, 35, 64, .35);
     opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
   #tbTroPop.open, #tbWon.open { opacity: 1; pointer-events: auto; }
@@ -519,6 +520,7 @@
 </div></div>
 <div id="tbTroPop" aria-hidden="true"><div class="tp-box" role="dialog">
   <button class="tj-x" id="tbTroPopX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <h3 id="tbTroPopName"></h3>
   <div class="tp-row" id="tbTroPopRow"></div>
   <p class="tp-how" id="tbTroPopHow"></p>
   <button class="tp-go" id="tbTroGo"></button>
@@ -526,6 +528,7 @@
 <div id="tbWon" aria-hidden="true"><div class="tp-box" role="dialog">
   <h3>New trophy!</h3>
   <img class="tr-pic" id="tbWonPic" alt="">
+  <p class="tp-name" id="tbWonName"></p>
   <p class="tp-how" id="tbWonHow"></p>
   <button class="tp-ok" id="tbWonOk">Yay!</button>
 </div></div>
@@ -759,18 +762,18 @@
   // pic: items/trophy-<id>.webp (Mac's pictures); null uses the standard trophy until Mac's picture comes.
   const REC = { name: 'Rec Center', logo: 'logo-rec-center', c: '#3a64b8', e: '#284b91' }, PLAY = { name: 'Play Center', logo: 'logo-play-center', c: '#4a9be0', e: '#3479b8' };
   const TROPHIES = [
-    { id: 'bb1', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in Basketball.' },
-    { id: 'bb2', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in Basketball.' },
-    { id: 'bb3', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 45 points in Basketball.' },
-    { id: 'sc1', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 1 goal in Soccer.' },
-    { id: 'sc2', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in Soccer.' },
-    { id: 'sc3', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in Soccer.' },
-    { id: 'tt1', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong.' },
-    { id: 'tt2', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong by 3 points or more.' },
-    { id: 'ah1', game: 'Air Hockey', pic: 0, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Beat the computer at air hockey.' },
-    { id: 'ah2', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Get ahead 3 to 0 at air hockey, then win.' },
-    { id: 'fr1', game: '4 in a Row', pic: 0, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
-    { id: 'gk1', game: 'Go-Kart', pic: 0, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 1 lap at the Go-Kart Track.' },
+    { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in Basketball.' },
+    { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in Basketball.' },
+    { id: 'bb3', name: 'Hoops Master', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 45 points in Basketball.' },
+    { id: 'sc1', name: 'Soccer Rookie', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 1 goal in Soccer.' },
+    { id: 'sc2', name: 'Soccer Star', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in Soccer.' },
+    { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in Soccer.' },
+    { id: 'tt1', name: 'Ping Pong Champ', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong.' },
+    { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong by 3 points or more.' },
+    { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Beat the computer at air hockey.' },
+    { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Get ahead 3 to 0 at air hockey, then win.' },
+    { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 0, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
+    { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 0, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 1 lap at the Go-Kart Track.' },
   ];
   // the standard trophy (a gold cup on a wooden base) for trophies whose picture hasn't come yet
   const TROPHY_STD = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><ellipse cx="100" cy="226" rx="86" ry="11" fill="#e3d6c8"/><path d="M28 196h144v16q0 12-12 12H40q-12 0-12-12z" fill="#94552a"/><rect x="38" y="168" width="124" height="32" rx="7" fill="#b8743a"/><rect x="72" y="178" width="56" height="13" rx="3" fill="#e9c48a"/><path d="M64 170q0-16 36-16t36 16z" fill="#e7a91c"/><rect x="88" y="124" width="24" height="34" fill="#e7a91c"/><path d="M52 40H28q-6 40 34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M148 40h24q6 40-34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M48 24h104v34q0 66-52 74q-52-8-52-74z" fill="#f6c445"/><path d="M62 34h12v30q0 34 18 52q-30-10-30-52z" fill="#fde49a" opacity=".8"/><rect x="42" y="18" width="116" height="14" rx="7" fill="#e7a91c"/><polygon points="100,52 108,69 127,71 113,84 117,103 100,93 83,103 87,84 73,71 92,69" fill="#fff3c4"/></svg>`);
@@ -780,8 +783,8 @@
   window.tbTrophies = TROPHIES;
   function renderTro() {
     $('tbTroCount').textContent = `${TROPHIES.filter(t => has(t.id)).length} of ${TROPHIES.length}`;
-    $('tbTroGrid').innerHTML = TROPHIES.map(t => `<button class="tr-card" data-id="${t.id}" aria-label="${t.game} trophy${has(t.id) ? ', won' : ''}">
-      <img class="tr-pic${has(t.id) ? '' : ' tr-gray'}" src="${troPic(t)}" alt=""><span class="tr-name">${t.game}</span></button>`).join('');
+    $('tbTroGrid').innerHTML = TROPHIES.map(t => `<button class="tr-card" data-id="${t.id}" aria-label="${t.name} trophy${has(t.id) ? ', won' : ''}">
+      <img class="tr-pic${has(t.id) ? '' : ' tr-gray'}" src="${troPic(t)}" alt=""><span class="tr-name">${t.name}</span></button>`).join('');
   }
   function openTro(open) {
     const el = $('tbTro'); if (open) renderTro();
@@ -791,6 +794,7 @@
   function openTroPop(t) {   // the trophy next to the thing you play to win it, how to win it, and a button to go there
     troAt = t; const won = has(t.id);
     $('tbTroPopRow').innerHTML = `<img class="tr-pic${won ? '' : ' tr-gray'}" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp" alt="">`;
+    $('tbTroPopName').textContent = t.name;
     $('tbTroPopHow').textContent = (won ? 'You won this one! ' : '') + t.how;
     const go = $('tbTroGo'); go.style.setProperty('--c', t.at.c); go.style.setProperty('--e', t.at.e);
     go.innerHTML = `<img class="bl-logo" src="${ROOT}items/${t.at.logo}.webp" alt="">Go to ${t.at.name}`;
@@ -817,7 +821,7 @@
   function showWon() {
     const t = wonQ.shift(); if (!t) { $('tbWon').classList.remove('open'); $('tbWon').setAttribute('aria-hidden', 'true'); return; }
     const pic = $('tbWonPic'); pic.src = troPic(t); pic.style.animation = 'none'; void pic.offsetWidth; pic.style.animation = '';
-    $('tbWonHow').textContent = t.how;
+    $('tbWonName').textContent = t.name; $('tbWonHow').textContent = t.how;
     $('tbWon').classList.add('open'); $('tbWon').setAttribute('aria-hidden', 'false');
     beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .4]]); if (window.tbSparkle) tbSparkle(pic, 26);
   }

@@ -5,9 +5,11 @@ SRC = 'play-center-art/trophies/trophies-sheet-1.jpg'
 COLS, ROWS = [(0, 640), (640, 1330), (1330, 2000)], [(0, 690), (690, 1345), (1345, 2000)]
 NAMES = [['bb1', 'bb2', 'bb3'], ['sc1', 'sc2', 'sc3'], ['tt1', 'tt2', 'ah2']]
 im = Image.open(SRC).convert('RGB')
-for r, (y0, y1) in enumerate(ROWS):
-    for c, (x0, x1) in enumerate(COLS):
-        cell = im.crop((x0, y0, x1, y1)); w, h = cell.size
+SINGLES = {'ah1': 'play-center-art/trophies/trophy-ah1.jpg'}   # one trophy to a picture (Mac, Dec 6, 2026)
+jobs = [(NAMES[r][c], im.crop((x0, y0, x1, y1))) for r, (y0, y1) in enumerate(ROWS) for c, (x0, x1) in enumerate(COLS)]
+jobs += [(k, Image.open(f).convert('RGB')) for k, f in SINGLES.items()]
+for name, cell in jobs:
+        w, h = cell.size
         # how white each pixel is: near-white touching the edge is background
         lo = cell.convert('L').point(lambda v: 255 if v > 250 else 0)   # only paper white: the balls' warm white stays
         m = lo.copy()
@@ -19,4 +21,4 @@ for r, (y0, y1) in enumerate(ROWS):
         out = cell.convert('RGBA'); out.putalpha(a)
         bb = a.point(lambda v: 255 if v > 20 else 0).getbbox(); out = out.crop((bb[0] - 6, bb[1] - 6, bb[2] + 6, bb[3] + 6))
         out.thumbnail((420, 420), Image.LANCZOS)
-        out.save(f'items/trophy-{NAMES[r][c]}.webp', 'WEBP', quality=92, method=6); print(NAMES[r][c], out.size)
+        out.save(f'items/trophy-{name}.webp', 'WEBP', quality=92, method=6); print(name, out.size)
