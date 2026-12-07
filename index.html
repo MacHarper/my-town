@@ -2511,6 +2511,7 @@ function hospTasks(pop) {
 // answer in a button ("80 bpm"); tap it and a pop-out grows out of the chart that shows what it means with a picture or chart.
 const HCH = { x: 194, y: 196, w: 634, h: 686, bx: 211, by: 213 };   // moved in with the exam room's crop (Mac, Dec 3, 2026)   // the picture (with its edge and shadow) and the board's top left
 const hospMeasure = (() => { const c = document.createElement('canvas').getContext('2d'); return (s, px) => { c.font = `bold ${px}px Verdana, Geneva, sans-serif`; return c.measureText(s).width; }; })();
+function hospWrap(t, px, max) { const out = []; let line = ''; t.split(' ').forEach(w => { const n = line ? line + ' ' + w : w; if (hospMeasure(n, px) > max && line) { out.push(line); line = w; } else line = n; }); if (line) out.push(line); return out; }   // words in lines that fit (the radiology card needs it; it went missing Dec 4)
 function hospChartSvg() {
   const { x, y, w, h, bx, by } = HCH;
   const rows = HOSP_STEPS.map((s, i) => { const v = hosp.learned[s.id], ry = by + 318 + i * 84, lx = bx + 138, px = lx + hospMeasure(s.line + ':', 30) + 14;
