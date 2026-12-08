@@ -16,7 +16,7 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
   'pingpong': ('lobby', (860, 735, 392, 298), [   # the ping-pong table in the lobby: table tennis (Mac, Dec 6, 2026)
     (900, 755), (955, 741), (1165, 741), (1214, 754), (1215, 800), (1246, 868), (1246, 890), (1218, 892), (1218, 1026), (1197, 1026),
     (1197, 892), (918, 892), (918, 1027), (898, 1027), (898, 890), (867, 889), (867, 870), (899, 800)]),
-  'courts': ('lobby', (52, 152, 546, 586), [(52, 152), (485, 320), (498, 330), (598, 366), (598, 730), (568, 736), (500, 738), (475, 720), (460, 700), (230, 702), (200, 692), (150, 680), (90, 692), (52, 696)]),   # the glass window and door at the left of the lobby: the courts (Mac, Dec 6, 2026)
+  'courts': ('lobby', (52, 150, 550, 768), [(55, 152), (482, 330), (498, 334), (600, 366), (600, 740), (482, 745), (55, 915)]),   # the glass window and door at the left of the lobby, down to the floor: the courts (Mac, Dec 7, 2026; the furniture in front hides the glow, OCCLUDE)
   'field': ('lobby', (710, 355, 413, 340), [(710, 355), (1123, 355), (1123, 695), (762, 695), (756, 640), (745, 580), (726, 562), (710, 566)]),   # the back window: the soccer field (Mac, Dec 6, 2026)
   'fieldDoor': ('lobby', (1170, 355, 156, 370), [(1170, 355), (1326, 355), (1326, 725), (1182, 725), (1182, 560), (1170, 558)]),   # the back door: the soccer field
   'building': ('field', (0, 0, 524, 862), [   # the whole Rec Center building at the left of the field: back into the lobby (traced from Mac's red lines, Dec 6, 2026)
@@ -27,6 +27,23 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
   'hoops': ('courts', (0, 440, 1093, 617), [   # the basketball court inside its lines, and its hoop, backboard and pole: the basketball game (Mac, Dec 6, 2026)
     (771, 440), (900, 440), (900, 522), (870, 522), (870, 686), (1053, 686), (1093, 1057), (0, 1057), (0, 929), (650, 686), (852, 686), (852, 522), (771, 522)]),
 }
+# Things standing in front of a glowing window or door (Mac, Dec 7, 2026): the glow goes behind them, as if it skips that part.
+# For each shape: (box in the room, test for the thing's colors) — the plant, the blue sofa and the orange chair in front of the courts window and door.
+OCCLUDE = {'courts': [((40, 680, 262, 1012), lambda r, g, b: (g > r + 15 and g > b + 10) or (r > 150 and 60 < g < 125 and b < 95)),
+                      ((205, 698, 578, 978), lambda r, g, b: b > r + 60 and b > 110 and r < 100),
+                      ((552, 652, 722, 832), lambda r, g, b: r > 195 and 85 < g < 175 and b < 95)]}
+def hide_behind(k, room, box, im):
+    """takes the glow off wherever furniture stands in front of it"""
+    if k not in OCCLUDE: return im
+    src = Image.open(f'rec-center-art/{room}.jpg').convert('RGB'); px = src.load()
+    m = Image.new('L', src.size, 0); mp = m.load()
+    for (x0, y0, x1, y1), test in OCCLUDE[k]:
+        for y in range(y0, min(y1, src.size[1])):
+            for x in range(x0, x1):
+                if test(*px[x, y]): mp[x, y] = 255
+    m = m.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1))
+    x, y, w, h = box; cut = m.crop((x - 16, y - 16, x - 16 + im.size[0], y - 16 + im.size[1]))
+    im.putalpha(ImageChops.multiply(im.getchannel('A'), ImageChops.invert(cut))); return im
 def mask(box, pts):
     x, y, w, h = box; m = Image.new('L', (w + 32, h + 32), 0)
     ImageDraw.Draw(m).polygon([(px - x + 16, py - y + 16) for px, py in pts], fill=255); return m
@@ -68,7 +85,7 @@ FACE = (.61, .52, .40)
 def url(im, fmt='WEBP', **kw):
     b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:image/{fmt.lower()};base64,' + base64.b64encode(b.getvalue()).decode()
 
-pics = {k: glow(mask(b, p)) for k, (_, b, p) in SHAPES.items()}
+pics = {k: hide_behind(k, n, b, glow(mask(b, p))) for k, (n, b, p) in SHAPES.items()}
 if len(sys.argv) > 1:   # preview: the glows (made strong) over both rooms, and the logo
     sheet = Image.new('RGB', (2000 + 260, 1116 * 2), 'white'); rooms = []
     for name in ('lobby', 'upstairs-gym', 'courts', 'field'):

@@ -1451,11 +1451,13 @@ function showMath() {
     const st = document.createElement('style');
     st.textContent = `.bb-math{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 12px;font:bold clamp(22px,3.4vw,34px) Verdana,Geneva,sans-serif;color:#3d3354}
 .bb-math>span{opacity:0;transform:scale(.4);transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}.bb-math>span.in{opacity:1;transform:none}
-.bb-math .n{display:inline-flex;flex-direction:column;align-items:center;background:#fff4e8;border:3px solid #ed802f;border-radius:14px;padding:4px 12px 2px;min-width:44px}
-.bb-math .n small{font-size:11px;color:#8a6a4c;font-weight:bold;letter-spacing:.02em}.bb-math .n img{width:22px;height:22px;vertical-align:-3px;margin-left:3px}
+.bb-math .n{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:clamp(96px,11vw,126px);height:clamp(86px,10vw,108px);background:#fff4e8;border:3px solid #ed802f;border-radius:14px;padding:4px 6px}
+#allDone .panel{width:min(94%,860px)}
+.bb-math .n small{font-size:11px;white-space:nowrap;color:#8a6a4c;font-weight:bold;letter-spacing:.02em}.bb-math .n img{width:22px;height:22px;vertical-align:-3px;margin-left:3px}
 .bb-math .ans{background:#5fae7a;border-color:#4b9363;color:#fff}.bb-math .ans small{color:#eafff0}`;
     document.head.appendChild(st);
-    m = document.createElement('div'); m.id = 'bbMath'; m.className = 'bb-math'; $('adText').after(m);
+    m = document.createElement('div'); m.id = 'bbMath';   // the end card is wider so the problem fits on one line, every box the same size (Mac, Dec 7, 2026)
+    m.className = 'bb-math'; $('adText').after(m);
   }
   m.style.display = made ? '' : 'none'; if (!made) return;
   const ball = `<img src="${ART.ball}" alt="">`;

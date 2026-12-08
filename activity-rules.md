@@ -99,6 +99,7 @@ Every building opens the same way, the Vet Clinic way:
 
 ## 10. Things in rooms look real (Mac, Nov 26, 2026)
 Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>` before publishing any game change; it catches the ones a script can see.
+- **Glows go behind things in front** (Mac, Dec 7, 2026): a glow follows the window or door itself, and where furniture stands in front of it the glow is hidden, as if it passes behind (`OCCLUDE` in tools/rec_rooms.py).
 - **Glows** are only the outline glow (the salon chair's thin line made from the thing's own picture, `glowF`; `#ffe970` with a 10% thicker outside line since Dec 6, 2026: glow pictures wear it through the `glowPlus` filter). Never draw a glow by hand: no yellow rings, rectangles or polygons over parts of a picture. A glow lines up exactly with the thing because it comes from the thing itself.
 - **Nothing floats.** Things stand on a floor, counter or shelf with their bottom on it; a box on the floor has its shadow right under its bottom corners.
 - **Real sizes.** Things next to each other keep their real sizes compared to each other (an apple is small, a cereal box is tall), and each wears a small label near it (white pill, dark edge).
