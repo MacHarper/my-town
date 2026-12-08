@@ -605,6 +605,11 @@
     { id: 'plush-pink', name: 'Pink Squishy', kind: 'plush', price: 4 },
     { id: 'plush-mint', name: 'Mint Squishy', kind: 'plush', price: 4 },
     { id: 'plush-blue', name: 'Blue Squishy', kind: 'plush', price: 4 },
+    // model cars on their stands, sold at the Department Store's Toys sign (Mac, Dec 7, 2026); pictures cut by tools/cut_model_cars.py
+    { id: 'toy-car-classic', name: 'Gold Classic Car', kind: 'toy', price: 10 },
+    { id: 'toy-car-bat', name: 'Bat Car', kind: 'toy', price: 12 },
+    { id: 'toy-car-red', name: 'Red Sports Car', kind: 'toy', price: 8 },
+    { id: 'toy-car-race', name: 'Blue Race Car', kind: 'toy', price: 10 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -614,7 +619,7 @@
     { id: 'food-cake', name: 'Strawberry Cake', kind: 'food', price: 8, about: 'A chocolate cake with strawberries from the Community Cafe. Yum!' },
   ];
   window.tbItems = ITEMS;
-  window.tbItemPic = id => ROOT + 'items/' + id + '.webp';
+  window.tbItemPic = id => (/^trophy-/.test(id) && window.tbTrophyPic && tbTrophyPic(id.slice(7))) || ROOT + 'items/' + id + '.webp';   // trophies use their trophy picture
   const item = id => ITEMS.find(i => i.id === id) || { id, name: id };
 
   // ---- money: start with $20; every change is a line in the list ----
@@ -804,6 +809,10 @@
   if (!Array.isArray(data.trophies)) data.trophies = [];
   const has = id => data.trophies.includes(id);
   window.tbTrophies = TROPHIES;
+  // a trophy you win also goes in your backpack, to put on your closet shelf (Mac, Dec 7, 2026); item id trophy-<id>
+  TROPHIES.forEach(t => ITEMS.push({ id: 'trophy-' + t.id, name: t.name, kind: 'trophy', about: 'A trophy you won: ' + t.how + ' Put it on your closet shelf.' }));
+  window.tbTrophyPic = id => { const t = TROPHIES.find(x => x.id === id); return t ? troPic(t) : null; };
+  if (!data.trophyItems) { data.trophies.forEach(id => { if (shelfFree() >= 0 || data.backpack.length < 6) putAway('trophy-' + id); }); data.trophyItems = 1; tbSave(); }   // trophies won before this: onto the shelf (else the backpack)
   function renderTro() {
     $('tbTroCount').textContent = `${TROPHIES.filter(t => has(t.id)).length} of ${TROPHIES.length}`;
     $('tbTroGrid').innerHTML = TROPHIES.map(t => `<button class="tr-card" data-id="${t.id}" aria-label="${t.name} trophy${has(t.id) ? ', won' : ''}">
@@ -851,7 +860,7 @@
   window.tbTrophy = ids => {
     const fresh = [].concat(ids).filter(id => id && !has(id) && TROPHIES.some(t => t.id === id));
     if (!fresh.length) return false;
-    data.trophies.push(...fresh); tbSave();
+    data.trophies.push(...fresh); fresh.forEach(id => tbAddItem('trophy-' + id)); tbSave();
     const idle = !$('tbWon').classList.contains('open');
     wonQ.push(...fresh.map(id => TROPHIES.find(t => t.id === id)));
     if (idle) showWon(); wiggle($('tbTroBtn'));
