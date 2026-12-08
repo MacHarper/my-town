@@ -754,7 +754,8 @@
   // ---- backpack for games: 6 spaces; tbAddItem says false when it is full ----
   window.tbBag = () => data.backpack.slice();
   // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
-  const shelfFree = () => { if (!Array.isArray(data.shelf) || data.shelf.length !== 20) data.shelf = Array.from({ length: 20 }, (_, i) => (data.shelf || [])[i] || null); return data.shelf.indexOf(null); };
+  // the shelf has pages of 20 (Mac, Dec 7, 2026: a full shelf shows an arrow to a new empty one)
+  const shelfFree = () => { const o = Array.isArray(data.shelf) ? data.shelf : []; if (!o.length || o.length % 20) data.shelf = Array.from({ length: Math.max(20, Math.ceil(o.length / 20) * 20) }, (_, i) => o[i] || null); return data.shelf.indexOf(null); };
   // skateboards don't fit on the shelf: one leans in its own spot beside it (data.skate), and nothing else goes there (Mac, Dec 3, 2026)
   const isBoard = id => (ITEMS.find(i => i.id === id) || {}).hold === 'board';
   window.tbIsBoard = isBoard;
@@ -821,6 +822,7 @@
   // Games call tbTrophy(['bb1', ...]) when you reach a goal; a new one pops up with a cheer. Saved in data.trophies.
   // pic: items/trophy-<id>.webp (Mac's pictures); null uses the standard trophy until Mac's picture comes.
   const REC = { name: 'Rec Center', logo: 'logo-rec-center', c: '#3a64b8', e: '#284b91' }, PLAY = { name: 'Play Center', logo: 'logo-play-center', c: '#4a9be0', e: '#3479b8' };
+  const VET = { name: 'Vet Clinic', logo: 'logo-vet-clinic', c: '#5fae7a', e: '#468a5e' };
   const TROPHIES = [
     { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in Basketball.' },
     { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in Basketball.' },
@@ -832,6 +834,8 @@
     { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong by 3 points or more.' },
     { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Beat the computer at air hockey.' },
     { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Get ahead 3 to 0 at air hockey, then win.' },
+    { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.' },
+    { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.' },
     { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 0, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
     { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 0, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 1 lap at the Go-Kart Track.' },
   ];
@@ -1456,6 +1460,15 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   /* tap a thing on the shelf: its name and a Backpack button (Mac, Dec 7, 2026) */
   .cl-pop { position: absolute; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 #e6dcef, 0 8px 20px rgba(74, 59, 92, .2); color: #4a3b5c; font: bold 17px Verdana, sans-serif; white-space: nowrap; transform-origin: 50% 100%; }
   .cl-pop[hidden] { display: none; }
+  /* the blue arrows to the next shelf and back (Mac, Dec 7, 2026: her arrow picture) */
+  .cl-arrow { position: absolute; top: 37%; width: 4.3%; aspect-ratio: 1; padding: 0; border: none; border-radius: 22%; background: #5f99da; box-shadow: 0 .35vw 0 #457cbd, 0 .7vw 1.4vw rgba(74, 59, 92, .2); cursor: pointer; z-index: 2; transition: transform .126s, box-shadow .126s; }
+  .cl-arrow svg { display: block; width: 100%; height: 100%; }
+  .cl-arrow:active { transform: translateY(.3vw); box-shadow: 0 .05vw 0 #457cbd; }
+  .cl-arrow[hidden] { display: none; }
+  .cl-next { left: 31.2%; }
+  .cl-prev { left: 1.2%; }
+  .cl-prev svg { transform: scaleX(-1); }
+  html.closet.dressing .cl-arrow { opacity: 0; pointer-events: none; }
   .cl-pop-bag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 8px; border: none; border-radius: 16px; background: #ffc94d; box-shadow: 0 4px 0 #d9a531; color: #fff; font: bold 16px Verdana, sans-serif; cursor: pointer; text-shadow: 0 1px 1px rgba(0,0,0,.15); }
   .cl-pop-bag:active { transform: translateY(3px); box-shadow: 0 1px 0 #d9a531; }
   .cl-pop-bag img { width: 30px; height: 30px; }
@@ -3097,7 +3110,7 @@ if (CLOSET) (function () {
   const W = 2000, H = 1116;
   const FLOORS = [408, 537, 665, 789, 900], TOPS = [292, 430, 560, 688, 811], XS = [178, 295, 412, 529];   // shelf tops and the 4 places on each
   // real sizes next to each other, as tall as the lowest shelf allows (picture units; Mac, Dec 7, 2026: a cupcake is smaller than a model car or boxing gloves)
-  const SIZE = { 'trophy-bb1': 66, 'trophy-bb2': 88, 'trophy-bb3': 88, 'trophy-sc1': 68, 'trophy-sc2': 86, 'trophy-sc3': 88, 'trophy-tt1': 72, 'trophy-tt2': 82, 'trophy-ah1': 78, 'trophy-ah2': 80,
+  const SIZE = { 'trophy-bb1': 66, 'trophy-bb2': 88, 'trophy-bb3': 88, 'trophy-sc1': 68, 'trophy-sc2': 86, 'trophy-sc3': 88, 'trophy-tt1': 72, 'trophy-tt2': 82, 'trophy-ah1': 78, 'trophy-ah2': 80, 'trophy-vt1': 72, 'trophy-vt2': 88,
     'plush-bear': 86, 'plush-bunny': 86, 'plush-puppy': 80, 'plush-potato': 62, 'plush-yellow': 56, 'plush-pink': 56, 'plush-mint': 56, 'plush-blue': 56,
     'game-four-in-a-row': 82, 'game-4-in-a-row': 82, 'puzzle-candy': 74, 'puzzle-park': 74, 'sport-boxing-gloves': 62,
     'toy-car-classic': 46, 'toy-car-bat': 46, 'toy-car-race': 46, 'toy-car-red': 46,
@@ -3105,7 +3118,11 @@ if (CLOSET) (function () {
     'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-bell-ball': 40, 'cat-zoom-ball': 40, 'cat-feather-ball': 36, 'cat-mouse': 34 };
   const kindSize = id => 1.15 * (SIZE[id] || (/^trophy-/.test(id) ? 80 : /^plush-/.test(id) ? 70 : /^(game|puzzle)-/.test(id) ? 76 : /^food-/.test(id) ? 42 : /^cat-/.test(id) ? 44 : 60));   // all a little bigger so the shelves look full; the tallest just fit
   const data = window.tbData || {};
-  if (!Array.isArray(data.shelf) || data.shelf.length !== 20) data.shelf = Array.from({ length: 20 }, (_, i) => (data.shelf || [])[i] || null);
+  // pages of 20 (Mac, Dec 7, 2026): when a shelf is full, a blue arrow on its right goes to a new empty shelf
+  const fixShelf = () => { const o = Array.isArray(data.shelf) ? data.shelf : []; if (!o.length || o.length % 20) data.shelf = Array.from({ length: Math.max(20, Math.ceil(o.length / 20) * 20) }, (_, i) => o[i] || null); };
+  fixShelf();
+  let page = 0;
+  const pages = () => data.shelf.length / 20, onPage = i => (i / 20 | 0) === page, pageFull = p => data.shelf.slice(p * 20, p * 20 + 20).every(Boolean);
   const itemName = id => ((window.tbItems || []).find(x => x.id === id) || {}).name || 'Your thing';
   const trimmed = {};
   function trim(id) {   // the picture without its empty edges, so it stands with its bottom on the shelf
@@ -3125,18 +3142,39 @@ if (CLOSET) (function () {
     });
   }
   async function place(i, fresh) {
-    const id = data.shelf[i]; if (!id) return;
-    const p = await trim(id); if (!p || data.shelf[i] !== id) return;
-    let h = Math.min(kindSize(id), FLOORS[i >> 2] - TOPS[i >> 2] - 4), w = h * p.w / p.h;
+    const id = data.shelf[i]; if (!id || !onPage(i)) return;
+    const p = await trim(id); if (!p || data.shelf[i] !== id || !onPage(i)) return;
+    const j = i % 20;   // its place on the shelf you see
+    let h = Math.min(kindSize(id), FLOORS[j >> 2] - TOPS[j >> 2] - 4), w = h * p.w / p.h;
     if (w > 112) { h *= 112 / w; w = 112; }
     const b = document.createElement('button'); b.className = 'cl-item'; b.dataset.i = i; b.setAttribute('aria-label', itemName(id));
     // it sits a little into the shelf board and casts a soft shadow on it, so nothing floats (Mac, Dec 7, 2026)
-    Object.assign(b.style, { left: (XS[i & 3] - w / 2) / W * 100 + '%', top: (FLOORS[i >> 2] + 2 - h) / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%' });
+    Object.assign(b.style, { left: (XS[j & 3] - w / 2) / W * 100 + '%', top: (FLOORS[j >> 2] + 2 - h) / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%' });
     if (!fresh) b.style.animation = 'none';
     const sh = document.createElement('i'); sh.className = 'cl-shade'; sh.style.height = 900 / h + '%'; b.appendChild(sh);
     const im = document.createElement('img'); im.alt = ''; im.src = p.src; b.appendChild(im);
     shelfEl.querySelector(`[data-i="${i}"]`)?.remove(); shelfEl.appendChild(b);
   }
+  // the blue arrows: right goes to the next shelf (a new empty one when this one is full), left comes back
+  const ARW = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 11 L25 20 L16 29" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const next = document.createElement('button'), prev = document.createElement('button');
+  next.className = 'cl-arrow cl-next'; next.innerHTML = ARW; next.setAttribute('aria-label', 'Next shelf');
+  prev.className = 'cl-arrow cl-prev'; prev.innerHTML = ARW; prev.setAttribute('aria-label', 'Back a shelf');
+  room.appendChild(next); room.appendChild(prev);
+  function arrows() {
+    const more = page < pages() - 1 || pageFull(page);
+    next.hidden = !more; prev.hidden = page === 0;
+  }
+  function showPage(p, dir) {   // the shelf slides over to the other one
+    if (p >= pages()) { data.shelf.push(...Array(20).fill(null)); tbSave(); }
+    page = p; closePop();
+    shelfEl.querySelectorAll('.cl-item:not([data-i="skate"])').forEach(b => b.remove());
+    data.shelf.forEach((id, i) => place(i, false)); arrows();
+    shelfEl.animate([{ transform: `translateX(${dir * 4}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    sndPut();
+  }
+  next.onclick = () => showPage(page + 1, 1);
+  prev.onclick = () => showPage(page - 1, -1);
   data.shelf.forEach((id, i) => place(i, false));
   // the skateboard spot (Mac, Dec 3, 2026): one skateboard leans against the right side of the bookshelf, like Mac's picture; nothing else goes there
   const SKATE = { cx: 655, bottom: 967, h: 278, tilt: 0 };   // the picture already leans (Mac's new angle, Dec 3, 2026)
@@ -3151,7 +3189,7 @@ if (CLOSET) (function () {
     const im = document.createElement('img'); im.alt = ''; im.src = p.src; im.style.transform = 'rotate(' + SKATE.tilt + 'deg)'; im.style.transformOrigin = '50% 100%'; b.appendChild(im);
     shelfEl.appendChild(b);
   }
-  placeSkate(false);
+  placeSkate(false); arrows();
   // the first time in My Closet (Mac, Dec 3, 2026): a hand shows a thing going from the backpack onto a shelf, three times, then never again
   (function guide() {
     if (data.closetGuide || TUTORIAL) return;
@@ -3177,7 +3215,7 @@ if (CLOSET) (function () {
     const tb = document.getElementById('tb');
     Promise.all((tb ? tb.getAnimations() : []).map(x => x.finished.catch(() => {}))).then(() => setTimeout(run, 600));
   })();
-  window.tbOnShelf = () => { shelfEl.innerHTML = ''; data.shelf.forEach((id, i) => place(i, false)); placeSkate(false); hint(); };   // something you wore came off the shelf, or went back
+  window.tbOnShelf = () => { fixShelf(); if (page >= pages()) page = 0; shelfEl.innerHTML = ''; data.shelf.forEach((id, i) => place(i, false)); placeSkate(false); hint(); arrows(); };   // something you wore came off the shelf, or went back
   function hint() {
     say.textContent = (window.tbBag && tbBag().length) ? 'Drag things from your backpack onto the shelves. Tap the wardrobe to get dressed.' : 'Tap the wardrobe to get dressed.';
   }
@@ -3188,7 +3226,7 @@ if (CLOSET) (function () {
     const id = shelfId(b); if (!id) return false;
     if (tbBag().length >= 6) { sndMiss(); toast('Your backpack is full.'); return false; }   // on the shelf itself nothing swaps
     if (b.dataset.i === 'skate') data.skate = null; else data.shelf[+b.dataset.i] = null;
-    tbAddItem(id); sndPut(); b.classList.add('leaving'); setTimeout(() => b.remove(), 300); hint();
+    tbAddItem(id); sndPut(); b.classList.add('leaving'); setTimeout(() => b.remove(), 300); hint(); arrows();
     return true;
   }
   const pop = document.createElement('div'); pop.className = 'cl-pop'; pop.hidden = true;
@@ -3229,12 +3267,37 @@ if (CLOSET) (function () {
       if (bag) bag.classList.remove('tu-lit');
       if (!ghost) { if (ev.type === 'pointerup') { if (popFor === b) closePop(); else openPop(b); } return; }
       if (ev.type === 'pointerup' && overBag(ev.clientX, ev.clientY) && toBag(b)) { ghost.remove(); return; }
-      // not on the backpack: it goes back to its place on the shelf
+      if (ev.type === 'pointerup' && b.dataset.i !== 'skate' && moveTo(b, ev.clientX, ev.clientY)) { ghost.remove(); return; }
+      // not on the backpack or a shelf: it goes back to its place
       const a = ghost.animate([{ transform: ghost.style.transform }, { transform: `translate(${r.left}px, ${r.top}px)` }], { duration: 250, easing: 'ease-out' });
       a.onfinish = () => { ghost.remove(); b.style.visibility = ''; };
     };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
+  // move a thing (Mac, Dec 7, 2026): onto another shelf, sideways on the same one, or onto the arrow to the other shelf page.
+  // A place that has something already: the two swap.
+  const over = (el, x, y) => { if (el.hidden) return false; const q = el.getBoundingClientRect(); return x > q.left - 10 && x < q.right + 10 && y > q.top - 10 && y < q.bottom + 10; };
+  function spotAt(x, y) {   // the shelf place under the finger, or -1
+    const r = room.getBoundingClientRect(), px = (x - r.left) / r.width * W, py = (y - r.top) / r.height * H;
+    if (px < 80 || px > 630 || py < 250 || py > 930) return -1;
+    let s = TOPS.findIndex((tp, k) => py >= tp - 30 && py <= FLOORS[k] + 14); if (s < 0) s = FLOORS.reduce((m, f, k) => Math.abs(f - py) < Math.abs(FLOORS[m] - py) ? k : m, 0);
+    const k = XS.reduce((m, v, n) => Math.abs(v - px) < Math.abs(XS[m] - px) ? n : m, 0);
+    return page * 20 + s * 4 + k;
+  }
+  function moveTo(b, x, y) {
+    const from = +b.dataset.i, id = data.shelf[from];
+    for (const [el, dir] of [[next, 1], [prev, -1]]) if (over(el, x, y)) {   // dropped on an arrow: onto the other shelf's first free place
+      const p = page + dir; if (p >= pages()) data.shelf.push(...Array(20).fill(null));
+      const to = data.shelf.findIndex((v, i) => !v && (i / 20 | 0) === p);
+      if (to < 0) { sndMiss(); toast('That shelf is full.'); return false; }
+      data.shelf[to] = id; data.shelf[from] = null; tbSave(); b.remove(); showPage(p, dir); return true;
+    }
+    const to = spotAt(x, y); if (to < 0 || to === from) return false;
+    const other = data.shelf[to]; data.shelf[to] = id; data.shelf[from] = other || null; tbSave();
+    shelfEl.querySelector(`[data-i="${to}"]`)?.remove(); b.remove();
+    place(to, true); if (other) place(from, true); sndPut(); arrows();
+    return true;
+  }
   window.tbCanUse = id => root.classList.contains('dressing') ? false : (window.tbIsBoard && tbIsBoard(id)) ? 'Drag it next to the shelf.' : 'Drag it onto a shelf.';
   window.tbUseItem = (id, x, y) => {
     if (root.classList.contains('dressing')) return false;
@@ -3247,11 +3310,11 @@ if (CLOSET) (function () {
     }
     if (px < 80 || px > 630 || py < 270 || py > 930) return false;   // only on the bookshelf
     let s = TOPS.findIndex((tp, k) => py >= tp - 18 && py <= FLOORS[k] + 14); if (s < 0) s = FLOORS.reduce((m, f, k) => Math.abs(f - py) < Math.abs(FLOORS[m] - py) ? k : m, 0);
-    const free = [0, 1, 2, 3].map(k => s * 4 + k).filter(i => !data.shelf[i]);
+    const free = [0, 1, 2, 3].map(k => page * 20 + s * 4 + k).filter(i => !data.shelf[i]);
     let i = free.sort((a, b) => Math.abs(XS[a & 3] - px) - Math.abs(XS[b & 3] - px))[0];
-    if (i === undefined) i = data.shelf.findIndex(v => !v);
-    if (i < 0) { sndMiss(); toast('The shelves are full.'); return false; }
-    data.shelf[i] = id; tbSave(); place(i, true); sndPut(); setTimeout(hint, 0);
+    if (i === undefined) i = data.shelf.findIndex((v, n) => !v && onPage(n));
+    if (i < 0) { sndMiss(); next.animate([{ transform: 'none' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 300, iterations: 2 }); return false; }   // this shelf is full: the arrow wiggles
+    data.shelf[i] = id; tbSave(); place(i, true); sndPut(); setTimeout(hint, 0); arrows();
     return true;
   };
   let busy = false;

@@ -704,7 +704,8 @@
   // ---- backpack for games: 6 spaces; tbAddItem says false when it is full ----
   window.tbBag = () => data.backpack.slice();
   // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
-  const shelfFree = () => { if (!Array.isArray(data.shelf) || data.shelf.length !== 20) data.shelf = Array.from({ length: 20 }, (_, i) => (data.shelf || [])[i] || null); return data.shelf.indexOf(null); };
+  // the shelf has pages of 20 (Mac, Dec 7, 2026: a full shelf shows an arrow to a new empty one)
+  const shelfFree = () => { const o = Array.isArray(data.shelf) ? data.shelf : []; if (!o.length || o.length % 20) data.shelf = Array.from({ length: Math.max(20, Math.ceil(o.length / 20) * 20) }, (_, i) => o[i] || null); return data.shelf.indexOf(null); };
   // skateboards don't fit on the shelf: one leans in its own spot beside it (data.skate), and nothing else goes there (Mac, Dec 3, 2026)
   const isBoard = id => (ITEMS.find(i => i.id === id) || {}).hold === 'board';
   window.tbIsBoard = isBoard;
@@ -771,6 +772,7 @@
   // Games call tbTrophy(['bb1', ...]) when you reach a goal; a new one pops up with a cheer. Saved in data.trophies.
   // pic: items/trophy-<id>.webp (Mac's pictures); null uses the standard trophy until Mac's picture comes.
   const REC = { name: 'Rec Center', logo: 'logo-rec-center', c: '#3a64b8', e: '#284b91' }, PLAY = { name: 'Play Center', logo: 'logo-play-center', c: '#4a9be0', e: '#3479b8' };
+  const VET = { name: 'Vet Clinic', logo: 'logo-vet-clinic', c: '#5fae7a', e: '#468a5e' };
   const TROPHIES = [
     { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in Basketball.' },
     { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in Basketball.' },
@@ -782,6 +784,8 @@
     { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong by 3 points or more.' },
     { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Beat the computer at air hockey.' },
     { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Get ahead 3 to 0 at air hockey, then win.' },
+    { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.' },
+    { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.' },
     { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 0, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
     { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 0, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 1 lap at the Go-Kart Track.' },
   ];

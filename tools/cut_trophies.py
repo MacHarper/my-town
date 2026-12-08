@@ -6,10 +6,12 @@ SRC = 'play-center-art/trophies/trophies-sheet-2.jpg'
 COLS, ROWS = [(0, 620), (620, 1330), (1330, 2000)], [(0, 700), (700, 1340), (1340, 2000)]
 NAMES = [['bb1', 'bb2', 'bb3'], ['sc1', 'sc2', 'sc3'], ['tt1', 'tt2', 'ah2']]
 im = Image.open(SRC).convert('RGB')
-SINGLES = {}   # ah1 (Mac's Dec 6 mallet picture) is not on sheet 2: its cut stays as it is
+SINGLES = {'ah1': 'play-center-art/trophies/trophy-ah1-mallet.jpg', 'vt1': 'vet-clinic/art/trophies/trophy-vt1-bone.jpg', 'vt2': 'vet-clinic/art/trophies/trophy-vt2-pets.jpg'}   # Mac's single pictures (Dec 7, 2026)
+ONLY = sys.argv[1:]   # python3 tools/cut_trophies.py ah1 vt1: cut only these
 jobs = [(NAMES[r][c], im.crop((x0, y0, x1, y1))) for r, (y0, y1) in enumerate(ROWS) for c, (x0, x1) in enumerate(COLS)]
 jobs += [(k, Image.open(f).convert('RGB')) for k, f in SINGLES.items()]
 for name, cell in jobs:
+        if ONLY and name not in ONLY: continue
         w, h = cell.size
         # how white each pixel is: near-white touching the edge is background
         lo = cell.convert('L').point(lambda v: 255 if v > 244 else 0)   # only paper white: the balls' warm white stays
