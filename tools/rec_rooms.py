@@ -6,9 +6,9 @@ import base64, io, json, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
-  'up': ('lobby', (1350, 325, 480, 500), [   # the staircase on the right of the lobby: rails, steps and the bottom posts (the desk stays out)
+  'up': ('lobby', (1350, 325, 480, 505), [   # the staircase on the right of the lobby: rails, steps and the stringer down to the floor; the plant, desk and monitor in front hide it (Mac, Dec 7, 2026)
     (1360, 765), (1360, 612), (1658, 376), (1695, 382), (1820, 335), (1822, 390), (1704, 432), (1704, 580),
-    (1528, 702), (1452, 815), (1425, 815), (1370, 770)]),   # the near side follows the orange stringer under the steps down to the desk (Mac, Dec 6, 2026)
+    (1442, 822), (1425, 818), (1370, 770)]),
   'down': ('upstairs-gym', (1295, 720, 705, 396), [   # the stair railing at the front right of the gym: the way back down (traced from Mac's red lines, Dec 6, 2026)
     (1303, 727), (1742, 727), (1995, 865), (1995, 1116), (1445, 1116), (1303, 940)]),
   'pt': ('upstairs-gym', (190, 278, 640, 530), [   # the glass physical therapy room (Mac's red lines, Dec 6, 2026)
@@ -17,8 +17,8 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
     (900, 755), (955, 741), (1165, 741), (1214, 754), (1215, 800), (1246, 868), (1246, 890), (1218, 892), (1218, 1026), (1197, 1026),
     (1197, 892), (918, 892), (918, 1027), (898, 1027), (898, 890), (867, 889), (867, 870), (899, 800)]),
   'courts': ('lobby', (52, 150, 550, 768), [(55, 152), (482, 330), (498, 334), (600, 366), (600, 740), (482, 745), (55, 915)]),   # the glass window and door at the left of the lobby, down to the floor: the courts (Mac, Dec 7, 2026; the furniture in front hides the glow, OCCLUDE)
-  'field': ('lobby', (710, 355, 413, 340), [(710, 355), (1123, 355), (1123, 695), (762, 695), (756, 640), (745, 580), (726, 562), (710, 566)]),   # the back window: the soccer field (Mac, Dec 6, 2026)
-  'fieldDoor': ('lobby', (1170, 355, 156, 370), [(1170, 355), (1326, 355), (1326, 725), (1182, 725), (1182, 560), (1170, 558)]),   # the back door: the soccer field
+  'field': ('lobby', (708, 353, 417, 344), [(710, 355), (1123, 355), (1123, 695), (710, 695)]),   # the back window: the soccer field; the plant in front hides it (Mac, Dec 7, 2026)
+  'fieldDoor': ('lobby', (1168, 353, 160, 374), [(1170, 355), (1326, 355), (1326, 725), (1170, 725)]),   # the back door: the soccer field; the water cooler in front hides it (Mac, Dec 7, 2026)
   'building': ('field', (0, 0, 524, 862), [   # the whole Rec Center building at the left of the field: back into the lobby (traced from Mac's red lines, Dec 6, 2026)
     (0, 0), (228, 0), (522, 191), (522, 602), (4, 860), (0, 860)]),
   'pitch': ('field', (494, 522, 1506, 524), [   # the soccer field's outside lines, and the near goal: the soccer game (traced from Mac's red lines, Dec 6, 2026)
@@ -31,13 +31,21 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
 # For each shape: (box in the room, test for the thing's colors) — the plant, the blue sofa and the orange chair in front of the courts window and door.
 OCCLUDE = {'courts': [((40, 680, 262, 1012), lambda r, g, b: (g > r + 15 and g > b + 10) or (r > 150 and 60 < g < 125 and b < 95)),
                       ((205, 698, 578, 978), lambda r, g, b: b > r + 60 and b > 110 and r < 100),
-                      ((552, 652, 722, 832), lambda r, g, b: r > 195 and 85 < g < 175 and b < 95)]}
+                      ((552, 652, 722, 832), lambda r, g, b: r > 195 and 85 < g < 175 and b < 95)],
+            'field': [((660, 540, 760, 730), lambda r, g, b: (g > r + 15 and g > b + 10) or (r > 150 and 60 < g < 115 and b < 95))],                                  # the plant at the window's left
+            'fieldDoor': [[(1128, 550), (1178, 550), (1180, 606), (1188, 610), (1188, 740), (1120, 740), (1120, 610), (1127, 606)]],   # the water cooler
+            'up': [((1432, 676, 1542, 842), lambda r, g, b: (g > r + 15 and g > b + 10) or (r > 150 and 60 < g < 115 and b < 95)),                                    # the plant at the foot of the stairs
+                   [(1516, 702), (1545, 686), (1885, 752), (1885, 1010), (1516, 1010)],   # the desk
+                   [(1618, 606), (1722, 606), (1722, 706), (1618, 706)]]}         # the monitor on the desk
+# an entry is (box, color test) for a thing picked out by its colors, or a list of points for a thing traced by hand
 def hide_behind(k, room, box, im):
     """takes the glow off wherever furniture stands in front of it"""
     if k not in OCCLUDE: return im
     src = Image.open(f'rec-center-art/{room}.jpg').convert('RGB'); px = src.load()
     m = Image.new('L', src.size, 0); mp = m.load()
-    for (x0, y0, x1, y1), test in OCCLUDE[k]:
+    for o in OCCLUDE[k]:
+        if isinstance(o, list): ImageDraw.Draw(m).polygon(o, fill=255); continue
+        (x0, y0, x1, y1), test = o
         for y in range(y0, min(y1, src.size[1])):
             for x in range(x0, x1):
                 if test(*px[x, y]): mp[x, y] = 255
