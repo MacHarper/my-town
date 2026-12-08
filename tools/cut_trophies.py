@@ -1,17 +1,18 @@
-"""Cut Mac's trophy sheet (play-center-art/trophies/trophies-sheet-1.jpg, 3 x 3, Dec 6, 2026) into items/trophy-<id>.webp.
-White background taken off from the edges in; the soft shadow under each base stays (nothing floats). python3 tools/cut_trophies.py"""
+"""Cut Mac's trophy sheet into items/trophy-<id>.webp. Dec 7, 2026: sheet 2 (new angle, no plaque, no shadow; 3 x 3).
+White background taken off from the edges in, then the white edge is darkened (tools/defringe_items.py). python3 tools/cut_trophies.py"""
+import sys; sys.path.insert(0, 'tools'); from defringe_items import defringe
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
-SRC = 'play-center-art/trophies/trophies-sheet-1.jpg'
-COLS, ROWS = [(0, 640), (640, 1330), (1330, 2000)], [(0, 690), (690, 1345), (1345, 2000)]
+SRC = 'play-center-art/trophies/trophies-sheet-2.jpg'
+COLS, ROWS = [(0, 620), (620, 1330), (1330, 2000)], [(0, 700), (700, 1340), (1340, 2000)]
 NAMES = [['bb1', 'bb2', 'bb3'], ['sc1', 'sc2', 'sc3'], ['tt1', 'tt2', 'ah2']]
 im = Image.open(SRC).convert('RGB')
-SINGLES = {'ah1': 'play-center-art/trophies/trophy-ah1.jpg'}   # one trophy to a picture (Mac, Dec 6, 2026)
+SINGLES = {}   # ah1 (Mac's Dec 6 mallet picture) is not on sheet 2: its cut stays as it is
 jobs = [(NAMES[r][c], im.crop((x0, y0, x1, y1))) for r, (y0, y1) in enumerate(ROWS) for c, (x0, x1) in enumerate(COLS)]
 jobs += [(k, Image.open(f).convert('RGB')) for k, f in SINGLES.items()]
 for name, cell in jobs:
         w, h = cell.size
         # how white each pixel is: near-white touching the edge is background
-        lo = cell.convert('L').point(lambda v: 255 if v > 250 else 0)   # only paper white: the balls' warm white stays
+        lo = cell.convert('L').point(lambda v: 255 if v > 244 else 0)   # only paper white: the balls' warm white stays
         m = lo.copy()
         for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1)]:
             if m.getpixel(seed) == 255: ImageDraw.floodfill(m, seed, 128)
@@ -21,4 +22,5 @@ for name, cell in jobs:
         out = cell.convert('RGBA'); out.putalpha(a)
         bb = a.point(lambda v: 255 if v > 20 else 0).getbbox(); out = out.crop((bb[0] - 6, bb[1] - 6, bb[2] + 6, bb[3] + 6))
         out.thumbnail((420, 420), Image.LANCZOS)
-        out.save(f'items/trophy-{name}.webp', 'WEBP', quality=92, method=6); print(name, out.size)
+        f = f'items/trophy-{name}.webp'; out.save(f, 'WEBP', lossless=True); out = defringe(f)[0]
+        out.save(f, 'WEBP', quality=92, method=6); print(name, out.size)

@@ -36,7 +36,14 @@ OCCLUDE = {'courts': [((40, 680, 262, 1012), lambda r, g, b: (g > r + 15 and g >
             'fieldDoor': [[(1128, 550), (1178, 550), (1180, 606), (1188, 610), (1188, 740), (1120, 740), (1120, 610), (1127, 606)]],   # the water cooler
             'up': [((1432, 676, 1542, 842), lambda r, g, b: (g > r + 15 and g > b + 10) or (r > 150 and 60 < g < 115 and b < 95)),                                    # the plant at the foot of the stairs
                    [(1516, 702), (1545, 686), (1885, 752), (1885, 1010), (1516, 1010)],   # the desk
-                   [(1618, 606), (1722, 606), (1722, 706), (1618, 706)]]}         # the monitor on the desk
+                   [(1618, 606), (1722, 606), (1722, 706), (1618, 706)]],         # the monitor on the desk
+            'lobby': [((35, 725, 230, 805), lambda r, g, b: (r > 180 and 80 < g < 150 and b < 80) or (b > r + 40 and r < 90))],   # the courts: the ball cart in front of the glass
+            'pt': [[(0, 655), (235, 655), (240, 700), (262, 745), (280, 760), (280, 850), (0, 850)],   # the gym: the dumbbell rack
+                   [(310, 792), (628, 792), (628, 915), (310, 915)],                                 # the weight bench
+                   ((760, 618, 905, 810), lambda r, g, b: (r > 190 and 80 < g < 170 and b < 90) or (b > r + 30 and r < 110))],   # the bike
+            'building': [((335, 555, 425, 700), lambda r, g, b: (g > r + 15 and g > b + 10) or (r > 150 and 60 < g < 115 and b < 95)),   # the field: the potted plant
+                         [(425, 588), (508, 580), (508, 665), (425, 668)], [(472, 560), (498, 560), (502, 600), (468, 600)],   # the ball rack and the cone
+                         [(0, 712), (122, 712), (125, 860), (0, 862)]]}               # the trash cans
 # an entry is (box, color test) for a thing picked out by its colors, or a list of points for a thing traced by hand
 def hide_behind(k, room, box, im):
     """takes the glow off wherever furniture stands in front of it"""
