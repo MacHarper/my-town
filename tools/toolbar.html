@@ -171,6 +171,7 @@
   #tbTroPop .tp-go img { width: 34px; height: 34px; }
   #tbWon .tp-ok { --c: #5fae7a; --e: #468a5e; }
   #tbWon h3 { margin: 0 0 6px; font-size: 32px; color: #8a6bc9; }
+  .tb-fly { position: fixed; z-index: 130; pointer-events: none; object-fit: contain; transition: transform .7s cubic-bezier(.5, -.3, .7, 1), opacity .2s .6s; }   /* a won trophy flying into the backpack */
   #tbWon .tr-pic { height: 200px; animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) backwards .1s; }
   @keyframes trPop { from { transform: scale(.2) rotate(-12deg); opacity: 0; } }
   @media (max-width: 600px) { #tbTro { padding-bottom: 96px; } #tbTro .tr-box { padding: 18px; } #tbTro h3 { font-size: 24px; } #tbTro .tr-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; } #tbTro .tr-pic { height: 100px; } #tbTroPop .tp-row .tr-pic { height: 120px; } #tbTroPop .tp-thing { height: 110px; } }
@@ -619,7 +620,17 @@
     if (idle) showWon(); wiggle($('tbTroBtn'));
     return true;
   };
-  $('tbWonOk').onclick = () => { beep([[659, 0, .08], [784, .07, .12]]); showWon(); };
+  // Yay!: the trophy flies into the backpack, the same as something you buy (Mac, Dec 7, 2026)
+  function troFly() {
+    const img = $('tbWonPic'), bag = $('tbBag'); if (!img || !bag || !img.src) return;
+    const a = img.getBoundingClientRect(), b = bag.getBoundingClientRect(); if (!a.width || !b.width) return;
+    const fly = img.cloneNode(); fly.removeAttribute('id'); fly.className = 'tb-fly';
+    Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+    document.body.appendChild(fly); void fly.offsetWidth;
+    fly.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${Math.min(.5, 48 / a.width)})`; fly.style.opacity = '0';
+    setTimeout(() => { fly.remove(); wiggle(bag); if (window.tbSparkle) tbSparkle(bag, 16); }, 760);
+  }
+  $('tbWonOk').onclick = () => { beep([[659, 0, .08], [784, .07, .12]]); troFly(); showWon(); };
 
   // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
   window.tbTakeBack = el => { const tb = $('tb'); if (el && tb && el.parentElement !== tb) tb.prepend(el); };

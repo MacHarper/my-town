@@ -152,8 +152,17 @@ HALL = {
 }
 # the sink's glow comes from the sink's own picture: every gray-blue pixel of the basin and cabinet joined to the middle,
 # with holes filled and the edge smoothed, so there are no specks (color tracing of only the steel left gaps; Mac, Dec 5, 2026)
-def sink_glow(path, box, seed, hidden=None, front=None):
+def sink_glow(path, box, seed, hidden=None, front=None, outline=None):
     im = Image.open(path).convert('RGB'); x0, y0, x1, y1 = box; c = im.crop(box)
+    if outline:   # traced by hand along the sink's real edges (Mac, Dec 7, 2026: the color tracing went past the left side and onto the baseboard)
+        m = Image.new('L', c.size, 0); ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in outline], fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(2)).point(lambda v: 255 if v > 127 else 0)
+        g = ring(m, 16)
+        if front:
+            src = im.crop((x0 - 16, y0 - 16, x1 + 16, y1 + 16)); f = Image.frombytes('L', src.size, bytes(255 if front(p) else 0 for p in src.getdata()))
+            f = f.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
+            g.putalpha(ImageChops.multiply(g.getchannel('A'), ImageChops.invert(f)))
+        return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(g, lossless=True)}
     grayblue = lambda p: max(p) - min(p) < 45 and p[2] >= p[0] and sum(p) < 690
     m = Image.frombytes('L', c.size, bytes(255 if grayblue(p) else 0 for p in c.getdata()))
     area = Image.new('L', c.size, 0); ImageDraw.Draw(area).polygon([(x - x0, y - y0) for x, y in SINK_AREA], fill=255)
@@ -174,7 +183,8 @@ def sink_glow(path, box, seed, hidden=None, front=None):
     return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(g, lossless=True)}
 SINK_AREA = [(1028, 607), (1285, 607), (1326, 646), (1313, 713), (1299, 713), (1287, 858), (1023, 858), (1029, 713), (993, 713), (985, 646)]
 SINK = [sink_glow('images/hospital-or.jpg', (980, 600, 1335, 862), (1150, 680),
-                  hidden=[(986, 640), (1060, 640), (1060, 850), (1013, 850), (1013, 712), (993, 702), (986, 690)],   # the sink's left side, behind the blanket
+                  outline=[(1032, 609), (1278, 609), (1300, 620), (1316, 640), (1321, 660), (1314, 690), (1309, 706), (1294, 712), (1294, 852),
+                           (1029, 852), (1029, 712), (998, 708), (993, 690), (993, 660), (1002, 640), (1022, 620)],   # basin and cabinet only
                   front=lambda p: p[1] > p[0] + 40 and p[2] > p[0] + 40)]   # the patient's teal blanket
 MRI = glow_of('images/hospital-radiology.jpg', [(202, 575), (220, 510), (255, 465), (320, 432), (410, 410), (480, 398), (540, 392), (600, 408), (650, 445), (685, 500), (702, 570), (707, 650), (702, 715), (720, 722), (1015, 758), (1028, 772), (1025, 795), (1010, 810), (925, 825), (902, 840), (902, 905), (945, 910), (950, 950), (870, 975), (600, 948), (590, 945), (395, 952), (250, 948), (248, 742), (202, 735)])   # traced by hand around the MRI and its bed (Mac, Dec 6, 2026: color tracing caught the door frame)
 CT = glow_of('images/hospital-radiology.jpg', [(1378, 722), (1378, 680), (1385, 620), (1405, 565), (1440, 515), (1485, 478), (1540, 454), (1600, 456), (1660, 460), (1720, 478), (1765, 520), (1785, 580), (1792, 680), (1785, 760), (1765, 810), (1720, 822), (1718, 900), (1610, 888), (1540, 870), (1490, 900), (1485, 922), (1340, 930), (1225, 910), (1216, 893), (1305, 870), (1345, 868), (1310, 802), (1270, 792), (1180, 788), (1158, 775), (1155, 752), (1190, 735)])   # traced by hand: the whole round ring, the housing and the bed (Mac, Dec 6, 2026)
