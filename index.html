@@ -423,7 +423,7 @@
   .by-go.to-dept { background: #6d87aa; box-shadow: 0 5px 0 #50698c; gap: 12px; padding: 10px 30px; line-height: 1.2; text-align: left; }
   .by-go.to-dept:active { box-shadow: 0 1px 0 #50698c; }
   .by-go .bl-logo { width: 52px; height: 52px; object-fit: contain; flex: none; pointer-events: none; }
-  .by-go svg { width: 48px; height: 32px; display: block; }
+  .by-go svg, .by-go .tb-cardic { width: 48px; height: 32px; display: block; object-fit: contain; }
   /* clothing (Nov 25, 2026): the same tabs, icons and filter words as My Closet; each color is its own card */
   .sh-tabs { display: flex; gap: 6px; padding: 4px 6px 0; }
   .sh-tab { flex: 1; min-height: 52px; border: none; border-radius: 14px; background: #fdeee2; color: #5f7899; font: bold 16px Verdana, Geneva, sans-serif; cursor: pointer;
@@ -1009,7 +1009,6 @@
     { id: 'dog-rope', name: 'Rope Toy', kind: 'dogToy', price: 4 },
     { id: 'dog-ring', name: 'Chew Ring', kind: 'dogToy', price: 4 },
     { id: 'dog-treat-toy', name: 'Treat Toy', kind: 'dogToy', price: 5 },
-    { id: 'dog-disc', name: 'Flying Disc', kind: 'dogToy', price: 5 },
     { id: 'dog-dumbbell', name: 'Squeaky Dumbbell', kind: 'dogToy', price: 5 },
     { id: 'dog-hedgehog', name: 'Squeaky Hedgehog', kind: 'dogToy', price: 6 },
     { id: 'game-four-in-a-row', name: '4 in a Row', kind: 'game', price: 20, play: 'four-in-a-row/four-in-a-row.html' },   // play: the game it opens
@@ -1042,11 +1041,22 @@
     { id: 'plush-pink', name: 'Pink Squishy', kind: 'plush', price: 4 },
     { id: 'plush-mint', name: 'Mint Squishy', kind: 'plush', price: 4 },
     { id: 'plush-blue', name: 'Blue Squishy', kind: 'plush', price: 4 },
-    // model cars on their stands, sold at the Department Store's Toys sign (Mac, Dec 7, 2026); pictures cut by tools/cut_model_cars.py
-    { id: 'toy-car-classic', name: 'Gold Classic Car', kind: 'toy', price: 10 },
-    { id: 'toy-car-bat', name: 'Bat Car', kind: 'toy', price: 12 },
-    { id: 'toy-car-red', name: 'Red Sports Car', kind: 'toy', price: 8 },
-    { id: 'toy-car-race', name: 'Blue Race Car', kind: 'toy', price: 10 },
+    // toy vehicles on their stands, sold at the Department Store's Toys sign (Mac, Dec 7, 2026: they replace the model cars); pictures cut by tools/cut_toy_vehicles.py
+    { id: 'toy-bus', name: 'Double-Decker Bus', kind: 'toy', price: 10 },
+    { id: 'toy-jeep', name: 'Jeep', kind: 'toy', price: 8 },
+    { id: 'toy-fire-truck', name: 'Fire Truck', kind: 'toy', price: 10 },
+    { id: 'toy-army-truck', name: 'Army Truck', kind: 'toy', price: 8 },
+    { id: 'toy-tour-bus', name: 'Tour Bus', kind: 'toy', price: 8 },
+    { id: 'toy-tank', name: 'Army Tank', kind: 'toy', price: 10 },
+    { id: 'toy-bat-car', name: 'Bat Car', kind: 'toy', price: 12 },
+    { id: 'toy-speedboat', name: 'Speedboat', kind: 'toy', price: 10 },
+    { id: 'toy-pickup', name: 'Pickup Truck', kind: 'toy', price: 8 },
+    { id: 'toy-monster-truck', name: 'Monster Truck', kind: 'toy', price: 12 },
+    { id: 'toy-helicopter', name: 'Helicopter', kind: 'toy', price: 12 },
+    { id: 'toy-submarine', name: 'Submarine', kind: 'toy', price: 10 },
+    // balls at the Toys sign (Mac, Dec 7, 2026), the same balls as the Rec Center games
+    { id: 'toy-soccer-ball', name: 'Soccer Ball', kind: 'toy', price: 6 },
+    { id: 'toy-basketball', name: 'Basketball', kind: 'toy', price: 6 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -1064,6 +1074,8 @@
   if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
+  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race))$/;   // taken out of town (Mac, Dec 7, 2026): the flying disc and the model cars
+  if (data.backpack.some(id => GONE.test(id)) || (data.shelf || []).some(id => GONE.test(id))) { data.backpack = data.backpack.filter(id => !GONE.test(id)); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => GONE.test(id) ? null : id); tbSave(); }
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Play Center, not in the backpack; old saves move theirs out of the backpack
   data.games = data.games || [];
   data.backpack.filter(id => (ITEMS.find(i => i.id === id) || {}).play).forEach(id => { if (!data.games.includes(id)) data.games.push(id); });
@@ -1870,7 +1882,7 @@ const ROOMS = {
     spots: [
       // sign: the hanging sign's center and size (it lights up with stars when you point at the area); shop: the kind of items it sells
       // Mac's new room (Dec 3, 2026): Toys, Sports, Cat toys, Dog toys, Clothing, Games and puzzles from left to right
-      { id: 'toys', name: 'Toys', x: 50, y: 205, w: 305, h: 630, sign: [167, 293, 78], shop: 'toy' },   // model cars (Mac, Dec 7, 2026); the crane game's stuffed animals are only at the crane game now (Mac, Dec 3, 2026); toys sold here can be held by your doll
+      { id: 'toys', name: 'Toys', x: 50, y: 205, w: 305, h: 630, sign: [167, 293, 78], shop: 'toy' },   // toy vehicles and balls (Mac, Dec 7, 2026); the crane game's stuffed animals are only at the crane game now (Mac, Dec 3, 2026); toys sold here can be held by your doll
       { id: 'sports', name: 'Sports', x: 360, y: 230, w: 420, h: 720, sign: [560, 312, 82], shop: ['vehicle', 'sport'] },   // wagon, bike, go kart, bumper car (Mac, Dec 1, 2026); skateboards and boxing gloves (Mac, Dec 3, 2026)
       { id: 'catToys', name: 'Cat toys', x: 790, y: 230, w: 205, h: 590, sign: [888, 312, 82], shop: 'catToy' },
       { id: 'dogToys', name: 'Dog toys', x: 1015, y: 230, w: 245, h: 590, sign: [1135, 312, 82], shop: 'dogToy' },   // Mac's dog toys (Dec 7, 2026)
@@ -3750,7 +3762,7 @@ window.tbOnMe = () => { history.replaceState(null, '', roomId ? '#' + roomId : '
     })();
   }
   const items = (...s) => `<div class="tu-items">${s.map(item).join('')}</div>`;
-  const bagChip = () => chip('#ffc94d', '#d9a531', '<span class="bd">' + inner('#tbBag .tb-ic') + '</span>');
+  const bagChip = () => chip('#3fb5a8', '#2e8c82', '<span class="bd">' + inner('#tbBag .tb-ic') + '</span>');
   const closetChip = () => chip('#fff', '#f5bcd0', doll, 'tu-closet-s');
   const buyBox = () => `<div class="tu-bbox"><img src="items/sport-skate-flame.webp" alt=""><b>Flame Skateboard</b>
       <div class="tu-brow"><span class="by-price">$8</span><span class="by-go">${inner('#tbCard .tb-plain')}Buy<span class="tu-dring"></span><svg class="tu-mouse" viewBox="0 0 40 52"><path d="M4 3 L4 40 L13 31 L19 46 L26 43 L20 29 L33 29 Z" fill="#4a3b5c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg></span></div></div>`;

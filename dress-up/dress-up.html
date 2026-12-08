@@ -615,7 +615,6 @@
     { id: 'dog-rope', name: 'Rope Toy', kind: 'dogToy', price: 4 },
     { id: 'dog-ring', name: 'Chew Ring', kind: 'dogToy', price: 4 },
     { id: 'dog-treat-toy', name: 'Treat Toy', kind: 'dogToy', price: 5 },
-    { id: 'dog-disc', name: 'Flying Disc', kind: 'dogToy', price: 5 },
     { id: 'dog-dumbbell', name: 'Squeaky Dumbbell', kind: 'dogToy', price: 5 },
     { id: 'dog-hedgehog', name: 'Squeaky Hedgehog', kind: 'dogToy', price: 6 },
     { id: 'game-four-in-a-row', name: '4 in a Row', kind: 'game', price: 20, play: 'four-in-a-row/four-in-a-row.html' },   // play: the game it opens
@@ -648,11 +647,22 @@
     { id: 'plush-pink', name: 'Pink Squishy', kind: 'plush', price: 4 },
     { id: 'plush-mint', name: 'Mint Squishy', kind: 'plush', price: 4 },
     { id: 'plush-blue', name: 'Blue Squishy', kind: 'plush', price: 4 },
-    // model cars on their stands, sold at the Department Store's Toys sign (Mac, Dec 7, 2026); pictures cut by tools/cut_model_cars.py
-    { id: 'toy-car-classic', name: 'Gold Classic Car', kind: 'toy', price: 10 },
-    { id: 'toy-car-bat', name: 'Bat Car', kind: 'toy', price: 12 },
-    { id: 'toy-car-red', name: 'Red Sports Car', kind: 'toy', price: 8 },
-    { id: 'toy-car-race', name: 'Blue Race Car', kind: 'toy', price: 10 },
+    // toy vehicles on their stands, sold at the Department Store's Toys sign (Mac, Dec 7, 2026: they replace the model cars); pictures cut by tools/cut_toy_vehicles.py
+    { id: 'toy-bus', name: 'Double-Decker Bus', kind: 'toy', price: 10 },
+    { id: 'toy-jeep', name: 'Jeep', kind: 'toy', price: 8 },
+    { id: 'toy-fire-truck', name: 'Fire Truck', kind: 'toy', price: 10 },
+    { id: 'toy-army-truck', name: 'Army Truck', kind: 'toy', price: 8 },
+    { id: 'toy-tour-bus', name: 'Tour Bus', kind: 'toy', price: 8 },
+    { id: 'toy-tank', name: 'Army Tank', kind: 'toy', price: 10 },
+    { id: 'toy-bat-car', name: 'Bat Car', kind: 'toy', price: 12 },
+    { id: 'toy-speedboat', name: 'Speedboat', kind: 'toy', price: 10 },
+    { id: 'toy-pickup', name: 'Pickup Truck', kind: 'toy', price: 8 },
+    { id: 'toy-monster-truck', name: 'Monster Truck', kind: 'toy', price: 12 },
+    { id: 'toy-helicopter', name: 'Helicopter', kind: 'toy', price: 12 },
+    { id: 'toy-submarine', name: 'Submarine', kind: 'toy', price: 10 },
+    // balls at the Toys sign (Mac, Dec 7, 2026), the same balls as the Rec Center games
+    { id: 'toy-soccer-ball', name: 'Soccer Ball', kind: 'toy', price: 6 },
+    { id: 'toy-basketball', name: 'Basketball', kind: 'toy', price: 6 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -670,6 +680,8 @@
   if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
+  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race))$/;   // taken out of town (Mac, Dec 7, 2026): the flying disc and the model cars
+  if (data.backpack.some(id => GONE.test(id)) || (data.shelf || []).some(id => GONE.test(id))) { data.backpack = data.backpack.filter(id => !GONE.test(id)); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => GONE.test(id) ? null : id); tbSave(); }
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Play Center, not in the backpack; old saves move theirs out of the backpack
   data.games = data.games || [];
   data.backpack.filter(id => (ITEMS.find(i => i.id === id) || {}).play).forEach(id => { if (!data.games.includes(id)) data.games.push(id); });
@@ -1330,7 +1342,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   html.salon.wash-ready[data-sstep="wash"] #salonNext { display: flex; }   /* hair is dry: Done when you want (Mac, Nov 29, 2026) */
   .sb-go { min-height: 58px; padding: 0 28px; border: none; border-radius: 18px; background: #5fae7a; box-shadow: 0 5px 0 #468a5e; color: #fff; font: bold 24px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .sb-go:active { transform: translateY(4px); box-shadow: 0 1px 0 #468a5e; }
-  .sb-go svg { width: 48px; height: 32px; display: block; }
+  .sb-go svg, .sb-go .tb-cardic { width: 48px; height: 32px; display: block; object-fit: contain; }
   .sb-tools { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
   .sb-tool { width: 120px; height: 130px; border: none; border-radius: 22px; background: #f3edf8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: bold 16px Verdana, Geneva, sans-serif; color: #6b5a80; cursor: pointer; }
   .sb-tool svg { width: 72px; height: 72px; }
@@ -1448,7 +1460,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .by-go { margin-top: 8px; min-height: 60px; padding: 0 30px; border: none; border-radius: 18px; background: #5fae7a; box-shadow: 0 5px 0 #468a5e; color: #fff; font: bold 26px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: transform .1s, box-shadow .1s; }
   .by-go:hover { filter: brightness(1.05); }
   .by-go:active { transform: translateY(4px); box-shadow: 0 1px 0 #468a5e; }
-  .by-go svg { width: 48px; height: 32px; display: block; }
+  .by-go svg, .by-go .tb-cardic { width: 48px; height: 32px; display: block; object-fit: contain; }
   @media (max-width: 600px) { html.salon .items { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); grid-auto-rows: 140px; } }
 
   /* ---------- My Closet room (Mac, Nov 29, 2026): the toolbar doll brings you here. Backpack things go on the bookshelf;
@@ -1493,11 +1505,12 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .cl-prev { left: 1.2%; }
   .cl-prev svg { transform: scaleX(-1); }
   html.closet.dressing .cl-arrow { opacity: 0; pointer-events: none; }
-  .cl-pop-bag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 8px; border: none; border-radius: 16px; background: #ffc94d; box-shadow: 0 4px 0 #d9a531; color: #fff; font: bold 16px Verdana, sans-serif; cursor: pointer; text-shadow: 0 1px 1px rgba(0,0,0,.15); }
-  .cl-pop-bag:active { transform: translateY(3px); box-shadow: 0 1px 0 #d9a531; }
-  .cl-pop-bag img { width: 30px; height: 30px; }
+  .cl-pop-bag { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 18px; border: none; border-radius: 16px; background: #3fb5a8; box-shadow: 0 4px 0 #2e8c82; color: #fff; font: bold 16px Verdana, sans-serif; cursor: pointer; text-shadow: 0 1px 1px rgba(0,0,0,.15); }
+  .cl-pop-bag:active { transform: translateY(3px); box-shadow: 0 1px 0 #2e8c82; }
+  .cl-pop-bag img { width: 40px; height: 40px; object-fit: contain; }
   @keyframes clDrop { from { transform: translateY(-30px) scale(.8); opacity: 0; } }
   #clSay { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); max-width: min(620px, calc(100% - 40px)); box-sizing: border-box; padding: 10px 22px; border-radius: 22px; background: #fff; box-shadow: 0 4px 0 #e6dcef, 0 8px 20px rgba(74, 59, 92, .18); color: #4a3b5c; font: bold clamp(15px, 2vw, 20px) Verdana, Geneva, sans-serif; text-align: center; transition: opacity .3s; pointer-events: none; }
+  #clSay:empty { display: none; }
   html.closet.dressing #clSay, html.closet.dressing #closet .cl-back { opacity: 0; pointer-events: none; }
   #closet .cl-back { position: absolute; left: 16px; top: 12px; transition: opacity .3s; }
   #tb .tb-btn.tu-lit { box-shadow: 0 0 0 5px #fff6b0, 0 0 0 10px rgba(255, 201, 77, .6) !important; animation: clLit 1.2s ease-in-out infinite; }
@@ -3137,10 +3150,11 @@ if (CLOSET) (function () {
   const SIZE = { 'trophy-bb1': 66, 'trophy-bb2': 88, 'trophy-bb3': 88, 'trophy-sc1': 68, 'trophy-sc2': 86, 'trophy-sc3': 88, 'trophy-tt1': 72, 'trophy-tt2': 82, 'trophy-ah1': 78, 'trophy-ah2': 80, 'trophy-vt1': 72, 'trophy-vt2': 88,
     'plush-bear': 86, 'plush-bunny': 86, 'plush-puppy': 80, 'plush-potato': 62, 'plush-yellow': 56, 'plush-pink': 56, 'plush-mint': 56, 'plush-blue': 56,
     'game-four-in-a-row': 82, 'game-4-in-a-row': 82, 'puzzle-candy': 74, 'puzzle-park': 74, 'sport-boxing-gloves': 62,
-    'toy-car-classic': 46, 'toy-car-bat': 46, 'toy-car-race': 46, 'toy-car-red': 46,
+    'toy-bus': 54, 'toy-jeep': 46, 'toy-fire-truck': 50, 'toy-army-truck': 48, 'toy-tour-bus': 48, 'toy-tank': 46,
+    'toy-bat-car': 40, 'toy-speedboat': 40, 'toy-pickup': 44, 'toy-monster-truck': 52, 'toy-helicopter': 52, 'toy-submarine': 50, 'toy-soccer-ball': 46, 'toy-basketball': 50,
     'food-cake': 62, 'food-cupcake': 46, 'food-muffin': 42, 'food-roll': 36, 'food-brownie': 36, 'food-cookie': 30,
     'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-bell-ball': 40, 'cat-zoom-ball': 40, 'cat-feather-ball': 36, 'cat-mouse': 34,
-    'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 44, 'dog-hedgehog': 38, 'dog-disc': 24, 'dog-ring': 26, 'dog-dumbbell': 26 };
+    'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 44, 'dog-hedgehog': 38, 'dog-ring': 26, 'dog-dumbbell': 26 };
   const kindSize = id => 1.15 * (SIZE[id] || (/^trophy-/.test(id) ? 80 : /^plush-/.test(id) ? 70 : /^(game|puzzle)-/.test(id) ? 76 : /^food-/.test(id) ? 42 : /^(cat|dog)-/.test(id) ? 44 : 60));   // all a little bigger so the shelves look full; the tallest just fit
   const data = window.tbData || {};
   // pages of 20 (Mac, Dec 7, 2026): when a shelf is full, a blue arrow on its right goes to a new empty shelf
@@ -3248,7 +3262,7 @@ if (CLOSET) (function () {
   })();
   window.tbOnShelf = () => { fixShelf(); if (page >= pages()) page = 0; shelfEl.innerHTML = ''; data.shelf.forEach((id, i) => place(i, false)); placeSpots(false); hint(); arrows(); };   // something you wore came off the shelf, or went back
   function hint() {
-    say.textContent = (window.tbBag && tbBag().length) ? 'Drag things from your backpack onto the shelves. Tap the wardrobe to get dressed.' : 'Tap the wardrobe to get dressed.';
+    say.textContent = '';   // no written directions in My Closet (Mac, Dec 7, 2026)
   }
   hint();
   // Back into the backpack (Mac, Dec 7, 2026): tap a thing for a little pop-up with its name and a Backpack button, or drag it onto the backpack
@@ -3261,13 +3275,13 @@ if (CLOSET) (function () {
     return true;
   }
   const pop = document.createElement('div'); pop.className = 'cl-pop'; pop.hidden = true;
-  const bagPic = (document.querySelector('#tbBag .tb-ic') || {}).src || '';
-  pop.innerHTML = `<b class="cl-pop-name"></b><button class="cl-pop-bag" type="button"><img src="${bagPic}" alt=""><span>Backpack</span></button>`;
+  pop.innerHTML = `<b class="cl-pop-name"></b><button class="cl-pop-bag" type="button" aria-label="Put it in your backpack"><img alt=""></button>`;
   closet.appendChild(pop);
   let popFor = null;
   const closePop = () => { pop.hidden = true; popFor = null; };
   function openPop(b) {
     popFor = b; pop.querySelector('.cl-pop-name').textContent = itemName(shelfId(b));
+    pop.querySelector('.cl-pop-bag img').src = (document.querySelector('#tbBag .tb-ic') || {}).src || '';   // the toolbar's backpack picture, read each time
     pop.hidden = false; pop.style.left = '0px'; pop.style.top = '0px';
     const r = b.getBoundingClientRect(), c = closet.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
     const x = Math.max(8, Math.min(c.width - pw - 8, r.left - c.left + r.width / 2 - pw / 2));

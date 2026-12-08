@@ -1,0 +1,19 @@
+"""Cut Mac's toy vehicles (Dec 7, 2026): play-center-art/toy-vehicles/sheet-1.jpg and sheet-2.jpg (3x2 each) -> items/toy-*.webp, each on its stand."""
+from PIL import Image
+from collections import deque
+SHEETS = {'play-center-art/toy-vehicles/sheet-1.jpg': ['toy-bus', 'toy-jeep', 'toy-fire-truck', 'toy-army-truck', 'toy-tour-bus', 'toy-tank'],
+          'play-center-art/toy-vehicles/sheet-2.jpg': ['toy-bat-car', 'toy-speedboat', 'toy-pickup', 'toy-monster-truck', 'toy-helicopter', 'toy-submarine']}
+for src, names in SHEETS.items():
+    im = Image.open(src).convert('RGBA'); W, H = im.size
+    for k, name in enumerate(names):
+        c = im.crop(((k % 3) * W // 3, (k // 3) * H // 2, (k % 3 + 1) * W // 3, (k // 3 + 1) * H // 2)); w, h = c.size; px = c.load()
+        seen = bytearray(w * h); q = deque([(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)])
+        while q:   # clear the white page from the edges in; soften the edge one step
+            x, y = q.popleft()
+            if not (0 <= x < w and 0 <= y < h) or seen[y * w + x]: continue
+            seen[y * w + x] = 1; r, g, b, a = px[x, y]
+            m = min(r, g, b)
+            if m < 238: continue
+            px[x, y] = (r, g, b, 0 if m > 248 else int((248 - m) * 25)); q.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+        a = c.split()[3].point(lambda v: 255 if v > 40 else 0); c = c.crop(a.getbbox()); c.thumbnail((440, 440), Image.LANCZOS)
+        c.save('items/' + name + '.webp', quality=90); print(name, c.size)
