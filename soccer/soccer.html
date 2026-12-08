@@ -256,12 +256,8 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 10px 30px rgba(120, 60, 120, .18); font-family: Verdana, Geneva, sans-serif;
     animation: tbIn .525s cubic-bezier(.3, 1.5, .5, 1); }
   @keyframes tbIn { from { transform: translateY(130%); } to { transform: none; } }
-  /* Buttons side by side (game rule, Mac, Dec 7, 2026): all the same height, each only as wide as its words need.
-     Every button has the same 30 px of space at its sides; the row never spills out of its card (long words wrap inside the button instead).
-     A phone too narrow for one row stacks them. */
-  html body .ad-btns, html body #tbPlay .tp-btns { display: flex; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 10px; width: auto; max-width: 100%; margin-left: auto; margin-right: auto; }
-  html body .ad-btns > :not([hidden]), html body #tbPlay .tp-btns > :not([hidden]) { flex: 0 1 auto; min-width: 0; width: auto; height: auto; margin: 0; padding-left: 30px; padding-right: 30px; display: flex; align-items: center; justify-content: center; text-align: center; }
-  @media (max-width: 560px) { html body .ad-btns, html body #tbPlay .tp-btns { flex-direction: column; } }
+  /* Buttons stack, one above the other, never side by side (Mac, Dec 7, 2026). */
+  html body .ad-btns, html body #tbPlay .tp-btns { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 10px; }
   #tb button { font-family: inherit; border: none; -webkit-tap-highlight-color: transparent; }
   /* every toolbar button is a raised pop-out like Dress Up's trash and All Done: a solid color, a darker pressed edge and a soft shadow */
   #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: 18px; background: var(--c); cursor: pointer;
