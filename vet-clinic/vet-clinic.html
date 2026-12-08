@@ -908,7 +908,14 @@
     shelfFree(); i = data.shelf.indexOf(id); if (i >= 0) { data.shelf[i] = null; return; }
     const sp = spotOf(id); if (sp && data[sp] === id) data[sp] = null;
   };
+  // one of each thing (Mac, Dec 7, 2026): you can't buy or win something you already have (backpack, closet shelf, its special place, worn or games)
+  window.tbOwns = id => data.backpack.includes(id) || (data.shelf || []).includes(id) || SPOT_KEYS.some(k => data[k] === id) || (data.outfit || {}).hold === id || data.games.includes(id);
+  { const seen = new Set([...SPOT_KEYS.map(k => data[k]), (data.outfit || {}).hold].filter(Boolean)); let ch = 0;   // old saves: extra copies go away
+    if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => { if (id && seen.has(id)) { ch = 1; return null; } if (id) seen.add(id); return id; });
+    data.backpack = data.backpack.filter(id => { if (seen.has(id)) { ch = 1; return false; } seen.add(id); return true; });
+    if (ch) tbSave(); }
   window.tbAddItem = id => {
+    if (tbOwns(id)) return false;
     if (data.backpack.length >= 6) {
       const k = oldestToMove(); if (k < 0) return false;
       const old = data.backpack.splice(k, 1)[0]; if (spotOf(old)) data[spotOf(old)] = old; else data.shelf[shelfFree()] = old;

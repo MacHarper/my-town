@@ -747,7 +747,14 @@
     shelfFree(); i = data.shelf.indexOf(id); if (i >= 0) { data.shelf[i] = null; return; }
     const sp = spotOf(id); if (sp && data[sp] === id) data[sp] = null;
   };
+  // one of each thing (Mac, Dec 7, 2026): you can't buy or win something you already have (backpack, closet shelf, its special place, worn or games)
+  window.tbOwns = id => data.backpack.includes(id) || (data.shelf || []).includes(id) || SPOT_KEYS.some(k => data[k] === id) || (data.outfit || {}).hold === id || data.games.includes(id);
+  { const seen = new Set([...SPOT_KEYS.map(k => data[k]), (data.outfit || {}).hold].filter(Boolean)); let ch = 0;   // old saves: extra copies go away
+    if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => { if (id && seen.has(id)) { ch = 1; return null; } if (id) seen.add(id); return id; });
+    data.backpack = data.backpack.filter(id => { if (seen.has(id)) { ch = 1; return false; } seen.add(id); return true; });
+    if (ch) tbSave(); }
   window.tbAddItem = id => {
+    if (tbOwns(id)) return false;
     if (data.backpack.length >= 6) {
       const k = oldestToMove(); if (k < 0) return false;
       const old = data.backpack.splice(k, 1)[0]; if (spotOf(old)) data[spotOf(old)] = old; else data.shelf[shelfFree()] = old;
@@ -1328,7 +1335,9 @@ function drawRoom() {
   shadow = el('ellipse', { rx: 34, ry: 9, fill: '#3a2a4a', opacity: .3 }, toyLayer);
   shadowMask = el('mask', { id: 'headMask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 2000, height: 1116, style: 'mask-type: alpha' }, toyLayer);
   shadowMaskImg = el('image', {}, shadowMask);
-  const back = TOYS.filter(t => !t[2]).sort(() => Math.random() - .5), front = TOYS.filter(t => t[2]).sort(() => Math.random() - .5);
+  // one of each thing (Mac, Dec 7, 2026): a toy you already have isn't in the machine
+  const mine = t => window.tbOwns && tbOwns(t[0]);
+  const back = TOYS.filter(t => !t[2] && !mine(t)).sort(() => Math.random() - .5), front = TOYS.filter(t => t[2] && !mine(t)).sort(() => Math.random() - .5);
   toys = [];
   [back, front].forEach((row, r) => row.forEach(([id, h], i) => {
     const s = r ? 1 : .9, [w0, h0] = SIZE[id], H = h * s, W = H * w0 / h0, [cx, by] = SPOTS[r][i];
@@ -1539,6 +1548,7 @@ function start() { arrow.style.display = firstGo ? '' : 'none'; say('Push the jo
 // Buy (Mac, Dec 4, 2026): every try is bought with a green Buy button that shows the money card and $5
 let paid = false;
 function buy() {
+  if (window.tbOwns && !toys.some(t => !tbOwns(t.id))) { no('You have every toy!'); return false; }
   if (window.tbBagFull && tbBagFull()) { no('Your backpack is full.'); return false; }
   if (window.tbMoney && tbMoney() < 5) { no('You need $5 to play.'); return false; }
   if (window.tbSpend) tbSpend(5, 'Played the crane game', { p: 'the Play Center' });
