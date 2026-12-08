@@ -152,7 +152,7 @@ HALL = {
 }
 # the sink's glow comes from the sink's own picture: every gray-blue pixel of the basin and cabinet joined to the middle,
 # with holes filled and the edge smoothed, so there are no specks (color tracing of only the steel left gaps; Mac, Dec 5, 2026)
-def sink_glow(path, box, seed):
+def sink_glow(path, box, seed, hidden=None, front=None):
     im = Image.open(path).convert('RGB'); x0, y0, x1, y1 = box; c = im.crop(box)
     grayblue = lambda p: max(p) - min(p) < 45 and p[2] >= p[0] and sum(p) < 690
     m = Image.frombytes('L', c.size, bytes(255 if grayblue(p) else 0 for p in c.getdata()))
@@ -160,13 +160,22 @@ def sink_glow(path, box, seed):
     m = ImageChops.multiply(m, area)   # only where the sink can be (not the bed rail, faucets or trash can next to it)
     m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))   # drop specks
     ImageDraw.floodfill(m, (seed[0] - x0, seed[1] - y0), 128); m = m.point(lambda v: 255 if v == 128 else 0)   # only the sink
+    if hidden:   # the part of the sink behind the patient's blanket: the glow follows the sink's real edge there (Mac, Dec 7, 2026)
+        ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in hidden], fill=255)
     m = m.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))   # close gaps
     pad = Image.new('L', (m.width + 2, m.height + 2), 0); pad.paste(m, (1, 1)); ImageDraw.floodfill(pad, (0, 0), 128)
     m = pad.crop((1, 1, m.width + 1, m.height + 1)).point(lambda v: 0 if v == 128 else 255)   # fill holes
     m = m.filter(ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 127 else 0)   # smooth edge
-    return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(ring(m, 16), lossless=True)}
+    g = ring(m, 16)
+    if front:   # glows go behind things in front (Mac, Dec 7, 2026): no glow where the blanket covers the sink
+        src = im.crop((x0 - 16, y0 - 16, x1 + 16, y1 + 16)); f = Image.frombytes('L', src.size, bytes(255 if front(p) else 0 for p in src.getdata()))
+        f = f.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
+        g.putalpha(ImageChops.multiply(g.getchannel('A'), ImageChops.invert(f)))
+    return {'box': [x0, y0, x1 - x0, y1 - y0], 'glow': b64(g, lossless=True)}
 SINK_AREA = [(1028, 607), (1285, 607), (1326, 646), (1313, 713), (1299, 713), (1287, 858), (1023, 858), (1029, 713), (993, 713), (985, 646)]
-SINK = [sink_glow('images/hospital-or.jpg', (980, 600, 1335, 862), (1150, 680))]
+SINK = [sink_glow('images/hospital-or.jpg', (980, 600, 1335, 862), (1150, 680),
+                  hidden=[(986, 640), (1060, 640), (1060, 850), (1013, 850), (1013, 712), (993, 702), (986, 690)],   # the sink's left side, behind the blanket
+                  front=lambda p: p[1] > p[0] + 40 and p[2] > p[0] + 40)]   # the patient's teal blanket
 MRI = glow_of('images/hospital-radiology.jpg', [(202, 575), (220, 510), (255, 465), (320, 432), (410, 410), (480, 398), (540, 392), (600, 408), (650, 445), (685, 500), (702, 570), (707, 650), (702, 715), (720, 722), (1015, 758), (1028, 772), (1025, 795), (1010, 810), (925, 825), (902, 840), (902, 905), (945, 910), (950, 950), (870, 975), (600, 948), (590, 945), (395, 952), (250, 948), (248, 742), (202, 735)])   # traced by hand around the MRI and its bed (Mac, Dec 6, 2026: color tracing caught the door frame)
 CT = glow_of('images/hospital-radiology.jpg', [(1378, 722), (1378, 680), (1385, 620), (1405, 565), (1440, 515), (1485, 478), (1540, 454), (1600, 456), (1660, 460), (1720, 478), (1765, 520), (1785, 580), (1792, 680), (1785, 760), (1765, 810), (1720, 822), (1718, 900), (1610, 888), (1540, 870), (1490, 900), (1485, 922), (1340, 930), (1225, 910), (1216, 893), (1305, 870), (1345, 868), (1310, 802), (1270, 792), (1180, 788), (1158, 775), (1155, 752), (1190, 735)])   # traced by hand: the whole round ring, the housing and the bed (Mac, Dec 6, 2026)
 for k, g in [('or', HALL['or']), ('rad', HALL['rad']), ('exam', HALL['exam']), ('sink', SINK[0]), ('mri', MRI), ('ct', CT)]: print(k, g['box'])
