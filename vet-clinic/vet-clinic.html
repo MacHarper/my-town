@@ -417,11 +417,12 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 10px 30px rgba(120, 60, 120, .18); font-family: Verdana, Geneva, sans-serif;
     animation: tbIn .525s cubic-bezier(.3, 1.5, .5, 1); }
   @keyframes tbIn { from { transform: translateY(130%); } to { transform: none; } }
-  /* Buttons side by side are the same size (game rule, Mac, Dec 7, 2026): every column as wide as the widest button, every button as tall as the tallest.
-     A phone too narrow for one row stacks them, all the same width. */
-  html body .ad-btns, html body #tbPlay .tp-btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: stretch; width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; }
-  html body .ad-btns > :not([hidden]), html body #tbPlay .tp-btns > :not([hidden]) { width: auto; height: auto; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
-  @media (max-width: 560px) { html body .ad-btns, html body #tbPlay .tp-btns { grid-auto-flow: row; } }
+  /* Buttons side by side (game rule, Mac, Dec 7, 2026): all the same height, each only as wide as its words need.
+     Every button has the same 30 px of space at its sides; the row never spills out of its card (long words wrap inside the button instead).
+     A phone too narrow for one row stacks them. */
+  html body .ad-btns, html body #tbPlay .tp-btns { display: flex; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 10px; width: auto; max-width: 100%; margin-left: auto; margin-right: auto; }
+  html body .ad-btns > :not([hidden]), html body #tbPlay .tp-btns > :not([hidden]) { flex: 0 1 auto; min-width: 0; width: auto; height: auto; margin: 0; padding-left: 30px; padding-right: 30px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  @media (max-width: 560px) { html body .ad-btns, html body #tbPlay .tp-btns { flex-direction: column; } }
   #tb button { font-family: inherit; border: none; -webkit-tap-highlight-color: transparent; }
   /* every toolbar button is a raised pop-out like Dress Up's trash and All Done: a solid color, a darker pressed edge and a soft shadow */
   #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: 18px; background: var(--c); cursor: pointer;
@@ -727,6 +728,15 @@
     { id: 'cat-ball-tower', name: 'Ball Tower', kind: 'catToy', price: 8 },
     { id: 'cat-couch-blue', name: 'Blue Cat Couch', kind: 'catToy', price: 8, about: 'A comfy couch for cats. Give it to a cat at the Vet Clinic.' },
     { id: 'cat-couch-pink', name: 'Pink Cat Couch', kind: 'catToy', price: 8, about: 'A comfy couch for cats. Give it to a cat at the Vet Clinic.' },
+    // dog toys (Mac's picture, Dec 7, 2026): sold at the Department Store's Dog toys sign, given to a dog at the Vet Clinic like the cat toys
+    { id: 'dog-tennis-ball', name: 'Tennis Ball', kind: 'dogToy', price: 3 },
+    { id: 'dog-bone', name: 'Chew Bone', kind: 'dogToy', price: 4 },
+    { id: 'dog-rope', name: 'Rope Toy', kind: 'dogToy', price: 4 },
+    { id: 'dog-ring', name: 'Chew Ring', kind: 'dogToy', price: 4 },
+    { id: 'dog-treat-toy', name: 'Treat Toy', kind: 'dogToy', price: 5 },
+    { id: 'dog-disc', name: 'Flying Disc', kind: 'dogToy', price: 5 },
+    { id: 'dog-dumbbell', name: 'Squeaky Dumbbell', kind: 'dogToy', price: 5 },
+    { id: 'dog-hedgehog', name: 'Squeaky Hedgehog', kind: 'dogToy', price: 6 },
     { id: 'game-four-in-a-row', name: '4 in a Row', kind: 'game', price: 20, play: 'four-in-a-row/four-in-a-row.html' },   // play: the game it opens
     { id: 'puzzle-candy', name: 'Candy Puzzle', kind: 'game', price: 15, play: 'candy-puzzle/candy-puzzle.html' },
     { id: 'puzzle-park', name: 'Park Puzzle', kind: 'game', price: 15, play: 'park-puzzle/park-puzzle.html' },
@@ -1115,7 +1125,7 @@
     #tbPlay .tp-text { margin: 0 0 4px; font-size: clamp(16px, 2.6vw, 21px); line-height: 1.45; color: #2b2340; }
     #tbPlay .tp-text[hidden] { display: none; }
     #tbPlay .tp-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-    #tbPlay .tp-btns button { min-height: 54px; padding: 0 26px; border: none; border-radius: 16px; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+    #tbPlay .tp-btns button { min-height: 54px; padding: 0 30px; border: none; border-radius: 16px; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
     #tbPlay .tp-go { background: #5fae7a; box-shadow: 0 5px 0 #468a5e; }
     #tbPlay .tp-save { background: #4a9be0; box-shadow: 0 5px 0 #3479b8; }
     /* a button that takes you to another building shows its logo and that building's color (Mac, Nov 29, 2026): the Play Center is blue */
@@ -3262,7 +3272,8 @@ function toyCheck(id) {   // says what is wrong, or nothing when this toy can be
 }
 // How each cat plays with each toy (Mac's Pet Store pictures): crouched, a front paw on the toy, the toy on the floor at the paw.
 // The Cat Couches are for napping: the cat curls up asleep in the couch. The toy then stays on the rug by the pet until a new pet is picked.
-const TOY_W = { 'cat-ball-tower': .62, 'cat-couch-blue': 1.35, 'cat-couch-pink': 1.35 };   // couches: big enough for the cat at its own size (Mac, Nov 25, 2026)   // how wide each toy is, as parts of the pet's height (others .3)
+const TOY_W = { 'cat-ball-tower': .62, 'cat-couch-blue': 1.35, 'cat-couch-pink': 1.35,
+  'dog-bone': .4, 'dog-rope': .42, 'dog-disc': .4, 'dog-ring': .32, 'dog-dumbbell': .36, 'dog-hedgehog': .34, 'dog-treat-toy': .22, 'dog-tennis-ball': .2 };   // dog toys at their real sizes next to a dog (Dec 7, 2026)   // couches: big enough for the cat at its own size (Mac, Nov 25, 2026)   // how wide each toy is, as parts of the pet's height (others .3)
 const TOY_REST = { cx: 610, bottom: 995 };   // where a Cat Couch waits on the floor, left of the rug, clear of the food bowl (a second couch goes on the right)
 // where toys wait after playing: on the light middle of the rug, close to the pet; every toy given stays (up to 6, then the oldest goes).
 // x is how far from the pet's middle (left), bottom is where the toy sits. The first two are the closest; dogs use the mirror image (they play on the right).
@@ -3286,6 +3297,8 @@ function toySize(id) {
 function toySound(id) {
   if (id === 'cat-bell-ball') return toyBeep([[1568, 0, .12], [2093, .1, .12], [1568, .2, .12], [2093, .3, .12], [1760, .42, .25]], 'sine');   // jingle
   if (id === 'cat-zoom-ball') return toyBeep(Array.from({ length: 9 }, (_, i) => [300 + i * 110, i * .035, .06]), 'sine');   // zoop
+  if (/^dog-(hedgehog|dumbbell|treat-toy)$/.test(id)) return toyBeep([[1175, 0, .07], [1568, .06, .09], [1175, .3, .07], [1568, .36, .09]], 'square');   // squeak squeak
+  if (id === 'dog-tennis-ball') return toyBeep([[392, 0, .07], [392, .22, .06], [392, .4, .05], [392, .54, .04]], 'sine');   // bounce, bounce
   if (isCouch(id)) return toyBeep([[523, 0, .3], [392, .3, .45], [330, .9, .5]], 'sine');   // a soft, sleepy sigh
   toyBeep([[784, 0, .12], [988, .12, .12], [1319, .24, .3]]);
 }
