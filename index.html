@@ -1160,25 +1160,28 @@
   // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
   // the shelf has pages of 20 (Mac, Dec 7, 2026: a full shelf shows an arrow to a new empty one)
   const shelfFree = () => { const o = Array.isArray(data.shelf) ? data.shelf : []; if (!o.length || o.length % 20) data.shelf = Array.from({ length: Math.max(20, Math.ceil(o.length / 20) * 20) }, (_, i) => o[i] || null); return data.shelf.indexOf(null); };
-  // skateboards don't fit on the shelf: one leans in its own spot beside it (data.skate), and nothing else goes there (Mac, Dec 3, 2026)
-  const isBoard = id => (ITEMS.find(i => i.id === id) || {}).hold === 'board';
-  window.tbIsBoard = isBoard;
-  const oldestToMove = () => data.backpack.findIndex(id => isBoard(id) ? !data.skate : shelfFree() >= 0);
+  // special places in My Closet (Mac, Dec 7, 2026): a thing that doesn't fit on the shelf has its own place (data[spot]), one at a time,
+  // and nothing else goes there. Skateboards lean beside the shelf (data.skate). A new kind: give its item spot: '<name>' and add it to SPOTS in dress-up.html.
+  const spotOf = id => { const it = ITEMS.find(i => i.id === id) || {}; return it.spot || (it.hold === 'board' ? 'skate' : null); };
+  const SPOT_KEYS = [...new Set(ITEMS.map(i => spotOf(i.id)).filter(Boolean))];
+  window.tbSpotOf = spotOf; window.tbIsBoard = id => !!spotOf(id);
+  window.tbSpotIds = () => SPOT_KEYS.map(k => data[k]).filter(Boolean);
+  const oldestToMove = () => data.backpack.findIndex(id => spotOf(id) ? !data[spotOf(id)] : shelfFree() >= 0);
   window.tbBagFull = () => data.backpack.length >= 6 && oldestToMove() < 0;
-  const putAway = id => {   // onto the closet shelf (a skateboard in its spot), else the backpack
-    if (isBoard(id) && !data.skate) { data.skate = id; return; }
-    const free = isBoard(id) ? -1 : shelfFree();
+  const putAway = id => {   // onto the closet shelf (or its special place), else the backpack
+    const sp = spotOf(id); if (sp && !data[sp]) { data[sp] = id; return; }
+    const free = sp ? -1 : shelfFree();
     if (free >= 0) data.shelf[free] = id; else data.backpack.push(id);
   };
-  const takeOut = id => {   // one of it leaves the backpack, the shelf or the skateboard spot
+  const takeOut = id => {   // one of it leaves the backpack, the shelf or its special place
     let i = data.backpack.indexOf(id); if (i >= 0) { data.backpack.splice(i, 1); return; }
     shelfFree(); i = data.shelf.indexOf(id); if (i >= 0) { data.shelf[i] = null; return; }
-    if (data.skate === id) data.skate = null;
+    const sp = spotOf(id); if (sp && data[sp] === id) data[sp] = null;
   };
   window.tbAddItem = id => {
     if (data.backpack.length >= 6) {
       const k = oldestToMove(); if (k < 0) return false;
-      const old = data.backpack.splice(k, 1)[0]; if (isBoard(old)) data.skate = old; else data.shelf[shelfFree()] = old;
+      const old = data.backpack.splice(k, 1)[0]; if (spotOf(old)) data[spotOf(old)] = old; else data.shelf[shelfFree()] = old;
       const it = ITEMS.find(i => i.id === old);
       setTimeout(() => window.tbToast && tbToast((it && it.name ? it.name : 'Your oldest thing') + ' went to your closet shelf.'), 900);
     }

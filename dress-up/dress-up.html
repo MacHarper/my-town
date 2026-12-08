@@ -766,25 +766,28 @@
   // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
   // the shelf has pages of 20 (Mac, Dec 7, 2026: a full shelf shows an arrow to a new empty one)
   const shelfFree = () => { const o = Array.isArray(data.shelf) ? data.shelf : []; if (!o.length || o.length % 20) data.shelf = Array.from({ length: Math.max(20, Math.ceil(o.length / 20) * 20) }, (_, i) => o[i] || null); return data.shelf.indexOf(null); };
-  // skateboards don't fit on the shelf: one leans in its own spot beside it (data.skate), and nothing else goes there (Mac, Dec 3, 2026)
-  const isBoard = id => (ITEMS.find(i => i.id === id) || {}).hold === 'board';
-  window.tbIsBoard = isBoard;
-  const oldestToMove = () => data.backpack.findIndex(id => isBoard(id) ? !data.skate : shelfFree() >= 0);
+  // special places in My Closet (Mac, Dec 7, 2026): a thing that doesn't fit on the shelf has its own place (data[spot]), one at a time,
+  // and nothing else goes there. Skateboards lean beside the shelf (data.skate). A new kind: give its item spot: '<name>' and add it to SPOTS in dress-up.html.
+  const spotOf = id => { const it = ITEMS.find(i => i.id === id) || {}; return it.spot || (it.hold === 'board' ? 'skate' : null); };
+  const SPOT_KEYS = [...new Set(ITEMS.map(i => spotOf(i.id)).filter(Boolean))];
+  window.tbSpotOf = spotOf; window.tbIsBoard = id => !!spotOf(id);
+  window.tbSpotIds = () => SPOT_KEYS.map(k => data[k]).filter(Boolean);
+  const oldestToMove = () => data.backpack.findIndex(id => spotOf(id) ? !data[spotOf(id)] : shelfFree() >= 0);
   window.tbBagFull = () => data.backpack.length >= 6 && oldestToMove() < 0;
-  const putAway = id => {   // onto the closet shelf (a skateboard in its spot), else the backpack
-    if (isBoard(id) && !data.skate) { data.skate = id; return; }
-    const free = isBoard(id) ? -1 : shelfFree();
+  const putAway = id => {   // onto the closet shelf (or its special place), else the backpack
+    const sp = spotOf(id); if (sp && !data[sp]) { data[sp] = id; return; }
+    const free = sp ? -1 : shelfFree();
     if (free >= 0) data.shelf[free] = id; else data.backpack.push(id);
   };
-  const takeOut = id => {   // one of it leaves the backpack, the shelf or the skateboard spot
+  const takeOut = id => {   // one of it leaves the backpack, the shelf or its special place
     let i = data.backpack.indexOf(id); if (i >= 0) { data.backpack.splice(i, 1); return; }
     shelfFree(); i = data.shelf.indexOf(id); if (i >= 0) { data.shelf[i] = null; return; }
-    if (data.skate === id) data.skate = null;
+    const sp = spotOf(id); if (sp && data[sp] === id) data[sp] = null;
   };
   window.tbAddItem = id => {
     if (data.backpack.length >= 6) {
       const k = oldestToMove(); if (k < 0) return false;
-      const old = data.backpack.splice(k, 1)[0]; if (isBoard(old)) data.skate = old; else data.shelf[shelfFree()] = old;
+      const old = data.backpack.splice(k, 1)[0]; if (spotOf(old)) data[spotOf(old)] = old; else data.shelf[shelfFree()] = old;
       const it = ITEMS.find(i => i.id === old);
       setTimeout(() => window.tbToast && tbToast((it && it.name ? it.name : 'Your oldest thing') + ' went to your closet shelf.'), 900);
     }
@@ -2584,8 +2587,8 @@ PIECES.forEach(p => {
       (p.tab === 'dress' && (tags.includes('pajamas') || tags.includes('dresses'))) || (p.cat === 'shoes' && tags.includes('dress'))) OWN.add(p.id);
 });
 ((window.tbData || {}).closet || []).forEach(id => OWN.add(id));   // bought at the Department Store
-// things to hold are yours while they are in your backpack, on your shelf, in the skateboard spot, or in your hands (Mac, Dec 3, 2026)
-(d => [...(d.backpack || []), ...(d.shelf || []), d.skate, (d.outfit || {}).hold])(window.tbData || {}).forEach(id => { if (id && BY_ID[id] && BY_ID[id].cat === 'hold') OWN.add(id); });
+// things to hold are yours while they are in your backpack, on your shelf, in a special place (the skateboard spot), or in your hands (Mac, Dec 3, 2026)
+(d => [...(d.backpack || []), ...(d.shelf || []), ...(window.tbSpotIds ? tbSpotIds() : [d.skate]), (d.outfit || {}).hold])(window.tbData || {}).forEach(id => { if (id && BY_ID[id] && BY_ID[id].cat === 'hold') OWN.add(id); });
 function own(p) { p = typeof p === 'string' ? BY_ID[p] : p; return !!p && OWN.has(p.id); }
 function groupOwned(p) { return groupKey(p) ? PIECES.some(q => q.cat === p.cat && q.group === p.group && own(q)) : own(p); }
 if (!TUTORIAL) {   // My Closet: only your pieces, and only the filters that have some
@@ -3179,7 +3182,7 @@ if (CLOSET) (function () {
   function showPage(p, dir) {   // the shelf slides over to the other one
     if (p >= pages()) { data.shelf.push(...Array(20).fill(null)); tbSave(); }
     page = p; closePop();
-    shelfEl.querySelectorAll('.cl-item:not([data-i="skate"])').forEach(b => b.remove());
+    shelfEl.querySelectorAll('.cl-item:not(.cl-spot)').forEach(b => b.remove());
     data.shelf.forEach((id, i) => place(i, false)); arrows();
     shelfEl.animate([{ transform: `translateX(${dir * 4}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
     sndPut();
@@ -3187,20 +3190,26 @@ if (CLOSET) (function () {
   next.onclick = () => showPage(page + 1, 1);
   prev.onclick = () => showPage(page - 1, -1);
   data.shelf.forEach((id, i) => place(i, false));
-  // the skateboard spot (Mac, Dec 3, 2026): one skateboard leans against the right side of the bookshelf, like Mac's picture; nothing else goes there
-  const SKATE = { cx: 655, bottom: 967, h: 278, tilt: 0 };   // the picture already leans (Mac's new angle, Dec 3, 2026)
-  async function placeSkate(fresh) {
-    shelfEl.querySelector('[data-i="skate"]')?.remove();
-    const id = data.skate; if (!id) return;
-    const p = await trim(id); if (!p || data.skate !== id) return;
-    const h = SKATE.h, w = h * p.w / p.h;
-    const b = document.createElement('button'); b.className = 'cl-item'; b.dataset.i = 'skate'; b.setAttribute('aria-label', itemName(id));
-    Object.assign(b.style, { left: (SKATE.cx - w / 2) / W * 100 + '%', top: (SKATE.bottom - h) / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%' });
+  // special places (Mac, Dec 7, 2026): a thing that doesn't fit on the shelf has its own place in the room, one at a time, and the shelf
+  // rules work there too (real size, sits on the floor with a soft shadow, tap for the Backpack pop-up, drag onto the backpack).
+  // Dragging a new one there swaps: the one that was there goes back into the backpack. A new kind: add it here (room picture units) and
+  // give its items spot: '<name>' in the toolbar. skate: one skateboard leans against the right side of the bookshelf (Mac, Dec 3, 2026).
+  const SPOTS = { skate: { cx: 655, bottom: 967, h: 278, tilt: 0, drop: [80, 740, 270, 1000] } };   // the skateboard picture already leans
+  const spotOf = id => window.tbSpotOf ? tbSpotOf(id) : null;
+  async function placeSpot(k, fresh) {
+    shelfEl.querySelector(`[data-i="${k}"]`)?.remove();
+    const S = SPOTS[k], id = data[k]; if (!S || !id) return;
+    const p = await trim(id); if (!p || data[k] !== id) return;
+    const h = S.h, w = h * p.w / p.h;
+    const b = document.createElement('button'); b.className = 'cl-item cl-spot'; b.dataset.i = k; b.setAttribute('aria-label', itemName(id));
+    Object.assign(b.style, { left: (S.cx - w / 2) / W * 100 + '%', top: (S.bottom + 2 - h) / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%' });
     if (!fresh) b.style.animation = 'none';
-    const im = document.createElement('img'); im.alt = ''; im.src = p.src; im.style.transform = 'rotate(' + SKATE.tilt + 'deg)'; im.style.transformOrigin = '50% 100%'; b.appendChild(im);
-    shelfEl.appendChild(b);
+    const sh = document.createElement('i'); sh.className = 'cl-shade'; sh.style.height = 900 / h + '%'; b.appendChild(sh);
+    const im = document.createElement('img'); im.alt = ''; im.src = p.src; im.style.transform = 'rotate(' + S.tilt + 'deg)'; im.style.transformOrigin = '50% 100%'; b.appendChild(im);
+    shelfEl.querySelector(`[data-i="${k}"]`)?.remove(); shelfEl.appendChild(b);
   }
-  placeSkate(false); arrows();
+  const placeSpots = fresh => Object.keys(SPOTS).forEach(k => placeSpot(k, fresh));
+  placeSpots(false); arrows();
   // the first time in My Closet (Mac, Dec 3, 2026): a hand shows a thing going from the backpack onto a shelf, three times, then never again
   (function guide() {
     if (data.closetGuide || TUTORIAL) return;
@@ -3226,17 +3235,17 @@ if (CLOSET) (function () {
     const tb = document.getElementById('tb');
     Promise.all((tb ? tb.getAnimations() : []).map(x => x.finished.catch(() => {}))).then(() => setTimeout(run, 600));
   })();
-  window.tbOnShelf = () => { fixShelf(); if (page >= pages()) page = 0; shelfEl.innerHTML = ''; data.shelf.forEach((id, i) => place(i, false)); placeSkate(false); hint(); arrows(); };   // something you wore came off the shelf, or went back
+  window.tbOnShelf = () => { fixShelf(); if (page >= pages()) page = 0; shelfEl.innerHTML = ''; data.shelf.forEach((id, i) => place(i, false)); placeSpots(false); hint(); arrows(); };   // something you wore came off the shelf, or went back
   function hint() {
     say.textContent = (window.tbBag && tbBag().length) ? 'Drag things from your backpack onto the shelves. Tap the wardrobe to get dressed.' : 'Tap the wardrobe to get dressed.';
   }
   hint();
   // Back into the backpack (Mac, Dec 7, 2026): tap a thing for a little pop-up with its name and a Backpack button, or drag it onto the backpack
-  const shelfId = b => b.dataset.i === 'skate' ? data.skate : data.shelf[+b.dataset.i];
+  const shelfId = b => SPOTS[b.dataset.i] ? data[b.dataset.i] : data.shelf[+b.dataset.i];
   function toBag(b) {
     const id = shelfId(b); if (!id) return false;
     if (tbBag().length >= 6) { sndMiss(); toast('Your backpack is full.'); return false; }   // on the shelf itself nothing swaps
-    if (b.dataset.i === 'skate') data.skate = null; else data.shelf[+b.dataset.i] = null;
+    if (SPOTS[b.dataset.i]) data[b.dataset.i] = null; else data.shelf[+b.dataset.i] = null;
     tbAddItem(id); sndPut(); b.classList.add('leaving'); setTimeout(() => b.remove(), 300); hint(); arrows();
     return true;
   }
@@ -3278,7 +3287,7 @@ if (CLOSET) (function () {
       if (bag) bag.classList.remove('tu-lit');
       if (!ghost) { if (ev.type === 'pointerup') { if (popFor === b) closePop(); else openPop(b); } return; }
       if (ev.type === 'pointerup' && overBag(ev.clientX, ev.clientY) && toBag(b)) { ghost.remove(); return; }
-      if (ev.type === 'pointerup' && b.dataset.i !== 'skate' && moveTo(b, ev.clientX, ev.clientY)) { ghost.remove(); return; }
+      if (ev.type === 'pointerup' && !SPOTS[b.dataset.i] && moveTo(b, ev.clientX, ev.clientY)) { ghost.remove(); return; }
       // not on the backpack or a shelf: it goes back to its place
       const a = ghost.animate([{ transform: ghost.style.transform }, { transform: `translate(${r.left}px, ${r.top}px)` }], { duration: 250, easing: 'ease-out' });
       a.onfinish = () => { ghost.remove(); b.style.visibility = ''; };
@@ -3313,10 +3322,11 @@ if (CLOSET) (function () {
   window.tbUseItem = (id, x, y) => {
     if (root.classList.contains('dressing')) return false;
     const r = room.getBoundingClientRect(), px = (x - r.left) / r.width * W, py = (y - r.top) / r.height * H;
-    if (window.tbIsBoard && tbIsBoard(id)) {   // a skateboard only goes in its spot beside the shelf
-      if (px < 80 || px > 740 || py < 270 || py > 1000) return false;
-      if (data.skate) { sndMiss(); toast('Only one skateboard fits by the shelf.'); return false; }
-      data.skate = id; tbSave(); placeSkate(true); sndPut(); setTimeout(hint, 0);
+    const k = spotOf(id);
+    if (k && SPOTS[k]) {   // it only goes in its own place; one already there goes back into the backpack
+      const d = SPOTS[k].drop; if (px < d[0] || px > d[1] || py < d[2] || py > d[3]) return false;
+      const old = data[k]; data[k] = id; tbSave(); placeSpot(k, true); sndPut();
+      setTimeout(() => { if (old) tbAddItem(old); hint(); }, 0);   // after the new one has left the backpack, so there is room
       return true;
     }
     if (px < 80 || px > 630 || py < 270 || py > 930) return false;   // only on the bookshelf
