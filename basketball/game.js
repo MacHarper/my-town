@@ -212,9 +212,9 @@ function finish() {
   $('adPic').src = ART.ball;
   $('adTitle').textContent = made >= 8 ? 'Great shooting!' : made ? 'Nice shooting!' : 'Good try!';
   $('adText').textContent = `You made ${made} ${made === 1 ? 'basket' : 'baskets'} in ${SECONDS} seconds: ${score} points!`;
-  showMath();
+  const mathMs = showMath();
   openOverlay($('allDone')); if (made && window.tbSparkle) tbSparkle($('adTitle'), 22);
-  setTimeout(() => window.tbTrophy && tbTrophy([score >= 15 && 'bb1', score >= 30 && 'bb2', score >= 45 && 'bb3'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
+  setTimeout(() => window.tbTrophy && tbTrophy([score >= 15 && 'bb1', score >= 30 && 'bb2', score >= 45 && 'bb3'].filter(Boolean)), mathMs + 900);   // trophies (Mac, Dec 6, 2026), after the math finishes (Dec 7, 2026)
   beep(made ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]]);
 }
 
@@ -233,13 +233,14 @@ function showMath() {
     m = document.createElement('div'); m.id = 'bbMath';   // the end card is wider so the problem fits on one line, every box the same size (Mac, Dec 7, 2026)
     m.className = 'bb-math'; $('adText').after(m);
   }
-  m.style.display = made ? '' : 'none'; if (!made) return;
+  m.style.display = made ? '' : 'none'; if (!made) return 0;
   const ball = `<img src="${ART.ball}" alt="">`;
   m.innerHTML = `<span class="n">${POINTS}<small>3-point shot</small></span><span>×</span><span class="n">${made}${ball}<small>${made === 1 ? 'basket' : 'baskets'}</small></span><span>=</span><span class="n ans"><b>0</b><small>points</small></span>`;
   const parts = [...m.children];
   parts.forEach((p, i) => setTimeout(() => { p.classList.add('in'); if (i < 4) beep([[392 + i * 66, 0, .07]], 'triangle'); }, 450 + i * 380));
   const b = m.querySelector('.ans b'), tStart = 450 + 4 * 380;
   for (let k = 1; k <= made; k++) setTimeout(() => { b.textContent = k * POINTS; beep([[523 + k * 20, 0, .05]], 'triangle'); }, tStart + 120 + k * Math.min(160, 900 / made));
+  return tStart + 120 + made * Math.min(160, 900 / made);   // when the answer is all counted up
 }
 
 // ---------- the swipe hint (Mac, Dec 6, 2026): a finger shows how to flick, so you don't need to read. Shared by Soccer and Basketball ----------

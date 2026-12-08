@@ -297,6 +297,11 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 10px 30px rgba(120, 60, 120, .18); font-family: Verdana, Geneva, sans-serif;
     animation: tbIn .525s cubic-bezier(.3, 1.5, .5, 1); }
   @keyframes tbIn { from { transform: translateY(130%); } to { transform: none; } }
+  /* Buttons side by side are the same size (game rule, Mac, Dec 7, 2026): every column as wide as the widest button, every button as tall as the tallest.
+     A phone too narrow for one row stacks them, all the same width. */
+  html body .ad-btns, html body #tbPlay .tp-btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: stretch; width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+  html body .ad-btns > :not([hidden]), html body #tbPlay .tp-btns > :not([hidden]) { width: auto; height: auto; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+  @media (max-width: 560px) { html body .ad-btns, html body #tbPlay .tp-btns { grid-auto-flow: row; } }
   #tb button { font-family: inherit; border: none; -webkit-tap-highlight-color: transparent; }
   /* every toolbar button is a raised pop-out like Dress Up's trash and All Done: a solid color, a darker pressed edge and a soft shadow */
   #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: 18px; background: var(--c); cursor: pointer;
@@ -1444,6 +1449,16 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .cl-item img { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(90, 40, 10, .25)); }
   .cl-item:hover { transform: translateY(-3px); }
   .cl-item.leaving { animation: fade-out .3s forwards; pointer-events: none; }
+  .cl-item { touch-action: none; }
+  .cl-item .cl-shade { position: absolute; left: 10%; right: 10%; bottom: 0; transform: translateY(45%); border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 30, 5, .38), rgba(70, 30, 5, 0)); pointer-events: none; }
+  .cl-item img { position: relative; }
+  .cl-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(74, 59, 92, .3)); }
+  /* tap a thing on the shelf: its name and a Backpack button (Mac, Dec 7, 2026) */
+  .cl-pop { position: absolute; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 #e6dcef, 0 8px 20px rgba(74, 59, 92, .2); color: #4a3b5c; font: bold 17px Verdana, sans-serif; white-space: nowrap; transform-origin: 50% 100%; }
+  .cl-pop[hidden] { display: none; }
+  .cl-pop-bag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 8px; border: none; border-radius: 16px; background: #ffc94d; box-shadow: 0 4px 0 #d9a531; color: #fff; font: bold 16px Verdana, sans-serif; cursor: pointer; text-shadow: 0 1px 1px rgba(0,0,0,.15); }
+  .cl-pop-bag:active { transform: translateY(3px); box-shadow: 0 1px 0 #d9a531; }
+  .cl-pop-bag img { width: 30px; height: 30px; }
   @keyframes clDrop { from { transform: translateY(-30px) scale(.8); opacity: 0; } }
   #clSay { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); max-width: min(620px, calc(100% - 40px)); box-sizing: border-box; padding: 10px 22px; border-radius: 22px; background: #fff; box-shadow: 0 4px 0 #e6dcef, 0 8px 20px rgba(74, 59, 92, .18); color: #4a3b5c; font: bold clamp(15px, 2vw, 20px) Verdana, Geneva, sans-serif; text-align: center; transition: opacity .3s; pointer-events: none; }
   html.closet.dressing #clSay, html.closet.dressing #closet .cl-back { opacity: 0; pointer-events: none; }
@@ -3081,11 +3096,17 @@ if (CLOSET) (function () {
   const shelfEl = document.getElementById('clShelf'), say = document.getElementById('clSay');
   const W = 2000, H = 1116;
   const FLOORS = [408, 537, 665, 789, 900], TOPS = [292, 430, 560, 688, 811], XS = [178, 295, 412, 529];   // shelf tops and the 4 places on each
-  const SIZE = { 'cat-couch-blue': 88, 'cat-couch-pink': 88, 'cat-ball-tower': 96, 'cat-mouse': 46, 'plush-bear': 100, 'plush-bunny': 100, 'plush-puppy': 94,
-    'plush-potato': 64, 'food-cake': 76 };   // real sizes next to each other (picture units)
-  const kindSize = id => SIZE[id] || (/^plush-/.test(id) ? 72 : /^cat-/.test(id) ? 54 : 58);
+  // real sizes next to each other, as tall as the lowest shelf allows (picture units; Mac, Dec 7, 2026: a cupcake is smaller than a model car or boxing gloves)
+  const SIZE = { 'trophy-bb1': 66, 'trophy-bb2': 88, 'trophy-bb3': 88, 'trophy-sc1': 68, 'trophy-sc2': 86, 'trophy-sc3': 88, 'trophy-tt1': 72, 'trophy-tt2': 82, 'trophy-ah1': 78, 'trophy-ah2': 80,
+    'plush-bear': 86, 'plush-bunny': 86, 'plush-puppy': 80, 'plush-potato': 62, 'plush-yellow': 56, 'plush-pink': 56, 'plush-mint': 56, 'plush-blue': 56,
+    'game-four-in-a-row': 82, 'game-4-in-a-row': 82, 'puzzle-candy': 74, 'puzzle-park': 74, 'sport-boxing-gloves': 62,
+    'toy-car-classic': 46, 'toy-car-bat': 46, 'toy-car-race': 46, 'toy-car-red': 46,
+    'food-cake': 62, 'food-cupcake': 46, 'food-muffin': 42, 'food-roll': 36, 'food-brownie': 36, 'food-cookie': 30,
+    'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-bell-ball': 40, 'cat-zoom-ball': 40, 'cat-feather-ball': 36, 'cat-mouse': 34 };
+  const kindSize = id => 1.15 * (SIZE[id] || (/^trophy-/.test(id) ? 80 : /^plush-/.test(id) ? 70 : /^(game|puzzle)-/.test(id) ? 76 : /^food-/.test(id) ? 42 : /^cat-/.test(id) ? 44 : 60));   // all a little bigger so the shelves look full; the tallest just fit
   const data = window.tbData || {};
   if (!Array.isArray(data.shelf) || data.shelf.length !== 20) data.shelf = Array.from({ length: 20 }, (_, i) => (data.shelf || [])[i] || null);
+  const itemName = id => ((window.tbItems || []).find(x => x.id === id) || {}).name || 'Your thing';
   const trimmed = {};
   function trim(id) {   // the picture without its empty edges, so it stands with its bottom on the shelf
     if (trimmed[id]) return trimmed[id];
@@ -3106,11 +3127,13 @@ if (CLOSET) (function () {
   async function place(i, fresh) {
     const id = data.shelf[i]; if (!id) return;
     const p = await trim(id); if (!p || data.shelf[i] !== id) return;
-    let h = Math.min(kindSize(id), FLOORS[i >> 2] - TOPS[i >> 2] - 6), w = h * p.w / p.h;
+    let h = Math.min(kindSize(id), FLOORS[i >> 2] - TOPS[i >> 2] - 4), w = h * p.w / p.h;
     if (w > 112) { h *= 112 / w; w = 112; }
-    const b = document.createElement('button'); b.className = 'cl-item'; b.dataset.i = i; b.setAttribute('aria-label', 'Put it back in the backpack');
-    Object.assign(b.style, { left: (XS[i & 3] - w / 2) / W * 100 + '%', top: (FLOORS[i >> 2] - h) / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%' });
+    const b = document.createElement('button'); b.className = 'cl-item'; b.dataset.i = i; b.setAttribute('aria-label', itemName(id));
+    // it sits a little into the shelf board and casts a soft shadow on it, so nothing floats (Mac, Dec 7, 2026)
+    Object.assign(b.style, { left: (XS[i & 3] - w / 2) / W * 100 + '%', top: (FLOORS[i >> 2] + 2 - h) / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%' });
     if (!fresh) b.style.animation = 'none';
+    const sh = document.createElement('i'); sh.className = 'cl-shade'; sh.style.height = 900 / h + '%'; b.appendChild(sh);
     const im = document.createElement('img'); im.alt = ''; im.src = p.src; b.appendChild(im);
     shelfEl.querySelector(`[data-i="${i}"]`)?.remove(); shelfEl.appendChild(b);
   }
@@ -3122,7 +3145,7 @@ if (CLOSET) (function () {
     const id = data.skate; if (!id) return;
     const p = await trim(id); if (!p || data.skate !== id) return;
     const h = SKATE.h, w = h * p.w / p.h;
-    const b = document.createElement('button'); b.className = 'cl-item'; b.dataset.i = 'skate'; b.setAttribute('aria-label', 'Put it back in the backpack');
+    const b = document.createElement('button'); b.className = 'cl-item'; b.dataset.i = 'skate'; b.setAttribute('aria-label', itemName(id));
     Object.assign(b.style, { left: (SKATE.cx - w / 2) / W * 100 + '%', top: (SKATE.bottom - h) / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%' });
     if (!fresh) b.style.animation = 'none';
     const im = document.createElement('img'); im.alt = ''; im.src = p.src; im.style.transform = 'rotate(' + SKATE.tilt + 'deg)'; im.style.transformOrigin = '50% 100%'; b.appendChild(im);
@@ -3159,11 +3182,58 @@ if (CLOSET) (function () {
     say.textContent = (window.tbBag && tbBag().length) ? 'Drag things from your backpack onto the shelves. Tap the wardrobe to get dressed.' : 'Tap the wardrobe to get dressed.';
   }
   hint();
-  shelfEl.addEventListener('click', e => {   // back into the backpack
-    const b = e.target.closest('.cl-item'); if (!b) return; const sk = b.dataset.i === 'skate', i = +b.dataset.i, id = sk ? data.skate : data.shelf[i];
-    if (!id || root.classList.contains('dressing')) return;
-    if (tbBag().length >= 6) { sndMiss(); toast('Your backpack is full.'); return; }   // on the shelf itself nothing swaps
-    if (sk) data.skate = null; else data.shelf[i] = null; tbAddItem(id); sndPut(); b.classList.add('leaving'); setTimeout(() => b.remove(), 300); hint();
+  // Back into the backpack (Mac, Dec 7, 2026): tap a thing for a little pop-up with its name and a Backpack button, or drag it onto the backpack
+  const shelfId = b => b.dataset.i === 'skate' ? data.skate : data.shelf[+b.dataset.i];
+  function toBag(b) {
+    const id = shelfId(b); if (!id) return false;
+    if (tbBag().length >= 6) { sndMiss(); toast('Your backpack is full.'); return false; }   // on the shelf itself nothing swaps
+    if (b.dataset.i === 'skate') data.skate = null; else data.shelf[+b.dataset.i] = null;
+    tbAddItem(id); sndPut(); b.classList.add('leaving'); setTimeout(() => b.remove(), 300); hint();
+    return true;
+  }
+  const pop = document.createElement('div'); pop.className = 'cl-pop'; pop.hidden = true;
+  const bagPic = (document.querySelector('#tbBag .tb-ic') || {}).src || '';
+  pop.innerHTML = `<b class="cl-pop-name"></b><button class="cl-pop-bag" type="button"><img src="${bagPic}" alt=""><span>Backpack</span></button>`;
+  closet.appendChild(pop);
+  let popFor = null;
+  const closePop = () => { pop.hidden = true; popFor = null; };
+  function openPop(b) {
+    popFor = b; pop.querySelector('.cl-pop-name').textContent = itemName(shelfId(b));
+    pop.hidden = false; pop.style.left = '0px'; pop.style.top = '0px';
+    const r = b.getBoundingClientRect(), c = closet.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const x = Math.max(8, Math.min(c.width - pw - 8, r.left - c.left + r.width / 2 - pw / 2));
+    let y = r.top - c.top - ph - 10; if (y < 8) y = r.bottom - c.top + 10;
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+    pop.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    sndPut();
+  }
+  pop.querySelector('.cl-pop-bag').onclick = () => { const b = popFor; closePop(); if (b) toBag(b); };
+  addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('.cl-item')) closePop(); }, true);
+  shelfEl.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.cl-item'); if (!b || e.button > 0 || root.classList.contains('dressing') || !shelfId(b)) return;
+    e.preventDefault();
+    const sx = e.clientX, sy = e.clientY, r = b.getBoundingClientRect(); let ghost = null;
+    const bag = window.tbBagButton && tbBagButton();
+    const overBag = (x, y) => { if (!bag) return false; const q = bag.getBoundingClientRect(); return x > q.left - 24 && x < q.right + 24 && y > q.top - 24 && y < q.bottom + 24; };
+    const move = ev => {
+      if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+      if (!ghost) {   // picked up: the thing follows your finger and the backpack glows
+        closePop(); ghost = b.querySelector('img').cloneNode(); ghost.className = 'cl-ghost';
+        Object.assign(ghost.style, { width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(ghost);
+        b.style.visibility = 'hidden'; if (bag) bag.classList.add('tu-lit');
+      }
+      ghost.style.transform = `translate(${ev.clientX - sx + r.left}px, ${ev.clientY - sy + r.top}px)`;
+    };
+    const up = ev => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (bag) bag.classList.remove('tu-lit');
+      if (!ghost) { if (ev.type === 'pointerup') { if (popFor === b) closePop(); else openPop(b); } return; }
+      if (ev.type === 'pointerup' && overBag(ev.clientX, ev.clientY) && toBag(b)) { ghost.remove(); return; }
+      // not on the backpack: it goes back to its place on the shelf
+      const a = ghost.animate([{ transform: ghost.style.transform }, { transform: `translate(${r.left}px, ${r.top}px)` }], { duration: 250, easing: 'ease-out' });
+      a.onfinish = () => { ghost.remove(); b.style.visibility = ''; };
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
   window.tbCanUse = id => root.classList.contains('dressing') ? false : (window.tbIsBoard && tbIsBoard(id)) ? 'Drag it next to the shelf.' : 'Drag it onto a shelf.';
   window.tbUseItem = (id, x, y) => {

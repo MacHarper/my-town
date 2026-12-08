@@ -18,6 +18,16 @@ for name, cell in jobs:
             if m.getpixel(seed) == 255: ImageDraw.floodfill(m, seed, 128)
         bg = m.point(lambda v: 255 if v == 128 else 0)
         fg = ImageChops.invert(bg).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))   # closes the shine on a ball's edge
+        # paper white shut inside a trophy (goal net, between pillars) is background too; the balls' white is grayer (<= 242)
+        pw = cell.point(lambda v: 255 if v > 248 else 0).split(); pw = ImageChops.multiply(ImageChops.multiply(pw[0], pw[1]), pw[2])
+        pw = ImageChops.multiply(pw, fg) if name != 'ah2' else Image.new('L', cell.size); px = pw.load()   # the hockey table's top is white
+        for y in range(0, h, 2):
+            for x in range(0, w, 2):
+                if px[x, y] == 255:
+                    ImageDraw.floodfill(pw, (x, y), 100); big = pw.histogram()[100] >= 40
+                    ImageDraw.floodfill(pw, (x, y), 50 if big else 0)
+        holes = pw.point(lambda v: 255 if v == 50 else 0).filter(ImageFilter.MaxFilter(3))
+        fg = ImageChops.subtract(fg, holes)
         a = fg.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))
         out = cell.convert('RGBA'); out.putalpha(a)
         bb = a.point(lambda v: 255 if v > 20 else 0).getbbox(); out = out.crop((bb[0] - 6, bb[1] - 6, bb[2] + 6, bb[3] + 6))

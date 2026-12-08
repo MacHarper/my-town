@@ -135,7 +135,7 @@ function strike(m, mine) {   // a paddle hits the puck: the puck bounces off and
   const push = m.vx * nx + m.vy * ny;
   if (mine && vn < 0 && push > 300) { const extra = Math.min(500, (push - 300) * .35); puck.vx += nx * extra; puck.vy += ny * extra; }
   if (mine && puck.vx < 0) { puck.vx *= .3; puck.vy *= .6; }   // hitting it back toward your own goal by accident is soft (Mac, Dec 4, 2026)
-  const sp = Math.hypot(puck.vx, puck.vy), MAX = mine ? 2400 : 1965;   // the computer's shots 10% slower (Dec 6)
+  const sp = Math.hypot(puck.vx, puck.vy), MAX = mine ? 2400 : 1867;   // the computer's shots 10% slower (Dec 6), 5% more (Dec 7)
   // 5% slower (Mac, Dec 3); your hardest swipes a bit faster (Dec 6)
   if (sp > MAX) { puck.vx *= MAX / sp; puck.vy *= MAX / sp; }
   return vn < -40 ? -vn : 0;   // how hard it was hit (0: just touching)
@@ -161,9 +161,9 @@ function tick(t) {
     let kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
     const want = pointer ? clampMe(pointer) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
     for (let i = 0; i < n; i++) {
-      moveMallet(me, want, (pointer ? 2700 : 800), h);   // a little less jumpy (Mac, Dec 4, 2026)
+      moveMallet(me, want, (pointer ? 2565 : 760), h);   // a little less jumpy (Mac, Dec 4, 2026); 5% less again (Dec 7)
       if (warm) keepOff(me);   // the first 2 s: move your paddle around, but it can't touch the puck yet
-      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 645, h);   // computer 10% slower again, 10% easier (Mac, Dec 4); 10% easier again (Dec 6)
+      const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 613, h);   // computer 10% slower again, 10% easier (Mac, Dec 4); 10% easier again (Dec 6); 5% easier (Dec 7)
       if (freeze || warm) continue;
       puck.x += puck.vx * h * .95; puck.y += puck.vy * h * .95;   // the whole puck 5% slower
       const k = Math.pow(.62, h); puck.vx *= k; puck.vy *= k;   // the air keeps it gliding a long time
