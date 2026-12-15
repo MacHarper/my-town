@@ -1519,6 +1519,11 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .cl-item { touch-action: none; }
   .cl-item .cl-shade { position: absolute; left: 10%; right: 10%; bottom: 0; transform: translateY(45%); border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 30, 5, .38), rgba(70, 30, 5, 0)); pointer-events: none; }
   .cl-item img { position: relative; }
+  /* your vehicles (Mac, Dec 14, 2026): each in its own place, in front of the skateboards; the room finds which one you tap */
+  #clRides { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .cl-ride { position: absolute; border: none; background: none; padding: 0; pointer-events: none; }
+  .cl-ride img { position: relative; display: block; width: 100%; height: auto; }
+  .cl-ride .cl-shade { position: absolute; left: 2%; right: 2%; bottom: 0; height: 16%; transform: translateY(38%); border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 30, 5, .34), rgba(70, 30, 5, 0)); }
   .cl-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(74, 59, 92, .3)); }
   /* tap a thing on the shelf: its name and a Backpack button (Mac, Dec 7, 2026) */
   .cl-pop { position: absolute; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 #e6dcef, 0 8px 20px rgba(74, 59, 92, .2); color: #4a3b5c; font: bold 17px Verdana, sans-serif; white-space: nowrap; transform-origin: 50% 100%; }
@@ -3228,7 +3233,7 @@ if (CLOSET) (function () {
     if (p >= pages()) { data.shelf.push(...Array(20).fill(null)); tbSave(); }
     page = p; closePop();
     shelfEl.querySelectorAll('.cl-item').forEach(b => b.remove());
-    data.shelf.forEach((id, i) => place(i, false)); placeSpots(false); arrows();
+    data.shelf.forEach((id, i) => place(i, false)); placeSpots(false); placeRides(); arrows();
     shelfEl.animate([{ transform: `translateX(${dir * 4}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
     sndPut();
   }
@@ -3268,7 +3273,40 @@ if (CLOSET) (function () {
     const r = room.getBoundingClientRect(), px = (x - r.left) / r.width * W, py = (y - r.top) / r.height * H;
     const j = SPOTS[k].findIndex(({ drop: d }) => px >= d[0] && px <= d[1] && py >= d[2] && py <= d[3]); return j < 0 ? -1 : page * 3 + j;
   };
-  placeSpots(false); arrows();
+  // vehicles (Mac, Dec 14, 2026): a wagon, bike, go kart or bumper car you bought stands in its own place in the closet by itself. Never in the
+  // backpack, never moved. Back to front: go kart, bike, wagon, bumper car, all in front of anything in the skateboard places. On the first screen only.
+  // x, w, bottom: room picture units; cut: how much of the picture's top is left off (the bumper car's antenna). Tap one: the Drive pop-up.
+  const RIDES = [
+    { id: 'vehicle-kart', x: 1350, w: 453, bottom: 1027 },
+    { id: 'vehicle-bike', x: 1584, w: 416, bottom: 1027 },
+    { id: 'vehicle-wagon', x: 1622, w: 390, bottom: 1069 },
+    { id: 'vehicle-bumper', x: 1512, w: 401, bottom: 1110, cut: .396 } ];
+  const rides = document.createElement('div'); rides.id = 'clRides'; shelfEl.after(rides);
+  function placeRides() {
+    rides.innerHTML = ''; if (page !== 0) return;
+    const mine = window.tbGames ? tbGames() : [];
+    RIDES.filter(v => mine.includes(v.id)).forEach(v => {
+      const b = document.createElement('button'); b.className = 'cl-ride'; b.dataset.id = v.id; b.setAttribute('aria-label', itemName(v.id));
+      Object.assign(b.style, { left: v.x / W * 100 + '%', width: v.w / W * 100 + '%', bottom: (H - v.bottom) / H * 100 + '%' });
+      const sh = document.createElement('i'); sh.className = 'cl-shade'; b.appendChild(sh);
+      const im = document.createElement('img'); im.alt = ''; im.src = tbItemPic(v.id); if (v.cut) im.style.clipPath = `inset(${v.cut * 100}% 0 0 0)`; b.appendChild(im);
+      b.onclick = () => tbAskPlay(v.id); rides.appendChild(b);
+    });
+  }
+  const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); dot.canvas.width = dot.canvas.height = 1;
+  function rideAt(x, y) {   // the front vehicle really under the finger (not its see-through parts), so a board behind can still be picked up
+    return [...rides.children].reverse().find(b => {
+      const im = b.querySelector('img'), r = im.getBoundingClientRect(), fx = (x - r.left) / r.width, fy = (y - r.top) / r.height;
+      if (!im.naturalWidth || fx < 0 || fx >= 1 || fy < (RIDES.find(v => v.id === b.dataset.id).cut || 0) || fy >= 1) return false;
+      try { dot.clearRect(0, 0, 1, 1); dot.drawImage(im, -Math.floor(fx * im.naturalWidth), -Math.floor(fy * im.naturalHeight)); return dot.getImageData(0, 0, 1, 1).data[3] > 20; } catch (e) { return true; }
+    });
+  }
+  let rideDown = null;
+  const rideEv = e => root.classList.contains('dressing') || e.target.closest('.cl-arrow') ? null : rideAt(e.clientX, e.clientY);
+  room.addEventListener('pointerdown', e => { rideDown = rideEv(e); if (rideDown) { e.stopPropagation(); closePop(); } }, true);
+  room.addEventListener('click', e => { if (!e.detail) return; const b = rideEv(e); if (b && b === rideDown) { e.stopPropagation(); e.preventDefault(); tbAskPlay(b.dataset.id); } }, true);
+  room.addEventListener('pointermove', e => { room.style.cursor = e.pointerType === 'mouse' && rideEv(e) ? 'pointer' : ''; });
+  placeSpots(false); placeRides(); arrows();
   // the first time in My Closet (Mac, Dec 3, 2026): a hand shows a thing going from the backpack onto a shelf, three times, then never again
   (function guide() {
     if (data.closetGuide || TUTORIAL) return;
@@ -3294,7 +3332,7 @@ if (CLOSET) (function () {
     const tb = document.getElementById('tb');
     Promise.all((tb ? tb.getAnimations() : []).map(x => x.finished.catch(() => {}))).then(() => setTimeout(run, 600));
   })();
-  window.tbOnShelf = () => { fixShelf(); if (page >= pages()) page = 0; shelfEl.innerHTML = ''; data.shelf.forEach((id, i) => place(i, false)); placeSpots(false); hint(); arrows(); };   // something you wore came off the shelf, or went back
+  window.tbOnShelf = () => { fixShelf(); if (page >= pages()) page = 0; shelfEl.innerHTML = ''; data.shelf.forEach((id, i) => place(i, false)); placeSpots(false); placeRides(); hint(); arrows(); };   // something you wore came off the shelf, or went back
   function hint() {
     say.textContent = '';   // no written directions in My Closet (Mac, Dec 7, 2026)
   }
