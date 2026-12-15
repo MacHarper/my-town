@@ -3367,8 +3367,39 @@ if (CLOSET) (function () {
     if (tbBag().length >= 6) { sndMiss(); toast('Your backpack is full.'); return false; }   // on the shelf itself nothing swaps
     const s = spotKey(b); b.dataset.i = '-1';
     if (s) { tbSpots(s.k)[s.n] = null; tbSpotFix(s.k); placeSpots(true); } else data.shelf[data.shelf.indexOf(id)] = null;
-    tbAddItem(id); sndPut(); b.classList.add('leaving'); setTimeout(() => b.remove(), 300); hint(); arrows();
+    tbAddItem(id); b.classList.add('leaving'); setTimeout(() => b.remove(), 300); hint(); arrows();
     return true;
+  }
+  // into the backpack like something you just bought (Mac, Dec 14, 2026): it lifts up bigger, goes over in an arc and drops in, shrinking;
+  // the backpack bounces with sparkles when it lands. The thing is only moved when it lands.
+  function bagFly(b, ghost, fail) {
+    const bag = tbBagButton(), q = bag.getBoundingClientRect(), g = ghost.getBoundingClientRect(), w = ghost.offsetWidth, h = ghost.offsetHeight;
+    const big = Math.max(w, h), up = Math.max(1.25, Math.min(2, 130 / big)), small = Math.min(.5, 44 / big);
+    const x0 = g.left + g.width / 2, y0 = g.top + g.height / 2, x1 = q.left + q.width / 2, y1 = q.top + q.height / 2;
+    const half = big * up / 2, top = Math.max(half + 8, Math.min(y0 - 40, q.top - half - 50));
+    const at = (x, y, sc, offset, easing, opacity = 1) => ({ transform: `translate(${x - w / 2}px, ${y - h / 2}px) scale(${sc})`, offset, easing, opacity });
+    ghost.style.zIndex = 200; bag.classList.add('tu-lit'); tone([523, 784], 'triangle', .07);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const a = ghost.animate(calm ? [at(x0, y0, 1, 0, 'ease-in-out'), at(x1, y1, small, 1)] : [
+      at(x0, y0, g.width / w, 0, 'cubic-bezier(.3, 1.4, .5, 1)'),   // lifts up and gets bigger
+      at(x0, (y0 + top) / 2, up, .3, 'ease-in-out'),
+      at(x0 + (x1 - x0) * .75, top, up, .65, 'ease-in'),   // over the backpack
+      at(x1, y1 - q.height * .2, small * 1.5, .95, 'linear'),
+      at(x1, y1, small, 1, 'linear', 0)], { duration: calm ? 300 : 1000, fill: 'forwards' });
+    a.onfinish = () => {
+      bag.classList.remove('tu-lit');
+      if (!toBag(b)) { a.cancel(); fail(); return; }
+      ghost.remove(); if (!b.isConnected) tbOnShelf();   // the shelf was drawn again on the way
+      tone([659, 880, 1175], 'triangle', .08); if (window.tbSparkle) tbSparkle(bag, 18);
+      if (!calm) bag.animate([{ transform: 'none' }, { transform: 'scale(1.2, .84)' }, { transform: 'scale(.92, 1.2) translateY(-8px)' }, { transform: 'scale(1.06, .95)' }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
+    };
+  }
+  function bagFlyFrom(b) {   // the Backpack button of the little pop-up: it goes from its place
+    if (!window.tbBagButton || tbBag().length >= 6) { toBag(b); return; }   // full: says so
+    const r = b.getBoundingClientRect(), g = b.querySelector('img').cloneNode(); g.className = 'cl-ghost';
+    Object.assign(g.style, { width: r.width + 'px', height: r.height + 'px', transform: `translate(${r.left}px, ${r.top}px)` }); document.body.appendChild(g);
+    b.style.visibility = 'hidden';
+    bagFly(b, g, () => { g.remove(); b.style.visibility = ''; });
   }
   const pop = document.createElement('div'); pop.className = 'cl-pop'; pop.hidden = true;
   pop.innerHTML = `<b class="cl-pop-name"></b><button class="cl-pop-bag" type="button" aria-label="Put it in your backpack"><img alt=""></button>`;
@@ -3386,7 +3417,7 @@ if (CLOSET) (function () {
     pop.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.3,1.6,.5,1)' });
     sndPut();
   }
-  pop.querySelector('.cl-pop-bag').onclick = () => { const b = popFor; closePop(); if (b) toBag(b); };
+  pop.querySelector('.cl-pop-bag').onclick = () => { const b = popFor; closePop(); if (b) bagFlyFrom(b); };
   addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('.cl-item')) closePop(); }, true);
   shelfEl.addEventListener('pointerdown', e => {
     const b = e.target.closest('.cl-item'); if (!b || e.button > 0 || root.classList.contains('dressing') || !shelfId(b)) return;
@@ -3405,13 +3436,7 @@ if (CLOSET) (function () {
       const a = ghost.animate([{ transform: ghost.style.transform }, { transform: `translate(${r.left}px, ${r.top}px)` }], { duration: 250, easing: 'ease-out' });
       a.onfinish = () => { ghost.remove(); b.style.visibility = ''; };
     };
-    const snapToBag = () => {   // it flies the rest of the way into the backpack by itself
-      done(); ghost.style.zIndex = 200;
-      const q = bag.getBoundingClientRect(), end = `translate(${q.left + q.width / 2 - r.width / 2}px, ${q.top + q.height / 2 - r.height / 2}px) scale(${Math.min(1, q.height * .6 / Math.max(r.width, r.height))})`;
-      const a = ghost.animate([{ transform: ghost.style.transform }, { transform: end }], { duration: 380, easing: 'ease-in-out' });
-      ghost.style.transform = end;
-      a.onfinish = () => { bag.classList.remove('tu-lit'); if (toBag(b)) ghost.remove(); else goHome(); };
-    };
+    const snapToBag = () => { done(); bagFly(b, ghost, goHome); };   // it flies the rest of the way into the backpack by itself
     const move = ev => {
       if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
       if (!ghost) {   // picked up: the thing follows your finger and the backpack glows
@@ -3431,7 +3456,7 @@ if (CLOSET) (function () {
       done();
       if (bag) bag.classList.remove('tu-lit');
       if (!ghost) { if (ev.type === 'pointerup') { if (popFor === b) closePop(); else openPop(b); } return; }
-      if (ev.type === 'pointerup' && (overBag(ev.clientX, ev.clientY) || overRug(ev.clientX, ev.clientY)) && toBag(b)) { ghost.remove(); return; }
+      if (ev.type === 'pointerup' && (overBag(ev.clientX, ev.clientY) || overRug(ev.clientX, ev.clientY))) { if (bag && tbBag().length < 6) return snapToBag(); toBag(b); return goHome(); }
       if (ev.type === 'pointerup' && (spotKey(b) ? moveSpot : moveTo)(b, ev.clientX, ev.clientY)) { ghost.remove(); return; }
       // not on the backpack or a shelf: it goes back to its place
       goHome();
