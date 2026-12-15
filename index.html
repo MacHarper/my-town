@@ -3598,16 +3598,7 @@ function openShop(sp) {
   document.getElementById('shTabs').hidden = !cl; document.getElementById('shGrid').classList.toggle('clothes', cl);
   if (cl) { renderClothes(); document.getElementById('shGrid').scrollTop = 0; } else document.getElementById('shFilters').hidden = true;
   // your games come first; tapping one of them asks Play at Play Center, or Play now at the Play Center (Mac, Nov 29, 2026)
-  const own = i => i.play && tbGames().includes(i.id);
-  // the Play Center (Mac, Nov 29, 2026): your games look normal, the rest are locked (bought at the Department Store)
-  if (!cl && roomId === 'playcenter') shCards = [...items.filter(own), ...items.filter(i => !own(i))].map(i => own(i)
-      ? `<button class="sh-card mine" data-id="${i.id}" aria-label="${i.name}, play"><img src="${tbItemPic(i.id)}" alt=""><span class="sh-name">${i.name}</span></button>`
-      : `<button class="sh-card locked" data-id="${i.id}" aria-label="${i.name}, locked"><img src="${tbItemPic(i.id)}" alt=""><i class="lockcov">${LOCK_SVG}</i><span class="sh-name">${i.name}</span></button>`);
-  // one of each thing (Mac, Dec 7, 2026): something you already have shows Yours in its place and can't be bought again
-  else if (!cl) shCards = [...items.filter(own), ...items.filter(i => !own(i))].map(i => own(i) || tbOwns(i.id)
-      ? `<button class="sh-card owned" data-id="${i.id}" aria-label="${i.name}, yours"><img src="${tbItemPic(i.id)}" alt=""><span class="sh-own">Yours</span><span class="sh-name">${i.name}</span></button>`
-      : `<button class="sh-card" data-id="${i.id}" aria-label="${i.name}, ${i.price} dollars">
-      <img src="${tbItemPic(i.id)}" alt=""><span class="sh-price">$${i.price}</span><span class="sh-name">${i.name}</span></button>`);
+  shItems = cl ? null : items; if (!cl) shBuild();
   shPage = 0; document.getElementById('shGrid').classList.toggle('paged', !cl); el.querySelector('.sh-panel').classList.toggle('paged', !cl);
   if (!cl) shRender(); else document.getElementById('shPrev').hidden = document.getElementById('shNext').hidden = true;
   const [W, H] = ROOMS[roomId].view, r = roomSvg.getBoundingClientRect(), [cx, cy] = sp.sign || [sp.x + sp.w / 2, sp.y + sp.h / 2];
@@ -3616,7 +3607,21 @@ function openShop(sp) {
   el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
   beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]);
 }
-let shCards = [], shPage = 0;
+let shCards = [], shPage = 0, shItems = null;
+function shBuild() {   // the cards of the open shop
+  const items = shItems, own = i => i.play && tbGames().includes(i.id);
+  // the Play Center (Mac, Nov 29, 2026): your games look normal, the rest are locked (bought at the Department Store)
+  if (roomId === 'playcenter') shCards = [...items.filter(own), ...items.filter(i => !own(i))].map(i => own(i)
+      ? `<button class="sh-card mine" data-id="${i.id}" aria-label="${i.name}, play"><img src="${tbItemPic(i.id)}" alt=""><span class="sh-name">${i.name}</span></button>`
+      : `<button class="sh-card locked" data-id="${i.id}" aria-label="${i.name}, locked"><img src="${tbItemPic(i.id)}" alt=""><i class="lockcov">${LOCK_SVG}</i><span class="sh-name">${i.name}</span></button>`);
+  // one of each thing (Mac, Dec 7, 2026): something you already have shows Yours in its place and can't be bought again
+  else shCards = [...items.filter(own), ...items.filter(i => !own(i))].map(i => own(i) || tbOwns(i.id)
+      ? `<button class="sh-card owned" data-id="${i.id}" aria-label="${i.name}, yours"><img src="${tbItemPic(i.id)}" alt=""><span class="sh-own">Yours</span><span class="sh-name">${i.name}</span></button>`
+      : `<button class="sh-card" data-id="${i.id}" aria-label="${i.name}, ${i.price} dollars">
+      <img src="${tbItemPic(i.id)}" alt=""><span class="sh-price">$${i.price}</span><span class="sh-name">${i.name}</span></button>`);
+}
+// the cards always match what you have right now (Mac, Dec 14, 2026): faded with Yours as soon as you buy it, its price again once it is gone
+function shRefresh() { if (shItems) { shBuild(); shRender(); } }
 function shRender() {   // one page of 6 (3 across, 2 down); the arrows show only when there is more than one page
   const n = Math.ceil(shCards.length / 6), pv = document.getElementById('shPrev'), nx = document.getElementById('shNext');
   document.getElementById('shGrid').innerHTML = shCards.slice(shPage * 6, shPage * 6 + 6).join('');
@@ -3639,7 +3644,7 @@ function buyItem(card) {
   closeBuy(); beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]);
   // a game or puzzle stays at the Play Center, not in the backpack: Play at Play Center takes you there (Mac, Nov 29, 2026)
   if (it.play) { tbAddGame(it.id); closeShop(); tbAskPlay(it.id, true); return; }
-  tbAddItem(it.id);
+  tbAddItem(it.id); setTimeout(shRefresh, 300);
   // the item flies from the shelf into the backpack
   const img = card.querySelector('img'), a = img.getBoundingClientRect(), b = tbBagButton().getBoundingClientRect(), fly = img.cloneNode();
   fly.className = 'sh-fly'; Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
@@ -3693,7 +3698,9 @@ function openBuy(card) {
   beep([[587, 0, .08], [784, .07, .12]]);
 }
 function closeBuy() { const el = document.getElementById('buy'); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
-document.getElementById('shGrid').addEventListener('click', e => { const c = e.target.closest('.sh-card'); if (c) openBuy(c); });
+document.getElementById('shGrid').addEventListener('click', e => { const c = e.target.closest('.sh-card'); if (!c) return;
+  if (c.dataset.id && shItems) { const id = c.dataset.id; shRefresh(); const n = document.querySelector(`#shGrid .sh-card[data-id="${id}"]`); if (n) openBuy(n); return; }   // something used up from the backpack since the shop opened can be bought again
+  openBuy(c); });
 document.getElementById('bySw').addEventListener('click', e => {   // pick a color: the picture and price change, the name stays
   const w = e.target.closest('.by-sw'); if (!w) return;
   if (w.classList.contains('mine')) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast('This color is already in your closet.'); return; }
