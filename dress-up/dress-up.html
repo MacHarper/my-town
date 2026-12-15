@@ -3175,11 +3175,11 @@ if (CLOSET) (function () {
   const SIZE = { 'trophy-bb1': 66, 'trophy-bb2': 88, 'trophy-bb3': 88, 'trophy-sc1': 68, 'trophy-sc2': 86, 'trophy-sc3': 88, 'trophy-tt1': 72, 'trophy-tt2': 82, 'trophy-ah1': 78, 'trophy-ah2': 80, 'trophy-vt1': 72, 'trophy-vt2': 88,
     'plush-bear': 86, 'plush-bunny': 86, 'plush-puppy': 80, 'plush-potato': 62, 'plush-yellow': 56, 'plush-pink': 56, 'plush-mint': 56, 'plush-blue': 56,
     'game-four-in-a-row': 82, 'game-4-in-a-row': 82, 'puzzle-candy': 74, 'puzzle-park': 74, 'sport-boxing-gloves': 62,
-    'toy-bus': 54, 'toy-jeep': 46, 'toy-fire-truck': 50, 'toy-army-truck': 48, 'toy-tour-bus': 48, 'toy-tank': 46,
-    'toy-bat-car': 40, 'toy-speedboat': 40, 'toy-pickup': 44, 'toy-monster-truck': 52, 'toy-helicopter': 52, 'toy-submarine': 50, 'toy-soccer-ball': 46, 'toy-basketball': 50,
+    'toy-bus': 70, 'toy-jeep': 59, 'toy-fire-truck': 59, 'toy-army-truck': 62, 'toy-tour-bus': 62, 'toy-tank': 58,
+    'toy-bat-car': 49, 'toy-speedboat': 46, 'toy-pickup': 53, 'toy-monster-truck': 63, 'toy-helicopter': 62, 'toy-submarine': 63, 'toy-soccer-ball': 68, 'toy-basketball': 73,
     'food-cake': 62, 'food-cupcake': 46, 'food-muffin': 42, 'food-roll': 36, 'food-brownie': 36, 'food-cookie': 30,
     'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-bell-ball': 40, 'cat-zoom-ball': 40, 'cat-feather-ball': 36, 'cat-mouse': 34,
-    'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 44, 'dog-hedgehog': 38, 'dog-ring': 26, 'dog-dumbbell': 26 };
+    'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 25, 'dog-hedgehog': 38, 'dog-ring': 26, 'dog-dumbbell': 26 };
   const kindSize = id => 1.15 * (SIZE[id] || (/^trophy-/.test(id) ? 80 : /^plush-/.test(id) ? 70 : /^(game|puzzle)-/.test(id) ? 76 : /^food-/.test(id) ? 42 : /^(cat|dog)-/.test(id) ? 44 : 60));   // all a little bigger so the shelves look full; the tallest just fit
   const data = window.tbData || {};
   // pages of 20 (Mac, Dec 7, 2026): when a shelf is full, a blue arrow on its right goes to a new empty shelf
@@ -3188,13 +3188,16 @@ if (CLOSET) (function () {
   let page = 0;
   const pages = () => data.shelf.length / 20, onPage = i => (i / 20 | 0) === page, pageFull = p => data.shelf.slice(p * 20, p * 20 + 20).every(Boolean);
   const itemName = id => ((window.tbItems || []).find(x => x.id === id) || {}).name || 'Your thing';
+  const LAY = { 'dog-rope': 45 };   // drawn on a slant: turned this many degrees so it lies flat on the shelf (Mac, Dec 14, 2026)
   const trimmed = {};
   function trim(id) {   // the picture without its empty edges, so it stands with its bottom on the shelf
     if (trimmed[id]) return trimmed[id];
     return trimmed[id] = new Promise(res => {
       const im = new Image(); im.onload = () => {
         try {
-          const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+          const c = document.createElement('canvas'); const x = c.getContext('2d'), iw = im.naturalWidth, ih = im.naturalHeight;
+          if (LAY[id]) { c.width = c.height = Math.ceil(Math.hypot(iw, ih)); x.translate(c.width / 2, c.height / 2); x.rotate(LAY[id] * Math.PI / 180); x.drawImage(im, -iw / 2, -ih / 2); }
+          else { c.width = iw; c.height = ih; x.drawImage(im, 0, 0); }
           const d = x.getImageData(0, 0, c.width, c.height).data; let l = c.width, r = -1, t = c.height, b = -1;
           for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 20) { if (xx < l) l = xx; if (xx > r) r = xx; if (y < t) t = y; if (y > b) b = y; }
           if (r < 0) throw 0;
