@@ -77,9 +77,9 @@
   .big {
     min-height: 52px; padding: 12px 34px; font-size: 20px; font-weight: bold;
     border: none; border-radius: 30px; background: #ff7aa8; color: #fff; cursor: pointer;
-    box-shadow: 0 4px 0 #d9567f; transition: transform .105s;
+    box-shadow: var(--b3d), 0 4px 0 #d9567f; transition: transform .105s;
   }
-  .big:active { transform: translateY(3px); box-shadow: 0 1px 0 #d9567f; }
+  .big:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #d9567f; }
 
 
   /* ---------- rooms (inside a building) ---------- */
@@ -92,9 +92,9 @@
     position: absolute; left: 12px; top: 12px; z-index: 2;
     display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0;
     border: none; border-radius: 26px; background: #fff; color: #6b4329; font-size: 18px; font-weight: bold; cursor: pointer;
-    box-shadow: 0 4px 0 #e2c9b4, 0 6px 14px rgba(0,0,0,.12); transition: transform .105s;
+    box-shadow: var(--b3d), 0 4px 0 #e2c9b4, 0 6px 14px rgba(0,0,0,.12); transition: transform .105s;
   }
-  #backMap:active { transform: translateY(3px); box-shadow: 0 1px 0 #e2c9b4; }
+  #backMap:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #e2c9b4; }
   #backMap svg { width: 26px; height: 26px; }
   @media (max-width: 600px) { #backMap { left: 8px; top: 8px; width: auto; min-width: 46px; height: 46px; } #backMap svg { width: 20px; height: 20px; } }
   .spot { cursor: pointer; outline: none; }
@@ -160,13 +160,13 @@
   @media (prefers-reduced-motion: reduce) { .op-beat, .op-heart, .op-z, .or-beat, .ofoam, .oblob, .obub, .owater, .osplash { animation: none; } }
   #rad .xr-card { width: min(980px, 100%); }
   #radStage { width: 100%; max-height: calc(100vh - 220px); display: block; border-radius: 18px; touch-action: none; background: #fffaf5; }
-  .rad-x { width: 52px; height: 52px; flex: 0 0 auto; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: 0 4px 0 #46424f; color: #fff; font: bold 28px/1 Verdana, Geneva, sans-serif; cursor: pointer; }
-  .rad-x:active { transform: translateY(3px); box-shadow: 0 1px 0 #46424f; }
+  .rad-x { width: 52px; height: 52px; flex: 0 0 auto; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; color: #fff; font: bold 28px/1 Verdana, Geneva, sans-serif; cursor: pointer; }
+  .rad-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   .rad-bottom { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
   .rad-bottom .xr-say { flex: 1; margin: 0; }
-  .rad-next { flex: 0 0 auto; height: 54px; padding: 0 30px; border: none; border-radius: 999px; background: #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: 0 4px 0 #22706a; cursor: pointer; }
+  .rad-next { flex: 0 0 auto; height: 54px; padding: 0 30px; border: none; border-radius: 999px; background: #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: var(--b3d), 0 4px 0 #22706a; cursor: pointer; }
   .rad-next[hidden] { display: none; }
-  .rad-next:active { transform: translateY(3px); box-shadow: 0 1px 0 #22706a; }
+  .rad-next:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #22706a; }
   .rad-lab { opacity: 0; animation: radIn .4s ease-out forwards; }
   @keyframes radIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .rad-lab { animation: none; opacity: 1; } }
@@ -226,13 +226,13 @@
   #hDone .ad-money svg { width: 2.2em; height: 1.25em; animation: hPaySpin 1.2s ease-in-out infinite; }
   #hDone.paid .ad-money svg { animation: none; }
   @keyframes hPaySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
-  #hDone .ok { margin-top: 6px; min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: 999px; background: #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: 0 4px 0 #22706a; cursor: pointer; }
-  #hDone .ok:active { transform: translateY(3px); box-shadow: 0 1px 0 #22706a; }
+  #hDone .ok { margin-top: 6px; min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: 999px; background: #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: var(--b3d), 0 4px 0 #22706a; cursor: pointer; }
+  #hDone .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #22706a; }
   #hAgain { margin-top: 0 !important; min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
   #hDone.paid #hAgain { visibility: visible; opacity: 1; transform: none; transition: opacity .3s .15s, transform .3s .15s; }
   #hDone .ad-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
   #hDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
-  #hDone .ok.ad-town { background: #e0457b; box-shadow: 0 4px 0 #b8336a; }
+  #hDone .ok.ad-town { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
   @media (max-width: 560px) { #hDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } #hDone .ad-doll { height: min(22vh, 160px); } }
   /* the thanks card is bigger with more white space, over a clear room (Mac, Nov 29, 2026; activity-rules.md 5) */
   #hDone { align-items: center; padding: 2% 0; }   /* the bigger card sits in the middle of the room, clear of the task bar */
@@ -275,8 +275,8 @@
   #mapPic { position: absolute; inset: 0; z-index: 0; background: center / contain no-repeat; will-change: transform; transform-origin: 50% 50%; transition: transform .439s ease-in; }
   #map.zoom + #mapPic { transform: scale(3.2); }
   #backMap { left: 14px; top: 14px; min-width: 56px; width: auto; height: 56px; border-radius: 16px; padding: 0 16px 0 10px; gap: 6px; color: #fff; background: #e0457b;
-    box-shadow: 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .2); }
-  #backMap:active { transform: translateY(4px); box-shadow: 0 0 0 #b8336a; }
+    box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .2); }
+  #backMap:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #b8336a; }
   #backMap svg path { stroke: #fff; }
   @media (max-width: 600px) { #backMap { left: 10px; top: 10px; width: auto; min-width: 48px; height: 48px; } }
 
@@ -292,10 +292,10 @@
   .cc-kicker { margin-bottom: -10px; font-size: 16px; font-weight: bold; color: #8a7a9c; letter-spacing: 1px; }
   .cc-title { margin: 0; font-size: clamp(30px, 6vw, 50px); font-weight: bold; line-height: 1.05; color: var(--cc, #5fae7a); text-shadow: 0 3px 0 rgba(0, 0, 0, .08); }
   .cc-text { margin: 0; font-size: clamp(16px, 2.6vw, 21px); line-height: 1.45; color: #2b2340; }
-  .cc-go { margin-top: 8px; min-height: 56px; padding: 0 32px; border: none; border-radius: 16px; background: var(--cc, #5fae7a); color: #fff; font-size: 22px; font-weight: bold; box-shadow: 0 5px 0 #468a5e; cursor: pointer; font-family: inherit; }
+  .cc-go { margin-top: 8px; min-height: 56px; padding: 0 32px; border: none; border-radius: 16px; background: var(--cc, #5fae7a); color: #fff; font-size: 22px; font-weight: bold; box-shadow: var(--b3d), 0 5px 0 #468a5e; cursor: pointer; font-family: inherit; }
   .cc-go:focus { outline: none; }
-  .cc-go:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ccs, #468a5e); }
-  .cc-go { box-shadow: 0 5px 0 var(--ccs, #468a5e); }
+  .cc-go:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 var(--ccs, #468a5e); }
+  .cc-go { box-shadow: var(--b3d), 0 5px 0 var(--ccs, #468a5e); }
   .cc-doll.logo { height: min(30vh, 200px); width: min(30vh, 200px); object-fit: contain; padding: 26px; box-sizing: border-box; }
   @media (max-width: 560px) { .cc-card { flex-direction: column; gap: 10px; padding: 18px; } .cc-doll { height: min(30vh, 220px); } }
   #room.carding .spot.guide .ring, #room.carding .guide-say, #room.carding .guide-arrow { opacity: 0; }
@@ -303,11 +303,11 @@
   /* picture buttons on a card (the cafe): big squares with a picture and a word or two, for emerging readers */
   .cc-choices { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
   .cc-choices[hidden], #ccText[hidden], #ccGo[hidden] { display: none; }
-  .cc-choice { width: min(30vw, 170px); aspect-ratio: 1; border: none; border-radius: 22px; background: var(--cc, #5fae7a); box-shadow: 0 5px 0 var(--ccs, #468a5e), 0 8px 18px rgba(74, 59, 92, .15);
+  .cc-choice { width: min(30vw, 170px); aspect-ratio: 1; border: none; border-radius: 22px; background: var(--cc, #5fae7a); box-shadow: var(--b3d), 0 5px 0 var(--ccs, #468a5e), 0 8px 18px rgba(74, 59, 92, .15);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; cursor: pointer; font: bold clamp(16px, 2.4vw, 21px) Verdana, Geneva, sans-serif; color: #fff; transition: transform .12s; }
   .cc-choice span { height: 2.5em; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15; }
   .cc-choice img { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #fffaf5; border-radius: 16px; padding: 8px; box-sizing: border-box; }
-  .cc-choice:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ccs, #468a5e); }
+  .cc-choice:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 var(--ccs, #468a5e); }
   /* career cards 15% bigger, with more lavender around the doll (Mac, Nov 29, 2026; style-guide.md, Career cards) */
   .cc-card { width: min(736px, 100%); gap: 26px; padding: 26px 30px; border-radius: 34px; }
   .cc-doll { height: min(46vh, 345px); padding: 22px 22px 10px; box-sizing: border-box; border-radius: 26px; }
@@ -330,13 +330,13 @@
     background: linear-gradient(160deg, #f4fbf6 0%, #e0f3e7 55%, #c9ebd6 100%); }
   #roomWrap.framed .backdrop { display: none; }
   #roomWrap.framed > #backMap { position: static; flex: none; align-self: flex-start; height: 52px; min-width: 56px; border-radius: 14px; padding: 0 14px 0 8px;
-    box-shadow: 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); font-size: 16px; }
+    box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); font-size: 16px; }
   #roomWrap.framed #roomFrame { display: flex; flex-direction: column; flex: none; width: 100%; margin-top: 8px; background: #fff; border-radius: 24px; overflow: hidden;
     box-shadow: 0 10px 30px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
   #roomWrap.framed #roomBar { position: static; box-shadow: none; min-height: 76px; box-sizing: border-box; }   /* same height as the game's task bar */
   #roomWrap.framed #backMap svg { width: 24px; height: 24px; }
   #roomWrap.framed #room { height: auto; aspect-ratio: 1984 / 1116; }
-  #roomBar #backMap { position: static; flex: none; height: 44px; min-width: 0; border-radius: 14px; padding: 0 14px 0 8px; box-shadow: 0 4px 0 #b8336a; }
+  #roomBar #backMap { position: static; flex: none; height: 44px; min-width: 0; border-radius: 14px; padding: 0 14px 0 8px; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
   #roomBar #backMap .back-words { display: none; }
   /* short screens (a phone on its side): Back sits inside the task bar's left end, and everything is a little smaller, like the game */
   @media (max-height: 600px) {
@@ -379,9 +379,9 @@
   #shop.open .sh-panel { transform: none; }
   .sh-head { display: flex; align-items: center; justify-content: center; position: relative; min-height: 56px; }
   .sh-head h3 { margin: 0; font-size: clamp(20px, 3vw, 30px); color: #3f5573; }
-  .sh-close { position: absolute; right: 0; top: 0; width: 52px; height: 52px; border: none; border-radius: 16px; background: #5f5a6b; box-shadow: 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+  .sh-close { position: absolute; right: 0; top: 0; width: 52px; height: 52px; border: none; border-radius: 16px; background: #5f5a6b; box-shadow: var(--b3d), 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s, box-shadow .1s; }
   .sh-close svg { width: 22px; height: 22px; }
-  .sh-close:active { transform: translateY(4px); box-shadow: 0 1px 0 #46424f; }
+  .sh-close:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   .sh-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 12px; padding: 8px 6px 6px; }
   .sh-card { position: relative; min-height: 0; border: none; border-radius: 22px; background: #fdeee2; display: flex; align-items: center; justify-content: center; padding: 12px 12px 50px; cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .15s; }
   .sh-card img { max-width: 86%; max-height: 100%; object-fit: contain; pointer-events: none; transition: transform .2s; }
@@ -416,12 +416,12 @@
   .sh-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; margin-left: -5px; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
   .by-box h3 { margin: 4px 0 0; font-size: clamp(20px, 3.4vw, 28px); line-height: 1.2; }
   .by-price { padding: 5px 16px; border-radius: 14px; background: #ffc94d; box-shadow: 0 3px 0 #d9a531; font-size: 24px; font-weight: bold; }
-  .by-go { margin-top: 8px; min-height: 60px; padding: 0 30px; border: none; border-radius: 18px; background: #5fae7a; box-shadow: 0 5px 0 #468a5e; color: #fff; font: bold 26px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: transform .1s, box-shadow .1s; }
+  .by-go { margin-top: 8px; min-height: 60px; padding: 0 30px; border: none; border-radius: 18px; background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; color: #fff; font: bold 26px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: transform .1s, box-shadow .1s; }
   .by-go:hover { filter: brightness(1.05); }
-  .by-go:active { transform: translateY(4px); box-shadow: 0 1px 0 #468a5e; }
+  .by-go:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
   /* Go to the Department Store wears the store's logo and its blue-gray button color (Mac, Nov 29, 2026); more words make the button bigger, same padding */
-  .by-go.to-dept { background: #6d87aa; box-shadow: 0 5px 0 #50698c; gap: 12px; padding: 10px 30px; line-height: 1.2; text-align: left; }
-  .by-go.to-dept:active { box-shadow: 0 1px 0 #50698c; }
+  .by-go.to-dept { background: #6d87aa; box-shadow: var(--b3d), 0 5px 0 #50698c; gap: 12px; padding: 10px 30px; line-height: 1.2; text-align: left; }
+  .by-go.to-dept:active { box-shadow: var(--b3d), 0 1px 0 #50698c; }
   .by-go .bl-logo { width: 52px; height: 52px; object-fit: contain; flex: none; pointer-events: none; }
   .by-go svg, .by-go .tb-cardic { width: 48px; height: 32px; display: block; object-fit: contain; }
   /* clothing (Nov 25, 2026): the same tabs, icons and filter words as My Closet; each color is its own card */
@@ -439,9 +439,9 @@
   /* games, toys and food: pages of 4, two on top and two below, with arrows to turn the page (Mac, Nov 29, 2026) */
   .sh-body { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 12px; }
   .sh-body .sh-grid { flex: 1; min-width: 0; }
-  .sh-pg { align-self: center; flex: none; width: 56px; height: 56px; border: none; border-radius: 16px; background: #4a9be0; box-shadow: 0 5px 0 #3479b8; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+  .sh-pg { align-self: center; flex: none; width: 56px; height: 56px; border: none; border-radius: 16px; background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s, box-shadow .1s; }
   .sh-pg svg { width: 24px; height: 24px; }
-  .sh-pg:active { transform: translateY(4px); box-shadow: 0 1px 0 #3479b8; }
+  .sh-pg:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #3479b8; }
   .sh-pg[hidden] { display: none; } .sh-pg.off { visibility: hidden; }
   #shGrid.paged { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-rows: 0; overflow: hidden; }
   .sh-panel.paged { width: min(96%, 1080px); }
@@ -500,8 +500,8 @@
   .tu-dots button:hover i { background: #b9a7d6; }
   .tu-dots .on i { background: #4a9be0; transform: scale(1.25); }
   .tu-btn { height: 56px; min-width: 64px; padding: 0 22px; border: none; border-radius: 18px; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; }
-  .tu-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e); }
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: var(--b3d), 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; }
+  .tu-btn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 var(--e); }
   .tu-btn:focus { outline: none; }   /* no white focus ring when the card opens (Mac, Dec 3, 2026) */
   .tu-btn svg { width: 26px; height: 26px; }
   .tu-next { background: #4a9be0; --e: #3479b8; }
@@ -556,21 +556,21 @@
   .tu-brow .by-go { margin: 0; position: relative; animation: tuBPress 3.6s ease-in-out infinite; }
   .tu-brow .by-go .tu-mouse { width: 64px; height: 83px; } .tu-brow .by-go .tu-dring { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
   .tu-clchip .tu-mouse { width: 46px; height: 60px; } .tu-clchip .tu-dring { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
-  @keyframes tuBPress { 0%, 58% { transform: none; box-shadow: 0 5px 0 #468a5e; } 62% { transform: translateY(4px); box-shadow: 0 1px 0 #468a5e; } 68%, 100% { transform: none; box-shadow: 0 5px 0 #468a5e; } }
+  @keyframes tuBPress { 0%, 58% { transform: none; box-shadow: var(--b3d), 0 5px 0 #468a5e; } 62% { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; } 68%, 100% { transform: none; box-shadow: var(--b3d), 0 5px 0 #468a5e; } }
   /* backpack demo, 6 s: tap Buy, the skateboard flies into the backpack, the backpack opens with it inside */
   .tu-fly2 { width: min(440px, 100%); margin: 0 auto; justify-content: flex-start; }
   .tu-fly2 .tu-bbox { animation: tuF2Box 6s ease-in-out infinite; } .tu-fly2 .tu-bbox img { animation: none; }
   .tu-fly2 .by-go { animation: tuF2Press 6s ease-in-out infinite; } .tu-fly2 .tu-mouse { animation: tuF2Mouse 6s ease-in-out infinite; } .tu-fly2 .tu-dring { animation: tuF2Ring 6s ease-out infinite; }
   .tu-fitem { position: absolute; width: 60px; height: 60px; object-fit: contain; left: 16%; top: 30%; transform: translate(-50%, -50%); opacity: 0; animation: tuF2Item 6s ease-in-out infinite; }
   .tu-bagw { position: absolute; right: 4%; bottom: 6%; }
-  .tu-tbbag { display: flex; width: 60px; height: 60px; padding: 7px; box-sizing: border-box; border-radius: 18px; background: #3fb5a8; box-shadow: 0 4px 0 #2e8c82; animation: tuF2Bag 6s ease-in-out infinite; }
+  .tu-tbbag { display: flex; width: 60px; height: 60px; padding: 7px; box-sizing: border-box; border-radius: 18px; background: #3fb5a8; box-shadow: var(--b3d), 0 4px 0 #2e8c82; animation: tuF2Bag 6s ease-in-out infinite; }
   .tu-tbbag .tb-badge { width: 100%; height: 100%; display: flex; filter: drop-shadow(0 2px 1px rgba(74, 59, 92, .28)); } .tu-tbbag img { width: 100%; height: 100%; object-fit: contain; }
   .tu-bpan { position: absolute; right: 70px; bottom: 0; display: grid; grid-template-columns: repeat(3, 34px); gap: 6px; padding: 8px; background: #fff; border-radius: 16px; box-shadow: 0 0 0 2px #f3edf8, 0 8px 20px rgba(120, 60, 120, .18); transform-origin: 100% 100%; opacity: 0; animation: tuF2Pan 6s ease-in-out infinite; }
   .tu-bpan i { width: 34px; height: 34px; border-radius: 10px; background: #f8f4fc; box-shadow: inset 0 2px 4px rgba(120, 60, 120, .08); display: flex; align-items: center; justify-content: center; }
   .tu-bpan img { width: 86%; height: 86%; object-fit: contain; }
   @keyframes tuF2Mouse { 0% { transform: translate(150px, 110px); opacity: 0; } 5% { opacity: 1; } 20% { transform: translate(0, 0); } 24% { transform: scale(.8); } 28% { transform: scale(1); } 34% { opacity: 1; } 40%, 100% { opacity: 0; transform: none; } }
   @keyframes tuF2Ring { 0%, 23% { opacity: 0; transform: scale(.3); } 25% { opacity: .95; } 36%, 100% { opacity: 0; transform: scale(1.6); } }
-  @keyframes tuF2Press { 0%, 23% { transform: none; box-shadow: 0 5px 0 #468a5e; } 25% { transform: translateY(4px); box-shadow: 0 1px 0 #468a5e; } 29%, 100% { transform: none; box-shadow: 0 5px 0 #468a5e; } }
+  @keyframes tuF2Press { 0%, 23% { transform: none; box-shadow: var(--b3d), 0 5px 0 #468a5e; } 25% { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; } 29%, 100% { transform: none; box-shadow: var(--b3d), 0 5px 0 #468a5e; } }
   @keyframes tuF2Box { 0%, 34% { opacity: 1; } 44%, 90% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes tuF2Item { 0%, 29% { left: 16%; top: 30%; transform: translate(-50%, -50%) scale(1); opacity: 0; } 31% { opacity: 1; left: 16%; top: 30%; } 42% { left: 55%; top: 4%; transform: translate(-50%, -50%) scale(.9) rotate(14deg); }
     52% { left: 90%; top: 78%; transform: translate(-50%, -50%) scale(.3) rotate(24deg); opacity: 1; } 55%, 100% { left: 90%; top: 78%; transform: translate(-50%, -50%) scale(.2); opacity: 0; } }
@@ -601,9 +601,9 @@
   .tu-dring.tu-jr { z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; animation: none; opacity: 0; }
   .tu-dring.tu-jr.go { animation: tuJRing .6s ease-out; }
   @keyframes tuJRing { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
-  .tu-car.tu-tro .cr-btn { background: #8a6bc9; box-shadow: 0 4px 0 #6b4fa6; }
+  .tu-car.tu-tro .cr-btn { background: #8a6bc9; box-shadow: var(--b3d), 0 4px 0 #6b4fa6; }
   .tu-tro .cr-box i img { transition: filter .5s, opacity .5s; }
-  .tu-car .cr-btn { position: absolute; right: 6%; bottom: 8%; width: 64px; height: 64px; padding: 7px; box-sizing: border-box; border-radius: 18px; background: #4a9be0; box-shadow: 0 4px 0 #3479b8; transition: opacity .3s; }
+  .tu-car .cr-btn { position: absolute; right: 6%; bottom: 8%; width: 64px; height: 64px; padding: 7px; box-sizing: border-box; border-radius: 18px; background: #4a9be0; box-shadow: var(--b3d), 0 4px 0 #3479b8; transition: opacity .3s; }
   .tu-car .cr-btn svg { width: 100%; height: 100%; display: block; }
   .tu-car.b .cr-btn { opacity: 0; }
   .tu-car .cr-box { position: absolute; left: 5%; right: calc(6% + 84px); top: 5%; bottom: 5%; background: #fff; border-radius: 20px; box-shadow: 0 0 0 2px #e6dcef, 0 10px 24px rgba(74, 59, 92, .2);
@@ -686,6 +686,8 @@
 <body>
 <!-- ===== toolbar (same on every screen; paste right after <body>; follows style-guide.md) ===== -->
 <style>
+  /* the 3D look of every button (Mac, Dec 14, 2026): a light top edge, a soft shine and a darker bottom. Change it here, once; tools/buttons_3d.py puts it on new buttons */
+  :root { --b3d: inset 0 2px 1px rgba(255, 255, 255, .42), inset 0 12px 12px -8px rgba(255, 255, 255, .3), inset 0 -5px 6px -2px rgba(40, 20, 60, .16); }
   #tb { position: fixed; right: 12px; bottom: 12px; z-index: 58;   /* above every pop-up's dim, so the toolbar always works (Mac, Nov 29, 2026) */ display: flex; align-items: flex-end; gap: 16px;
     padding: 11px 11px 15px 13px; background: #fff; border-radius: 28px;
     box-shadow: 0 0 0 2px #f3edf8, 0 10px 30px rgba(120, 60, 120, .18); font-family: Verdana, Geneva, sans-serif;
@@ -696,7 +698,7 @@
   #tb button { font-family: inherit; border: none; -webkit-tap-highlight-color: transparent; }
   /* every toolbar button is a raised pop-out like Dress Up's trash and All Done: a solid color, a darker pressed edge and a soft shadow */
   #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: 18px; background: var(--c); cursor: pointer;
-    box-shadow: 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s, filter .21s; }
+    box-shadow: var(--b3d), 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s, filter .21s; }
   #tb .tb-btn:hover { filter: brightness(1.05); }
   #tb .tb-pink { --c: #e0457b; --e: #b8336a; } #tb .tb-blue { --c: #4a9be0; --e: #3479b8; } #tb .tb-yellow { --c: #ffc94d; --e: #d9a531; }
   #tb .tb-green { --c: #5fae7a; --e: #468a5e; } #tb .tb-gray { --c: #5f5a6b; --e: #46424f; }
@@ -704,7 +706,7 @@
   #tb .tb-badge { width: 100%; height: 100%; border-radius: 12px; background: none; filter: drop-shadow(0 2px 1px rgba(74, 59, 92, .28)); display: flex; align-items: center; justify-content: center; padding: 3px; box-sizing: border-box; transition: transform .21s; }
   #tb .tb-badge .tb-ic, #tb .tb-badge svg { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
   #tb .tb-btn:hover .tb-badge, #tb .tb-btn:focus-visible .tb-badge, #tb .tb-btn:hover .tb-plain, #tb .tb-btn:focus-visible .tb-plain { transform: translateY(-3px) rotate(-6deg); }
-  #tb .tb-btn:active, #tb .tb-me:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e), 0 3px 8px rgba(74, 59, 92, .12); }
+  #tb .tb-btn:active, #tb .tb-me:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 var(--e), 0 3px 8px rgba(74, 59, 92, .12); }
   #tb .tb-btn.wiggle .tb-badge, #tb .tb-btn.wiggle .tb-plain { animation: tbWiggle .525s; }
   @keyframes tbWiggle { 20% { transform: rotate(-14deg); } 40% { transform: rotate(11deg); } 60% { transform: rotate(-7deg); } 80% { transform: rotate(4deg); } }
   #tb .tb-btn .tb-lock { position: absolute; right: -8px; top: -8px; width: 27px; height: 27px; filter: drop-shadow(0 2px 3px rgba(74, 59, 92, .25)); }
@@ -722,7 +724,7 @@
   /* even spacing (Mac, Nov 26, 2026): a number badge counts as the button's edge, so the gap is measured from the badge */
   #tb .tb-btn:has(.tb-bagcount:not([hidden])) { margin-right: 7px; }
   #tb .tb-me { --e: #f5bcd0; position: relative; width: 96px; height: 128px; margin-top: -58px; padding: 7px; border-radius: 20px; cursor: pointer;
-    background: linear-gradient(#fff 55%, #ffe8f0); box-shadow: 0 4px 0 #f5bcd0, 0 8px 18px rgba(74, 59, 92, .15);
+    background: linear-gradient(#fff 55%, #ffe8f0); box-shadow: var(--b3d), 0 4px 0 #f5bcd0, 0 8px 18px rgba(74, 59, 92, .15);
     transition: transform .126s, box-shadow .126s; }
   #tb .tb-me img, #tb .tb-me svg { width: 100%; height: 100%; display: block; object-fit: contain; }
   #tb .tb-me [hidden] { display: none; }
@@ -753,12 +755,12 @@
   #tb .tb-savebox h4 { margin: 0; font-size: 18px; }
   #tb .tb-savebox p { margin: 0; font-size: 13px; line-height: 1.4; color: #6b5a80; }
   #tb .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border-radius: 16px; background: var(--c); color: #fff; font-size: 19px; font-weight: bold; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; }
+    display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--b3d), 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; }
   #tb .tb-big.blue { --c: #4a9be0; --e: #3479b8; }
   #tb .tb-big.pink { --c: #e0457b; --e: #b8336a; }
   #tb .tb-big.gray { --c: #5f5a6b; --e: #46424f; }
   #tb .tb-big svg { width: 24px; height: 24px; }
-  #tb .tb-big:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e); }
+  #tb .tb-big:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 var(--e); }
   #tb .tb-big svg { width: 26px; height: 26px; }
   /* every pop-up message in every game looks the same (Mac, Nov 25, 2026: the Vet Clinic's "Your backpack is empty" box):
      a white box at the top, dark words, soft shadow. Long messages wrap instead of running off the screen. */
@@ -784,7 +786,7 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); transform: translateY(30px) scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbSet.open .ts-box { transform: none; }
   #tbSet h3 { margin: 0 0 18px; text-align: center; font-size: 28px; }
-  #tbSet .ts-x { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: 0 4px 0 #46424f; cursor: pointer; }
+  #tbSet .ts-x { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
   #tbSet .ts-x svg { width: 22px; height: 22px; display: block; margin: auto; }
   #tbSet .ts-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: #f3edf8; margin-bottom: 18px; }
   #tbSet .ts-tab { flex: 1; min-height: 46px; border: none; border-radius: 14px; background: none; color: #6b5a80; font: bold 16px Verdana, Geneva, sans-serif; cursor: pointer; }
@@ -793,8 +795,8 @@
   #tbSet .ts-page[hidden] { display: none; }
   #tbSet .ts-page p { margin: 0; font-size: 14px; line-height: 1.45; color: #6b5a80; }
   #tbSet .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border: none; border-radius: 16px; background: var(--c); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 0 var(--e); }
-  #tbSet .tb-big:active { transform: translateY(4px); box-shadow: 0 0 0 var(--e); }
+    display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--b3d), 0 4px 0 var(--e); }
+  #tbSet .tb-big:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 var(--e); }
   #tbSet .tb-big.blue { --c: #4a9be0; --e: #3479b8; } #tbSet .tb-big.pink { --c: #e0457b; --e: #b8336a; }
   #tbSet .tb-big svg { width: 24px; height: 24px; }
   /* Careers (Mac, Nov 29, 2026): a page with every career card in town; a check shows the jobs you have helped with. Tap one to go to its building */
@@ -805,8 +807,8 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); color: #4a3b5c; transform: translateY(30px) scale(.7); transform-origin: 70% 100%; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbJobs.open .tj-box { transform: none; }
   #tbJobs h3 { margin: 0 0 20px; text-align: center; font-size: 30px; color: #4a3b5c; }
-  #tbJobs .tj-x, #tbTro .tj-x, #tbTroPop .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: 0 4px 0 #46424f; cursor: pointer; }
-  #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: 0 1px 0 #46424f; }
+  #tbJobs .tj-x, #tbTro .tj-x, #tbTroPop .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
+  #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
   #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
   #tbJobs .tj-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 20px; border: none; border-radius: 26px; background: #fff; cursor: pointer;
@@ -855,8 +857,8 @@
   #tbTroPop .tp-arrow { flex: 0 0 auto; width: 34px; height: 34px; }
   #tbTroPop .tp-how, #tbWon .tp-how { margin: 0 0 18px; font-size: 21px; font-weight: bold; line-height: 1.4; }
   #tbTroPop .tp-go, #tbWon .tp-ok { --c: #4a9be0; --e: #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 8px 26px; border: none; border-radius: 16px;
-    background: var(--c); box-shadow: 0 5px 0 var(--e); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer; }
-  #tbTroPop .tp-go:active, #tbWon .tp-ok:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e); }
+    background: var(--c); box-shadow: var(--b3d), 0 5px 0 var(--e); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer; }
+  #tbTroPop .tp-go:active, #tbWon .tp-ok:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 var(--e); }
   #tbTroPop .tp-go img { width: 34px; height: 34px; }
   #tbWon .tp-ok { --c: #5fae7a; --e: #468a5e; }
   #tbWon h3 { margin: 0 0 6px; font-size: 32px; color: #8a6bc9; }
@@ -881,8 +883,8 @@
   #tb .tb-me { width: 101px; height: 134px; margin-top: -61px; padding: 7px; border-radius: 20px; }   /* the doll pokes up out of the bar like before, 5% bigger (Mac, Dec 3, 2026) */
   html body #tb > .backtown { position: static; margin: 0 auto 0 0; align-self: flex-end; height: 64px; min-width: 64px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px;
     padding: 0 18px 0 10px; border-radius: 18px; background: #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
-    box-shadow: 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; flex: none; }
-  html body #tb > .backtown:active { transform: translateY(4px); box-shadow: 0 1px 0 #b8336a, 0 3px 8px rgba(74, 59, 92, .12); }
+    box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; flex: none; }
+  html body #tb > .backtown:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #b8336a, 0 3px 8px rgba(74, 59, 92, .12); }
   html body #tb > .backtown[hidden], html.closet.dressing body #tb > .cl-back { display: none; }
   html body #tb > .backtown svg { width: 24px; height: 24px; flex: none; }
   html body #tb > .backtown .back-ic { width: 38px; height: 38px; flex: none; }
@@ -903,8 +905,8 @@
   @media (prefers-reduced-motion: reduce) { #tb, #tb .tb-me.stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
   /* the building's logo and its name are one button in the task bar, pressing in together (Mac, Dec 4, 2026) */
   .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: 16px; background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
-    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
-  .bldg:active, .rb-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+    box-shadow: var(--b3d), 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
+  .bldg:active, .rb-btn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
   .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; }
   .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
 </style>
@@ -1173,27 +1175,45 @@
   // a full backpack sends its oldest thing to the closet bookshelf to make room (Mac, Dec 1, 2026); full only when the shelf is full too
   // the shelf has pages of 20 (Mac, Dec 7, 2026: a full shelf shows an arrow to a new empty one)
   const shelfFree = () => { const o = Array.isArray(data.shelf) ? data.shelf : []; if (!o.length || o.length % 20) data.shelf = Array.from({ length: Math.max(20, Math.ceil(o.length / 20) * 20) }, (_, i) => o[i] || null); return data.shelf.indexOf(null); };
-  // special places in My Closet (Mac, Dec 7, 2026): a thing that doesn't fit on the shelf has its own place (data[spot]), one at a time,
-  // and nothing else goes there. Skateboards lean beside the shelf (data.skate). A new kind: give its item spot: '<name>' and add it to SPOTS in dress-up.html.
+  // special places in My Closet (Mac, Dec 7, 2026): a thing that doesn't fit on the shelf has its own place 
+  // and nothing else goes there. Skateboards (Mac, Dec 14, 2026): three places on every closet screen (a screen is a shelf page), saved in
+  // data.skateSpots, 3 for each page. The first place (beside the shelf) is always used first; if it empties, another board on that screen moves into it.
+  // A new kind: give its item spot: '<name>' and add it to SPOTS in dress-up.html.
   const spotOf = id => { const it = ITEMS.find(i => i.id === id) || {}; return it.spot || (it.hold === 'board' ? 'skate' : null); };
   const SPOT_KEYS = [...new Set(ITEMS.map(i => spotOf(i.id)).filter(Boolean))];
   window.tbSpotOf = spotOf; window.tbIsBoard = id => !!spotOf(id);
-  window.tbSpotIds = () => SPOT_KEYS.map(k => data[k]).filter(Boolean);
-  const oldestToMove = () => data.backpack.findIndex(id => spotOf(id) ? !data[spotOf(id)] : shelfFree() >= 0);
+  const spotList = k => {
+    shelfFree(); const key = k + 'Spots', L = Array.isArray(data[key]) ? data[key] : (data[key] = []);
+    while (L.length < Math.max(3, data.shelf.length / 20 * 3)) L.push(null);
+    if (data[k]) { const old = data[k], i = L.indexOf(null); data[k] = null; if (!L.includes(old)) { if (i >= 0) L[i] = old; else data.backpack.push(old); } }   // saves from before there were three
+    return L;
+  };
+  const spotFix = (k, moved) => {   // the first place on each screen is never empty while another is used
+    const L = spotList(k);
+    for (let p = 0; p < L.length; p += 3) if (!L[p]) {
+      const j = [p + 1, p + 2].filter(i => L[i]).sort((a, b) => (L[a] === moved) - (L[b] === moved))[0];
+      if (j) { L[p] = L[j]; L[j] = null; }
+    }
+    return L;
+  };
+  const spotFree = k => spotList(k).indexOf(null);
+  window.tbSpots = spotList; window.tbSpotFix = spotFix;
+  window.tbSpotIds = () => SPOT_KEYS.flatMap(spotList).filter(Boolean);
+  const oldestToMove = () => data.backpack.findIndex(id => (spotOf(id) ? spotFree(spotOf(id)) : shelfFree()) >= 0);
   window.tbBagFull = () => data.backpack.length >= 6 && oldestToMove() < 0;
   const putAway = id => {   // onto the closet shelf (or its special place), else the backpack
-    const sp = spotOf(id); if (sp && !data[sp]) { data[sp] = id; return; }
+    const sp = spotOf(id); if (sp && spotFree(sp) >= 0) { spotList(sp)[spotFree(sp)] = id; return; }
     const free = sp ? -1 : shelfFree();
     if (free >= 0) data.shelf[free] = id; else data.backpack.push(id);
   };
   const takeOut = id => {   // one of it leaves the backpack, the shelf or its special place
     let i = data.backpack.indexOf(id); if (i >= 0) { data.backpack.splice(i, 1); return; }
     shelfFree(); i = data.shelf.indexOf(id); if (i >= 0) { data.shelf[i] = null; return; }
-    const sp = spotOf(id); if (sp && data[sp] === id) data[sp] = null;
+    const sp = spotOf(id); if (sp) { const L = spotList(sp), n = L.indexOf(id); if (n >= 0) { L[n] = null; spotFix(sp); } }
   };
   // one of each thing (Mac, Dec 7, 2026): you can't buy or win something you already have (backpack, closet shelf, its special place, worn or games)
-  window.tbOwns = id => data.backpack.includes(id) || (data.shelf || []).includes(id) || SPOT_KEYS.some(k => data[k] === id) || (data.outfit || {}).hold === id || data.games.includes(id);
-  { const seen = new Set([...SPOT_KEYS.map(k => data[k]), (data.outfit || {}).hold].filter(Boolean)); let ch = 0;   // old saves: extra copies go away
+  window.tbOwns = id => data.backpack.includes(id) || (data.shelf || []).includes(id) || tbSpotIds().includes(id) || (data.outfit || {}).hold === id || data.games.includes(id);
+  { const seen = new Set([...tbSpotIds(), (data.outfit || {}).hold].filter(Boolean)); let ch = 0;   // old saves: extra copies go away
     if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => { if (id && seen.has(id)) { ch = 1; return null; } if (id) seen.add(id); return id; });
     data.backpack = data.backpack.filter(id => { if (seen.has(id)) { ch = 1; return false; } seen.add(id); return true; });
     if (ch) tbSave(); }
@@ -1201,7 +1221,7 @@
     if (tbOwns(id)) return false;
     if (data.backpack.length >= 6) {
       const k = oldestToMove(); if (k < 0) return false;
-      const old = data.backpack.splice(k, 1)[0]; if (spotOf(old)) data[spotOf(old)] = old; else data.shelf[shelfFree()] = old;
+      const old = data.backpack.splice(k, 1)[0]; if (spotOf(old)) spotList(spotOf(old))[spotFree(spotOf(old))] = old; else data.shelf[shelfFree()] = old;
       const it = ITEMS.find(i => i.id === old);
       setTimeout(() => window.tbToast && tbToast((it && it.name ? it.name : 'Your oldest thing') + ' went to your closet shelf.'), 900);
     }
@@ -1433,14 +1453,14 @@
     #tbPlay .tp-text[hidden] { display: none; }
     #tbPlay .tp-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     #tbPlay .tp-btns button { min-height: 54px; padding: 0 30px; border: none; border-radius: 16px; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
-    #tbPlay .tp-go { background: #5fae7a; box-shadow: 0 5px 0 #468a5e; }
-    #tbPlay .tp-save { background: #4a9be0; box-shadow: 0 5px 0 #3479b8; }
+    #tbPlay .tp-go { background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; }
+    #tbPlay .tp-save { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; }
     /* a button that takes you to another building shows its logo and that building's color (Mac, Nov 29, 2026): the Play Center is blue */
-    #tbPlay .tp-go.to-pc { background: #4a9be0; box-shadow: 0 5px 0 #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
+    #tbPlay .tp-go.to-pc { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
     #tbPlay .tp-go .bl-logo { width: 46px; height: 38px; object-fit: contain; flex: none; pointer-events: none; }
     #tbPlay .tp-btns button[hidden] { display: none; }
     #tbPlay .tp-btns button:active { transform: translateY(4px); box-shadow: none; }
-    #tbPlay .tp-x { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: 16px; background: #5f5a6b; box-shadow: 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    #tbPlay .tp-x { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: 16px; background: #5f5a6b; box-shadow: var(--b3d), 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     #tbPlay .tp-x { z-index: 2; }   /* above the game picture (Mac, Nov 29, 2026) */
     #tbPlay .tp-x[hidden] { display: none; }
     #tbPlay .tp-x svg { width: 22px; height: 22px; }
@@ -1600,12 +1620,12 @@ document.addEventListener('click', function (e) {
      Leaving a page ends full screen in every browser, so the next tap on the new screen puts it back until you turn it off. -->
 <style>
   #fsBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: 14px; cursor: pointer;
-    background: #fff; box-shadow: 0 0 0 2px #f3edf8, 0 4px 0 #e6dcef, 0 8px 18px rgba(74, 59, 92, .15); -webkit-tap-highlight-color: transparent;
+    background: #fff; box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 4px 0 #e6dcef, 0 8px 18px rgba(74, 59, 92, .15); -webkit-tap-highlight-color: transparent;
     transition: transform .126s, box-shadow .126s; }
   #fsBtn[hidden] { display: none; }
   #fsBtn svg { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .21s; }
   #fsBtn:hover svg, #fsBtn:focus-visible svg { transform: scale(1.12); }
-  #fsBtn:active { transform: translateY(4px); box-shadow: 0 0 0 2px #f3edf8, 0 0 0 #e6dcef, 0 3px 8px rgba(74, 59, 92, .12); }
+  #fsBtn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 0 0 #e6dcef, 0 3px 8px rgba(74, 59, 92, .12); }
   #fsBtn .fs-in { display: none; } #fsBtn.on .fs-in { display: block; } #fsBtn.on .fs-out { display: none; }
   /* task bars leave room at their right end for the button */
   .taskbar, #roomBar { padding-right: 66px !important; }

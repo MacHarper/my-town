@@ -24,7 +24,7 @@ if '// @@GAME@@' not in s:
            ('<img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Play Center', '<img class="bl-logo" src="../items/logo-rec-center.webp" alt="">Back to the field'),
            ('.ok.ad-town { background: #4a9be0; box-shadow: 0 5px 0 #3479b8;', '.ok.ad-town { background: #3a64b8; box-shadow: 0 5px 0 #284b91;'),
            ('.ok.ad-town:hover { background: #4293d8; }', '.ok.ad-town:hover { background: #3359a8; }'),
-           ('.ok.ad-town:active { box-shadow: 0 1px 0 #3479b8; }', '.ok.ad-town:active { box-shadow: 0 1px 0 #284b91; }'),
+           ('.ok.ad-town:active { box-shadow: var(--b3d), 0 1px 0 #3479b8; }', '.ok.ad-town:active { box-shadow: var(--b3d), 0 1px 0 #284b91; }'),
            ('/* Back to Play Center wears the Play Center\'s logo and color (Mac, Nov 29, 2026) */', '/* Back to the field wears the Rec Center\'s logo and color (Mac, Nov 29, 2026 rule) */'),
            ('#room { touch-action: none; cursor: none; }', '#room { touch-action: none; cursor: grab; }'),
            ('<img src="../items/logo-play-center.webp" alt="Play Center logo">', '<img src="../items/logo-rec-center.webp" alt="Rec Center logo">'),
