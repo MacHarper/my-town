@@ -1513,7 +1513,9 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   /* the whole room sits above the toolbar (Mac, Dec 14, 2026); --bar is the toolbar's height, kept up to date below */
   #clRoom { position: absolute; left: 50%; top: calc((100vh - var(--bar, 84px)) / 2); width: min(100vw, (100vh - var(--bar, 84px)) * 2000 / 1116); aspect-ratio: 2000 / 1116; transform: translate(-50%, -50%); transition: filter .5s; }
   html.closet.dressing #clRoom { filter: blur(9px); }
-  #clRoom::after { content: ''; position: absolute; inset: 0; background: rgba(255, 246, 236, .3); opacity: 0; transition: opacity .5s; pointer-events: none; }
+  /* the plain wall and floor go on past the picture, so nothing smeared shows beside the room (Mac, Dec 14, 2026) */
+  #clRoom::before { content: ''; position: absolute; inset: -100%; z-index: -1; background: linear-gradient(#fbe1c3 59.409%, #fff2e2 59.468%, #fff2e2 60.335%, #ecaa58 60.394%); }
+  #clRoom::after { content: ''; position: absolute; inset: -100%; background: rgba(255, 246, 236, .3); opacity: 0; transition: opacity .5s; pointer-events: none; }
   html.closet.dressing #clRoom::after { opacity: 1; }
   #clRoom > img { position: absolute; display: block; pointer-events: none; }
   #clPic { left: 0; top: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }   /* its edges melt into the blurred room behind */
