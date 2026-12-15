@@ -1059,6 +1059,17 @@
     // balls at the Toys sign (Mac, Dec 7, 2026), the same balls as the Rec Center games
     { id: 'toy-soccer-ball', name: 'Soccer Ball', kind: 'toy', price: 6 },
     { id: 'toy-basketball', name: 'Basketball', kind: 'toy', price: 6 },
+    // boxed dolls at the Toys sign (Mac, Dec 14, 2026); pictures cut by tools/cut_dolls.py
+    { id: 'toy-doll-doctor', name: 'Doctor Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-vet', name: 'Vet Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-firefighter', name: 'Firefighter Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-pilot', name: 'Pilot Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-teacher', name: 'Teacher Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-chef', name: 'Chef Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-artist', name: 'Artist Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-engineer', name: 'Engineer Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-fashion', name: 'Fashion Designer Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-fishing', name: 'Fishing Doll', kind: 'toy', price: 12 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -1910,7 +1921,7 @@ const ROOMS = {
     spots: [
       // sign: the hanging sign's center and size (it lights up with stars when you point at the area); shop: the kind of items it sells
       // Mac's new room (Dec 3, 2026): Toys, Sports, Cat toys, Dog toys, Clothing, Games and puzzles from left to right
-      { id: 'toys', name: 'Toys', x: 50, y: 205, w: 305, h: 630, sign: [167, 293, 78], shop: 'toy' },   // toy vehicles and balls (Mac, Dec 7, 2026); the crane game's stuffed animals are only at the crane game now (Mac, Dec 3, 2026); toys sold here can be held by your doll
+      { id: 'toys', name: 'Toys', x: 50, y: 205, w: 305, h: 630, sign: [167, 293, 78], shop: 'toy' },   // toy vehicles and balls (Mac, Dec 7, 2026), boxed dolls (Dec 14, 2026); the crane game's stuffed animals are only at the crane game now (Mac, Dec 3, 2026); toys sold here can be held by your doll
       { id: 'sports', name: 'Sports', x: 360, y: 230, w: 420, h: 720, sign: [560, 312, 82], shop: ['vehicle', 'sport'] },   // wagon, bike, go kart, bumper car (Mac, Dec 1, 2026); skateboards and boxing gloves (Mac, Dec 3, 2026)
       { id: 'catToys', name: 'Cat toys', x: 790, y: 230, w: 205, h: 590, sign: [888, 312, 82], shop: 'catToy' },
       { id: 'dogToys', name: 'Dog toys', x: 1015, y: 230, w: 245, h: 590, sign: [1135, 312, 82], shop: 'dogToy' },   // Mac's dog toys (Dec 7, 2026)

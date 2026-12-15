@@ -665,6 +665,17 @@
     // balls at the Toys sign (Mac, Dec 7, 2026), the same balls as the Rec Center games
     { id: 'toy-soccer-ball', name: 'Soccer Ball', kind: 'toy', price: 6 },
     { id: 'toy-basketball', name: 'Basketball', kind: 'toy', price: 6 },
+    // boxed dolls at the Toys sign (Mac, Dec 14, 2026); pictures cut by tools/cut_dolls.py
+    { id: 'toy-doll-doctor', name: 'Doctor Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-vet', name: 'Vet Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-firefighter', name: 'Firefighter Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-pilot', name: 'Pilot Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-teacher', name: 'Teacher Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-chef', name: 'Chef Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-artist', name: 'Artist Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-engineer', name: 'Engineer Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-fashion', name: 'Fashion Designer Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-fishing', name: 'Fishing Doll', kind: 'toy', price: 12 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -1499,12 +1510,13 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   html.closet #game { z-index: 1; }
   html.closet:not(.dressing) #game { opacity: 0; pointer-events: none; transform: translateY(20px); }
   #clBg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(18px); }
-  #clRoom { position: absolute; left: 50%; top: 50%; width: min(100vw, 100vh * 2000 / 1116); aspect-ratio: 2000 / 1116; transform: translate(-50%, -50%); transition: filter .5s; }
+  /* the whole room sits above the toolbar (Mac, Dec 14, 2026); --bar is the toolbar's height, kept up to date below */
+  #clRoom { position: absolute; left: 50%; top: calc((100vh - var(--bar, 84px)) / 2); width: min(100vw, (100vh - var(--bar, 84px)) * 2000 / 1116); aspect-ratio: 2000 / 1116; transform: translate(-50%, -50%); transition: filter .5s; }
   html.closet.dressing #clRoom { filter: blur(9px); }
   #clRoom::after { content: ''; position: absolute; inset: 0; background: rgba(255, 246, 236, .3); opacity: 0; transition: opacity .5s; pointer-events: none; }
   html.closet.dressing #clRoom::after { opacity: 1; }
   #clRoom > img { position: absolute; display: block; pointer-events: none; }
-  #clPic { left: 0; top: 0; width: 100%; height: 100%; }
+  #clPic { left: 0; top: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }   /* its edges melt into the blurred room behind */
   #clOpen { left: 28%; top: 20.609%; width: 44%; height: 65.412%; opacity: 0; transition: opacity .35s; }
   #closet.open #clOpen { opacity: 1; }
   #clGlow { left: 35%; top: 19.892%; width: 30%; height: 67.921%; opacity: 0; transition: opacity .105s; }
@@ -1521,7 +1533,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .cl-item .cl-shade { position: absolute; left: 10%; right: 10%; bottom: 0; transform: translateY(45%); border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 30, 5, .38), rgba(70, 30, 5, 0)); pointer-events: none; }
   .cl-item img { position: relative; }
   /* your vehicles (Mac, Dec 14, 2026): each in its own place, in front of the skateboards; the room finds which one you tap */
-  #clRides { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #clRides { position: absolute; inset: 0; pointer-events: none; }
   .cl-ride { position: absolute; border: none; background: none; padding: 0; pointer-events: none; }
   .cl-ride img { position: relative; display: block; width: 100%; height: auto; }
   .cl-ride .cl-shade { position: absolute; left: 2%; right: 2%; bottom: 0; height: 16%; transform: translateY(38%); border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 30, 5, .34), rgba(70, 30, 5, 0)); }
@@ -3169,6 +3181,8 @@ window.tbOnMe = () => { sparkles(); return true; };
 const CLOSET = !SALON && !TUTORIAL;
 if (CLOSET) (function () {
   const root = document.documentElement, closet = document.getElementById('closet'), room = document.getElementById('clRoom');
+  const bar = document.getElementById('tb'), fitBar = () => { if (bar && bar.offsetHeight) closet.style.setProperty('--bar', bar.offsetHeight + 'px'); };
+  fitBar(); if (bar && window.ResizeObserver) new ResizeObserver(fitBar).observe(bar); addEventListener('resize', fitBar);
   const shelfEl = document.getElementById('clShelf'), say = document.getElementById('clSay');
   const W = 2000, H = 1116;
   const FLOORS = [408, 537, 665, 789, 900], TOPS = [292, 430, 560, 688, 811], XS = [178, 295, 412, 529];   // shelf tops and the 4 places on each
@@ -3178,6 +3192,7 @@ if (CLOSET) (function () {
     'game-four-in-a-row': 82, 'game-4-in-a-row': 82, 'puzzle-candy': 74, 'puzzle-park': 74, 'sport-boxing-gloves': 62,
     'toy-bus': 61, 'toy-jeep': 51, 'toy-fire-truck': 54, 'toy-army-truck': 54, 'toy-tour-bus': 52, 'toy-tank': 52,
     'toy-bat-car': 40, 'toy-speedboat': 39, 'toy-pickup': 47, 'toy-monster-truck': 57, 'toy-helicopter': 56, 'toy-submarine': 60, 'toy-soccer-ball': 68, 'toy-basketball': 73,
+    'toy-doll-doctor': 84, 'toy-doll-vet': 84, 'toy-doll-firefighter': 84, 'toy-doll-pilot': 84, 'toy-doll-teacher': 84, 'toy-doll-chef': 84, 'toy-doll-artist': 84, 'toy-doll-engineer': 84, 'toy-doll-fashion': 84, 'toy-doll-fishing': 84,
     'food-cake': 62, 'food-cupcake': 46, 'food-muffin': 42, 'food-roll': 36, 'food-brownie': 36, 'food-cookie': 30,
     'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-bell-ball': 40, 'cat-zoom-ball': 40, 'cat-feather-ball': 36, 'cat-mouse': 34,
     'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 25, 'dog-hedgehog': 38, 'dog-ring': 26, 'dog-dumbbell': 26 };
