@@ -3394,6 +3394,24 @@ if (CLOSET) (function () {
     const sx = e.clientX, sy = e.clientY, r = b.getBoundingClientRect(); let ghost = null;
     const bag = window.tbBagButton && tbBagButton();
     const overBag = (x, y) => { if (!bag) return false; const q = bag.getBoundingClientRect(); return x > q.left - 24 && x < q.right + 24 && y > q.top - 24 && y < q.bottom + 24; };
+    // over the rug (or below it, on the way to the toolbar) it is clear you want the backpack (Mac, Dec 14, 2026): the finger or the middle of the thing counts.
+    // A board starts a little lower, so it can still slide between its places.
+    const overRug = (x, y) => {
+      const R = room.getBoundingClientRect(), top = spotKey(b) ? 1005 : 978, dx = r.left + r.width / 2 - sx, dy = r.top + r.height / 2 - sy;
+      return [[x, y], [x + dx, y + dy]].some(([a, c]) => { const px = (a - R.left) / R.width * W, py = (c - R.top) / R.height * H; return px >= 612 && px <= 1388 && py >= top; });
+    };
+    const done = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+    const goHome = () => {   // back to its place
+      const a = ghost.animate([{ transform: ghost.style.transform }, { transform: `translate(${r.left}px, ${r.top}px)` }], { duration: 250, easing: 'ease-out' });
+      a.onfinish = () => { ghost.remove(); b.style.visibility = ''; };
+    };
+    const snapToBag = () => {   // it flies the rest of the way into the backpack by itself
+      done(); ghost.style.zIndex = 200;
+      const q = bag.getBoundingClientRect(), end = `translate(${q.left + q.width / 2 - r.width / 2}px, ${q.top + q.height / 2 - r.height / 2}px) scale(${Math.min(1, q.height * .6 / Math.max(r.width, r.height))})`;
+      const a = ghost.animate([{ transform: ghost.style.transform }, { transform: end }], { duration: 380, easing: 'ease-in-out' });
+      ghost.style.transform = end;
+      a.onfinish = () => { bag.classList.remove('tu-lit'); if (toBag(b)) ghost.remove(); else goHome(); };
+    };
     const move = ev => {
       if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
       if (!ghost) {   // picked up: the thing follows your finger and the backpack glows
@@ -3407,16 +3425,16 @@ if (CLOSET) (function () {
         grow = ` scale(${(hs[0] + (hs[1] - hs[0]) * f) / hs[s.n % 3]})`;
       }
       ghost.style.transform = `translate(${ev.clientX - sx + r.left}px, ${ev.clientY - sy + r.top}px)${grow}`;
+      if (bag && tbBag().length < 6 && (overRug(ev.clientX, ev.clientY) || overBag(ev.clientX, ev.clientY))) snapToBag();
     };
     const up = ev => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      done();
       if (bag) bag.classList.remove('tu-lit');
       if (!ghost) { if (ev.type === 'pointerup') { if (popFor === b) closePop(); else openPop(b); } return; }
-      if (ev.type === 'pointerup' && overBag(ev.clientX, ev.clientY) && toBag(b)) { ghost.remove(); return; }
+      if (ev.type === 'pointerup' && (overBag(ev.clientX, ev.clientY) || overRug(ev.clientX, ev.clientY)) && toBag(b)) { ghost.remove(); return; }
       if (ev.type === 'pointerup' && (spotKey(b) ? moveSpot : moveTo)(b, ev.clientX, ev.clientY)) { ghost.remove(); return; }
       // not on the backpack or a shelf: it goes back to its place
-      const a = ghost.animate([{ transform: ghost.style.transform }, { transform: `translate(${r.left}px, ${r.top}px)` }], { duration: 250, easing: 'ease-out' });
-      a.onfinish = () => { ghost.remove(); b.style.visibility = ''; };
+      goHome();
     };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
