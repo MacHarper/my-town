@@ -1509,6 +1509,8 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   html.closet #closet { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; }
   html.closet #game { z-index: 1; }
   html.closet:not(.dressing) #game { opacity: 0; pointer-events: none; transform: translateY(20px); }
+  /* the worn clothes turn touch back on for themselves, so it is turned off for everything on the hidden dress-up screen: dragging off the shelf never picks up the doll's clothes (Mac, Dec 14, 2026) */
+  html.closet:not(.dressing) #game * { pointer-events: none !important; }
   #clBg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(18px); }
   /* the whole room sits above the toolbar (Mac, Dec 14, 2026); --bar is the toolbar's height, kept up to date below */
   #clRoom { position: absolute; left: 50%; top: calc((100vh - var(--bar, 84px)) / 2); width: min(100vw, (100vh - var(--bar, 84px)) * 2000 / 1116); aspect-ratio: 2000 / 1116; transform: translate(-50%, -50%); transition: filter .5s; }
