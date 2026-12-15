@@ -1165,9 +1165,10 @@
       document.body.appendChild(g); closePanels(); beep([[587, 0, .08], [784, .07, .12]]);
     }
     drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    if (window.tbHoldItem) tbHoldItem(drag.id, e.clientX, e.clientY);   // a room can react while a thing is held over it (My Closet's full shelf); null when let go
   });
   const endDrag = e => {
-    if (!drag) return; const d = drag; drag = null;
+    if (!drag) return; const d = drag; drag = null; if (window.tbHoldItem) tbHoldItem(null);
     if (!d.ghost) return;   // a tap: the click below shows the hint
     let ok = false; try { ok = e.type === 'pointerup' && tbUseItem(d.id, e.clientX, e.clientY); } catch (err) {}
     if (ok) { d.ghost.remove(); tbRemoveItem(d.id); return; }

@@ -1192,9 +1192,10 @@
       document.body.appendChild(g); closePanels(); beep([[587, 0, .08], [784, .07, .12]]);
     }
     drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    if (window.tbHoldItem) tbHoldItem(drag.id, e.clientX, e.clientY);   // a room can react while a thing is held over it (My Closet's full shelf); null when let go
   });
   const endDrag = e => {
-    if (!drag) return; const d = drag; drag = null;
+    if (!drag) return; const d = drag; drag = null; if (window.tbHoldItem) tbHoldItem(null);
     if (!d.ghost) return;   // a tap: the click below shows the hint
     let ok = false; try { ok = e.type === 'pointerup' && tbUseItem(d.id, e.clientX, e.clientY); } catch (err) {}
     if (ok) { d.ghost.remove(); tbRemoveItem(d.id); return; }
@@ -3175,8 +3176,8 @@ if (CLOSET) (function () {
   const SIZE = { 'trophy-bb1': 66, 'trophy-bb2': 88, 'trophy-bb3': 88, 'trophy-sc1': 68, 'trophy-sc2': 86, 'trophy-sc3': 88, 'trophy-tt1': 72, 'trophy-tt2': 82, 'trophy-ah1': 78, 'trophy-ah2': 80, 'trophy-vt1': 72, 'trophy-vt2': 88,
     'plush-bear': 86, 'plush-bunny': 86, 'plush-puppy': 80, 'plush-potato': 62, 'plush-yellow': 56, 'plush-pink': 56, 'plush-mint': 56, 'plush-blue': 56,
     'game-four-in-a-row': 82, 'game-4-in-a-row': 82, 'puzzle-candy': 74, 'puzzle-park': 74, 'sport-boxing-gloves': 62,
-    'toy-bus': 70, 'toy-jeep': 59, 'toy-fire-truck': 59, 'toy-army-truck': 62, 'toy-tour-bus': 62, 'toy-tank': 58,
-    'toy-bat-car': 49, 'toy-speedboat': 46, 'toy-pickup': 53, 'toy-monster-truck': 63, 'toy-helicopter': 62, 'toy-submarine': 63, 'toy-soccer-ball': 68, 'toy-basketball': 73,
+    'toy-bus': 61, 'toy-jeep': 51, 'toy-fire-truck': 54, 'toy-army-truck': 54, 'toy-tour-bus': 52, 'toy-tank': 52,
+    'toy-bat-car': 40, 'toy-speedboat': 39, 'toy-pickup': 47, 'toy-monster-truck': 57, 'toy-helicopter': 56, 'toy-submarine': 60, 'toy-soccer-ball': 68, 'toy-basketball': 73,
     'food-cake': 62, 'food-cupcake': 46, 'food-muffin': 42, 'food-roll': 36, 'food-brownie': 36, 'food-cookie': 30,
     'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-bell-ball': 40, 'cat-zoom-ball': 40, 'cat-feather-ball': 36, 'cat-mouse': 34,
     'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 25, 'dog-hedgehog': 38, 'dog-ring': 26, 'dog-dumbbell': 26 };
@@ -3459,6 +3460,20 @@ if (CLOSET) (function () {
     data.shelf[i] = id; tbSave(); place(i, true); sndPut(); setTimeout(hint, 0); arrows();
     return true;
   };
+  // holding a thing from the backpack over a full shelf (Mac, Dec 14, 2026): after a moment the blue arrow presses itself and the next
+  // shelf slides in, so you can let go there. If that one is full too, it goes on to the next.
+  let held = null, holdT = 0;
+  const holdStop = () => { clearTimeout(holdT); holdT = 0; };
+  function holdCheck() {
+    const on = held && !root.classList.contains('dressing') && !(spotOf(held.id) && SPOTS[spotOf(held.id)]) && spotAt(held.x, held.y) >= 0 && pageFull(page);
+    if (!on) return holdStop();
+    if (!holdT) holdT = setTimeout(() => {
+      holdT = 0; if (!held) return;
+      next.animate([{ transform: 'none' }, { transform: 'translateY(.3vw) scale(.92)' }, { transform: 'none' }], { duration: 260 });
+      next.click(); holdCheck();
+    }, 600);
+  }
+  window.tbHoldItem = (id, x, y) => { held = id ? { id, x, y } : null; holdCheck(); };
   let busy = false;
   window.closetOpen = () => {
     if (busy || root.classList.contains('dressing')) return; busy = true;
