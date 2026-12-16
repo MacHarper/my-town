@@ -679,8 +679,36 @@
     { id: 'food-muffin', name: 'Blueberry Muffin', kind: 'food', price: 3, about: 'A blueberry muffin with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-roll', name: 'Cinnamon Roll', kind: 'food', price: 4, about: 'A cinnamon roll with white icing from the Community Cafe. Yum!' },
     { id: 'food-cake', name: 'Strawberry Cake', kind: 'food', price: 8, about: 'A chocolate cake with strawberries from the Community Cafe. Yum!' },
+    // what you grow at the Waste and Recycling Center's compost job (Mac, Dec 16, 2026; no price: won, not sold). crumb: the color of the bites
+    { id: 'food-apple', name: 'Apple', kind: 'food', crumb: '#f7e3a8', about: 'An apple you grew with compost. Yum!' },
+    { id: 'food-carrot', name: 'Carrot', kind: 'food', crumb: '#f08a2c', about: 'A carrot you grew with compost. Yum!' },
+    { id: 'food-banana', name: 'Banana', kind: 'food', crumb: '#fbe9a0', about: 'A banana you grew with compost. Yum!' },
+    { id: 'food-broccoli', name: 'Broccoli', kind: 'food', crumb: '#5f9f4c', about: 'Broccoli you grew with compost. Yum!' },
+    { id: 'food-strawberry', name: 'Strawberry', kind: 'food', crumb: '#e8463f', about: 'A strawberry you grew with compost. Yum!' },
+    { id: 'food-eggplant', name: 'Eggplant', kind: 'food', crumb: '#efe6c8', about: 'An eggplant you grew with compost. Yum!' },
+    { id: 'food-orange', name: 'Orange', kind: 'food', crumb: '#f79a2c', about: 'An orange you grew with compost. Yum!' },
+    { id: 'food-tomato', name: 'Tomato', kind: 'food', crumb: '#e8463f', about: 'A tomato you grew with compost. Yum!' },
+    { id: 'food-corn', name: 'Corn', kind: 'food', crumb: '#f7cf4a', about: 'Corn you grew with compost. Yum!' },
+    { id: 'banana-peel', name: 'Banana Peel', kind: 'peel', about: 'Banana peels go in the trash.' },   // left where you ate a banana; the trash takes it with no pop-up, and you can have more than one
+    // small things the recycling machine makes (Mac, Dec 16, 2026; no price: won, not sold)
+    { id: 'junk-water-bottle', name: 'Water Bottle', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
+    { id: 'junk-watering-can', name: 'Watering Can', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
+    { id: 'junk-sponge', name: 'Sponge', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
+    { id: 'junk-spoon', name: 'Plastic Spoon', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
+    { id: 'junk-cup', name: 'Measuring Cup', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
+    { id: 'junk-tin-can', name: 'Tin Can', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-soda-can', name: 'Soda Can', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-whisk', name: 'Whisk', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-muffin-pan', name: 'Muffin Pan', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-pan', name: 'Baking Pan', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-box', name: 'Cardboard Box', kind: 'junk', about: 'The recycling machine made this from old paper.' },
+    { id: 'junk-paper-ball', name: 'Paper Ball', kind: 'junk', about: 'The recycling machine made this from old paper.' },
+    { id: 'junk-newspapers', name: 'Newspapers', kind: 'junk', about: 'The recycling machine made this from old paper.' },
+    { id: 'junk-milk-carton', name: 'Milk Carton', kind: 'junk', about: 'The recycling machine made this from old paper.' },
+    { id: 'junk-tape', name: 'Roll of Tape', kind: 'junk', about: 'The recycling machine made this from old paper.' },
   ];
   window.tbItems = ITEMS;
+  const PEEL = 'banana-peel';
   window.tbItemPic = id => (/^trophy-/.test(id) && window.tbTrophyPic && tbTrophyPic(id.slice(7))) || ROOT + 'items/' + id + '.webp';   // trophies use their trophy picture
   const item = id => ITEMS.find(i => i.id === id) || { id, name: id };
 
@@ -827,11 +855,11 @@
   // one of each thing (Mac, Dec 7, 2026): you can't buy or win something you already have (backpack, closet shelf, its special place, worn or games)
   window.tbOwns = id => data.backpack.includes(id) || (data.shelf || []).includes(id) || tbSpotIds().includes(id) || (data.outfit || {}).hold === id || data.games.includes(id);
   { const seen = new Set([...tbSpotIds(), (data.outfit || {}).hold].filter(Boolean)); let ch = 0;   // old saves: extra copies go away
-    if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => { if (id && seen.has(id)) { ch = 1; return null; } if (id) seen.add(id); return id; });
-    data.backpack = data.backpack.filter(id => { if (seen.has(id)) { ch = 1; return false; } seen.add(id); return true; });
+    if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => { if (id === PEEL) return id; if (id && seen.has(id)) { ch = 1; return null; } if (id) seen.add(id); return id; });
+    data.backpack = data.backpack.filter(id => { if (id === PEEL) return true; if (seen.has(id)) { ch = 1; return false; } seen.add(id); return true; });
     if (ch) tbSave(); }
   window.tbAddItem = id => {
-    if (tbOwns(id)) return false;
+    if (tbOwns(id) && id !== PEEL) return false;
     if (data.backpack.length >= 6) {
       const k = oldestToMove(); if (k < 0) return false;
       const old = data.backpack.splice(k, 1)[0]; if (spotOf(old)) spotList(spotOf(old))[spotFree(spotOf(old))] = old; else data.shelf[shelfFree()] = old;
@@ -1129,6 +1157,7 @@
     const tx = play.querySelector('.tp-text'); tx.textContent = about(it); tx.hidden = false;
     play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false;
     const go = play.querySelector('.tp-go'); go.classList.remove('to-pc'); go.textContent = 'OK'; go.onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); };
+    if (id === PEEL) { go.textContent = 'Throw it away'; go.onclick = () => { go.onclick = null; toss(id); }; }
     if (it.kind === 'food') { go.textContent = 'Eat'; go.onclick = () => eatTreat(id); }   // treats from the cafe: eat them (Mac, Nov 27, 2026)
     play.classList.add('open'); play.setAttribute('aria-hidden', 'false');
     beep([[587, 0, .08], [784, .07, .12]]);
@@ -1138,8 +1167,9 @@
   // Never clothes or hair (they are not things in the backpack), and food asks to be eaten instead. Things on the closet shelf go into the backpack first;
   // games are dragged from the Play Center's game cards and vehicles from My Closet (tbCarry). ----
   const binThings = () => [...data.backpack, ...data.games];
-  window.tbAskTrash = id => {
+  window.tbAskTrash = (id, x, y) => {   // x, y: where you let go of it
     const it = item(id); if (!binThings().includes(id)) return;
+    if (id === PEEL) { closePanels(); return toss(id, x === undefined ? null : { left: x - 48, top: y - 48, width: 96, height: 96 }); }   // a banana peel goes straight in, no pop-up (Mac, Dec 16, 2026)
     if (it.kind === 'food') return tbItemInfo(id);   // eat it instead
     closePanels(); resetEat();
     play.querySelector('img').src = tbItemPic(id);
@@ -1149,10 +1179,13 @@
     go.classList.remove('to-pc'); go.textContent = 'OK'; go.onclick = () => { go.onclick = null; toss(id); };
     play.classList.add('open'); play.setAttribute('aria-hidden', 'false'); beep([[587, 0, .08], [784, .07, .12]]);
   };
-  function toss(id) {   // it drops into the trash button, which wiggles
-    const img = play.querySelector('.tp-pic img'), a = img.getBoundingClientRect(), b = $('tbTrash').getBoundingClientRect(), fly = img.cloneNode();
-    fly.className = 'tb-tossed'; Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
-    data.backpack = data.backpack.filter(x => x !== id); data.games = data.games.filter(x => x !== id);
+  function toss(id, from, shelfAt) {   // it drops into the trash button, which wiggles. from: where it starts (else the pop-up's picture); shelfAt: its closet shelf place
+    const b = $('tbTrash').getBoundingClientRect(), fly = new Image(); fly.src = tbItemPic(id); fly.alt = '';
+    let a = from || play.querySelector('.tp-pic img').getBoundingClientRect(); if (!a.width) a = { left: innerWidth / 2 - 60, top: innerHeight / 2 - 60, width: 120, height: 120 };
+    fly.className = 'tb-tossed'; fly.style.objectFit = 'contain'; Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+    if (shelfAt >= 0) data.shelf[shelfAt] = null;
+    else { const k = data.backpack.indexOf(id); if (k >= 0) data.backpack.splice(k, 1); }
+    data.games = data.games.filter(x => x !== id);
     if (/^trophy-/.test(id)) {   // back to gray until you win it again
       const t = id.slice(7); data.trophies = data.trophies.filter(x => x !== t);
       if (t === 'vt2') data.petHeroFrom = data.ledger.filter(l => l.a > 0 && /Vet Clinic/.test(l.p || l.w)).length;   // Pet Hero: 10 more animals
@@ -1161,8 +1194,10 @@
     document.body.appendChild(fly); void fly.offsetWidth;
     fly.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${Math.min(.5, 34 / a.width)})`; fly.style.opacity = '0';
     setTimeout(() => { fly.remove(); wiggle($('tbTrash')); beep([[262, 0, .08], [196, .07, .14]]); }, 640);
+    if (shelfAt >= 0 && window.tbOnShelf) tbOnShelf();
     if (window.tbTrashed) tbTrashed(id);   // a room or game that shows it takes it away
   }
+  window.tbTossPeel = (shelfAt, from) => toss(PEEL, from, shelfAt);   // My Closet: a peel on the shelf goes straight into the trash
   // a tap on the trash: the backpack opens and a finger shows a thing going from it onto the trash, twice; any touch ends it
   let binShow = null;
   const stopBinShow = () => { if (binShow) { binShow.remove(); binShow = null; tbOverTrash(); } };
@@ -1184,10 +1219,15 @@
   window.tbOverTrash = (x, y) => { const r = $('tbTrash').getBoundingClientRect(), on = x !== undefined && x > r.left - 12 && x < r.right + 12 && y > r.top - 16; $('tbTrash').classList.toggle('over', on); return on; };
   // ---- eating a treat (Mac, Nov 27, 2026): your doll holds it up, takes bites (crumbs fall), then hearts float up; it leaves the backpack ----
   const HEART = '<svg viewBox="0 0 34 30"><path d="M17 29 C6 21 1 15 1 9 C1 4 5 1 9.5 1 C13 1 15.5 3 17 6 C18.5 3 21 1 24.5 1 C29 1 33 4 33 9 C33 15 28 21 17 29 Z" fill="#e0457b"/><ellipse cx="9" cy="8" rx="3.5" ry="2.4" fill="#fff" opacity=".55" transform="rotate(-30 9 8)"/></svg>';
-  function eatTreat(id) {
+  // a banana leaves its peel right where the banana was: the same backpack place or the same closet shelf place (Mac, Dec 16, 2026)
+  window.tbEatShelf = i => { const id = data.shelf[i]; if (!id) return; tbItemInfo(id); eatTreat(id, i); };   // My Closet: eat a thing on the shelf
+  function eatTreat(id, shelfAt) {
     const it = item(id), pic = play.querySelector('.tp-pic'), stage = play.querySelector('.tp-eat'), still = pic.querySelector('img');
     const doll = stage.querySelector('.te-doll'), food = stage.querySelector('.te-food'), go = play.querySelector('.tp-go'), tx = play.querySelector('.tp-text');
-    tbRemoveItem(id);
+    const peel = id === 'food-banana' ? PEEL : null, bagAt = data.backpack.indexOf(id);
+    if (shelfAt >= 0) { data.shelf[shelfAt] = peel; tbSave(); const g = document.querySelector(`.cl-item[data-i="${shelfAt}"]`); if (g) g.remove(); }   // the peel shows up once it is eaten
+    else if (bagAt >= 0) { if (peel) data.backpack[bagAt] = peel; else data.backpack.splice(bagAt, 1); tbSave(); renderBag(); }
+    if (peel) new Image().src = tbItemPic(peel);
     [food, doll].forEach(x => x.getAnimations().forEach(a => a.cancel()));   // a fresh start every time (no leftovers from the last treat)
     food.style.transform = 'scale(0)';
     still.classList.add('tp-off'); stage.hidden = false; doll.hidden = !data.avatar; if (data.avatar && doll.getAttribute('src') !== data.avatar) doll.src = data.avatar; food.src = tbItemPic(id);
@@ -1205,7 +1245,7 @@
         food.animate([{ transform: at(mx, my) + ` scale(${bites[i]})` }, { transform: at(mx + 4, my - 3) + ` scale(${(bites[i] + k) / 2 + .05})` }, { transform: at(mx, my) + ` scale(${k})` }], { duration: 260, fill: 'forwards' });
         beep([[180 + i * 20, 0, .05], [140, .06, .05]], 'square');
         for (let c = 0; c < 4; c++) {
-          const b = document.createElement('i'); b.className = 'te-crumb'; b.style.left = (mx + (Math.random() - .5) * fw * .5) + 'px'; b.style.top = (my + fh * .2) + 'px'; stage.appendChild(b);
+          const b = document.createElement('i'); b.className = 'te-crumb'; if (it.crumb) b.style.background = it.crumb; b.style.left = (mx + (Math.random() - .5) * fw * .5) + 'px'; b.style.top = (my + fh * .2) + 'px'; stage.appendChild(b);
           b.animate([{ transform: 'translate(0, 0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 40}px, ${60 + Math.random() * 50}px)`, opacity: 0 }], { duration: 700, easing: 'ease-in' }).onfinish = () => b.remove();
         }
       }, 900 + i * 480));
@@ -1218,8 +1258,10 @@
           e.style.left = (x - 25) + 'px'; e.style.top = (my + 10) + 'px'; stage.appendChild(e);
           e.animate([{ transform: `translateY(0) scale(${s * .4})`, opacity: 0 }, { transform: `translateY(-30px) scale(${s})`, opacity: 1, offset: .25 }, { transform: `translateY(-${110 + Math.random() * 60}px) scale(${s}) rotate(${(Math.random() - .5) * 30}deg)`, opacity: 0 }], { duration: 1500, easing: 'ease-out' }).onfinish = () => e.remove();
         }, h * 130);
-        tx.textContent = `You loved the ${it.name}!`; tx.hidden = false;
-        go.textContent = 'OK'; go.hidden = false; go.onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); };
+        if (shelfAt >= 0 && window.tbOnShelf) tbOnShelf();
+        tx.textContent = `You loved the ${it.name}!` + (peel ? ' Put the peel in the trash.' : ''); tx.hidden = false;
+        if (peel) { food.src = tbItemPic(peel); food.animate([{ transform: at(mx, my) + ' scale(.2)' }, { transform: at(sx, sy) + ' scale(1.25)' }], { duration: 500, delay: 150, easing: 'cubic-bezier(.3, 1.3, .5, 1)', fill: 'both' }); }
+        go.textContent = 'OK'; go.hidden = false; go.onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); if (peel && !(shelfAt >= 0)) wiggle($('tbBag')); };
       }, 900 + 4 * 480 + 250);
     };
     let ran = false; const go1 = () => { if (!ran) { ran = true; requestAnimationFrame(run); } };
@@ -1268,7 +1310,7 @@
       }
       d.src.style.visibility = '';
     }
-    if (bin && e.type === 'pointerup') { d.ghost.remove(); tbAskTrash(d.id); return; }
+    if (bin && e.type === 'pointerup') { d.ghost.remove(); tbAskTrash(d.id, e.clientX, e.clientY); return; }
     let ok = false; try { ok = e.type === 'pointerup' && canUse(d.id) && tbUseItem(d.id, e.clientX, e.clientY); } catch (err) {}
     if (ok) { d.ghost.remove(); tbRemoveItem(d.id); return; }
     const b = $('tbBag').getBoundingClientRect();   // not on the spot: it goes back into the backpack
@@ -1281,7 +1323,7 @@
     const slot = e.target.closest('.tb-slot'); if (!slot) return;
     const id = slotId(slot);
     if (!id) return;
-    const hint = canUse(id); if (hint) { tbToast(hint); wiggle(slot); return; }   // usable here: no pop-up, just how to use it
+    const hint = id !== PEEL && canUse(id); if (hint) { tbToast(hint); wiggle(slot); return; }   // usable here: no pop-up, just how to use it
     if (item(id).play) return tbAskPlay(id);
     setTimeout(() => { if (!e.tbHandled) tbItemInfo(id); }, 0);   // a game can use the tap itself (the Vet Clinic gives the toy to the pet)
   });

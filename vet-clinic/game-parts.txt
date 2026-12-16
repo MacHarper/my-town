@@ -2248,7 +2248,7 @@ function toyDrop(e) {
   const d = toyDrag; toyDrag = null; if (!d || !d.ghost) return;
   toyDragged = true; setTimeout(() => { toyDragged = false; }, 0);   // a drag is not also a tap
   const g = document.querySelector('.petg'); if (g) g.classList.remove('toy-over');
-  if (window.tbOverTrash) { const bin = tbOverTrash(e.clientX, e.clientY); tbOverTrash(); if (bin && e.type === 'pointerup') { d.ghost.remove(); return tbAskTrash(d.id); } }   // onto the trash
+  if (window.tbOverTrash) { const bin = tbOverTrash(e.clientX, e.clientY); tbOverTrash(); if (bin && e.type === 'pointerup') { d.ghost.remove(); return tbAskTrash(d.id, e.clientX, e.clientY); } }   // onto the trash
   if (e.type === 'pointerup' && overPet(e.clientX, e.clientY)) { d.ghost.remove(); return giveToy(d.id); }
   d.ghost.classList.add('back'); d.ghost.style.left = d.home[0] + 'px'; d.ghost.style.top = d.home[1] + 'px';   // let go somewhere else: back into the backpack
   setTimeout(() => d.ghost.remove(), 320);
