@@ -2795,9 +2795,7 @@ function payMe(amount, words, say, again) {
 }
 document.getElementById('adAgain').addEventListener('click', () => location.reload());
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
-// once you picked a job, the top left button goes back to the cafe
-{ const bb = document.querySelector('header .backtown'); bb.href = '../index.html#cafe'; bb.setAttribute('aria-label', 'Back to cafe');   // back to the cafe's first screen with its welcome pop-up (Mac, Nov 26)
-  bb.querySelector('.back-words').textContent = 'Back to cafe'; bb.querySelector('.back-ic').src = ART.logo; }
+// Back to town (the starter's own button) goes to the town map, like every game (Mac, Dec 16, 2026); the logo goes back to the cafe
 
 // ---------- frame: as big as the screen allows (the room keeps its shape) ----------
 const frame = document.getElementById('frame');
