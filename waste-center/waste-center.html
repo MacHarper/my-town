@@ -1396,12 +1396,12 @@ document.addEventListener('click', function (e) {
      Leaving a page ends full screen in every browser, so the next tap on the new screen puts it back until you turn it off. -->
 <style>
   #fsBtn, #tbSetBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: var(--br); cursor: pointer;
-    background: #fff; box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 4px 0 #e6dcef, 0 8px 18px rgba(74, 59, 92, .15); -webkit-tap-highlight-color: transparent;
+    background: #fff; box-shadow: 0 0 0 2px #e0d6ec, 0 4px 0 2px #e0d6ec, 0 8px 16px rgba(74, 59, 92, .12); -webkit-tap-highlight-color: transparent;   /* one rim and edge in one color, so it never looks like two buttons stacked (Mac, Dec 16, 2026) */
     transition: transform .126s, box-shadow .126s; }
   #fsBtn[hidden] { display: none; }
   #fsBtn svg, #tbSetBtn svg { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .21s; }
   #fsBtn:hover svg, #fsBtn:focus-visible svg, #tbSetBtn:hover svg, #tbSetBtn:focus-visible svg { transform: scale(1.12); }
-  #fsBtn:active, #tbSetBtn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 0 0 #e6dcef, 0 3px 8px rgba(74, 59, 92, .12); }
+  #fsBtn:active, #tbSetBtn:active { transform: translateY(4px); box-shadow: 0 0 0 2px #e0d6ec, 0 0 0 2px #e0d6ec, 0 3px 8px rgba(74, 59, 92, .12); }
   #tbSetBtn { right: 66px; }
   #fsBtn .fs-in { display: none; } #fsBtn.on .fs-in { display: block; } #fsBtn.on .fs-out { display: none; }
   /* task bars leave room at their right end for the buttons */
@@ -1774,7 +1774,8 @@ function press() {
 // Most things from the machine are small or silly. In 21% of games one of the 3 is something good from the stores, and each of the 3 is
 // picked fairly, so you win something good about 7% of the time. You never win a thing you already have.
 const MAKES = { plastic: ['junk-water-bottle', 'junk-watering-can', 'junk-sponge', 'junk-spoon', 'junk-cup'], metal: ['junk-tin-can', 'junk-soda-can', 'junk-whisk', 'junk-muffin-pan', 'junk-pan'], paper: ['junk-box', 'junk-paper-ball', 'junk-newspapers', 'junk-milk-carton', 'junk-tape'] };
-const GREAT = { plastic: ['toy-monster-truck', 'toy-helicopter', 'toy-speedboat'], metal: ['vehicle-bike', 'vehicle-wagon', 'toy-fire-truck'], paper: ['puzzle-candy', 'puzzle-park', 'game-four-in-a-row'] };
+const GREAT = { plastic: ['toy-monster-truck', 'toy-helicopter', 'toy-speedboat', 'game-four-in-a-row'], metal: ['vehicle-bike', 'vehicle-wagon', 'toy-fire-truck'], paper: ['puzzle-candy', 'puzzle-park'] };   // only real things that material could make (Mac, Dec 16, 2026)
+const madePic = id => tbItemPic(id === 'game-four-in-a-row' ? 'made-four-in-a-row' : id);   // the plastic board itself, not its paper box
 const WAS = { plastic: 'Old bottles', metal: 'Old cans', paper: 'Old paper' };
 const thingOf = id => tbItems.find(i => i.id === id), notMine = l => l.filter(id => !tbOwns(id));
 const named = id => { const n = thingOf(id).name, l = /^(game|puzzle)-/.test(id) ? n : n.toLowerCase(); return /[^s]s$/.test(l) ? l : (/^[aeiou]/i.test(l) ? 'an ' : 'a ') + l; };
@@ -1787,7 +1788,7 @@ function pickMade() {
 async function winIt(id, el) {
   const it = thingOf(id), a = el.getBoundingClientRect(), cx = a.left + a.width / 2, cy = a.top + a.height / 2, fly = new Image(), w = Math.max(a.width, a.height), bag = tbBagButton();
   if (!it.play && !tbAddItemOk(id)) { showToast(tbOwns(id) ? `You already have ${named(id)}.` : 'Your backpack is full.'); return; }
-  fly.src = tbItemPic(id); fly.style.cssText = `position: fixed; z-index: 95; left: ${cx - w / 2}px; top: ${cy - w / 2}px; width: ${w}px; height: ${w}px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(74, 59, 92, .3));`;
+  fly.src = madePic(id); fly.style.cssText = `position: fixed; z-index: 95; left: ${cx - w / 2}px; top: ${cy - w / 2}px; width: ${w}px; height: ${w}px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(74, 59, 92, .3));`;
   document.body.appendChild(fly); el.style.opacity = 0;
   await fly.animate([{ transform: 'none' }, { transform: 'translateY(-40px) scale(1.7)' }], { duration: 450, easing: 'cubic-bezier(.3, 1.4, .5, 1)', fill: 'forwards' }).finished; await wait(650);
   if (it.play) { tbAddGame(id); tbSparkle(fly, 20); showToast(`Your ${it.name} is at the Play Center.`); await fly.animate([{ transform: 'translateY(-40px) scale(1.7)' }, { transform: 'translateY(-120px) scale(.2)', opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished; fly.remove(); return; }
@@ -1825,7 +1826,7 @@ function make() {
     async drop_(g) {
       const n = 3 - left, id = made.out[g.kind]; busy = true; g.tag.remove(); quiet(); room.querySelectorAll('.thing').forEach(t => t.classList.remove('on'));
       await into(g, 1010, HY - 18); mach.classList.add('shakeM'); beep([[196, 0, .5], [220, .5, .5], [247, 1, .4]], 'triangle'); await wait(1500); mach.classList.remove('shakeM');
-      const a = `<image href="${tbItemPic(id)}" x="-80" y="-112" width="160" height="112" preserveAspectRatio="xMidYMax meet"/>`, out = add(`<g><g transform="translate(1600 888)"><g class="hop" style="transition: transform .12s"><g class="ring" filter="url(#glowF)" style="opacity: 0">${a}</g><g class="art">${a}</g></g></g></g>`, G('things'));
+      const a = `<image href="${madePic(id)}" x="-80" y="-112" width="160" height="112" preserveAspectRatio="xMidYMax meet"/>`, out = add(`<g><g transform="translate(1600 888)"><g class="hop" style="transition: transform .12s"><g class="ring" filter="url(#glowF)" style="opacity: 0">${a}</g><g class="art">${a}</g></g></g></g>`, G('things'));
       out.lastElementChild.style.transition = 'opacity .12s'; outs.push({ id, el: out.lastElementChild, y: ROW[n], great: g.kind === made.lucky });
       out.style.transformBox = 'view-box'; out.style.transformOrigin = '1600px 888px'; out.style.transform = 'translate(-250px, 0) scale(.3)'; getComputedStyle(out).transform; beep([[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .3, .25]]);   // out of the door at the right
       out.style.transition = 'transform .6s ease-out'; out.style.transform = ''; await wait(650); starBurst(1600, 800);

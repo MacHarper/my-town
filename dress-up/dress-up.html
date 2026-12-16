@@ -1498,12 +1498,12 @@ document.addEventListener('click', function (e) {
      Leaving a page ends full screen in every browser, so the next tap on the new screen puts it back until you turn it off. -->
 <style>
   #fsBtn, #tbSetBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: var(--br); cursor: pointer;
-    background: #fff; box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 4px 0 #e6dcef, 0 8px 18px rgba(74, 59, 92, .15); -webkit-tap-highlight-color: transparent;
+    background: #fff; box-shadow: 0 0 0 2px #e0d6ec, 0 4px 0 2px #e0d6ec, 0 8px 16px rgba(74, 59, 92, .12); -webkit-tap-highlight-color: transparent;   /* one rim and edge in one color, so it never looks like two buttons stacked (Mac, Dec 16, 2026) */
     transition: transform .126s, box-shadow .126s; }
   #fsBtn[hidden] { display: none; }
   #fsBtn svg, #tbSetBtn svg { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .21s; }
   #fsBtn:hover svg, #fsBtn:focus-visible svg, #tbSetBtn:hover svg, #tbSetBtn:focus-visible svg { transform: scale(1.12); }
-  #fsBtn:active, #tbSetBtn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 0 0 #e6dcef, 0 3px 8px rgba(74, 59, 92, .12); }
+  #fsBtn:active, #tbSetBtn:active { transform: translateY(4px); box-shadow: 0 0 0 2px #e0d6ec, 0 0 0 2px #e0d6ec, 0 3px 8px rgba(74, 59, 92, .12); }
   #tbSetBtn { right: 66px; }
   #fsBtn .fs-in { display: none; } #fsBtn.on .fs-in { display: block; } #fsBtn.on .fs-out { display: none; }
   /* task bars leave room at their right end for the buttons */
