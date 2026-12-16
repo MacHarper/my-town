@@ -1480,7 +1480,7 @@
     if (!data.backpack.length) return tbToast('Your backpack is empty.');
     $('tbPanel').classList.add('open');
     const k = Math.max(0, data.backpack.findIndex(id => item(id).kind !== 'food')), g = binShow = document.createElement('div'); g.className = 'tb-binshow'; g.style.opacity = '0';
-    g.innerHTML = `<img src="${tbItemPic(data.backpack[k])}" alt=""><svg viewBox="-50 -5 130 150"><path d="M-9 50 V9 a9 9 0 0 1 18 0 V40 a8 8 0 0 1 16 2 V46 a8 8 0 0 1 16 3 V52 a8 8 0 0 1 15 4 V80 q0 30 -30 30 H-2 q-18 0 -28 -18 L-44 66 a9 9 0 0 1 14 -10 Z" fill="#fff" stroke="#3d3354" stroke-width="5" stroke-linejoin="round"/></svg>`;
+    g.innerHTML = `<img src="${tbItemPic(data.backpack[k])}" alt=""><svg viewBox="-50 -5 130 150"><path d="M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64" fill="#fff" stroke="#3d3354" stroke-width="5" stroke-linejoin="round"/></svg>`;
     document.body.appendChild(g);
     setTimeout(() => {   // the backpack has finished opening
       const slot = $('tbPanel').children[k]; if (binShow !== g || !slot) return;

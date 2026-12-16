@@ -274,7 +274,7 @@ const panel = `<rect x="0" y="0" width="2000" height="1116" fill="#2b2340" opaci
 // ---------- the swipe hint (Mac, Dec 6, 2026): a finger shows how to flick, so you don't need to read. Shared by Soccer and Basketball ----------
 // swipeHint(parent, x, y, dx, dy, size): a white glove finger presses on (x, y) and flicks by (dx, dy), over and over, with a fading trail.
 // swipeHintOff() takes it away (on the first flick). Copied into each game's game.js by its build (keep the two the same).
-const SWIPE_HAND = 'M-9 50 V9 a9 9 0 0 1 18 0 V40 a8 8 0 0 1 16 2 V46 a8 8 0 0 1 16 3 V52 a8 8 0 0 1 15 4 V80 q0 30 -30 30 H-2 q-18 0 -28 -18 L-44 66 a9 9 0 0 1 14 -10 Z';
+const SWIPE_HAND = 'M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64';
 let swipeG = null, swipeRaf = 0;
 function swipeHint(parent, x, y, dx, dy, size) {
   swipeHintOff();
