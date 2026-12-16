@@ -916,9 +916,7 @@ function payMe(amount, words, say, again) {
 }
 document.getElementById('adAgain').addEventListener('click', () => toRoom());
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
-// once you picked a job, the top left button goes back to the center
-{ const bb = document.querySelector('header .backtown'); bb.href = '../index.html#waste'; bb.setAttribute('aria-label', 'Back to the center');   // back to the cafe's first screen with its welcome pop-up (Mac, Nov 26)
-  bb.querySelector('.back-words').textContent = 'Back to the center'; bb.querySelector('.back-ic').src = ART.logo; }
+// Back to town (the starter's own button) goes to the town map, like every game (Mac, Dec 16, 2026); the logo goes back to the center
 
 
 // ---------- frame: as big as the screen allows (the room keeps its shape) ----------
