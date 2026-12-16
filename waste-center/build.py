@@ -19,6 +19,7 @@ def add(key, im, q=90, maxw=None):
 A, C = 'waste-center/art/', 'community-cafe/art/items/'
 for k, f in (('bgRecycle', 'bg-recycle.jpg'), ('bgTrash', 'bg-trash.jpg'), ('bgCompost', 'bg-compost.jpg')): add(k, Image.open(A + f))
 add('logo', Image.open(A + 'logo.png'))
+for k in 'pizza chips toycar sponge pouch sock plate mug candy block leverbase lever banana apple eggs carrot lettuce orange coffee bread leaves sticks pile chopper can fork worm1 worm2'.split(): add(k, Image.open(f'{A}items/{k}.png'), maxw=360)   # Mac's items, cut by waste-center/cut_items.py
 sign = Image.open(A + 'sign.png'); add('sign', sign, maxw=200)
 for k, f in (('soup', 'f-soup'), ('cereal', 'f-cereal'), ('box', 'box-open'), ('boxNew', 'box-closed-plain')): add(k, Image.open(C + f + '.png'), maxw=360)
 add('bike', Image.open('items/vehicle-bike.webp'), maxw=420)
