@@ -112,7 +112,6 @@
   @keyframes paySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
   .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
   #allDone { align-items: center; padding: 0; }   /* no pet under it: the card sits in the middle of the room */
-  #allDone .ad-doll { height: auto; width: min(26vw, 210px); padding: 18px; }
   .bldg-name { font-size: 20px; }
   @media (max-width: 1250px) { .bldg-name { display: none; } }
   .bob { animation: bob 1s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-14px); } }
@@ -133,9 +132,9 @@
     <div class="guide hide" id="guide"></div>
     <div class="overlay" id="allDone" aria-hidden="true">
       <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
-        <img class="ad-doll" id="adDoll" alt="Waste and Recycling Center logo">
+        <img class="ad-doll" id="adDoll" alt="The sanitation worker">
         <div class="ad-body">
-          <div class="ad-career">Waste and Recycling Center</div>
+          <div class="ad-career">Sanitation Worker</div>
           <h3 id="adTitle">Thanks for your help!</h3>
           <p class="ad-say" id="adSay"></p>
           <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
@@ -811,7 +810,7 @@ function readout(x, y, text) {   // a little white bubble with a word or number
 const hideReadout = () => { const g = document.getElementById('readout'); if (g) g.classList.remove('show'); };
 
 
-// ---------- Getting paid: the Vet Clinic thanks card, with the building's logo ----------
+// ---------- Getting paid: the Vet Clinic thanks card, with the sanitation worker ----------
 const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" rx="5" fill="#468a5e"/><rect x="1" y="1" width="62" height="32" rx="5" fill="#8fd1a4"/>' +
   '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
   '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
@@ -819,7 +818,7 @@ const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" 
 function payMe(amount, words, say, again) {
   quiet(); busy = true;
   const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
-  document.getElementById('adDoll').src = ART.logo;
+  document.getElementById('adDoll').src = ART.worker;
   document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
   m.innerHTML = `${COIN}<span>+$${amount}</span>`;
   ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
