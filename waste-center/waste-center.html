@@ -431,11 +431,6 @@
   .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
 </style>
 <nav id="tb" aria-label="My things">
-  <!-- Settings (Mac, Dec 3, 2026): one gray gear holds Save, Load and Start over -->
-  <button class="tb-btn tb-gray tb-save" id="tbSetBtn" aria-label="Settings">
-    <svg class="tb-plain" viewBox="0 0 40 40"><path fill="#fff" fill-rule="evenodd" d="M15.91 6.35 L16.93 2.26 L23.07 2.26 L24.09 6.35 L26.75 7.46 L30.37 5.29 L34.71 9.63 L32.54 13.25 L33.65 15.91 L37.74 16.93 L37.74 23.07 L33.65 24.09 L32.54 26.75 L34.71 30.37 L30.37 34.71 L26.75 32.54 L24.09 33.65 L23.07 37.74 L16.93 37.74 L15.91 33.65 L13.25 32.54 L9.63 34.71 L5.29 30.37 L7.46 26.75 L6.35 24.09 L2.26 23.07 L2.26 16.93 L6.35 15.91 L7.46 13.25 L5.29 9.63 L9.63 5.29 L13.25 7.46Z M20 11.13 A8.87 8.87 0 1 0 20 28.87 A8.87 8.87 0 1 0 20 11.13Z"/></svg>
-  </button>
-  <span class="tb-sep" aria-hidden="true"></span>
   <button class="tb-btn tb-purple" id="tbTroBtn" aria-label="Trophies">
     <span class="tb-badge tb-trophyic"><img class="tb-ic" src="data:image/webp;base64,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" alt=""></span>
   </button>
@@ -465,6 +460,10 @@
     <div class="tb-total"><span>Balance</span><span id="tbTotal">$20</span></div>
   </div>
 </nav>
+<!-- Settings (Mac, Dec 3, 2026): one gear holds Save, Load and Start over. Its own button just left of the full screen button, same size and colors (Mac, Dec 16, 2026) -->
+<button id="tbSetBtn" aria-label="Settings" title="Settings">
+  <svg viewBox="0 0 40 40"><path fill="#e0457b" fill-rule="evenodd" d="M15.91 6.35 L16.93 2.26 L23.07 2.26 L24.09 6.35 L26.75 7.46 L30.37 5.29 L34.71 9.63 L32.54 13.25 L33.65 15.91 L37.74 16.93 L37.74 23.07 L33.65 24.09 L32.54 26.75 L34.71 30.37 L30.37 34.71 L26.75 32.54 L24.09 33.65 L23.07 37.74 L16.93 37.74 L15.91 33.65 L13.25 32.54 L9.63 34.71 L5.29 30.37 L7.46 26.75 L6.35 24.09 L2.26 23.07 L2.26 16.93 L6.35 15.91 L7.46 13.25 L5.29 9.63 L9.63 5.29 L13.25 7.46Z M20 11.13 A8.87 8.87 0 1 0 20 28.87 A8.87 8.87 0 1 0 20 11.13Z"/></svg>
+</button>
 <!-- Settings (Mac, Dec 3, 2026): a pop-up with tabs, so Start over is never one tap away -->
 <div id="tbSet" aria-hidden="true"><div class="ts-box" role="dialog" aria-labelledby="tbSetTitle">
   <h3 id="tbSetTitle">Settings</h3>
@@ -1223,16 +1222,20 @@ document.addEventListener('click', function (e) {
 <!-- Full screen button (Mac, Dec 6, 2026): top right on every screen; hides the browser's address and bookmarks bars on a computer or iPad.
      Leaving a page ends full screen in every browser, so the next tap on the new screen puts it back until you turn it off. -->
 <style>
-  #fsBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: var(--br); cursor: pointer;
+  #fsBtn, #tbSetBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: var(--br); cursor: pointer;
     background: #fff; box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 4px 0 #e6dcef, 0 8px 18px rgba(74, 59, 92, .15); -webkit-tap-highlight-color: transparent;
     transition: transform .126s, box-shadow .126s; }
   #fsBtn[hidden] { display: none; }
-  #fsBtn svg { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .21s; }
-  #fsBtn:hover svg, #fsBtn:focus-visible svg { transform: scale(1.12); }
-  #fsBtn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 0 0 #e6dcef, 0 3px 8px rgba(74, 59, 92, .12); }
+  #fsBtn svg, #tbSetBtn svg { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .21s; }
+  #fsBtn:hover svg, #fsBtn:focus-visible svg, #tbSetBtn:hover svg, #tbSetBtn:focus-visible svg { transform: scale(1.12); }
+  #fsBtn:active, #tbSetBtn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 0 0 #e6dcef, 0 3px 8px rgba(74, 59, 92, .12); }
+  #tbSetBtn { right: 66px; }
   #fsBtn .fs-in { display: none; } #fsBtn.on .fs-in { display: block; } #fsBtn.on .fs-out { display: none; }
-  /* task bars leave room at their right end for the button */
+  /* task bars leave room at their right end for the buttons */
   .taskbar, #roomBar { padding-right: 66px !important; }
+  body:has(#fsBtn:not([hidden])) .taskbar, body:has(#fsBtn:not([hidden])) #roomBar { padding-right: 118px !important; }
+  /* a phone held upright: finished steps step aside and nothing peeks out behind the two buttons */
+  @media (max-width: 540px) { .taskbar .tasks { overflow-x: clip; } .taskbar .task.done, .taskbar .trail.done { display: none; } }
   /* in full screen a game's frame runs the whole width and sits right on the toolbar; the doll covers its bottom right corner */
   html.fs body #game#game { padding: 0 0 var(--fsB, 90px) !important; justify-content: flex-end !important; overflow: hidden; }
   html.fs body #game#game > header { display: none !important; }
@@ -1244,20 +1247,21 @@ document.addEventListener('click', function (e) {
 </button>
 <script>
 (function () {
-  var d = document, el = d.documentElement, b = d.getElementById('fsBtn');
+  var d = document, el = d.documentElement, b = d.getElementById('fsBtn'), g = d.getElementById('tbSetBtn');
   var req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
   var now = function () { return d.fullscreenElement || d.webkitFullscreenElement; };
   var homeApp = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-  if (!req || homeApp) return;   // phones without full screen, or opened from the Home Screen (already no bars)
-  b.hidden = false;
+  b.hidden = !req || homeApp;   // phones without full screen, or opened from the Home Screen (already no bars): just the gear
   // sit inside the right end of the task bar when there is one, else in the top right corner
   function place() {
     var bars = d.querySelectorAll('.taskbar, #roomBar'), r = null;
     for (var i = 0; i < bars.length; i++) { var q = bars[i].getBoundingClientRect(); if (q.width > 200 && q.height > 30 && q.top < 200) { r = q; break; } }
-    b.style.top = (r ? Math.round(r.top + (r.height - 44) / 2) : 14) + 'px';
-    b.style.right = (r ? Math.round(innerWidth - r.right + 11) : 14) + 'px';
+    g.style.top = b.style.top = (r ? Math.round(r.top + (r.height - 44) / 2) : 14) + 'px';
+    var x = r ? Math.round(innerWidth - r.right + 11) : 14;
+    b.style.right = x + 'px'; g.style.right = (b.hidden ? x : x + 52) + 'px';   // the gear sits just left of it
   }
   place(); addEventListener('resize', place); addEventListener('load', place); setInterval(place, 500);
+  if (b.hidden) return;
   var leaving = false; addEventListener('pagehide', function () { leaving = true; }); addEventListener('beforeunload', function () { leaving = true; });
   function go() { try { var p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   // full screen layout for games with a frame

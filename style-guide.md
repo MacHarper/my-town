@@ -85,6 +85,7 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 ## Panels and bars
 - White or cream, 22 to 26 px corners, no border line, with a soft shadow `0 10px 30px rgba(120, 60, 120, .15)` and a faint lavender rim `0 0 0 2px #f3edf8`.
 - Pop-ups grow from the button that opened them (a scale bounce). Toolbar pop-ups (backpack, Careers, Settings) close by tapping anywhere else; a task pop-up has no close and stays until its job is done (activity-rules.md section 1).
+- **Settings** (Mac, Dec 16, 2026): the gear is not in the toolbar. It is its own button just left of the full screen button (top right), same size, white with the pink picture. Keep 118 px free at the top right on every screen.
 - Task bars (Mac, Nov 25, 2026): always stretch all the way across the top, edge to edge, even with only a few steps. Never centered. Logo, name and divider sit at the left and the steps follow from the left; any space left over stays on the right. The Vet Clinic game after you pick a pet is the example. Back to town is at the far left of the toolbar at the bottom (Mac, Dec 3, 2026), not in the task bar. A town room with a task bar uses the same frame, size and spot as its game screen, so nothing moves when you go in. Every building's room has a task bar with its logo and name (Mac, Nov 26, 2026); see activity-rules.md, Opening a building.
 
 ## Motion
