@@ -1,5 +1,5 @@
 """The things you can win at the Waste and Recycling Center (Mac, Dec 16, 2026), as items/<id>.webp: Mac's 9 fruits and vegetables
-(art/produce.jpg, cut off white), the banana peel, and small recycled things from Mac's cafe and center pictures.
+(art/produce.jpg, cut off white), the banana peel, and small recycled things from Mac's center pictures (nothing from the cafe: its colors don't match; Mac, Dec 16, 2026).
 python3 waste-center/cut_prizes.py [preview.png]   (run from the My Game folder)"""
 import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -19,10 +19,10 @@ for i, k in enumerate('apple carrot banana broccoli strawberry eggplant orange t
         for x in range(c.width):
             if ap[x, y] and not cp[x, y] and mp[x, y] > 16: m = mp[x, y]; px[x, y] = tuple(min(255, round(v * 255 / m)) for v in rp[x, y])
     c = c.convert('RGBA'); c.putalpha(a); out['food-' + k] = c.crop(a.point(lambda v: 255 if v > 40 else 0).getbbox())
-W, C = 'waste-center/art/items/', 'community-cafe/art/items/'
-for k, f in {'banana-peel': W + 'banana', 'junk-water-bottle': W + 'water', 'junk-watering-can': W + 'can', 'junk-sponge': W + 'sponge', 'junk-spoon': C + 'tablespoon', 'junk-cup': C + 'cup-1',
-             'junk-tin-can': W + 'tin', 'junk-whisk': C + 'whisk', 'junk-muffin-pan': C + 'muffin-tin-empty', 'junk-soda-can': W + 'cola', 'junk-pan': C + 'brownie-pan-empty',
-             'junk-box': C + 'box-closed-plain', 'junk-paper-ball': W + 'paper', 'junk-newspapers': W + 'news', 'junk-milk-carton': C + 'f-milk', 'junk-tape': C + 'tape-roll'}.items():
+W = 'waste-center/art/items/'
+for k, f in {'banana-peel': W + 'banana', 'junk-water-bottle': W + 'water', 'junk-watering-can': W + 'can', 'junk-sponge': W + 'sponge',
+             'junk-tin-can': W + 'tin', 'junk-soda-can': W + 'cola',
+             'junk-box': W + 'box', 'junk-paper-ball': W + 'paper', 'junk-newspapers': W + 'news', 'junk-milk-carton': W + 'carton'}.items():
     im = Image.open(f + '.png').convert('RGBA'); out[k] = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
 for k, im in out.items(): im.thumbnail((360, 360), Image.LANCZOS); im.save(f'items/{k}.webp', quality=90, method=6)
 print(len(out), 'things')

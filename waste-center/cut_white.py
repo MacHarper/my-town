@@ -4,14 +4,17 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 A = 'waste-center/art/'
 SHEETS = {'recycle-items-1.jpg': 'bluebin bag cola box water banana2 tin paper jar', 'recycle-items-2.jpg': 'greenbin carton cup glass news shopbag pizza2 apple2 battery'}
-USE = 'bag cola box water tin paper jar cup glass news shopbag'.split()   # the ones the game uses
-PALE = 'paper news'.split()   # almost white themselves, so only the whitest white comes off
+# Mac's head-on versions (Dec 16, 2026; 1024 px, enlarged to 2000): these replace the angled ones; the rest looks the same, so the sharper old ones stay
+FRONT = {'recycle-items-1-front.jpg': ['box'], 'recycle-items-2-front.jpg': ['news', 'carton']}
+SHEETS.update({f: SHEETS[f.replace('-front', '')] for f in FRONT})
+USE = 'bag cola water tin paper jar cup glass shopbag'.split()   # the ones the game uses
+PALE = 'paper news carton'.split()   # almost white themselves, so only the whitest white comes off
 HOLES = {'shopbag': [(.312, .24), (.576, .264)]}   # see-through spots inside a thing (share of its cell, from the preview)
 done = []
 for f, names in SHEETS.items():
-    s = Image.open(A + f).convert('RGB'); w = s.width / 3
+    s = Image.open(A + f).convert('RGB'); s = s.resize((2000, 2000), Image.LANCZOS) if f in FRONT else s; w = s.width / 3
     for i, n in enumerate(names.split()):
-        if n not in USE: continue
+        if n not in FRONT.get(f, USE): continue
         c = s.crop((round(i % 3 * w), round(i // 3 * w), round((i % 3 + 1) * w), round((i // 3 + 1) * w)))
         lo = c.filter(ImageFilter.MedianFilter(3)).split(); lo = ImageChops.darker(ImageChops.darker(lo[0], lo[1]), lo[2])
         lim = 251 if n in PALE else 236; bg = lo.point(lambda v: 255 if v >= lim else 0)

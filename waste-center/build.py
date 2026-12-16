@@ -16,13 +16,12 @@ ART, SIZE = {}, {}
 def add(key, im, q=90, maxw=None):
     if maxw and im.width > maxw: im = im.resize((maxw, round(im.height * maxw / im.width)), Image.LANCZOS)
     b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6); ART[key], SIZE[key] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), im.size
-A, C = 'waste-center/art/', 'community-cafe/art/items/'
+A = 'waste-center/art/'
 for k, f in (('bgRecycle', 'bg-recycle.jpg'), ('bgTrash', 'bg-trash.jpg'), ('bgCompost', 'bg-compost.jpg')): add(k, Image.open(A + f))
 add('logo', Image.open(A + 'logo.png'))
 add('worker', Image.open('items/career-sanitation.webp'))   # Dress Up's Sanitation Worker Uniform, drawn by dress-up/tools/career_doll.py
 for k in 'pizza chips toycar sponge pouch sock plate mug candy block leverbase lever banana apple eggs carrot lettuce orange coffee bread leaves sticks pile chopper can fork worm1 worm2 bag cola box water tin paper jar cup glass news shopbag'.split(): add(k, Image.open(f'{A}items/{k}.png'), maxw=360)   # Mac's items, cut by waste-center/cut_items.py and cut_white.py
 sign = Image.open(A + 'sign.png'); add('sign', sign, maxw=200)
-for k, f in (('soup', 'f-soup'), ('boxNew', 'box-closed-plain')): add(k, Image.open(C + f + '.png'), maxw=360)
 add('bike', Image.open('items/vehicle-bike.webp'), maxw=200)   # the task bar's Make new picture
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'
 page = page.replace('const ART = {};\n', art, 1).replace('// ---------- The game ----------\n', '// ---------- The game ----------\n' + js.strip('\n') + '\n', 1).replace('<h2>Waste and Recycling Center</h2>', '', 1)

@@ -198,28 +198,27 @@ const ITEM = {
   water: { name: 'Water bottle', h: 128, kind: 'plastic', art: png('water', 128) },
   cola: { name: 'Soda can', h: 88, kind: 'metal', art: png('cola', 88) },
   tin: { name: 'Tin can', h: 92, kind: 'metal', art: png('tin', 92) },
-  soup: { name: 'Soup can', h: 92, kind: 'metal', art: png('soup', 92) },
-  news: { name: 'Newspapers', h: 92, kind: 'paper', art: png('news', 92) },
-  box: { name: 'Cardboard box', h: 88, kind: 'paper', art: png('box', 88) },
+  news: { name: 'Newspapers', h: 76, kind: 'paper', art: png('news', 76) },
+  box: { name: 'Cardboard box', h: 80, kind: 'paper', art: png('box', 80) },
   paper: { name: 'Scrap paper', h: 84, kind: 'paper', art: png('paper', 84) },
   jar: { name: 'Glass jar', h: 104, kind: 'glass', art: png('jar', 104) },
   glass: { name: 'Glass bottle', h: 134, kind: 'glass', art: png('glass', 134) },
   cup: { name: 'Used coffee cup', h: 104, kind: 'trash', art: png('cup', 104) },
   shopbag: { name: 'Plastic bag', h: 118, kind: 'trash', art: png('shopbag', 118) },
   chips: { name: 'Chip bag', h: 118, kind: 'trash', art: png('chips', 118) },
-  candy: { name: 'Candy wrapper', h: 72, kind: 'trash', art: png('candy', 72) },
+  candy: { name: 'Candy wrapper', h: 46, kind: 'trash', art: png('candy', 46) },
   apple: { name: 'Apple core', h: 92, kind: 'food', art: png('apple', 92) },
   banana: { name: 'Banana peel', h: 88, kind: 'food', art: png('banana', 88) },
   eggs: { name: 'Egg shells', h: 76, kind: 'food', art: png('eggs', 76) },
   carrot: { name: 'Carrot top', h: 100, kind: 'food', art: png('carrot', 100) },
   leaves: { name: 'Dry leaves', h: 104, kind: 'leaf', art: png('leaves', 104) },
   sticks: { name: 'Little sticks', h: 96, kind: 'leaf', art: png('sticks', 96) },
-  pizza: { name: 'Greasy pizza box', h: 132, kind: 'trash', art: png('pizza', 132) },
-  toycar: { name: 'Broken toy car', h: 102, kind: 'trash', art: png('toycar', 102) },
-  sponge: { name: 'Old sponge', h: 70, kind: 'trash', art: png('sponge', 70) },
+  pizza: { name: 'Greasy pizza box', h: 126, kind: 'trash', art: png('pizza', 126) },
+  toycar: { name: 'Broken toy car', h: 92, kind: 'trash', art: png('toycar', 92) },
+  sponge: { name: 'Old sponge', h: 54, kind: 'trash', art: png('sponge', 54) },
   pouch: { name: 'Juice pouch', h: 114, kind: 'trash', art: png('pouch', 114) },
   sock: { name: 'Torn sock', h: 106, kind: 'trash', art: png('sock', 106) },
-  plate: { name: 'Used paper plate', h: 70, kind: 'trash', art: png('plate', 70) },
+  plate: { name: 'Used paper plate', h: 52, kind: 'trash', art: png('plate', 52) },
   mug: { name: 'Broken mug', h: 92, kind: 'trash', art: png('mug', 92) },
   lettuce: { name: 'Lettuce', h: 106, kind: 'food', art: png('lettuce', 106) },
   orange: { name: 'Orange peel', h: 76, kind: 'food', art: png('orange', 76) },
@@ -227,7 +226,7 @@ const ITEM = {
   bread: { name: 'Bread crust', h: 94, kind: 'food', art: png('bread', 94) },
   pile: { name: 'Chopped scraps', h: 92, kind: 'food', art: png('pile', 92) },
 };
-ITEM.water2 = ITEM.water3 = ITEM.water;
+ITEM.water2 = ITEM.water3 = ITEM.water; ITEM.cola2 = ITEM.cola;   // nothing from the cafe in here: its colors don't match (Mac, Dec 16, 2026)
 const art = (k, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${ITEM[k].art}</g>`;
 function put(id, k, x, y, s = 1, cls = 'pick') { const g = thing(id, art(k, x, y, s), cls); g.at = [x, y]; g.key = k; g.hh = ITEM[k].h * s; return g; }
 const tag = (cx, y, text, color, size = 28) => { const w = text.length * size * .72 + 44; return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
@@ -325,7 +324,7 @@ const BIN_Y = 768;
 async function recycle() {
   scene(photo('bgRecycle')); await glide([0, 0, 2000, 1116], VB);
   Object.values(BINS).forEach(b => add(tag(b.x, 632, b.name, b.c, 27), G('behind')));
-  const queue = mix(['water', 'water3', 'water2', 'cola', 'tin', 'soup', 'news', 'box', 'paper']), slots = [1210, 1342, 1474, 1606, 1738]; let left = 9;
+  const queue = mix(['water', 'water3', 'water2', 'cola', 'tin', 'cola2', 'news', 'box', 'paper']), slots = [1210, 1342, 1474, 1606, 1738]; let left = 9;
   const fill = (x, pop) => { const k = queue.shift(); if (!k) return; const g = put('r-' + k, k, x, 886, 1, 'pick on'); if (pop) g.querySelector('.art').classList.add('popIn'); g.place = x; };
   slots.forEach(x => fill(x));
   guide('Sort the recycling.');
@@ -343,11 +342,11 @@ async function recycle() {
     },
   };
 }
-const BALE = { plastic: ['#a9d8f3', ['#7cc98c', '#fff', '#4a9be0', '#8ec5ee', '#f4f1ea']], metal: ['#c3cbd3', ['#e2574c', '#f2a33a', '#e8edf1', '#9aa5b0', '#d38161']], paper: ['#d9b285', ['#f7f2e7', '#c08a4c', '#e7e0d2', '#f3c76b', '#b87a40']] };
+const BALE = { plastic: ['#a9d8f3', ['#7cc98c', '#fff', '#4a9be0', '#8ec5ee', '#f4f1ea']], metal: ['#c3cbd3', ['#e2574c', '#f2a33a', '#e8edf1', '#9aa5b0', '#f5c84c']], paper: ['#d9b285', ['#f7f2e7', '#c08a4c', '#e7e0d2', '#f3c76b', '#b87a40']] };
 const bale = kind => { const [c, l] = BALE[kind]; let s = `<rect x="-115" y="-112" width="230" height="112" rx="12" fill="${c}"/>`;
   for (let i = 0; i < 15; i++) { const x = -104 + (i % 5) * 42, y = -102 + Math.floor(i / 5) * 33; s += `<path d="M${x} ${y + 8} l22 ${-6 + i % 3 * 4} l14 ${12 - i % 2 * 5} l-12 13 l-24 -3 Z" fill="${l[(i * 2 + i % 3) % 5]}"/>`; }
   return s + `<path d="M85 -112 H103 Q115 -112 115 -100 V-12 Q115 0 103 0 H85 Z" fill="#000" opacity=".1"/><path d="M-50 -112 V0 M50 -112 V0" stroke="#4a3b5c" stroke-width="8"/>`; };
-const PILE = { plastic: ['water', 'water2', 'water3'], metal: ['cola', 'tin', 'soup'], paper: ['news', 'paper', 'box'] }, KINDS = ['plastic', 'metal', 'paper'];
+const PILE = { plastic: ['water', 'water2', 'water3'], metal: ['cola', 'tin', 'cola2'], paper: ['news', 'paper', 'box'] }, KINDS = ['plastic', 'metal', 'paper'];
 function press() {
   scene(photo('bgRecycle') + panel, VB);
   const B = 930, TOP = 474, MAX = B - 112 - 44 - TOP;   // the floor of the press; where the plate starts; how far it goes down
@@ -378,7 +377,7 @@ function press() {
 // ---------- prizes (Mac, Dec 16, 2026): recycling always gives you one of the 3 things the machine makes, compost gives you what the plant grows ----------
 // Most things from the machine are small or silly. In 21% of games one of the 3 is something good from the stores, and each of the 3 is
 // picked fairly, so you win something good about 7% of the time. You never win a thing you already have.
-const MAKES = { plastic: ['junk-water-bottle', 'junk-watering-can', 'junk-sponge', 'junk-spoon', 'junk-cup'], metal: ['junk-tin-can', 'junk-soda-can', 'junk-whisk', 'junk-muffin-pan', 'junk-pan'], paper: ['junk-box', 'junk-paper-ball', 'junk-newspapers', 'junk-milk-carton', 'junk-tape'] };
+const MAKES = { plastic: ['junk-water-bottle', 'junk-watering-can', 'junk-sponge'], metal: ['junk-tin-can', 'junk-soda-can'], paper: ['junk-box', 'junk-paper-ball', 'junk-newspapers', 'junk-milk-carton'] };
 const GREAT = { plastic: ['toy-monster-truck', 'toy-helicopter', 'toy-speedboat', 'game-four-in-a-row'], metal: ['vehicle-bike', 'vehicle-wagon', 'toy-fire-truck'], paper: ['puzzle-candy', 'puzzle-park'] };   // only real things that material could make (Mac, Dec 16, 2026)
 const madePic = id => tbItemPic(id === 'game-four-in-a-row' ? 'made-four-in-a-row' : id);   // the plastic board itself, not its paper box
 const WAS = { plastic: 'Old bottles', metal: 'Old cans', paper: 'Old paper' };
@@ -476,9 +475,9 @@ const BOX = [1750, 1086];
 const floorShade = `<ellipse cx="${BOX[0] + 8}" cy="${BOX[1] - 8}" rx="132" ry="20" fill="#8a4a18" opacity=".35"/>`;
 function trash() {   // Start: press the green button and the belt runs
   beltScene();
-  const [x, y] = BOX, H = 230, TY = y - H * .77;   // TY: the middle of the box's top
-  add(floorShade + pic('leverbase', x, y, H) + `<ellipse cx="${x}" cy="${TY}" rx="69" ry="35" fill="#6f6a60"/><ellipse cx="${x}" cy="${TY + 2}" rx="61" ry="30" fill="#4c4943"/><clipPath id="capC"><path d="M-60 -120 H60 V2 A57 27 0 0 1 -60 2 Z"/></clipPath>`, G('behind'));   // Mac's control box (Dec 16, 2026): the button sits down in a ring on its flat top
-  const g = thing('go', `<g transform="translate(${x} ${TY})"><g clip-path="url(#capC)"><g class="cap" style="transition: transform .15s"><path d="M-57 -30 V2 A57 27 0 0 0 57 2 V-30 Z" fill="#3f8a54"/><ellipse cx="0" cy="-30" rx="57" ry="27" fill="#5fb978"/></g></g></g>`, 'pick on');
+  const [x, y] = BOX, H = 200, TY = y - H * .86;   // TY: the middle of the box's top
+  add(floorShade + pic('leverbase', x, y, H) + `<ellipse cx="${x}" cy="${TY}" rx="74" ry="22" fill="#6f6a60"/><ellipse cx="${x}" cy="${TY + 1}" rx="64" ry="17" fill="#4c4943"/><clipPath id="capC"><path d="M-60 -120 H60 V1 A60 15 0 0 1 -60 1 Z"/></clipPath>`, G('behind'));   // Mac's control box (Dec 16, 2026): the button sits down in a ring on its flat top
+  const g = thing('go', `<g transform="translate(${x} ${TY})"><g clip-path="url(#capC)"><g class="cap" style="transition: transform .15s"><path d="M-57 -30 V1 A57 15 0 0 0 57 1 V-30 Z" fill="#3f8a54"/><ellipse cx="0" cy="-30" rx="57" ry="17" fill="#5fb978"/></g></g></g>`, 'pick on');
   guide('Start the belt.'); pressHint(x, TY - 24);
   HANDLERS.go = { tap() {
     if (busy) return; busy = true; quiet(); swipeHintOff(); g.classList.remove('on', 'pick'); beep([[330, 0, .08], [440, .1, .16]]);
@@ -539,12 +538,11 @@ function sortBelt() {   // things ride by. Take out what can be recycled; the tr
   };
 }
 function crush() {   // pull the lever: the machine crushes the trash, and a block rides out
-  beltScene(); const [bx, by] = BOX, H = 230, PX = bx, PY = by - 148;   // PY: where it turns, down inside the slot
-  // the lever swings along the slot in the box: it leans back, and you pull it toward you (Mac, Dec 16, 2026)
-  const SL = (px, py) => `${bx - 115 + px / 2} ${by - 230 + py / 2}`;
-  add(floorShade + pic('leverbase', bx, by, H) + `<clipPath id="slotC"><path d="M${bx - 400} ${by - 600} H${bx + 400} V${by - 230} L${SL(338, 80)} L${SL(185, 161)} L${SL(120, 129)} L${bx - 400} ${by - 165} Z"/></clipPath><clipPath id="stickC"><rect x="-60" y="-178" width="120" height="120"/></clipPath><clipPath id="ballC"><circle cx="0" cy="-217.5" r="44.5"/></clipPath>`, G('behind'));
+  beltScene(); const [bx, by] = BOX, H = 200, PX = bx, PY = by - 132;   // PY: where it turns, down inside the slot
+  // Mac's head-on box (Dec 16, 2026): its slot runs side to side, so the lever leans right and you pull it over to the left
+  add(floorShade + pic('leverbase', bx, by, H) + `<clipPath id="slotC"><path d="M${bx - 400} ${by - 600} H${bx + 400} V${by - 165} H${bx - 400} Z"/></clipPath><clipPath id="stickC"><rect x="-60" y="-178" width="120" height="120"/></clipPath><clipPath id="ballC"><circle cx="0" cy="-217.5" r="44.5"/></clipPath>`, G('behind'));
   const g = thing('lever', `<g clip-path="url(#slotC)"><g class="stick"><g clip-path="url(#stickC)">${png('lever', 262)}</g></g></g><g class="ball"><g clip-path="url(#ballC)">${png('lever', 262)}</g></g>`, 'pick on');
-  const tip = k => { const a = (24 - 56 * k) * Math.PI / 180, L = 200; return [L * Math.sin(a) * .88, -L * (Math.cos(a) + Math.sin(a) * .47)]; };   // k: 0 back, 1 pulled all the way
+  const tip = k => { const a = (34 - 68 * k) * Math.PI / 180, L = 225; return [L * Math.sin(a), -L * Math.cos(a)]; };   // k: 0 back, 1 pulled all the way
   const set = k => { g.k = k; const [x, y] = tip(k), len = Math.hypot(x, y);
     g.querySelectorAll('.stick').forEach(e => e.setAttribute('transform', `translate(${PX} ${PY}) rotate(${Math.atan2(x, -y) * 180 / Math.PI}) scale(1 ${(len - 30) / 120}) translate(0 58)`));
     g.querySelectorAll('.ball').forEach(e => e.setAttribute('transform', `translate(${PX + x} ${PY + y + 217.5})`)); };
