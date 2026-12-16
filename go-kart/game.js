@@ -304,6 +304,7 @@ function placeRide() {   // the cut line sits 7% of the screen below the bottom 
 new ResizeObserver(placeRide).observe($('play'));
 function finish() {   // over the finish line: the ride slows to a stop, then the card
   state = 'done'; setTasks(2);
+  if (window.tbActivity) tbActivity('gokart');   // the health meter (Mac, Dec 16, 2026)
   beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]]);
   SAVE.set('laps', SAVE.get('laps', 0) + 1);
   setTimeout(() => window.tbTrophy && tbTrophy(['gk1']), 2600);   // trophy for a lap (Mac, Dec 6, 2026)

@@ -191,6 +191,7 @@ function flashText(words, c) {
 }
 function finish() {
   state = 'done'; ball = null; setTasks(); say('');
+  if (window.tbActivity) tbActivity('pingpong');   // the health meter (Mac, Dec 16, 2026)
   const won = you > them;
   SAVE.set('played', SAVE.get('played', 0) + 1); if (won) SAVE.set('won', SAVE.get('won', 0) + 1);
   setTimeout(() => window.tbTrophy && tbTrophy([won && 'tt1', you - them >= 3 && 'tt2'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)

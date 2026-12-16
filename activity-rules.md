@@ -144,3 +144,36 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 ## 12. Scoreboards (Mac, Dec 6, 2026)
 - **First to N in the middle:** a game that ends when someone reaches a score shows "First to N" (or "First to" over the number when the board is small) in the middle center of the scoreboard, level with the score numbers, in a rounded box. Its colors fit the board (a dark box with white words on a light board, a light box with dark words on a dark board).
 - **Colors say who is who:** no YOU or COMPUTER words on a scoreboard. You are red, the computer is blue, the same colors as your pieces in the game.
+
+## 13. Health (Mac, Dec 16, 2026; a game rule)
+The **health button** in the toolbar opens My health: the meter, the last 5 foods, the last 5 activities, a round badge and the rating word, like a credit score. Code: `ACTS`, `foodScore`, `actScore` and `tbHealthOf` in `tools/toolbar.html`. Saved in `myTown.v1` as `health` (`foods`, `acts`, newest last).
+
+**What the player sees**
+- A half circle in red, yellow and green with a pointer. It has nine hidden sections and the pointer follows the real score; it is never random. The button's small meter moves too.
+- Nine ratings, each with its own badge: red: Very Bad, Bad, Not Great; yellow: Not Bad, Okay, Good; green: Very Good, Great, Excellent. The word wears its color.
+- **Never show a number**, or how much any food or activity is worth. Players find out by trying things.
+- Five white rounded boxes in a row for foods (the food's picture), five below for activities (a picture of the thing: soccer ball, basketball, paddle, mallet...), newest first; empty boxes until used.
+- In the red or yellow, one short idea for whatever holds the rating back most ("Eat a fruit or vegetable to be healthier!"). It has no label. Nothing in the green.
+
+**What counts:** only the 5 foods and 5 activities shown; anything older no longer matters.
+
+**Foods**
+- The best diet is at least 3 fruits and vegetables with both kinds (2 and 1, or 1 and 2), plus at least 1 healthy restaurant meal. The fifth food can be a dessert or another fruit or vegetable: same rating.
+- Only fruits and vegetables rates lower than a balanced diet. Different ones rate higher than repeats (strawberry, banana, broccoli beats two bananas and broccoli). Two different vegetables and a fruit equals two different fruits and a vegetable.
+- Only cafe sweets is the worst. All desserts count the same, except the muffin (not as bad) and the chocolate cake (the worst). Five cakes is below five cupcakes, which is below four cupcakes and a muffin. Cake and cookie is worse than cookie and cupcake; muffin and cupcake beats cupcake and brownie; muffin and cake equals cupcake and brownie.
+- A chocolate cake in a balanced diet takes away 1 rating.
+- **Restaurant meals (to come):** Mac says which are healthy, just OK or not healthy. Set `diet: 'meal-healthy'`, `'meal-ok'` or `'meal-unhealthy'` on the toolbar item. One unhealthy meal takes nothing away. Every new food needs a `diet`.
+
+**Activities**
+- Exercise: soccer, basketball, ping pong, air hockey, packing food at the cafe, go-karts.
+- Neutral: jobs and careers, board games and puzzles, the crane game, shopping, the Hair Salon. They never take away.
+- At least 2 of the 5 should be exercise. One is better than none; two different ones beat the same one twice. A third helps a little, and only when the diet is a bit off.
+- The same activity again and again is one activity until something else is done in between (basketball, cooking, basketball is three). Two jobs in the same building are two activities. Anything bought at the Department Store is "Shopping".
+- **Every new job or game** gets a line in `ACTS` (with `fit: 1` if it is exercise) and a picture (`items/act-<id>.webp`). Jobs are found by their money words; a game with no money calls `tbActivity(id)` when a round ends.
+
+**The hidden math:** score = 1 + food (0 to 5.6) + activities (0 to 2.4) + third exercise (0.5), never over 9. The rating is the whole number: 1 Very Bad (1.0 to 1.9), 2 Bad, 3 Not Great, 4 Not Bad, 5 Okay, 6 Good, 7 Very Good, 8 Great, 9 Excellent (exactly 9).
+- Food: 3 different fruits and vegetables with both kinds 3.8 (0.9 off for each missing, 0.35 off for each repeat, 0.4 off for only one kind); a healthy meal 1.8, an OK meal 0.9. Sweets: dessert 1, muffin 0.5, cake 1.5; the first 1 is free, then they take away.
+- Activities: one exercise 1.2, the same one twice 1.8, two different 2.4.
+- **New players** (fewer than 5 foods): the same math on what they have eaten, mixed with a middle score that fades out with each food. They start at Not Bad.
+
+**Badges:** Mac makes nine. Save them as `items/health-1.webp` (Very Bad) to `items/health-9.webp` (Excellent), then set `HEALTH_BADGES = true`. Until then the circle is empty.

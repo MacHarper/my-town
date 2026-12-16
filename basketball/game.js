@@ -208,6 +208,7 @@ async function timeUp() {
 }
 function finish() {
   state = 'done'; setTasks(); say('');
+  if (window.tbActivity) tbActivity('basketball');   // the health meter (Mac, Dec 16, 2026)
   SAVE.set('played', SAVE.get('played', 0) + 1); if (score > SAVE.get('best', 0)) SAVE.set('best', score);
   $('adPic').src = ART.ball;
   $('adTitle').textContent = made >= 8 ? 'Great shooting!' : made ? 'Nice shooting!' : 'Good try!';

@@ -252,6 +252,7 @@ function flashText(words, c) {
 }
 function finish() {
   state = 'done'; setTasks(); say('');
+  if (window.tbActivity) tbActivity('soccer');   // the health meter (Mac, Dec 16, 2026)
   SAVE.set('played', SAVE.get('played', 0) + 1); if (goals > SAVE.get('best', 0)) SAVE.set('best', goals);
   setTimeout(() => window.tbTrophy && tbTrophy([goals >= 1 && 'sc1', goals >= 3 && 'sc2', goals >= 4 && 'sc3'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
   $('adPic').src = ART.ball;

@@ -207,6 +207,7 @@ function flashText(words, c) {
 }
 function finish() {
   state = 'done'; setTasks(); say('');
+  if (window.tbActivity) tbActivity('airhockey');   // the health meter (Mac, Dec 16, 2026)
   const won = score[0] >= WIN;
   SAVE.set('played', SAVE.get('played', 0) + 1); if (won) SAVE.set('won', SAVE.get('won', 0) + 1);
   setTimeout(() => window.tbTrophy && tbTrophy([won && 'ah1', won && shutout && 'ah2'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)

@@ -372,6 +372,40 @@
   #tbWon .tr-pic { height: 200px; animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) backwards .1s; }
   @keyframes trPop { from { transform: scale(.2) rotate(-12deg); opacity: 0; } }
   @media (max-width: 600px) { #tbTro { padding-bottom: 96px; } #tbTro .tr-box { padding: 18px; } #tbTro h3 { font-size: 24px; } #tbTro .tr-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; } #tbTro .tr-pic { height: 100px; } #tbTroPop .tp-row .tr-pic { height: 120px; } #tbTroPop .tp-thing { height: 110px; } }
+  /* Health (Mac, Dec 16, 2026; activity-rules.md 13): the meter, your last 5 foods and activities, and your rating. The score itself is never shown */
+  #tb .tb-healthic { display: block; width: 100%; height: 100%; transition: transform .21s; overflow: visible; }
+  #tbHealth { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
+    background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
+  #tbHealth.open { opacity: 1; pointer-events: auto; }
+  #tbHealth .hl-box { position: relative; width: min(720px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 24px 30px 28px; background: #fff; border-radius: 30px; color: #4a3b5c; text-align: center;
+    box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); transform: translateY(30px) scale(.7); transform-origin: 30% 100%; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #tbHealth.open .hl-box { transform: none; }
+  #tbHealth h3 { margin: 0 0 10px; font-size: 30px; }
+  #tbHealth h4 { margin: 0 0 8px; font-size: 17px; text-align: left; }
+  #tbHealth .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
+  #tbHealth .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
+  #tbHealth .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
+  #tbHealth .hl-meter { display: block; width: min(270px, 70%); margin: 0 auto 14px; overflow: visible; }
+  #tbHealth .hl-pin { transform-origin: 120px 120px; transition: transform 1.1s cubic-bezier(.3, 1.35, .5, 1); }
+  #tbHealth .hl-main { display: grid; grid-template-columns: 1fr 168px; gap: 24px; align-items: center; }
+  #tbHealth .hl-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  #tbHealth .hl-row + h4 { margin-top: 16px; }
+  #tbHealth .hl-slot { aspect-ratio: 1; min-width: 0; border-radius: 16px; background: #fff; box-shadow: 0 0 0 2px #e6dcef, 0 4px 0 2px #e6dcef; display: flex; align-items: center; justify-content: center; }
+  #tbHealth .hl-slot.none { background: #f8f4fc; box-shadow: inset 0 3px 6px rgba(120, 60, 120, .08); }
+  #tbHealth .hl-slot img { width: 76%; height: 76%; object-fit: contain; }
+  #tbHealth .hl-badge { width: 124px; height: 124px; margin: 0 auto 10px; border-radius: 50%; box-sizing: border-box; border: 8px solid var(--h); background: #f8f4fc; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #tbHealth .hl-badge img { width: 100%; height: 100%; object-fit: contain; }
+  #tbHealth .hl-word { font-size: 24px; line-height: 1.2; font-weight: bold; color: var(--hw); }
+  #tbHealth .hl-tip { margin: 20px 0 0; font-size: 18px; line-height: 1.4; font-weight: bold; }
+  #tbHealth .hl-tip[hidden] { display: none; }
+  @media (max-width: 600px) { #tbHealth { padding: 12px 12px 96px; } #tbHealth .hl-box { padding: 18px; } #tbHealth h3 { font-size: 24px; } #tbHealth .hl-main { grid-template-columns: 1fr; gap: 14px; } #tbHealth .hl-side { order: -1; display: flex; align-items: center; justify-content: center; gap: 14px; }
+    #tbHealth .hl-badge { width: 76px; height: 76px; border-width: 6px; margin: 0; } #tbHealth .hl-row { gap: 8px; } #tbHealth .hl-meter { width: 190px; margin-bottom: 8px; } #tbHealth .hl-tip { font-size: 16px; margin-top: 14px; } }
+  @media (max-height: 500px) and (min-width: 541px) {   /* a phone on its side: the meter on the left, the boxes beside it, nothing to scroll */
+    #tbHealth { padding: 8px 12px 84px; } #tbHealth .hl-box { padding: 14px 20px; display: grid; grid-template-columns: 190px 1fr; column-gap: 20px; align-items: center; border-radius: 22px; }
+    #tbHealth h3 { grid-area: 1 / 1; font-size: 20px; margin: 0; } #tbHealth .hl-meter { grid-area: 2 / 1; width: 100%; margin: 0; } #tbHealth .hl-tip { grid-area: 3 / 1; margin: 8px 0 0; font-size: 14px; }
+    #tbHealth .hl-main { grid-area: 1 / 2 / span 3; grid-template-columns: 1fr 110px; gap: 14px; } #tbHealth h4 { font-size: 14px; margin-bottom: 5px; } #tbHealth .hl-row + h4 { margin-top: 10px; } #tbHealth .hl-row { gap: 8px; grid-template-columns: repeat(5, minmax(0, 60px)); }
+    #tbHealth .hl-side { padding-top: 44px; } #tbHealth .hl-badge { width: 64px; height: 64px; border-width: 5px; margin-bottom: 6px; } #tbHealth .hl-word { font-size: 17px; } #tbHealth .tj-x { right: 12px; top: 10px; width: 40px; height: 40px; }
+    html:has(#tbHealth.open) :is(#tbSetBtn, [aria-label="Full screen"]) { visibility: hidden; } }
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
   #tb .tb-trash .tb-plain { width: 100%; height: 100%; display: block; transition: transform .21s; }
   #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
@@ -425,6 +459,7 @@
     html body #tb > .backtown { width: 42px; min-width: 42px; padding: 0 4px; justify-content: center; }
     #tb .tb-bagcount { right: -3px; min-width: 20px; height: 20px; line-height: 20px; font-size: 11px; }
   }
+  @media (max-width: 380px) { #tb .tb-btn { width: 34px; } #tb .tb-me { width: 56px; } }   /* the smallest phones: room for the health button */
   /* the building's logo and its name are one button in the task bar, pressing in together (Mac, Dec 4, 2026) */
   .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: var(--br); background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
     box-shadow: var(--b3d), 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
@@ -433,6 +468,10 @@
   .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
 </style>
 <nav id="tb" aria-label="My things">
+  <!-- Health (Mac, Dec 16, 2026): a small meter whose pointer follows your real rating -->
+  <button class="tb-btn tb-blue" id="tbHealthBtn" aria-label="My health">
+    <svg class="tb-plain tb-healthic" viewBox="0 0 48 48"><path d="M2 36 A22 22 0 0 1 46 36 Q46 39 43 39 H5 Q2 39 2 36 Z" fill="#fff"/><g transform="translate(0 12)"><path d="M7.5 24.0 A16.5 16.5 0 0 1 15.3 10.0" fill="none" stroke="#e0564f" stroke-width="7"/><path d="M16.3 9.4 A16.5 16.5 0 0 1 31.7 9.4" fill="none" stroke="#ffc94d" stroke-width="7"/><path d="M32.7 10.0 A16.5 16.5 0 0 1 40.5 24.0" fill="none" stroke="#5fae7a" stroke-width="7"/></g><g id="tbHealthPin" style="transform-origin: 24px 35px"><path d="M8 35 L24 32.4 V37.6 Z" fill="#4a3b5c"/></g><circle cx="24" cy="35" r="4" fill="#4a3b5c"/></svg>
+  </button>
   <button class="tb-btn tb-purple" id="tbTroBtn" aria-label="Trophies">
     <span class="tb-badge tb-trophyic"><img class="tb-ic" src="data:image/webp;base64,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" alt=""></span>
   </button>
@@ -489,6 +528,16 @@
   <h3 id="tbJobsTitle">Careers</h3>
   <button class="tj-x" id="tbJobsX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="tj-grid" id="tbJobsGrid"></div>
+</div></div>
+<div id="tbHealth" aria-hidden="true"><div class="hl-box" role="dialog" aria-labelledby="tbHealthTitle">
+  <h3 id="tbHealthTitle">My health</h3>
+  <button class="tj-x" id="tbHealthX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <svg class="hl-meter" viewBox="0 0 240 138" aria-hidden="true"><path d="M22.0 120.0 A98 98 0 0 1 69.2 36.2" fill="none" stroke="#e0564f" stroke-width="36"/><path d="M72.8 34.1 A98 98 0 0 1 167.2 34.1" fill="none" stroke="#ffc94d" stroke-width="36"/><path d="M170.8 36.2 A98 98 0 0 1 218.0 120.0" fill="none" stroke="#5fae7a" stroke-width="36"/><g class="hl-pin" id="tbHealthNeedle"><path d="M34 120 L120 111 V129 Z" fill="#4a3b5c"/></g><circle cx="120" cy="120" r="15" fill="#4a3b5c"/><circle cx="120" cy="120" r="6" fill="#fff"/></svg>
+  <div class="hl-main">
+    <div><h4>Last 5 foods</h4><div class="hl-row" id="tbHealthFoods"></div><h4>Last 5 activities</h4><div class="hl-row" id="tbHealthActs"></div></div>
+    <div class="hl-side"><div class="hl-badge" id="tbHealthBadge"></div><div class="hl-word" id="tbHealthWord"></div></div>
+  </div>
+  <p class="hl-tip" id="tbHealthTip"></p>
 </div></div>
 <div id="tbTro" aria-hidden="true"><div class="tr-box" role="dialog" aria-labelledby="tbTroTitle">
   <h3 id="tbTroTitle">Trophies</h3>
@@ -599,22 +648,22 @@
     { id: 'toy-doll-botanist', name: 'Botanist Doll', kind: 'toy', price: 12 },
     { id: 'toy-doll-musician', name: 'Musician Doll', kind: 'toy', price: 12 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
-    { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
-    { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
-    { id: 'food-cupcake', name: 'Pink Cupcake', kind: 'food', price: 3, about: 'A cupcake with pink frosting and sprinkles from the Community Cafe. Yum!' },
-    { id: 'food-muffin', name: 'Blueberry Muffin', kind: 'food', price: 3, about: 'A blueberry muffin with powdered sugar from the Community Cafe. Yum!' },
-    { id: 'food-roll', name: 'Cinnamon Roll', kind: 'food', price: 4, about: 'A cinnamon roll with white icing from the Community Cafe. Yum!' },
-    { id: 'food-cake', name: 'Strawberry Cake', kind: 'food', price: 8, about: 'A chocolate cake with strawberries from the Community Cafe. Yum!' },
+    { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', diet: 'dessert', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
+    { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', diet: 'dessert', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
+    { id: 'food-cupcake', name: 'Pink Cupcake', kind: 'food', diet: 'dessert', price: 3, about: 'A cupcake with pink frosting and sprinkles from the Community Cafe. Yum!' },
+    { id: 'food-muffin', name: 'Blueberry Muffin', kind: 'food', diet: 'muffin', price: 3, about: 'A blueberry muffin with powdered sugar from the Community Cafe. Yum!' },
+    { id: 'food-roll', name: 'Cinnamon Roll', kind: 'food', diet: 'dessert', price: 4, about: 'A cinnamon roll with white icing from the Community Cafe. Yum!' },
+    { id: 'food-cake', name: 'Strawberry Cake', kind: 'food', diet: 'cake', price: 8, about: 'A chocolate cake with strawberries from the Community Cafe. Yum!' },
     // what you grow at the Waste and Recycling Center's compost job (Mac, Dec 16, 2026; no price: won, not sold). crumb: the color of the bites
-    { id: 'food-apple', name: 'Apple', kind: 'food', crumb: '#f7e3a8', about: 'An apple you grew with compost. Yum!' },
-    { id: 'food-carrot', name: 'Carrot', kind: 'food', crumb: '#f08a2c', about: 'A carrot you grew with compost. Yum!' },
-    { id: 'food-banana', name: 'Banana', kind: 'food', crumb: '#fbe9a0', about: 'A banana you grew with compost. Yum!' },
-    { id: 'food-broccoli', name: 'Broccoli', kind: 'food', crumb: '#5f9f4c', about: 'Broccoli you grew with compost. Yum!' },
-    { id: 'food-strawberry', name: 'Strawberry', kind: 'food', crumb: '#e8463f', about: 'A strawberry you grew with compost. Yum!' },
-    { id: 'food-eggplant', name: 'Eggplant', kind: 'food', crumb: '#efe6c8', about: 'An eggplant you grew with compost. Yum!' },
-    { id: 'food-orange', name: 'Orange', kind: 'food', crumb: '#f79a2c', about: 'An orange you grew with compost. Yum!' },
-    { id: 'food-tomato', name: 'Tomato', kind: 'food', crumb: '#e8463f', about: 'A tomato you grew with compost. Yum!' },
-    { id: 'food-corn', name: 'Corn', kind: 'food', crumb: '#f7cf4a', about: 'Corn you grew with compost. Yum!' },
+    { id: 'food-apple', name: 'Apple', kind: 'food', diet: 'fruit', crumb: '#f7e3a8', about: 'An apple you grew with compost. Yum!' },
+    { id: 'food-carrot', name: 'Carrot', kind: 'food', diet: 'veg', crumb: '#f08a2c', about: 'A carrot you grew with compost. Yum!' },
+    { id: 'food-banana', name: 'Banana', kind: 'food', diet: 'fruit', crumb: '#fbe9a0', about: 'A banana you grew with compost. Yum!' },
+    { id: 'food-broccoli', name: 'Broccoli', kind: 'food', diet: 'veg', crumb: '#5f9f4c', about: 'Broccoli you grew with compost. Yum!' },
+    { id: 'food-strawberry', name: 'Strawberry', kind: 'food', diet: 'fruit', crumb: '#e8463f', about: 'A strawberry you grew with compost. Yum!' },
+    { id: 'food-eggplant', name: 'Eggplant', kind: 'food', diet: 'veg', crumb: '#efe6c8', about: 'An eggplant you grew with compost. Yum!' },
+    { id: 'food-orange', name: 'Orange', kind: 'food', diet: 'fruit', crumb: '#f79a2c', about: 'An orange you grew with compost. Yum!' },
+    { id: 'food-tomato', name: 'Tomato', kind: 'food', diet: 'veg', crumb: '#e8463f', about: 'A tomato you grew with compost. Yum!' },
+    { id: 'food-corn', name: 'Corn', kind: 'food', diet: 'veg', crumb: '#f7cf4a', about: 'Corn you grew with compost. Yum!' },
     { id: 'banana-peel', name: 'Banana Peel', kind: 'peel', about: 'Banana peels go in the trash.' },   // left where you ate a banana; the trash takes it with no pop-up, and you can have more than one
     // small things the recycling machine makes (Mac, Dec 16, 2026; no price: won, not sold)
     { id: 'junk-water-bottle', name: 'Water Bottle', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
@@ -729,12 +778,12 @@
   // ---- money for games: tbEarn(10, 'Helped Roxy at the Vet Clinic'); tbSpend(3, 'Bought a Toy Mouse') says false if there isn't enough ----
   window.tbMoney = () => data.money;
   window.tbEarn = (amount, words, place) => {   // place (optional): { p: 'the Vet Clinic', u: 'animals' } groups lines in a row from the same place
-    data.money += amount; data.ledger.push(Object.assign({ w: words, a: amount }, place || {})); tbSave(); renderMoney(); bump();
+    data.money += amount; data.ledger.push(Object.assign({ w: words, a: amount }, place || {})); tbSave(); actByMoney(words, place); renderMoney(); bump();
     tbSparkle($('tbCard'), 16); beep([[784, 0, .1], [988, .08, .1], [1319, .16, .25]]);
   };
   window.tbSpend = (amount, words, place) => {   // place (optional): { p: 'the Department Store' }
     if (data.money < amount) return false;
-    data.money -= amount; data.ledger.push(Object.assign({ w: words, a: -amount }, place || {})); tbSave(); renderMoney(); bump();
+    data.money -= amount; data.ledger.push(Object.assign({ w: words, a: -amount }, place || {})); tbSave(); actByMoney(words, place); renderMoney(); bump();
     return true;
   };
   // ---- backpack for games: 6 spaces; tbAddItem says false when it is full ----
@@ -832,6 +881,82 @@
     const u = new URL(ROOT + 'index.html#' + c.dataset.room, location.href);
     if (u.pathname === location.pathname) { if (location.hash === u.hash) location.reload(); else location.hash = u.hash; } else location.href = u.href;
   });
+
+  // ---- Health (Mac, Dec 16, 2026; the rules and examples are in activity-rules.md 13). Only the last 5 foods and last 5 activities count.
+  // The player never sees a number. A food's diet: 'fruit', 'veg', 'dessert', 'muffin', 'cake', and for restaurant meals 'meal-healthy', 'meal-ok', 'meal-unhealthy'.
+  // ACTS: fit = exercise; the rest neither help nor hurt. w finds a job by its money words; shops and the salon are found by their place. Games with no money call tbActivity(id) when a round ends.
+  const ACTS = {
+    soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
+    gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
+    cook: { name: 'Baking', w: /^Baked / }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ },
+    vet: { name: 'Vet Clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ },
+    crane: { name: 'Crane game', pic: 'plush-bear', w: /crane game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
+    shopping: { name: 'Shopping', p: 'the Department Store' }, hair: { name: 'Hair Salon', p: 'the Hair Salon' },
+  };
+  const RATINGS = ['Very Bad', 'Bad', 'Not Great', 'Not Bad', 'Okay', 'Good', 'Very Good', 'Great', 'Excellent'];
+  const HEALTH_BADGES = false;   // true once Mac's nine badge pictures are in items/ (health-1.webp, Very Bad, to health-9.webp, Excellent)
+  if (!data.health || !Array.isArray(data.health.foods) || !Array.isArray(data.health.acts)) data.health = { foods: [], acts: [] };   // newest last
+  const dietOf = id => item(id).diet, near = n => Math.round(n * 1e6) / 1e6;
+  // food: 0 to 5.6. Up to 3 fruits and vegetables (both kinds, all different) make 3.8, a healthy meal 1.8; one dessert is free, then sweets take away.
+  const FOOD_MAX = 5.6, PLANTS = 3.8;
+  function foodScore(foods) {
+    const n = foods.length; if (!n) return { food: 3.2, plants: 0, sweets: 0, meal: 0, veg: 0, fruit: 0, kinds: 0 };   // nothing eaten yet: the middle
+    const d = foods.map(dietOf), count = k => d.filter(x => x === k).length;
+    const fruit = count('fruit'), veg = count('veg'), p = fruit + veg, kinds = new Set(foods.filter(id => /^(fruit|veg)$/.test(dietOf(id)))).size;
+    const goal = [0, 1, 2, 2, 3, 3][n];   // a new player with fewer than 5 foods is asked for fewer
+    const plants = !p ? 0 : PLANTS - .9 * Math.max(0, goal - p) - .35 * Math.max(0, goal - kinds) - (goal >= 3 && !(fruit && veg) ? .4 : 0);
+    const good = count('meal-healthy'), ok = count('meal-ok'), badMeals = count('meal-unhealthy');
+    const meal = good ? 1.8 + .5 * (good - 1) + .25 * ok : ok ? .9 + .25 * (ok - 1) : 0;
+    const load = count('dessert') + .5 * count('muffin') + 1.5 * count('cake');   // a muffin and a cake are the same as two other desserts
+    const sweets = load <= 1 ? 0 : load <= 1.5 ? 2 * (load - 1) : load - .5;      // a cake in a balanced diet takes away exactly 1
+    const raw = Math.min(FOOD_MAX, plants + meal) - (sweets + .8 * Math.max(0, badMeals - 1)) * 5 / n;
+    const full = Math.max(0, raw >= 1 ? raw : .125 * (raw + 7));                   // the very low end is squeezed together so five cakes is still below five cupcakes
+    return { food: full * n / 5 + 3.2 * (1 - n / 5), plants, sweets, meal, veg, fruit, kinds };
+  }
+  // activities: 0 to 2.4. They never take away.
+  function actScore(acts) {
+    const fit = acts.filter(id => (ACTS[id] || {}).fit), kinds = new Set(fit).size;
+    return { act: !fit.length ? 0 : fit.length === 1 ? 1.2 : kinds === 1 ? 1.8 : 2.4, fit: fit.length, kinds };
+  }
+  window.tbHealthOf = (foods, acts) => {   // the hidden math: score 1 to 9; the rating is its whole number
+    const f = foodScore(foods), a = actScore(acts), extra = a.fit >= 3 && f.food >= 1.5 && f.food < FOOD_MAX ? .5 : 0;   // a third exercise helps a little when the diet is a bit off
+    const score = Math.min(9, near(1 + f.food + a.act + extra)), n = Math.floor(score);
+    return { score, n, word: RATINGS[n - 1], zone: n < 4 ? 'red' : n < 7 ? 'yellow' : 'green', tip: n < 7 ? healthTip(f, a) : '' };
+  };
+  function healthTip(f, a) {   // one short idea for whatever is holding the rating back the most
+    const meals = ITEMS.some(i => i.diet === 'meal-healthy'), L = [
+      [PLANTS - f.plants, !f.fruit && !f.veg ? 'Eat a fruit or vegetable to be healthier!' : !f.veg ? 'Eat a vegetable to be healthier!' : !f.fruit ? 'Eat a fruit to be healthier!' : f.kinds < 3 ? 'Try a different fruit or vegetable!' : 'Eat more fruits and vegetables!'],
+      [f.sweets, 'Eat fewer sweets to be healthier!'],
+      [2.4 - a.act, !a.fit ? 'Play a sport to be healthier!' : a.fit === 1 ? 'Play one more sport to be healthier!' : 'Try a different sport too!'],
+      [meals && !f.meal ? 1.8 : 0, 'Eat a healthy meal at the restaurant!'] ];
+    return L.sort((x, y) => y[0] - x[0])[0][1];
+  }
+  const health = () => tbHealthOf(data.health.foods, data.health.acts);
+  const pinTurn = h => 180 * (h.n >= 9 ? .95 : Math.max(.03, (h.score - 1) / 9));   // the pointer follows the real score across the nine hidden sections
+  const healthPin = () => { $('tbHealthPin').style.transform = `rotate(${pinTurn(health())}deg)`; };
+  function ate(id) { if (!dietOf(id)) return; data.health.foods = data.health.foods.concat(id).slice(-5); tbSave(); healthPin(); }
+  window.tbActivity = id => {   // the same activity again, with nothing in between, is still one activity
+    const L = data.health.acts; if (!ACTS[id] || L[L.length - 1] === id) return;
+    data.health.acts = L.concat(id).slice(-5); tbSave(); healthPin();
+  };
+  const actByMoney = (words, place) => { const k = Object.keys(ACTS).find(k => (ACTS[k].w && ACTS[k].w.test(words || '')) || (ACTS[k].p && place && ACTS[k].p === place.p)); if (k) tbActivity(k); };
+  function renderHealth() {
+    const h = health(), C = { red: ['#e0564f', '#c9423b'], yellow: ['#ffc94d', '#c98a0c'], green: ['#5fae7a', '#468a5e'] }[h.zone], box = $('tbHealth');
+    const row = (ids, pic, name) => Array.from({ length: 5 }, (_, i) => { const id = ids[ids.length - 1 - i]; return id ? `<div class="hl-slot" title="${name(id)}"><img src="${pic(id)}" alt="${name(id)}"></div>` : '<div class="hl-slot none"></div>'; }).join('');   // newest first
+    $('tbHealthFoods').innerHTML = row(data.health.foods, tbItemPic, id => item(id).name);
+    $('tbHealthActs').innerHTML = row(data.health.acts, id => ROOT + 'items/' + ((ACTS[id] || {}).pic || 'act-' + id) + '.webp', id => (ACTS[id] || {}).name || '');
+    box.style.setProperty('--h', C[0]); box.style.setProperty('--hw', C[1]);
+    $('tbHealthWord').textContent = h.word; $('tbHealthBadge').innerHTML = HEALTH_BADGES ? `<img src="${ROOT}items/health-${h.n}.webp" alt="">` : '';
+    $('tbHealthTip').textContent = h.tip; $('tbHealthTip').hidden = !h.tip;
+    const pin = $('tbHealthNeedle'); pin.style.transition = 'none'; pin.style.transform = 'rotate(0deg)'; void pin.getBoundingClientRect(); pin.style.transition = '';
+    setTimeout(() => { pin.style.transform = `rotate(${pinTurn(h)}deg)`; }, 180);
+  }
+  function openHealth(open) { if (open) renderHealth(); $('tbHealth').classList.toggle('open', open); $('tbHealth').setAttribute('aria-hidden', open ? 'false' : 'true'); }
+  $('tbHealthBtn').onclick = e => { e.stopPropagation(); wiggle($('tbHealthBtn')); closePanels(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false); const open = !$('tbHealth').classList.contains('open'); openHealth(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
+  $('tbHealthX').onclick = () => { openHealth(false); beep([[660, 0, .1], [440, .07, .15]]); };
+  $('tbHealth').addEventListener('click', e => { if (!e.target.closest('.hl-box')) openHealth(false); });
+  document.addEventListener('click', e => { const b = e.target.closest('#tb button, #tbSetBtn'); if (b && b.id !== 'tbHealthBtn' && $('tbHealth').classList.contains('open')) openHealth(false); }, true);
+  healthPin();
 
   // ---- Trophies (Mac, Dec 6, 2026): a trophy for each goal in a game. Gray until you win it; tap one to see how to win it and go there.
   // Games call tbTrophy(['bb1', ...]) when you reach a goal; a new one pops up with a cheer. Saved in data.trophies.
@@ -1154,6 +1279,7 @@
     if (shelfAt >= 0) { data.shelf[shelfAt] = peel; tbSave(); const g = document.querySelector(`.cl-item[data-i="${shelfAt}"]`); if (g) g.remove(); }   // the peel shows up once it is eaten
     else if (bagAt >= 0) { if (peel) data.backpack[bagAt] = peel; else data.backpack.splice(bagAt, 1); tbSave(); renderBag(); }
     if (peel) new Image().src = tbItemPic(peel);
+    ate(id);   // the health meter remembers your last 5 foods
     [food, doll].forEach(x => x.getAnimations().forEach(a => a.cancel()));   // a fresh start every time (no leftovers from the last treat)
     food.style.transform = 'scale(0)';
     still.classList.add('tp-off'); stage.hidden = false; doll.hidden = !data.avatar; if (data.avatar && doll.getAttribute('src') !== data.avatar) doll.src = data.avatar; food.src = tbItemPic(id);
@@ -1162,7 +1288,7 @@
     const run = () => {
       // measured from the layout, not from the screen: the pop-up may still be growing when Eat is tapped, which sent the food far to the left (Mac, Dec 15, 2026)
       const S = { width: pic.clientWidth, height: pic.clientHeight }, me = !!data.avatar, fw = food.offsetWidth, fh = food.offsetHeight || fw * .7;
-      const mx = me ? doll.offsetLeft + doll.offsetWidth * .6 + fw * .2 : S.width * .5, my = me ? doll.offsetTop + doll.offsetHeight * .395 : S.height * .45;   // at the doll's mouth, just to the side (Mac, Nov 29); a little lower, off the cheek (Mac, Dec 15, 2026)
+      const mx = me ? doll.offsetLeft + doll.offsetWidth * .54 + fw * .08 : S.width * .5, my = me ? doll.offsetTop + doll.offsetHeight * .395 : S.height * .45;   // at the doll's mouth, just to the side (Mac, Nov 29); a little lower, off the cheek (Mac, Dec 15, 2026); closer, covering part of the face at first (Dec 16)
       const at = (x, y) => `translate(${x - fw / 2}px, ${y - fh / 2}px)`;
       food.style.left = '0px'; food.style.top = '0px'; food.style.transform = '';
       const sx = S.width * .78, sy = S.height * .8, bites = [1, .72, .48, .26, 0];
