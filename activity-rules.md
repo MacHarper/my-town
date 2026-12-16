@@ -131,7 +131,7 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 - **A logo on its own** (a building logo in the task bar) has the same raised depth and shadow as a button and presses in when you tap it.
 - **The toolbar always works**: it sits above every pop-up's dim (z-index 58), everywhere in the game. Only the opening tutorial and the first dress up keep it faded.
 
-- **Buttons look 3D** (Mac, Dec 14, 2026): every raised button has a light top edge, a soft shine and a darker bottom (`--b3d`, set once at the top of `tools/toolbar.html`). After adding a new button run `python3 tools/buttons_3d.py`, then `python3 tools/sync_toolbar.py`.
+- **Buttons look like the buildings** (Mac, Dec 15, 2026): crisp and flat, never puffy or clay: solid color, a thin light top edge like the roof trim, a thin darker bottom (`--b3d`) and squarer 10 px corners (`--br`), both set once at the top of `tools/toolbar.html`. After adding a new button run `python3 tools/buttons_3d.py`, then `python3 tools/sync_toolbar.py`.
 - **Arrows don't touch furniture** (Mac, Dec 14, 2026): a room's arrow sits in the open wall with a little space on both sides.
 
 ## 12. Scoreboards (Mac, Dec 6, 2026)

@@ -27,7 +27,7 @@
 
   .big-btn {
     font-size: 22px; font-weight: bold; color: #fff; background: #e0457b; border: none;
-    border-radius: 999px; padding: 14px 40px; min-height: 56px;
+    border-radius: var(--br); padding: 14px 40px; min-height: 56px;
     box-shadow: var(--b3d), 0 6px 0 #a8285a; transition: transform .105s, box-shadow .105s;
   }
   .big-btn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 2px 0 #a8285a; }
@@ -87,7 +87,7 @@
   .thumb.wearing { border-color: #5fae7a; background: #e6f8ee; }
   .thumb.wearing::after { content: ""; position: absolute; top: 7px; right: 10px; width: 6px; height: 11px; border: solid #5fae7a; border-width: 0 3px 3px 0; transform: rotate(45deg); }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; }
-  .tool { flex: 1; min-height: 48px; border: none; border-radius: 14px; font-size: 15px; font-weight: bold; color: #fff; }
+  .tool { flex: 1; min-height: 48px; border: none; border-radius: var(--br); font-size: 15px; font-weight: bold; color: #fff; }
 .tool.clear { background: #9b8aad; } .tool.done { background: #5fae7a; }
 .tool.town { flex: none; background: #ff7aa8; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; text-decoration: none; }
 #start .tool.town { margin-top: 14px; }
@@ -292,8 +292,9 @@
 <!-- ===== end loading screen ===== -->
 <!-- ===== toolbar (same on every screen; paste right after <body>; follows style-guide.md) ===== -->
 <style>
-  /* the 3D look of every button (Mac, Dec 14, 2026): a light top edge, a soft shine and a darker bottom. Change it here, once; tools/buttons_3d.py puts it on new buttons */
-  :root { --b3d: inset 0 2px 1px rgba(255, 255, 255, .42), inset 0 12px 12px -8px rgba(255, 255, 255, .3), inset 0 -5px 6px -2px rgba(40, 20, 60, .16); }
+  /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
+     (--br). No blurry shine. Change it here, once; tools/buttons_3d.py puts it on new buttons */
+  :root { --b3d: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(40, 20, 60, .12); --br: 10px; }
   #tb { position: fixed; right: 12px; bottom: 12px; z-index: 58;   /* above every pop-up's dim, so the toolbar always works (Mac, Nov 29, 2026) */ display: flex; align-items: flex-end; gap: 16px;
     padding: 11px 11px 15px 13px; background: #fff; border-radius: 28px;
     box-shadow: 0 0 0 2px #f3edf8, 0 10px 30px rgba(120, 60, 120, .18); font-family: Verdana, Geneva, sans-serif;
@@ -303,7 +304,7 @@
   html body .ad-btns, html body #tbPlay .tp-btns { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 10px; }
   #tb button { font-family: inherit; border: none; -webkit-tap-highlight-color: transparent; }
   /* every toolbar button is a raised pop-out like Dress Up's trash and All Done: a solid color, a darker pressed edge and a soft shadow */
-  #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: 18px; background: var(--c); cursor: pointer;
+  #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: var(--br); background: var(--c); cursor: pointer;
     box-shadow: var(--b3d), 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s, filter .21s; }
   #tb .tb-btn:hover { filter: brightness(1.05); }
   #tb .tb-pink { --c: #e0457b; --e: #b8336a; } #tb .tb-blue { --c: #4a9be0; --e: #3479b8; } #tb .tb-yellow { --c: #ffc94d; --e: #d9a531; }
@@ -329,7 +330,7 @@
   #tb .tb-bagcount[hidden] { display: none; }
   /* even spacing (Mac, Nov 26, 2026): a number badge counts as the button's edge, so the gap is measured from the badge */
   #tb .tb-btn:has(.tb-bagcount:not([hidden])) { margin-right: 7px; }
-  #tb .tb-me { --e: #f5bcd0; position: relative; width: 96px; height: 128px; margin-top: -58px; padding: 7px; border-radius: 20px; cursor: pointer;
+  #tb .tb-me { --e: #f5bcd0; position: relative; width: 96px; height: 128px; margin-top: -58px; padding: 7px; border-radius: var(--br); cursor: pointer;
     background: linear-gradient(#fff 55%, #ffe8f0); box-shadow: var(--b3d), 0 4px 0 #f5bcd0, 0 8px 18px rgba(74, 59, 92, .15);
     transition: transform .126s, box-shadow .126s; }
   #tb .tb-me img, #tb .tb-me svg { width: 100%; height: 100%; display: block; object-fit: contain; }
@@ -360,7 +361,7 @@
   #tb .tb-savebox { width: 260px; max-width: calc(100vw - 40px); display: flex; flex-direction: column; gap: 12px; text-align: center; }
   #tb .tb-savebox h4 { margin: 0; font-size: 18px; }
   #tb .tb-savebox p { margin: 0; font-size: 13px; line-height: 1.4; color: #6b5a80; }
-  #tb .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border-radius: 16px; background: var(--c); color: #fff; font-size: 19px; font-weight: bold; cursor: pointer;
+  #tb .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border-radius: var(--br); background: var(--c); color: #fff; font-size: 19px; font-weight: bold; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--b3d), 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; }
   #tb .tb-big.blue { --c: #4a9be0; --e: #3479b8; }
   #tb .tb-big.pink { --c: #e0457b; --e: #b8336a; }
@@ -377,7 +378,7 @@
   html body #toast.show, html body #tbToast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (max-width: 600px) {
     #tb { right: 6px; bottom: 6px; gap: 9px; padding: 7px 7px 10px 8px; border-radius: 22px; }
-    #tb .tb-btn { width: 46px; height: 46px; padding: 5px; border-radius: 14px; }
+    #tb .tb-btn { width: 46px; height: 46px; padding: 5px; border-radius: var(--br); }
     #tb .tb-badge { border-radius: 9px; padding: 2px; }
     #tb .tb-card { width: auto; min-width: 80px; gap: 5px; padding: 4px 8px; } #tb .tb-card .tb-plain { width: 30px; height: 20px; } #tb .tb-money { font-size: 14px; }
     #tb .tb-sep { height: 36px; width: 3px; }
@@ -392,7 +393,7 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); transform: translateY(30px) scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbSet.open .ts-box { transform: none; }
   #tbSet h3 { margin: 0 0 18px; text-align: center; font-size: 28px; }
-  #tbSet .ts-x { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
+  #tbSet .ts-x { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
   #tbSet .ts-x svg { width: 22px; height: 22px; display: block; margin: auto; }
   #tbSet .ts-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: #f3edf8; margin-bottom: 18px; }
   #tbSet .ts-tab { flex: 1; min-height: 46px; border: none; border-radius: 14px; background: none; color: #6b5a80; font: bold 16px Verdana, Geneva, sans-serif; cursor: pointer; }
@@ -400,7 +401,7 @@
   #tbSet .ts-page { display: flex; flex-direction: column; gap: 12px; text-align: center; }
   #tbSet .ts-page[hidden] { display: none; }
   #tbSet .ts-page p { margin: 0; font-size: 14px; line-height: 1.45; color: #6b5a80; }
-  #tbSet .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border: none; border-radius: 16px; background: var(--c); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer;
+  #tbSet .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border: none; border-radius: var(--br); background: var(--c); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--b3d), 0 4px 0 var(--e); }
   #tbSet .tb-big:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 var(--e); }
   #tbSet .tb-big.blue { --c: #4a9be0; --e: #3479b8; } #tbSet .tb-big.pink { --c: #e0457b; --e: #b8336a; }
@@ -413,7 +414,7 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); color: #4a3b5c; transform: translateY(30px) scale(.7); transform-origin: 70% 100%; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbJobs.open .tj-box { transform: none; }
   #tbJobs h3 { margin: 0 0 20px; text-align: center; font-size: 30px; color: #4a3b5c; }
-  #tbJobs .tj-x, #tbTro .tj-x, #tbTroPop .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: 50%; background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
+  #tbJobs .tj-x, #tbTro .tj-x, #tbTroPop .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
   #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
   #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
@@ -462,7 +463,7 @@
   #tbTroPop .tp-thing { flex: 1 1 0; min-width: 0; height: 150px; object-fit: contain; border-radius: 20px; background: #f3edf8; padding: 10px; box-sizing: border-box; }
   #tbTroPop .tp-arrow { flex: 0 0 auto; width: 34px; height: 34px; }
   #tbTroPop .tp-how, #tbWon .tp-how { margin: 0 0 18px; font-size: 21px; font-weight: bold; line-height: 1.4; }
-  #tbTroPop .tp-go, #tbWon .tp-ok { --c: #4a9be0; --e: #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 8px 26px; border: none; border-radius: 16px;
+  #tbTroPop .tp-go, #tbWon .tp-ok { --c: #4a9be0; --e: #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 8px 26px; border: none; border-radius: var(--br);
     background: var(--c); box-shadow: var(--b3d), 0 5px 0 var(--e); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer; }
   #tbTroPop .tp-go:active, #tbWon .tp-ok:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 var(--e); }
   #tbTroPop .tp-go img { width: 34px; height: 34px; }
@@ -486,9 +487,9 @@
      Games fit their frame between the task bar and this bar, so the game is as big as the screen allows and nothing covers it ---- */
   #tb { left: 0; right: 0; bottom: 0; justify-content: flex-end; gap: 14px; padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0;
     box-shadow: 0 -2px 0 #f3edf8, 0 -8px 24px rgba(120, 60, 120, .12); }
-  #tb .tb-me { width: 101px; height: 134px; margin-top: -61px; padding: 7px; border-radius: 20px; }   /* the doll pokes up out of the bar like before, 5% bigger (Mac, Dec 3, 2026) */
+  #tb .tb-me { width: 101px; height: 134px; margin-top: -61px; padding: 7px; border-radius: var(--br); }   /* the doll pokes up out of the bar like before, 5% bigger (Mac, Dec 3, 2026) */
   html body #tb > .backtown { position: static; margin: 0 auto 0 0; align-self: flex-end; height: 64px; min-width: 64px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px;
-    padding: 0 18px 0 10px; border-radius: 18px; background: #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
+    padding: 0 18px 0 10px; border-radius: var(--br); background: #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
     box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; flex: none; }
   html body #tb > .backtown:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #b8336a, 0 3px 8px rgba(74, 59, 92, .12); }
   html body #tb > .backtown[hidden], html.closet.dressing body #tb > .cl-back { display: none; }
@@ -499,7 +500,7 @@
   @media (max-width: 600px) {
     #tb { gap: 8px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0; }
     #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; }
-    html body #tb > .backtown { height: 46px; min-width: 46px; padding: 0 8px; border-radius: 14px; }
+    html body #tb > .backtown { height: 46px; min-width: 46px; padding: 0 8px; border-radius: var(--br); }
     html body #tb > .backtown .back-words { display: none; }
     html body #tb > .backtown .back-ic { width: 30px; height: 30px; }
   }
@@ -510,7 +511,7 @@
   @media (max-height: 500px) { #tb { padding-top: 5px; padding-bottom: 6px; } #tb .tb-btn { width: 50px; height: 50px; padding: 5px; } #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; } html body #tb > .backtown { height: 50px; } }
   @media (prefers-reduced-motion: reduce) { #tb, #tb .tb-me.stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
   /* the building's logo and its name are one button in the task bar, pressing in together (Mac, Dec 4, 2026) */
-  .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: 16px; background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: var(--br); background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
     box-shadow: var(--b3d), 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
   .bldg:active, .rb-btn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
   .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; }
@@ -1069,7 +1070,7 @@
     #tbPlay .tp-text { margin: 0 0 4px; font-size: clamp(16px, 2.6vw, 21px); line-height: 1.45; color: #2b2340; }
     #tbPlay .tp-text[hidden] { display: none; }
     #tbPlay .tp-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-    #tbPlay .tp-btns button { min-height: 54px; padding: 0 30px; border: none; border-radius: 16px; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+    #tbPlay .tp-btns button { min-height: 54px; padding: 0 30px; border: none; border-radius: var(--br); color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
     #tbPlay .tp-go { background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; }
     #tbPlay .tp-save { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; }
     /* a button that takes you to another building shows its logo and that building's color (Mac, Nov 29, 2026): the Play Center is blue */
@@ -1077,7 +1078,7 @@
     #tbPlay .tp-go .bl-logo { width: 46px; height: 38px; object-fit: contain; flex: none; pointer-events: none; }
     #tbPlay .tp-btns button[hidden] { display: none; }
     #tbPlay .tp-btns button:active { transform: translateY(4px); box-shadow: none; }
-    #tbPlay .tp-x { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: 16px; background: #5f5a6b; box-shadow: var(--b3d), 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    #tbPlay .tp-x { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     #tbPlay .tp-x { z-index: 2; }   /* above the game picture (Mac, Nov 29, 2026) */
     #tbPlay .tp-x[hidden] { display: none; }
     #tbPlay .tp-x svg { width: 22px; height: 22px; }
@@ -1237,7 +1238,7 @@ document.addEventListener('click', function (e) {
 <!-- Full screen button (Mac, Dec 6, 2026): top right on every screen; hides the browser's address and bookmarks bars on a computer or iPad.
      Leaving a page ends full screen in every browser, so the next tap on the new screen puts it back until you turn it off. -->
 <style>
-  #fsBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: 14px; cursor: pointer;
+  #fsBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: var(--br); cursor: pointer;
     background: #fff; box-shadow: var(--b3d), 0 0 0 2px #f3edf8, 0 4px 0 #e6dcef, 0 8px 18px rgba(74, 59, 92, .15); -webkit-tap-highlight-color: transparent;
     transition: transform .126s, box-shadow .126s; }
   #fsBtn[hidden] { display: none; }
@@ -1329,7 +1330,7 @@ document.addEventListener('click', function (e) {
   .sh-card:hover img { transform: translateY(-3px) rotate(-5deg); }
   .sh-price { position: absolute; right: 10px; top: 10px; min-width: 48px; padding: 5px 10px; border-radius: 14px; background: #ffc94d; box-shadow: 0 3px 0 #d9a531; color: #4a3b5c; font-size: clamp(14px, 2vw, 20px); font-weight: bold; text-align: center; box-sizing: border-box; }
   .sh-own { position: absolute; right: 10px; top: 10px; padding: 5px 9px; border-radius: 14px; background: #5fae7a; box-shadow: 0 3px 0 #468a5e; color: #fff; font-size: 13px; font-weight: bold; }
-  .sh-close { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: 16px; background: #5f5a6b; box-shadow: var(--b3d), 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+  .sh-close { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s, box-shadow .1s; }
   .sh-close svg { width: 22px; height: 22px; }
   .sh-close:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   #buy { position: fixed; inset: 0; z-index: 35; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .2s; font-family: Verdana, Geneva, sans-serif; }
@@ -1379,7 +1380,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   html.salon #salonNext { display: flex; align-self: center; margin: 10px auto 2px; }
   html.salon[data-sstep="wash"] #salonNext, html.salon[data-sstep="pay"] #salonNext { display: none; }
   html.salon.wash-ready[data-sstep="wash"] #salonNext { display: flex; }   /* hair is dry: Done when you want (Mac, Nov 29, 2026) */
-  .sb-go { min-height: 58px; padding: 0 28px; border: none; border-radius: 18px; background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; color: #fff; font: bold 24px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .sb-go { min-height: 58px; padding: 0 28px; border: none; border-radius: var(--br); background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; color: #fff; font: bold 24px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .sb-go:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
   .sb-go svg, .sb-go .tb-cardic { width: 48px; height: 32px; display: block; object-fit: contain; }
   .sb-tools { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
@@ -1423,7 +1424,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .sd-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
   .sd-place { padding: 6px 18px; border-radius: 999px; background: #fde6ee; color: #b8336a; font-size: clamp(16px, 2.4vw, 21px); font-weight: bold; letter-spacing: .5px; }
   #sdTitle { margin: 0; font-size: clamp(24px, 4vw, 38px); line-height: 1.1; color: #e0457b; text-shadow: 0 3px 0 rgba(0, 0, 0, .08); }
-  .sd-btn { min-height: 56px; padding: 0 28px; border: none; border-radius: 16px; color: #fff; font: bold 22px Verdana, Geneva, sans-serif; cursor: pointer; }
+  .sd-btn { min-height: 56px; padding: 0 28px; border: none; border-radius: var(--br); color: #fff; font: bold 22px Verdana, Geneva, sans-serif; cursor: pointer; }
   .sd-btn:active { transform: translateY(3px); }
   .sd-again { margin-top: 6px; background: #7b5cd6; box-shadow: var(--b3d), 0 4px 0 #5e43b0; }
   .sd-town { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
@@ -1496,7 +1497,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .by-colors:empty { display: none; }
   .by-colors .sw { width: 40px; height: 40px; }
   .by-price { padding: 5px 16px; border-radius: 14px; background: #ffc94d; box-shadow: 0 3px 0 #d9a531; font-size: 24px; font-weight: bold; }
-  .by-go { margin-top: 8px; min-height: 60px; padding: 0 30px; border: none; border-radius: 18px; background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; color: #fff; font: bold 26px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: transform .1s, box-shadow .1s; }
+  .by-go { margin-top: 8px; min-height: 60px; padding: 0 30px; border: none; border-radius: var(--br); background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; color: #fff; font: bold 26px Verdana, Geneva, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: transform .1s, box-shadow .1s; }
   .by-go:hover { filter: brightness(1.05); }
   .by-go:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
   .by-go svg, .by-go .tb-cardic { width: 48px; height: 32px; display: block; object-fit: contain; }
@@ -1546,7 +1547,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .cl-pop { position: absolute; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 #e6dcef, 0 8px 20px rgba(74, 59, 92, .2); color: #4a3b5c; font: bold 17px Verdana, sans-serif; white-space: nowrap; transform-origin: 50% 100%; }
   .cl-pop[hidden] { display: none; }
   /* the blue arrows to the next shelf and back (Mac, Dec 7, 2026: her arrow picture) */
-  .cl-arrow { position: absolute; top: 37%; width: 3.3%; aspect-ratio: 1; padding: 0; border: none; border-radius: 22%; background: #5f99da; box-shadow: var(--b3d), 0 .35vw 0 #457cbd, 0 .7vw 1.4vw rgba(74, 59, 92, .2); cursor: pointer; z-index: 2; transition: transform .126s, box-shadow .126s; }
+  .cl-arrow { position: absolute; top: 37%; width: 3.3%; aspect-ratio: 1; padding: 0; border: none; border-radius: var(--br); background: #5f99da; box-shadow: var(--b3d), 0 .35vw 0 #457cbd, 0 .7vw 1.4vw rgba(74, 59, 92, .2); cursor: pointer; z-index: 2; transition: transform .126s, box-shadow .126s; }
   .cl-arrow svg { display: block; width: 100%; height: 100%; }
   .cl-arrow:active { transform: translateY(.3vw); box-shadow: var(--b3d), 0 .05vw 0 #457cbd; }
   .cl-arrow[hidden] { display: none; }
@@ -1555,7 +1556,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   .cl-prev { left: .4%; }
   .cl-prev svg { transform: scaleX(-1); }
   html.closet.dressing .cl-arrow { opacity: 0; pointer-events: none; }
-  .cl-pop-bag { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 18px; border: none; border-radius: 16px; background: #3fb5a8; box-shadow: var(--b3d), 0 4px 0 #2e8c82; color: #fff; font: bold 16px Verdana, sans-serif; cursor: pointer; text-shadow: 0 1px 1px rgba(0,0,0,.15); }
+  .cl-pop-bag { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 18px; border: none; border-radius: var(--br); background: #3fb5a8; box-shadow: var(--b3d), 0 4px 0 #2e8c82; color: #fff; font: bold 16px Verdana, sans-serif; cursor: pointer; text-shadow: 0 1px 1px rgba(0,0,0,.15); }
   .cl-pop-bag:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #2e8c82; }
   .cl-pop-bag img { width: 40px; height: 40px; object-fit: contain; }
   @keyframes clDrop { from { transform: translateY(-30px) scale(.8); opacity: 0; } }

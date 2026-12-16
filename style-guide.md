@@ -75,7 +75,7 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 - A wrong drop slides back home. Never stop the player in the middle of a drag: a drag ends only when they let go (activity-rules.md section 4).
 
 ## Buttons (raised pop-outs)
-- Rounded (14 to 20 px corners), no border line. Every button in every game uses this style (Dress Up's trash and All Done are the model).
+- Crisp and flat like the town buildings (Mac, Dec 15, 2026), never puffy or clay: solid color, a thin light top edge like the roof trim, a thin darker bottom (`--b3d`) and slightly rounded 10 px corners (`--br`), no border line. Both are set once in tools/toolbar.html. Every button in every game uses this style (Dress Up's trash and All Done are the model).
 - Raised: a solid bottom edge `0 4px 0` in the darker shade, plus a soft drop shadow `0 8px 18px rgba(74, 59, 92, .15)`.
 - Press: moves down 3 to 4 px and the edge shrinks to 1 px.
 - Hover or focus: the icon lifts 2 to 3 px and tilts a little.
