@@ -2,7 +2,7 @@
 python3 waste-center/room.py   then python3 tools/sharpen_pictures.py   (add preview.png to only look at the outlines)"""
 import base64, io, json, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
-room = Image.open('waste-center/art/room.jpg').convert('RGB').crop((0, 5, 2000, 1121))
+room = Image.open('waste-center/art/room.jpg').convert('RGB'); room = room.resize((2000, 1125), Image.LANCZOS).crop((0, 5, 2000, 1121))
 # outlines in the source picture (y is 5 more than in the room)
 SHAPES = {
   'recycle': [(27, 882), (50, 866), (58, 858), (92, 858), (98, 862), (120, 864), (134, 860), (142, 874), (128, 862), (112, 846), (132, 840), (148, 838), (170, 832), (186, 832), (190, 840), (212, 838), (220, 844), (206, 822), (216, 806), (246, 804), (252, 808), (268, 804), (291, 810), (290, 820), (305, 824), (303, 842), (297, 850), (294, 955), (250, 971), (233, 964), (229, 992), (182, 1010), (158, 1004), (152, 1038), (106, 1054), (70, 1050), (48, 1052), (34, 1036), (36, 1020), (49, 1012), (36, 902), (27, 894)],

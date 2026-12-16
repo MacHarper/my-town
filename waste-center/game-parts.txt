@@ -190,19 +190,20 @@ function showToast(msg) { const t = document.getElementById('toast'); t.textCont
 
 // ---------- the things: each is drawn with its bottom middle at 0,0; h is its height ----------
 const png = (k, h) => { const [W, H] = SIZE[k], w = h * W / H; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}"/>`; };
-const bottle = (a, b, cap, lab) => `<path d="M-19 0 Q-27 0 -27 -9 V-68 Q-27 -84 -14 -96 V-112 H14 V-96 Q27 -84 27 -68 V-9 Q27 0 19 0 Z" fill="${a}"/><path d="M8 0 H19 Q27 0 27 -9 V-68 Q27 -84 14 -96 V-112 H6 V-94 Q14 -82 14 -68 V-9 Q14 -2 8 0 Z" fill="${b}"/><rect x="-27" y="-62" width="54" height="30" fill="${lab}"/><path d="M14 -62 h13 v30 h-13 z" fill="#000" opacity=".1"/><path d="M-18 -70 Q-18 -80 -9 -90" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><rect x="-16" y="-128" width="32" height="18" rx="5" fill="${cap}"/>`;
-const can = (a, b, c) => `<path d="M-26 -70 L-21 -78 H21 L26 -70 V-8 L21 0 H-21 L-26 -8 Z" fill="${a}"/><path d="M10 -78 H21 L26 -70 V-8 L21 0 H10 Z" fill="${b}"/><path d="M-26 -50 Q0 -30 26 -52 V-30 Q0 -8 -26 -28 Z" fill="${c}"/><path d="M-26 -8 L-21 0 H21 L26 -8 Z" fill="#b9c1ca"/><ellipse cx="0" cy="-78" rx="21" ry="6" fill="#d5dbe1"/><ellipse cx="0" cy="-78" rx="14" ry="3.6" fill="#aeb7c1"/>`;
 const leafP = (x, y, r, c, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C-22 -14 -18 -42 0 -58 C18 -42 22 -14 0 0 Z" fill="${c}"/><path d="M0 6 V-46" stroke="#7a4a26" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>`;
 const ITEM = {
-  water: { name: 'Water bottle', h: 128, kind: 'plastic', art: bottle('#b7e0f6', '#97cdeb', '#3479b8', '#4a9be0') },
-  soda: { name: 'Soda bottle', h: 128, kind: 'plastic', art: bottle('#7cc98c', '#5fae7a', '#e2574c', '#fff1c4') },
-  jug: { name: 'Milk jug', h: 126, kind: 'plastic', art: `<path d="M-40 -8 V-62 Q-40 -84 -16 -98 V-112 H14 V-98 Q40 -84 40 -62 V-8 Q40 0 32 0 H-32 Q-40 0 -40 -8 Z" fill="#f4f1ea"/><path d="M22 0 H32 Q40 0 40 -8 V-62 Q40 -84 14 -98 V-112 H4 V-96 Q26 -82 26 -62 V-8 Z" fill="#ddd8cd"/><path d="M8 -74 Q26 -70 26 -54 V-34" fill="none" stroke="#c9c3b6" stroke-width="10" stroke-linecap="round"/><rect x="-40" y="-52" width="46" height="34" fill="#8ec5ee"/><rect x="-20" y="-126" width="38" height="18" rx="5" fill="#4a9be0"/>` },
-  cola: { name: 'Soda can', h: 84, kind: 'metal', art: can('#e2574c', '#c2433a', '#fff4e6') },
-  fizz: { name: 'Juice can', h: 84, kind: 'metal', art: can('#f2a33a', '#d98a24', '#fff4c9') },
+  // every picture here is Mac's (never draw one: ask for it; Dec 15, 2026)
+  water: { name: 'Water bottle', h: 128, kind: 'plastic', art: png('water', 128) },
+  cola: { name: 'Soda can', h: 88, kind: 'metal', art: png('cola', 88) },
+  tin: { name: 'Tin can', h: 92, kind: 'metal', art: png('tin', 92) },
   soup: { name: 'Soup can', h: 92, kind: 'metal', art: png('soup', 92) },
-  news: { name: 'Newspaper', h: 92, kind: 'paper', art: `<path d="M-52 0 L-58 -80 L34 -92 L42 -12 Z" fill="#e7e0d2"/><path d="M-44 0 L-46 -84 L48 -84 L52 0 Z" fill="#f7f2e7"/><rect x="-36" y="-75" width="76" height="11" rx="2" fill="#8a8494"/><rect x="-36" y="-56" width="34" height="28" rx="2" fill="#a9c6da"/><path d="M6 -53 H42 M6 -43 H42 M6 -33 H42 M-36 -19 H43 M-36 -10 H43" stroke="#c2bbb0" stroke-width="4"/>` },
-  box: { name: 'Cardboard box', h: 104, kind: 'paper', art: png('box', 104) },
-  cereal: { name: 'Cereal box', h: 134, kind: 'paper', art: png('cereal', 134) },
+  news: { name: 'Newspapers', h: 92, kind: 'paper', art: png('news', 92) },
+  box: { name: 'Cardboard box', h: 88, kind: 'paper', art: png('box', 88) },
+  paper: { name: 'Scrap paper', h: 84, kind: 'paper', art: png('paper', 84) },
+  jar: { name: 'Glass jar', h: 104, kind: 'glass', art: png('jar', 104) },
+  glass: { name: 'Glass bottle', h: 134, kind: 'glass', art: png('glass', 134) },
+  cup: { name: 'Used coffee cup', h: 104, kind: 'trash', art: png('cup', 104) },
+  shopbag: { name: 'Plastic bag', h: 118, kind: 'trash', art: png('shopbag', 118) },
   chips: { name: 'Chip bag', h: 118, kind: 'trash', art: png('chips', 118) },
   candy: { name: 'Candy wrapper', h: 72, kind: 'trash', art: png('candy', 72) },
   apple: { name: 'Apple core', h: 92, kind: 'food', art: png('apple', 92) },
@@ -224,7 +225,7 @@ const ITEM = {
   bread: { name: 'Bread crust', h: 94, kind: 'food', art: png('bread', 94) },
   pile: { name: 'Chopped scraps', h: 92, kind: 'food', art: png('pile', 92) },
 };
-ITEM.cola2 = ITEM.cola;
+ITEM.water2 = ITEM.water3 = ITEM.water;
 const art = (k, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${ITEM[k].art}</g>`;
 function put(id, k, x, y, s = 1, cls = 'pick') { const g = thing(id, art(k, x, y, s), cls); g.at = [x, y]; g.key = k; g.hh = ITEM[k].h * s; return g; }
 const tag = (cx, y, text, color, size = 28) => { const w = text.length * size * .72 + 44; return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
@@ -252,6 +253,8 @@ function scene(back, vb) {
 }
 const G = id => document.getElementById(id);
 const photo = k => `<image href="${ART[k]}" x="0" y="0" width="2000" height="1116"/>`;
+// a job starts on the whole picture, then moves in close to where you work
+const glide = async (from, to) => { room.setAttribute('viewBox', from.join(' ')); await wait(900); await animate(900, k => { const e = ease(k); room.setAttribute('viewBox', from.map((v, i) => (v + (to[i] - v) * e).toFixed(1)).join(' ')); }); };
 // a thing goes into a container: over its opening, then down inside, behind its front (y: the top of the front)
 async function into(g, x, y, s) {
   g.classList.remove('pick', 'on'); g.querySelector('.ring').remove();
@@ -303,10 +306,10 @@ function swipeHintOff() { if (swipeG) { swipeG.remove(); swipeG = null; cancelAn
 const VB = [420, 300, 1460, 815];
 const BINS = { plastic: { x: 650, name: 'Plastic', c: '#3f86c9', made: 'plastic' }, metal: { x: 825, name: 'Cans', c: '#d9534a', made: 'metal' }, paper: { x: 1000, name: 'Paper', c: '#b07a35', made: 'paper' } };
 const BIN_Y = 768;
-function recycle() {
-  scene(photo('bgRecycle'), VB);
+async function recycle() {
+  scene(photo('bgRecycle')); await glide([0, 0, 2000, 1116], VB);
   Object.values(BINS).forEach(b => add(tag(b.x, 632, b.name, b.c, 27), G('behind')));
-  const queue = mix(['water', 'soda', 'jug', 'cola', 'fizz', 'soup', 'news', 'box', 'cereal']), slots = [1210, 1342, 1474, 1606, 1738]; let left = 9;
+  const queue = mix(['water', 'water3', 'water2', 'cola', 'tin', 'soup', 'news', 'box', 'paper']), slots = [1210, 1342, 1474, 1606, 1738]; let left = 9;
   const fill = (x, pop) => { const k = queue.shift(); if (!k) return; const g = put('r-' + k, k, x, 886, 1, 'pick on'); if (pop) g.querySelector('.art').classList.add('popIn'); g.place = x; };
   slots.forEach(x => fill(x));
   guide('Sort the recycling.');
@@ -317,7 +320,7 @@ function recycle() {
       hideReadout(); const [x, y] = held(d), k = d.g.key, kind = ITEM[k].kind;
       if (x > 1110 || y > 1010) return false;
       const to = Object.keys(BINS).reduce((a, b) => Math.abs(BINS[a].x - x) < Math.abs(BINS[b].x - x) ? a : b);
-      if (to !== kind) return no(d.g, `The ${ITEM[k].name.toLowerCase()} is made of ${BINS[kind].made}. Put it in ${BINS[kind].name}.`);
+      if (to !== kind) return no(d.g, `The ${ITEM[k].name.toLowerCase()} ${isAre(k)} made of ${BINS[kind].made}. Put ${isAre(k) === 'are' ? 'them' : 'it'} in ${BINS[kind].name}.`);
       const s = d.g.place; into(d.g, BINS[kind].x, BIN_Y); setTimeout(() => fill(s, true), 350);
       if (--left) return true;
       busy = true; quiet(); setTimeout(() => { beep(GOOD); starBurst(825, 700); }, 450); nextStep(press); return true;
@@ -328,7 +331,7 @@ const BALE = { plastic: ['#a9d8f3', ['#7cc98c', '#fff', '#4a9be0', '#8ec5ee', '#
 const bale = kind => { const [c, l] = BALE[kind]; let s = `<rect x="-115" y="-112" width="230" height="112" rx="12" fill="${c}"/>`;
   for (let i = 0; i < 15; i++) { const x = -104 + (i % 5) * 42, y = -102 + Math.floor(i / 5) * 33; s += `<path d="M${x} ${y + 8} l22 ${-6 + i % 3 * 4} l14 ${12 - i % 2 * 5} l-12 13 l-24 -3 Z" fill="${l[(i * 2 + i % 3) % 5]}"/>`; }
   return s + `<path d="M85 -112 H103 Q115 -112 115 -100 V-12 Q115 0 103 0 H85 Z" fill="#000" opacity=".1"/><path d="M-50 -112 V0 M50 -112 V0" stroke="#4a3b5c" stroke-width="8"/>`; };
-const PILE = { plastic: ['water', 'jug', 'soda'], metal: ['cola', 'soup', 'fizz'], paper: ['news', 'cereal', 'box'] }, KINDS = ['plastic', 'metal', 'paper'];
+const PILE = { plastic: ['water', 'water2', 'water3'], metal: ['cola', 'tin', 'soup'], paper: ['news', 'paper', 'box'] }, KINDS = ['plastic', 'metal', 'paper'];
 function press() {
   scene(photo('bgRecycle') + panel, VB);
   const B = 930, TOP = 474, MAX = B - 112 - 44 - TOP;   // the floor of the press; where the plate starts; how far it goes down
@@ -405,8 +408,7 @@ const sizeAt = d => .5 + .65 * Math.min(1, d / FRONT);   // farther away is smal
 function beltScene() {
   scene(photo('bgTrash'));
   const P = l => l.map(([x, y]) => `${x} ${y - 5}`).join(' L');
-  add(`<g><linearGradient id="beltG" x1="120" x2="1900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5f6065"/><stop offset=".3" stop-color="#6c6d72"/><stop offset=".75" stop-color="#727378"/><stop offset="1" stop-color="#5b5d62"/></linearGradient>
-    <path d="M${P(EDGE1)} L${P(EDGE2.slice().reverse())} Z" fill="url(#beltG)"/><path id="slats" fill="none" stroke="#46474d" stroke-width="3.5" stroke-linecap="round"/></g>`, G('behind'));
+  add(`<g><path d="M${P(EDGE1)} L${P(EDGE2.slice().reverse())} Z" fill="#5f5e64"/><path id="slats" fill="none" stroke="#525157" stroke-width="4" stroke-linecap="round"/></g>`, G('behind'));
   add('<clipPath id="mouth"><path d="M-200 -200 H1772 V812 L1908 884 V1300 H-200 Z"/></clipPath><g id="cars" clip-path="url(#mouth)"></g>', G('behind'));
   add(tag(393, 990, 'Recycling', '#3f78b8', 27) + tag(1424, 990, 'Trash', '#5b5766', 27), G('front'));
   turnBelt(0);
@@ -436,7 +438,7 @@ function trash() {   // Start: press the green button and the belt runs
 function pressHint(x, y) { swipeHint(G('fx'), x, y, 0, 14, 1); }
 function sortBelt() {   // things ride by. Take out what can be recycled; the trash rides into the machine
   beltScene();
-  const good = mix(['water', 'soda', 'jug', 'cola', 'fizz', 'soup', 'news', 'box', 'cereal']).slice(0, 5), bad = mix(['pizza', 'chips', 'toycar', 'sponge', 'pouch', 'sock', 'plate', 'mug', 'candy']).slice(0, 5);
+  const good = mix(['water', 'cola', 'tin', 'news', 'box', 'paper', 'jar', 'glass']).slice(0, 5), bad = mix(['pizza', 'chips', 'toycar', 'sponge', 'pouch', 'sock', 'plate', 'mug', 'candy', 'cup', 'shopbag']).slice(0, 5);
   const line = [good[0], bad[0], ...mix([...good.slice(1), ...bad.slice(1)])], cars = [];
   let left = line.length, heldCar = null, run = 0, last = performance.now(), taught = false, stuck = null;
   const place = (c, x, y, s) => { c.x = x; c.y = y; c.s = s; c.el.setAttribute('transform', `translate(${x} ${y}) scale(${s})`); };
@@ -457,7 +459,7 @@ function sortBelt() {   // things ride by. Take out what can be recycled; the tr
         if (c.d >= BELT + 10) { c.el.remove(); gone(c); beep([[150, 0, .1]]); return; }
         const can = ITEM[c.k].kind !== 'trash';
         if (can && !taught && c.d > 700) { taught = true; stuck = c; c.g.classList.add('on'); swipeHint(G('fx'), x, y - 60, 390 - x, 930 - y, 1); }   // the first one waits and shows how
-        else if (can && c.d > BELT - 330) { stuck = c; c.g.classList.add('on'); shakeIt(c.g); showToast(`We can recycle ${the(c.k)}. Put it in the recycling bin.`); }
+        else if (can && c.d > BELT - 330) { stuck = c; c.g.classList.add('on'); shakeIt(c.g); showToast(`We can recycle ${the(c.k)}. Use the recycling bin.`); }
       });
     }
     requestAnimationFrame(tick);
@@ -477,7 +479,7 @@ function sortBelt() {   // things ride by. Take out what can be recycled; the tr
         if (stuck === c) stuck = null; heldCar = null; c.el.remove();
         const n = put('in', c.k, c.x, c.y, c.s, ''); into(n, trashy ? 1424 : 390, trashy ? 964 : 970); setTimeout(() => beep(GOOD), 420); gone(c); return true;
       }
-      if (bin) no(g, trashy ? `We can't recycle ${the(c.k)}. Let it ride into the machine.` : `We can recycle ${the(c.k)}. Put it in the recycling bin.`);
+      if (bin) no(g, trashy ? `We can't recycle ${the(c.k)}. Let it ride into the machine.` : `We can recycle ${the(c.k)}. Use the recycling bin.`);
       const x1 = c.x, y1 = c.y, s1 = c.s;   // back to its place on the belt
       animate(260, k => { const e = ease(k); place(c, x1 + (c.x0 - x1) * e, y1 + (c.y0 - y1) * e, s1 + (c.s0 - s1) * e); }).then(() => { G('cars').appendChild(c.el); if (heldCar === c) heldCar = null; });
       return true;
@@ -539,7 +541,7 @@ function landfill() {
     ${[[180, 1010, 46], [1240, 1040, 60], [1760, 1000, 40], [760, 1060, 36]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .3}" fill="#b98c5a"/>`).join('')}`);
   // the trash pile, and the dirt that covers it as the bulldozer comes over (from the right)
   const bags = [[560, 0, 1.1], [700, 0, 1.2], [850, 0, 1.15], [1000, 0, 1.2], [1130, 0, 1.05], [640, -96, 1], [790, -116, 1.1], [940, -110, 1.1], [1060, -86, .95], [870, -220, .95]];
-  add(bags.map(([x, y, s]) => `<g transform="translate(${x} ${GY + y}) scale(${s})">${png('block', 138)}</g>`).join('') + art('chips', 500, GY, 1.1) + art('mug', 626, GY + 4, 1) + art('candy', 770, GY + 6, 1.1) + art('sock', 930, GY + 6, 1.1) + art('sponge', 1070, GY + 4, 1) + art('chips', 750, GY - 196, .9) + art('mug', 1010, GY - 190, .9), G('behind'));
+  add(bags.map(([x, y, s], i) => `<g transform="translate(${x} ${GY + y}) scale(${s})">${i % 2 ? png('bag', 150) : png('block', 138)}</g>`).join('') + art('chips', 500, GY, 1.1) + art('mug', 626, GY + 4, 1) + art('candy', 770, GY + 6, 1.1) + art('sock', 930, GY + 6, 1.1) + art('sponge', 1070, GY + 4, 1) + art('chips', 750, GY - 196, .9) + art('mug', 1010, GY - 190, .9), G('behind'));
   add(`<clipPath id="dirtC"><path id="dirtR" d=""/></clipPath><g clip-path="url(#dirtC)"><path d="M410 ${GY + 24} Q470 ${GY - 130} 640 ${GY - 250} Q760 ${GY - 350} 880 ${GY - 378} Q1010 ${GY - 360} 1100 ${GY - 240} Q1210 ${GY - 120} 1260 ${GY + 24} Z" fill="#a87743"/><path d="M880 ${GY - 378} Q1010 ${GY - 360} 1100 ${GY - 240} Q1210 ${GY - 120} 1260 ${GY + 24} H1040 Q1090 ${GY - 200} 880 ${GY - 378} Z" fill="#946636"/>
     ${[[600, -120], [760, -250], [900, -180], [720, -60], [1000, -90], [860, -310]].map(([x, y]) => `<ellipse cx="${x}" cy="${GY + y}" rx="26" ry="11" fill="#8a5c30"/>`).join('')}</g>`, G('behind'));
   const tr = add(`<g style="transform:translate(260px,330px) scale(.42)"><g class="bob">${TR_BACK + TR_FRONT}</g></g>`, G('behind')); G('behind').insertBefore(tr, G('behind').firstChild);   // the truck drives off behind
@@ -565,8 +567,8 @@ function landfill() {
 const CR = { x0: 760, x1: 1214, rim: 736 };   // the middle compost box in the picture; rim: the top of its front
 const tray = (x, w, y = 560) => `<rect x="${x}" y="${y + 8}" width="${w}" height="${1030 - y}" rx="36" fill="rgba(74,59,92,.18)"/><rect x="${x}" y="${y}" width="${w}" height="${1030 - y}" rx="36" fill="#fffaf6"/>`;
 let inBox = [], wet = 0, soil = 0;
-function compost() {
-  scene(photo('bgCompost'));
+async function compost() {   // the picture is placed so that its middle box sits where you work
+  scene(`<image href="${ART.bgCompost}" x="-925.3" y="-741" width="3800" height="2137.5"/>`); await glide([-925, -732, 3800, 2120], [0, 0, 2000, 1116]);
   add(`<path d="M823 630 H1136 L1207 742 H767 Z" fill="#4b301c"/><path d="M823 630 H1136 L1146 648 H812 Z" fill="#3b2415"/><path d="M768 742 Q800 704 884 698 Q987 686 1090 698 Q1176 704 1206 742 Z" fill="#7b5233"/><path id="soil" d="M768 742 Q800 680 884 668 Q987 652 1090 668 Q1176 680 1206 742 Z" fill="#553319" opacity="0"/>`, G('behind'));
   G('clipRect').setAttribute('height', CR.rim + 200); add('<g id="layer"></g><g id="soil2" opacity="0"></g><g id="wet"></g>', G('inside'));
   add('<g id="left"></g><g id="right"></g>', G('front'));

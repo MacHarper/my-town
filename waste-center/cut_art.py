@@ -18,35 +18,18 @@ def crisp(im, k, passes=4):
 def poly(size, pts, S=3):
     m = Image.new('L', (size[0] * S, size[1] * S), 0); ImageDraw.Draw(m).polygon([(x * S, y * S) for x, y in pts], fill=255)
     return m.resize(size, Image.LANCZOS)
-room, rec = Image.open(A + 'room.jpg').convert('RGB'), Image.open(A + 'recycling.jpg').convert('RGB')
-rec.crop((0, 5, 2000, 1121)).save(A + 'bg-recycle.jpg', quality=92)
-
-# the trash station (Mac's picture art/trash.jpg, Dec 15, 2026): the things drawn on the belt are painted out, because the game's own things ride there
-t = Image.open(A + 'trash.jpg').convert('RGB'); T0 = t.copy(); src, px = T0.load(), t.load()
-def avg(x, y): return [sum(src[x + i, y][c] for i in (-1, 0, 1)) / 3 for c in range(3)]
-def rows(x0, x1, y0, y1, ok=lambda x, y: True, right=True):   # each row runs from the color at its left to the color at its right
-    for y in range(y0, y1):
-        l, r = avg(x0 - 3, y), avg(x1 + 3 if right else x0 - 3, y)
-        for x in range(x0, x1):
-            if ok(x, y): k = (x - x0) / (x1 - x0); px[x, y] = tuple(round(l[c] * (1 - k) + r[c] * k) for c in range(3))
-def flat(x0, x1, y0, y1):   # plain belt, shaded like the belt on both sides
-    med = lambda x: [sorted(src[i, y][c] for i in range(x - 4, x + 5) for y in range(y0, y1))[int((y1 - y0) * 9 * .6)] for c in range(3)]; l, r = med(x0 - 6), med(x1 + 6)
-    for y in range(y0, y1):
-        for x in range(x0, x1): k = (x - x0) / (x1 - x0); px[x, y] = tuple(round(l[c] * (1 - k) + r[c] * k) for c in range(3))
-def seams(box, lines):   # the belt's lines again, only inside the painted part
-    S = 4; w, h = box[2] - box[0], box[3] - box[1]; m = Image.new('L', (w * S, h * S), 0); d = ImageDraw.Draw(m)
-    for (xa, ya), (xb, yb) in lines: d.line([((xa - box[0]) * S, (ya - box[1]) * S), ((xb - box[0]) * S, (yb - box[1]) * S)], fill=235, width=6)
-    t.paste((47, 46, 52), (box[0], box[1], box[2], box[3]), m.resize((w, h), Image.LANCZOS))
-flat(192, 297, 788, 862); seams((192, 788, 297, 862), [((197, 797), (410, 815)), ((180, 829), (410, 818)), ((180, 863), (410, 820))])
-flat(534, 645, 827, 885); seams((534, 827, 645, 885), [((548, 822), (487, 890)), ((647, 822), (602, 889))])
-rows(564, 665, 744, 770); flat(564, 665, 770, 800); seams((564, 770, 665, 800), [((611, 767), (563, 806)), ((681, 767), (658, 806))])
-below = lambda x, y: y > 643.3 + (x - 1299) * .39 + 2
-rows(1250, 1340, 638, 680, lambda x, y: y > 643.3 + (x - 1299) * .39 - 3, right=False); rows(1334, 1394, 672, 712, below, right=False)
-t = t.crop((0, 5, 2000, 1121)); sg = rec.crop((864, 318, 1136, 590)).resize((116, 116), Image.LANCZOS); sm = Image.new('L', (464, 464), 0); ImageDraw.Draw(sm).ellipse((10, 10, 452, 452), fill=255)
-t.paste(sg, (332, 1046), sm.resize((116, 116), Image.LANCZOS)); t.save(A + 'bg-trash.jpg', quality=92)   # the green bin gets the recycling sign
-
-# the compost station (Mac's picture art/compost.jpg, Dec 15, 2026), closer on the middle box, the one you fill: x = (picture x - 487) * 1.9, y = (picture y - 390) * 1.9
-Image.open(A + 'compost.jpg').convert('RGB').crop((487, 390, 1540, 978)).resize((2000, 1116), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.2, 90, 2)).save(A + 'bg-compost.jpg', quality=92)
+# Mac's four simpler pictures (Dec 15, 2026; 1344 x 756) are enlarged so they stay sharp. The whole picture is kept; only the top and bottom lose a hair (2000 x 1125 to 2000 x 1116).
+def clean(s):   # the belt's drawn bottle pokes up over the rail, past the moving belt: that bit of rail is painted straight across
+    p = s.load()
+    for y in range(496, 520):
+        l, r = p[377, y], p[449, y]
+        for x in range(378, 449): k = (x - 377) / 72; p[x, y] = tuple(round(l[c] * (1 - k) + r[c] * k) for c in range(3))
+def big(name, w): s = Image.open(A + name).convert('RGB'); clean(s) if name == 'trash.jpg' else None; return s.resize((w, round(w * 9 / 16)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 45, 2))
+trim = lambda im: im.crop((0, round(im.width * .0025), im.width, round(im.width * .5605)))
+rec = big('recycling.jpg', 2000)
+trim(big('recycling.jpg', 2800)).save(A + 'bg-recycle.jpg', quality=93)
+trim(big('trash.jpg', 2600)).save(A + 'bg-trash.jpg', quality=93)   # the things drawn on its belt are under the game's moving belt
+big('compost.jpg', 3600).save(A + 'bg-compost.jpg', quality=93)   # the whole picture: the job starts on all of it, then moves in to the box you fill
 
 # the blue recycling sign, round
 g = rec.crop((864, 318, 1136, 590)).convert('RGBA'); gm = Image.new('L', (1088, 1088), 0); ImageDraw.Draw(gm).ellipse((16, 16, 1072, 1072), fill=255); g.putalpha(gm.resize((272, 272), Image.LANCZOS)); g.save(A + 'sign.png')

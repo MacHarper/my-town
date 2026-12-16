@@ -20,9 +20,9 @@ A, C = 'waste-center/art/', 'community-cafe/art/items/'
 for k, f in (('bgRecycle', 'bg-recycle.jpg'), ('bgTrash', 'bg-trash.jpg'), ('bgCompost', 'bg-compost.jpg')): add(k, Image.open(A + f))
 add('logo', Image.open(A + 'logo.png'))
 add('worker', Image.open('items/career-sanitation.webp'))   # Dress Up's Sanitation Worker Uniform, drawn by dress-up/tools/career_doll.py
-for k in 'pizza chips toycar sponge pouch sock plate mug candy block leverbase lever banana apple eggs carrot lettuce orange coffee bread leaves sticks pile chopper can fork worm1 worm2'.split(): add(k, Image.open(f'{A}items/{k}.png'), maxw=360)   # Mac's items, cut by waste-center/cut_items.py
+for k in 'pizza chips toycar sponge pouch sock plate mug candy block leverbase lever banana apple eggs carrot lettuce orange coffee bread leaves sticks pile chopper can fork worm1 worm2 bag cola box water tin paper jar cup glass news shopbag'.split(): add(k, Image.open(f'{A}items/{k}.png'), maxw=360)   # Mac's items, cut by waste-center/cut_items.py and cut_white.py
 sign = Image.open(A + 'sign.png'); add('sign', sign, maxw=200)
-for k, f in (('soup', 'f-soup'), ('cereal', 'f-cereal'), ('box', 'box-open'), ('boxNew', 'box-closed-plain')): add(k, Image.open(C + f + '.png'), maxw=360)
+for k, f in (('soup', 'f-soup'), ('boxNew', 'box-closed-plain')): add(k, Image.open(C + f + '.png'), maxw=360)
 add('bike', Image.open('items/vehicle-bike.webp'), maxw=420)
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'
 page = page.replace('const ART = {};\n', art, 1).replace('// ---------- The game ----------\n', '// ---------- The game ----------\n' + js.strip('\n') + '\n', 1).replace('<h2>Waste and Recycling Center</h2>', '', 1)
