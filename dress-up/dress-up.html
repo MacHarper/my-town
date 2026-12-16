@@ -3501,8 +3501,8 @@ if (CLOSET) (function () {
     'toy-bus': 61, 'toy-jeep': 51, 'toy-fire-truck': 54, 'toy-army-truck': 54, 'toy-tour-bus': 52, 'toy-tank': 52,
     'toy-bat-car': 40, 'toy-speedboat': 39, 'toy-pickup': 47, 'toy-monster-truck': 57, 'toy-helicopter': 56, 'toy-submarine': 60, 'toy-soccer-ball': 68, 'toy-basketball': 73,
     'toy-doll-doctor': 84, 'toy-doll-vet': 84, 'toy-doll-firefighter': 84, 'toy-doll-pilot': 84, 'toy-doll-teacher': 84, 'toy-doll-chef': 84, 'toy-doll-artist': 84, 'toy-doll-engineer': 84, 'toy-doll-fashion': 84, 'toy-doll-fishing': 84, 'toy-doll-astronaut': 84, 'toy-doll-botanist': 84, 'toy-doll-musician': 84,
-    'food-apple': 40, 'food-carrot': 48, 'food-banana': 46, 'food-broccoli': 50, 'food-strawberry': 30, 'food-eggplant': 56, 'food-orange': 38, 'food-tomato': 36, 'food-corn': 56, 'banana-peel': 40,
-    'junk-water-bottle': 60, 'junk-watering-can': 66, 'junk-sponge': 34, 'junk-spoon': 54, 'junk-cup': 46, 'junk-tin-can': 46, 'junk-soda-can': 48, 'junk-whisk': 62, 'junk-muffin-pan': 58, 'junk-pan': 52, 'junk-box': 76, 'junk-paper-ball': 40, 'junk-newspapers': 48, 'junk-milk-carton': 62, 'junk-tape': 38,
+    'food-apple': 40, 'food-carrot': 21, 'food-banana': 34, 'food-broccoli': 50, 'food-strawberry': 23, 'food-eggplant': 33, 'food-orange': 38, 'food-tomato': 36, 'food-corn': 41, 'banana-peel': 40,
+    'junk-water-bottle': 60, 'junk-watering-can': 66, 'junk-sponge': 34, 'junk-spoon': 23, 'junk-cup': 46, 'junk-tin-can': 46, 'junk-soda-can': 48, 'junk-whisk': 26, 'junk-muffin-pan': 38, 'junk-pan': 36, 'junk-box': 76, 'junk-paper-ball': 40, 'junk-newspapers': 48, 'junk-milk-carton': 62, 'junk-tape': 38,
     'food-cake': 58, 'food-cupcake': 48, 'food-muffin': 37, 'food-roll': 33, 'food-brownie': 29, 'food-cookie': 25,
     'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-bell-ball': 40, 'cat-zoom-ball': 40, 'cat-feather-ball': 36, 'cat-mouse': 34,
     'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 25, 'dog-hedgehog': 38, 'dog-ring': 26, 'dog-dumbbell': 26 };
@@ -3514,7 +3514,7 @@ if (CLOSET) (function () {
   let page = 0;
   const pages = () => data.shelf.length / 20, onPage = i => (i / 20 | 0) === page, pageFull = p => data.shelf.slice(p * 20, p * 20 + 20).every(Boolean);
   const itemName = id => ((window.tbItems || []).find(x => x.id === id) || {}).name || 'Your thing';
-  const LAY = { 'dog-rope': 45 };   // drawn on a slant: turned this many degrees so it lies flat on the shelf (Mac, Dec 14, 2026)
+  const LAY = { 'dog-rope': 45, 'junk-spoon': 38, 'junk-whisk': 43, 'food-carrot': 41, 'food-corn': 35, 'food-eggplant': 55, 'food-banana': 26, 'food-strawberry': -56 };   // drawn on a slant: turned this many degrees so it lies flat on the shelf (Mac, Dec 14, 2026); long things you win (a spoon, a banana) lie down too, their flattest side on the shelf (Mac, Dec 16, 2026)
   const trimmed = {};
   function trim(id) {   // the picture without its empty edges, so it stands with its bottom on the shelf
     if (trimmed[id]) return trimmed[id];
