@@ -677,6 +677,9 @@
     { id: 'toy-doll-engineer', name: 'Engineer Doll', kind: 'toy', price: 12 },
     { id: 'toy-doll-fashion', name: 'Fashion Designer Doll', kind: 'toy', price: 12 },
     { id: 'toy-doll-fishing', name: 'Fishing Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-astronaut', name: 'Astronaut Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-botanist', name: 'Botanist Doll', kind: 'toy', price: 12 },
+    { id: 'toy-doll-musician', name: 'Musician Doll', kind: 'toy', price: 12 },
     // the Community Cafe's Eat at the cafe pop-up (Mac, Nov 26, 2026): the finished foods you bake there
     { id: 'food-brownie', name: 'Sugar Brownie', kind: 'food', price: 3, about: 'A brownie with powdered sugar from the Community Cafe. Yum!' },
     { id: 'food-cookie', name: 'Sprinkle Cookie', kind: 'food', price: 2, about: 'A cookie with pink icing and sprinkles from the Community Cafe. Yum!' },
@@ -3197,7 +3200,7 @@ if (CLOSET) (function () {
     'game-four-in-a-row': 82, 'game-4-in-a-row': 82, 'puzzle-candy': 74, 'puzzle-park': 74, 'sport-boxing-gloves': 62,
     'toy-bus': 61, 'toy-jeep': 51, 'toy-fire-truck': 54, 'toy-army-truck': 54, 'toy-tour-bus': 52, 'toy-tank': 52,
     'toy-bat-car': 40, 'toy-speedboat': 39, 'toy-pickup': 47, 'toy-monster-truck': 57, 'toy-helicopter': 56, 'toy-submarine': 60, 'toy-soccer-ball': 68, 'toy-basketball': 73,
-    'toy-doll-doctor': 84, 'toy-doll-vet': 84, 'toy-doll-firefighter': 84, 'toy-doll-pilot': 84, 'toy-doll-teacher': 84, 'toy-doll-chef': 84, 'toy-doll-artist': 84, 'toy-doll-engineer': 84, 'toy-doll-fashion': 84, 'toy-doll-fishing': 84,
+    'toy-doll-doctor': 84, 'toy-doll-vet': 84, 'toy-doll-firefighter': 84, 'toy-doll-pilot': 84, 'toy-doll-teacher': 84, 'toy-doll-chef': 84, 'toy-doll-artist': 84, 'toy-doll-engineer': 84, 'toy-doll-fashion': 84, 'toy-doll-fishing': 84, 'toy-doll-astronaut': 84, 'toy-doll-botanist': 84, 'toy-doll-musician': 84,
     'food-cake': 62, 'food-cupcake': 46, 'food-muffin': 42, 'food-roll': 36, 'food-brownie': 36, 'food-cookie': 30,
     'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-bell-ball': 40, 'cat-zoom-ball': 40, 'cat-feather-ball': 36, 'cat-mouse': 34,
     'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 25, 'dog-hedgehog': 38, 'dog-ring': 26, 'dog-dumbbell': 26 };
@@ -3371,28 +3374,22 @@ if (CLOSET) (function () {
     tbAddItem(id); b.classList.add('leaving'); setTimeout(() => b.remove(), 300); hint(); arrows();
     return true;
   }
-  // into the backpack like something you just bought (Mac, Dec 14, 2026): it lifts up bigger, goes over in an arc and drops in, shrinking;
-  // the backpack bounces with sparkles when it lands. The thing is only moved when it lands.
+  // a helping hand into the backpack (Mac, Dec 15, 2026): from right where you hold it, the thing slides straight on into the backpack
+  // in one smooth move, getting a little smaller on the way, like the tools snapping on at the Vet Clinic. It never grows, lifts or waits.
   function bagFly(b, ghost, fail) {
     const bag = tbBagButton(), q = bag.getBoundingClientRect(), g = ghost.getBoundingClientRect(), w = ghost.offsetWidth, h = ghost.offsetHeight;
-    const big = Math.max(w, h), up = Math.max(1.25, Math.min(2, 130 / big)), small = Math.min(.5, 44 / big);
-    const x0 = g.left + g.width / 2, y0 = g.top + g.height / 2, x1 = q.left + q.width / 2, y1 = q.top + q.height / 2;
-    const half = big * up / 2, top = Math.max(half + 8, Math.min(y0 - 40, q.top - half - 50));
-    const at = (x, y, sc, offset, easing, opacity = 1) => ({ transform: `translate(${x - w / 2}px, ${y - h / 2}px) scale(${sc})`, offset, easing, opacity });
-    ghost.style.zIndex = 200; bag.classList.add('tu-lit'); tone([523, 784], 'triangle', .07);
+    const x0 = g.left + g.width / 2, y0 = g.top + g.height / 2, x1 = q.left + q.width / 2, y1 = q.top + q.height / 2, s0 = g.width / w;
+    const at = (x, y, sc) => ({ transform: `translate(${x - w / 2}px, ${y - h / 2}px) scale(${sc})` });
+    ghost.style.transformOrigin = '50% 50%'; ghost.style.zIndex = 200; bag.classList.add('tu-lit');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const a = ghost.animate(calm ? [at(x0, y0, 1, 0, 'ease-in-out'), at(x1, y1, small, 1)] : [
-      at(x0, y0, g.width / w, 0, 'cubic-bezier(.3, 1.4, .5, 1)'),   // lifts up and gets bigger
-      at(x0, (y0 + top) / 2, up, .3, 'ease-in-out'),
-      at(x0 + (x1 - x0) * .75, top, up, .65, 'ease-in'),   // over the backpack
-      at(x1, y1 - q.height * .2, small * 1.5, .95, 'linear'),
-      at(x1, y1, small, 1, 'linear', 0)], { duration: calm ? 300 : 1000, fill: 'forwards' });
+    const a = ghost.animate([at(x0, y0, s0), at(x1, y1, Math.min(s0, q.height * .5 / Math.max(w, h)))],
+      { duration: Math.min(380, 160 + Math.hypot(x1 - x0, y1 - y0) * .4), easing: 'cubic-bezier(.25, .6, .4, 1)', fill: 'forwards' });
     a.onfinish = () => {
       bag.classList.remove('tu-lit');
       if (!toBag(b)) { a.cancel(); fail(); return; }
       ghost.remove(); if (!b.isConnected) tbOnShelf();   // the shelf was drawn again on the way
-      tone([659, 880, 1175], 'triangle', .08); if (window.tbSparkle) tbSparkle(bag, 18);
-      if (!calm) bag.animate([{ transform: 'none' }, { transform: 'scale(1.2, .84)' }, { transform: 'scale(.92, 1.2) translateY(-8px)' }, { transform: 'scale(1.06, .95)' }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
+      tone([659, 880, 1175], 'triangle', .08); if (window.tbSparkle) tbSparkle(bag, 8);
+      if (!calm) bag.animate([{ transform: 'none' }, { transform: 'scale(1.08, .94)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
     };
   }
   function bagFlyFrom(b) {   // the Backpack button of the little pop-up: it goes from its place
