@@ -28,6 +28,14 @@ if kind in ('teal2', 'pink'):   # page showing through a carport or an arch: pie
     m = m.point(lambda v: 255 if v > 1 else 0)
 m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))   # crumbs
 a = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))   # trim the teal fringe, soft edge
+if kind == 'pink':   # the last bits of pink along the edge take the building's own color just inside (Mac, Dec 15, 2026)
+    core = m.filter(ImageFilter.MinFilter(11))
+    blk = Image.composite(im, Image.new('RGB', (w, h)), core).filter(ImageFilter.GaussianBlur(5)).load(); wt = core.filter(ImageFilter.GaussianBlur(5)).load(); cp = core.load()
+    for y in range(h):
+        for x in range(w):
+            if cp[x, y] == 0 and m.getpixel((x, y)) and wt[x, y] > 8:
+                r, g, b = px[x, y]
+                if r - g > 50 and b - g > 14 and b > 60: px[x, y] = tuple(min(255, v * 255 // wt[x, y]) for v in blk[x, y])
 o = im.convert('RGBA'); o.putalpha(a)
 if len(sys.argv) > 4:   # a see-through fence: in this box (x0,y0,x1,y1) the white page between the wires turns clear, the gray wires stay
     x0, y0, x1, y1 = map(int, sys.argv[4].split(',')); op = o.load()
