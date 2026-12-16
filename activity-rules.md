@@ -176,4 +176,4 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - Activities: one exercise 1.2, the same one twice 1.8, two different 2.4.
 - **New players** (fewer than 5 foods): the same math on what they have eaten, mixed with a middle score that fades out with each food. They start at Not Bad.
 
-**Badges:** Mac makes nine. Save them as `items/health-1.webp` (Very Bad) to `items/health-9.webp` (Excellent), then set `HEALTH_BADGES = true`. Until then the circle is empty.
+**Pictures** (Mac, Dec 16, 2026): the nine badges are `items/health-1.webp` (Very Bad) to `items/health-9.webp` (Excellent): two thumbs down, thumbs down, heart almost empty, heart half full, sideways thumb, heart almost full, thumbs up, star, crown. The meter, pointer, button meter and trash can are cut from Mac's sheets in `images/health/` by `tools/cut_health.py`.
