@@ -239,7 +239,7 @@ const HOW_CSS = `
   .kc.on i { background: linear-gradient(#fff6b0, #ffe98a); }
   .kc.blink { animation: kcBlink .9s ease-in-out infinite; }
   .kc.blink i { animation: kcBlinkTop .9s ease-in-out infinite; }
-  @keyframes kcBlink { 0%, 100% { box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(74, 59, 92, .2); } 50% { box-shadow: 0 6px 0 #a99dbc, 0 0 0 6px #fff6b0, 0 0 18px 8px rgba(255, 233, 138, .9); } }
+  @keyframes kcBlink { 0%, 100% { box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(74, 59, 92, .2); } 50% { box-shadow: 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
   @keyframes kcBlinkTop { 0%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 50% { background: linear-gradient(#fff6b0, #ffe98a); } }
   .keys { display: grid; grid-template-columns: repeat(3, var(--k)); grid-template-rows: repeat(2, var(--k)); gap: calc(var(--k) * .14); }
   .keys .k-up { grid-column: 2; grid-row: 1; } .keys .k-left { grid-column: 1; grid-row: 2; } .keys .k-down { grid-column: 2; grid-row: 2; } .keys .k-right { grid-column: 3; grid-row: 2; }

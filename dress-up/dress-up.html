@@ -234,8 +234,8 @@
   #coach .cpic { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
   #coach .cpic svg { width: 30px; height: 30px; }
   #coach .cpic[hidden] { display: none; }
-  .tut-ring { box-shadow: 0 0 0 5px #fff6b0, 0 0 0 9px rgba(255, 201, 77, .55) !important; animation: tutPulse 1.2s ease-in-out infinite; }
-  @keyframes tutPulse { 50% { box-shadow: 0 0 0 7px #fff6b0, 0 0 0 13px rgba(255, 201, 77, .3); } }
+  .tut-ring { box-shadow: 0 0 0 5px #ffe970, 0 0 0 9px rgba(255, 201, 77, .55) !important; animation: tutPulse 1.2s ease-in-out infinite; }
+  @keyframes tutPulse { 50% { box-shadow: 0 0 0 7px #ffe970, 0 0 0 13px rgba(255, 201, 77, .3); } }
   @media (max-width: 600px) { #coach { top: 6px; font-size: 13px; padding: 8px 14px 8px 8px; } #coach .cpic { width: 36px; height: 36px; } }
   @media (prefers-reduced-motion: reduce) { .tut-ring { animation: none; } }
   /* first dress up (Mac, Nov 29, 2026): no Back button and no sub-filters; trash, undo and dice sit at the top of the clothes box
@@ -250,12 +250,12 @@
   .tab.need { animation: tabNeed 1.1s ease-in-out infinite; }
   .tab.need:not(.active) { background: #ffe58a; color: #6b4a00; }
   @keyframes tabNeed { 50% { box-shadow: 0 0 0 4px #ffd34d, 0 0 0 9px rgba(255, 201, 77, .45); transform: translateY(-2px) scale(1.05); } }
-  @media (prefers-reduced-motion: reduce) { .tab.need { animation: none; box-shadow: 0 0 0 5px #fff6b0; } }
-  @keyframes doneBlink { 50% { filter: brightness(1.15); box-shadow: var(--b3d), 0 4px 0 #468a5e, 0 0 0 6px #fff6b0, 0 0 0 11px rgba(255, 201, 77, .55); } }
+  @media (prefers-reduced-motion: reduce) { .tab.need { animation: none; box-shadow: 0 0 0 5px #ffe970; } }
+  @keyframes doneBlink { 50% { filter: brightness(1.15); box-shadow: var(--b3d), 0 4px 0 #468a5e, 0 0 0 6px #ffe970, 0 0 0 11px rgba(255, 201, 77, .55); } }
   html.toasting #coach { opacity: 0; }
   html.tutorial body #game { padding-bottom: 158px; }   /* All Done stays clear of the toolbar's doll card */
   @media (max-width: 600px) { html.tutorial body #game { padding-bottom: 122px; } }
-  @media (prefers-reduced-motion: reduce) { #doneBtn.blink { animation: none; box-shadow: var(--b3d), 0 4px 0 #468a5e, 0 0 0 6px #fff6b0; } }
+  @media (prefers-reduced-motion: reduce) { #doneBtn.blink { animation: none; box-shadow: var(--b3d), 0 4px 0 #468a5e, 0 0 0 6px #ffe970; } }
 </style>
 </head>
 <body>
@@ -414,9 +414,9 @@
     box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); color: #4a3b5c; transform: translateY(30px) scale(.7); transform-origin: 70% 100%; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
   #tbJobs.open .tj-box { transform: none; }
   #tbJobs h3 { margin: 0 0 20px; text-align: center; font-size: 30px; color: #4a3b5c; }
-  #tbJobs .tj-x, #tbTro .tj-x, #tbTroPop .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
-  #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
-  #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
+  #tbJobs .tj-x, #tbBin .tj-x, #tbTro .tj-x, #tbTroPop .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
+  #tbJobs .tj-x:active, #tbBin .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
+  #tbJobs .tj-x svg, #tbBin .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
   #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
   #tbJobs .tj-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 20px; border: none; border-radius: 26px; background: #fff; cursor: pointer;
     font-family: inherit; color: #2b2340; box-shadow: 0 0 0 3px #f3edf8, 0 5px 0 3px #e6dcef, 0 10px 22px rgba(74, 59, 92, .12); transition: transform .126s, box-shadow .126s; }
@@ -473,6 +473,22 @@
   #tbWon .tr-pic { height: 200px; animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) backwards .1s; }
   @keyframes trPop { from { transform: scale(.2) rotate(-12deg); opacity: 0; } }
   @media (max-width: 600px) { #tbTro { padding-bottom: 96px; } #tbTro .tr-box { padding: 18px; } #tbTro h3 { font-size: 24px; } #tbTro .tr-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; } #tbTro .tr-pic { height: 100px; } #tbTroPop .tp-row .tr-pic { height: 120px; } #tbTroPop .tp-thing { height: 110px; } }
+  /* Trash (Mac, Dec 15, 2026): the things you can throw away; clothes and hair are never here */
+  #tb .tb-trash .tb-plain { width: 100%; height: 100%; display: block; transition: transform .21s; }
+  #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
+  #tbBin { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
+    background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
+  #tbBin.open { opacity: 1; pointer-events: auto; }
+  #tbBin .bn-box { position: relative; width: min(620px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 24px 26px 28px; background: #fff; border-radius: 30px; color: #4a3b5c;
+    text-align: center; box-shadow: 0 0 0 2px #f3edf8, 0 14px 38px rgba(74, 59, 92, .3); transform: scale(.6); transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+  #tbBin.open .bn-box { transform: none; }
+  #tbBin h3 { margin: 4px 60px 14px; font-size: clamp(22px, 3.6vw, 30px); }
+  #tbBin .bn-say { margin: 0 0 16px; font-size: clamp(16px, 2.6vw, 20px); line-height: 1.45; color: #2b2340; }
+  #tbBin .bn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+  #tbBin .bn-card { border: none; border-radius: 18px; background: #f3edf8; padding: 12px 8px 10px; cursor: pointer; color: #4a3b5c; font: bold 14px/1.25 Verdana, Geneva, sans-serif; transition: transform .126s; }
+  #tbBin .bn-card:hover, #tbBin .bn-card:focus-visible { transform: translateY(-3px); }
+  #tbBin .bn-card img { display: block; width: 100%; height: 88px; object-fit: contain; margin-bottom: 8px; pointer-events: none; }
+  .tb-tossed { position: fixed; z-index: 140; object-fit: contain; pointer-events: none; transition: transform .6s cubic-bezier(.5, 0, .8, .6), opacity .15s .5s; }
   /* a building logo on a button sits straight on the button, no white box (Mac, Dec 3, 2026; was a white badge Nov 29).
      On a button it is only a picture (not its own button); in a task bar the logo is a button and presses in */
   html body img.bl-logo { width: 52px !important; height: 52px !important; padding: 0; box-sizing: border-box; object-fit: contain; flex: none; background: none; border-radius: 0;
@@ -510,6 +526,15 @@
   /* a phone on its side: the bar stays slim */
   @media (max-height: 500px) { #tb { padding-top: 5px; padding-bottom: 6px; } #tb .tb-btn { width: 50px; height: 50px; padding: 5px; } #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; } html body #tb > .backtown { height: 50px; } }
   @media (prefers-reduced-motion: reduce) { #tb, #tb .tb-me.stamp, #tb .tb-btn.wiggle .tb-badge, #tb .tb-card.bump .tb-money, #tb .tb-slot.new img { animation: none !important; } }
+  /* a phone held upright (Mac, Dec 15, 2026): every button keeps an even width, nothing is squeezed */
+  @media (max-width: 540px) {
+    #tb { gap: 4px; padding-left: 5px; padding-right: 5px; }
+    #tb .tb-btn, #tb .tb-me, html body #tb > .backtown { flex: none; } #tb .tb-sep, #tb .tb-card .tb-plain, html body #tb > .backtown svg { display: none; }
+    #tb .tb-btn { width: 37px; padding: 3px; } #tb .tb-btn:has(.tb-bagcount:not([hidden])) { margin-right: 0; }
+    #tb .tb-card { width: auto; min-width: 46px; padding: 3px 4px; } #tb .tb-me { width: 60px; height: 80px; margin-top: -30px; }
+    html body #tb > .backtown { width: 42px; min-width: 42px; padding: 0 4px; justify-content: center; }
+    #tb .tb-bagcount { right: -3px; min-width: 20px; height: 20px; line-height: 20px; font-size: 11px; }
+  }
   /* the building's logo and its name are one button in the task bar, pressing in together (Mac, Dec 4, 2026) */
   .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: var(--br); background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
     box-shadow: var(--b3d), 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
@@ -536,6 +561,10 @@
   <button class="tb-btn tb-teal" id="tbBag" aria-label="My backpack">
     <span class="tb-badge"><img class="tb-ic" src="data:image/webp;base64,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" alt=""></span>
     <span class="tb-bagcount" id="tbBagCount" hidden></span>
+  </button>
+  <!-- Trash (Mac, Dec 15, 2026): throw away things you don't want; the same trash picture as Dress Up's -->
+  <button class="tb-btn tb-gray tb-trash" id="tbTrash" aria-label="Trash">
+    <svg class="tb-plain" viewBox="4 4 26 26"><path d="M8 10h18M14 10V7.5h6V10M10.5 10l1.3 16.5h10.4L23.5 10M15 14.5v8M19 14.5v8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
   <button class="tb-me" id="tbMe" aria-label="My closet">
     <img id="tbMeImg" alt="" hidden>
@@ -584,6 +613,12 @@
   <div class="tp-row" id="tbTroPopRow"></div>
   <p class="tp-how" id="tbTroPopHow"></p>
   <button class="tp-go" id="tbTroGo"></button>
+</div></div>
+<div id="tbBin" aria-hidden="true"><div class="bn-box" role="dialog" aria-labelledby="tbBinTitle">
+  <h3 id="tbBinTitle">Trash</h3>
+  <button class="tj-x" id="tbBinX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <p class="bn-say" id="tbBinSay"></p>
+  <div class="bn-grid" id="tbBinGrid"></div>
 </div></div>
 <div id="tbWon" aria-hidden="true"><div class="tp-box" role="dialog">
   <h3>New trophy!</h3>
@@ -711,6 +746,7 @@
       return id ? `<div class="tb-slot${i === newIdx ? ' new' : ''}" title="${item(id).name}"><img src="${tbItemPic(id)}" alt="${item(id).name}"></div>` : '<div class="tb-slot">' + STAR + '</div>';
     }).join('');
     const n = data.backpack.length; $('tbBagCount').hidden = !n; $('tbBagCount').textContent = n;
+    if ($('tbBin').classList.contains('open')) renderBin();
   }
   function renderMoney() {
     $('tbMoney').textContent = '$' + data.money; $('tbTotal').textContent = '$' + data.money;
@@ -1076,6 +1112,7 @@
     #tbPlay .tp-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     #tbPlay .tp-btns button { min-height: 54px; padding: 0 30px; border: none; border-radius: var(--br); color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
     #tbPlay .tp-go { background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; }
+    #tbPlay .tp-bin { background: #e0457b; box-shadow: var(--b3d), 0 5px 0 #b8336a; }
     #tbPlay .tp-save { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; }
     /* a button that takes you to another building shows its logo and that building's color (Mac, Nov 29, 2026): the Play Center is blue */
     #tbPlay .tp-go.to-pc { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
@@ -1099,7 +1136,7 @@
   const play = document.createElement('div'); play.id = 'tbPlay'; play.setAttribute('aria-hidden', 'true');
   play.innerHTML = `<div class="tp-box" role="dialog" aria-labelledby="tpName"><button class="tp-x" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
     <div class="tp-pic"><img alt=""><div class="tp-eat" hidden><img class="te-doll" alt=""><img class="te-food" alt=""></div></div><h3 id="tpName"></h3><p class="tp-text" hidden></p>
-    <div class="tp-btns"><button class="tp-go">Play now</button><button class="tp-save">Save in backpack</button></div></div>`;
+    <div class="tp-btns"><button class="tp-go">Play now</button><button class="tp-save">Save in backpack</button><button class="tp-bin" hidden>Throw it away</button></div></div>`;
   document.body.appendChild(play);
   const closePlay = () => { play.classList.remove('open'); play.setAttribute('aria-hidden', 'true'); setTimeout(() => { if (!play.classList.contains('open')) resetEat(); }, 250); };
   window.tbAskPlay = (id, bought) => {   // bought: just bought at the store
@@ -1108,7 +1145,7 @@
     const here = window.tbPlayHere && tbPlayHere();   // in the Play Center room
     play.querySelector('img').src = tbItemPic(id);
     play.querySelector('#tpName').textContent = bought ? `You got ${it.name}!` : it.name;
-    play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false;
+    play.querySelector('.tp-save').hidden = play.querySelector('.tp-bin').hidden = true; play.querySelector('.tp-x').hidden = false;
     play.querySelector('.tp-text').hidden = true; const goB = play.querySelector('.tp-go'); goB.classList.toggle('to-pc', !here); const go = it.kind === 'vehicle' ? 'Drive' : 'Play'; goB.innerHTML = here ? go + ' now' : `<img class="bl-logo" src="${ROOT}items/logo-play-center.webp" alt="">${go} at Play Center`;
     play.querySelector('.tp-go').onclick = () => {
       beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]);
@@ -1135,12 +1172,57 @@
     play.querySelector('img').src = tbItemPic(id);
     play.querySelector('#tpName').textContent = it.name;
     const tx = play.querySelector('.tp-text'); tx.textContent = about(it); tx.hidden = false;
-    play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false;
+    play.querySelector('.tp-save').hidden = play.querySelector('.tp-bin').hidden = true; play.querySelector('.tp-x').hidden = false;
     const go = play.querySelector('.tp-go'); go.classList.remove('to-pc'); go.textContent = 'OK'; go.onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); };
     if (it.kind === 'food') { go.textContent = 'Eat'; go.onclick = () => eatTreat(id); }   // treats from the cafe: eat them (Mac, Nov 27, 2026)
     play.classList.add('open'); play.setAttribute('aria-hidden', 'false');
     beep([[587, 0, .08], [784, .07, .12]]);
   };
+  // ---- Trash (Mac, Dec 15, 2026): tap the trash button to see your things, or drag one from the backpack onto it. A pop-up asks first; then it is gone
+  // for good, with no money back, as if you never had it: the stores sell it again, a trophy turns gray and can be won again.
+  // Never clothes or hair (they are not things in the backpack), and food asks to be eaten instead. Things on the closet shelf go into the backpack first. ----
+  const binThings = () => [...data.backpack, ...data.games];
+  function renderBin() {
+    const L = binThings();
+    $('tbBinSay').textContent = L.length ? 'Tap a thing to throw it away.' : 'You have nothing to throw away.';
+    $('tbBinGrid').innerHTML = L.map(id => `<button class="bn-card" data-id="${id}"><img src="${tbItemPic(id)}" alt="">${item(id).name}</button>`).join('');
+  }
+  function openBin(open) { const el = $('tbBin'); if (open) renderBin(); el.classList.toggle('open', open); el.setAttribute('aria-hidden', open ? 'false' : 'true'); }
+  window.tbAskTrash = id => {
+    const it = item(id); if (!binThings().includes(id)) return;
+    if (it.kind === 'food') return tbItemInfo(id);   // eat it instead
+    closePanels(); resetEat();
+    play.querySelector('img').src = tbItemPic(id);
+    play.querySelector('#tpName').textContent = `Are you sure you want to throw away the ${it.name}${it.kind === 'trophy' ? ' trophy' : ''}?`;
+    const tx = play.querySelector('.tp-text'); tx.hidden = false;
+    tx.textContent = 'You can\'t take it back out of the trash.' + (it.kind === 'trophy' ? '' : ' You won\'t get your money back.');
+    const go = play.querySelector('.tp-go'), bin = play.querySelector('.tp-bin');
+    play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false; bin.hidden = false;
+    go.classList.remove('to-pc'); go.textContent = 'Keep it'; go.onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); };
+    bin.onclick = () => { bin.onclick = null; toss(id); };
+    play.classList.add('open'); play.setAttribute('aria-hidden', 'false'); beep([[587, 0, .08], [784, .07, .12]]);
+  };
+  function toss(id) {   // it drops into the trash button, which wiggles
+    const img = play.querySelector('.tp-pic img'), a = img.getBoundingClientRect(), b = $('tbTrash').getBoundingClientRect(), fly = img.cloneNode();
+    fly.className = 'tb-tossed'; Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+    data.backpack = data.backpack.filter(x => x !== id); data.games = data.games.filter(x => x !== id);
+    if (/^trophy-/.test(id)) {   // back to gray until you win it again
+      const t = id.slice(7); data.trophies = data.trophies.filter(x => x !== t);
+      if (t === 'vt2') data.petHeroFrom = data.ledger.filter(l => l.a > 0 && /Vet Clinic/.test(l.p || l.w)).length;   // Pet Hero: 10 more animals
+    }
+    tbSave(); closePlay(); renderBag(); if ($('tbTro').classList.contains('open')) renderTro();
+    document.body.appendChild(fly); void fly.offsetWidth;
+    fly.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${Math.min(.5, 34 / a.width)})`; fly.style.opacity = '0';
+    setTimeout(() => { fly.remove(); wiggle($('tbTrash')); beep([[262, 0, .08], [196, .07, .14]]); }, 640);
+    if (window.tbTrashed) tbTrashed(id);   // a room or game that shows it takes it away
+  }
+  $('tbTrash').onclick = e => { e.stopPropagation(); wiggle($('tbTrash')); closePanels(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false);
+    const open = !$('tbBin').classList.contains('open'); openBin(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
+  $('tbBinX').onclick = () => { openBin(false); beep([[660, 0, .1], [440, .07, .15]]); };
+  $('tbBin').addEventListener('click', e => { if (!e.target.closest('.bn-box')) return openBin(false); const c = e.target.closest('.bn-card'); if (c) tbAskTrash(c.dataset.id); });
+  ['tbSetBtn', 'tbTroBtn', 'tbJobsBtn', 'tbCard', 'tbBag', 'tbMe'].forEach(b => $(b).addEventListener('click', () => openBin(false)));
+  // a thing held over the trash button (the Vet Clinic, which carries toys itself, uses these too)
+  window.tbOverTrash = (x, y) => { const r = $('tbTrash').getBoundingClientRect(), on = x !== undefined && x > r.left - 12 && x < r.right + 12 && y > r.top - 16; $('tbTrash').classList.toggle('over', on); return on; };
   // ---- eating a treat (Mac, Nov 27, 2026): your doll holds it up, takes bites (crumbs fall), then hearts float up; it leaves the backpack ----
   const HEART = '<svg viewBox="0 0 34 30"><path d="M17 29 C6 21 1 15 1 9 C1 4 5 1 9.5 1 C13 1 15.5 3 17 6 C18.5 3 21 1 24.5 1 C29 1 33 4 33 9 C33 15 28 21 17 29 Z" fill="#e0457b"/><ellipse cx="9" cy="8" rx="3.5" ry="2.4" fill="#fff" opacity=".55" transform="rotate(-30 9 8)"/></svg>';
   function eatTreat(id) {
@@ -1155,7 +1237,7 @@
     const run = () => {
       const S = pic.getBoundingClientRect(), D = (data.avatar ? doll : pic).getBoundingClientRect();
       const fw = food.offsetWidth, fh = food.offsetHeight;
-      const mx = D.left - S.left + (data.avatar ? D.width * .6 + fw * .2 : D.width * .5), my = D.top - S.top + D.height * (data.avatar ? .35 : .45);   // at the doll's mouth (mouth is 35% down the doll picture), just to the side (Mac, Nov 29)
+      const mx = D.left - S.left + (data.avatar ? D.width * .6 + fw * .2 : D.width * .5), my = D.top - S.top + D.height * (data.avatar ? .395 : .45);   // at the doll's mouth, just to the side (Mac, Nov 29); a little lower, off the cheek (Mac, Dec 15, 2026)
       const at = (x, y) => `translate(${x - fw / 2}px, ${y - fh / 2}px)`;
       food.style.left = '0px'; food.style.top = '0px'; food.style.transform = '';
       const sx = S.width * .78, sy = S.height * .8, bites = [1, .72, .48, .26, 0];
@@ -1196,7 +1278,7 @@
   let drag = null;
   $('tbPanel').addEventListener('pointerdown', e => {
     const slot = e.target.closest('.tb-slot'); if (!slot) return; const id = slotId(slot);
-    if (!canUse(id)) return;
+    if (!id || window.tbOwnDrag) return;   // (the Vet Clinic carries its toys itself)
     e.preventDefault(); drag = { id, x0: e.clientX, y0: e.clientY, ghost: null, slot };
   });
   window.addEventListener('pointermove', e => {
@@ -1208,12 +1290,15 @@
       document.body.appendChild(g); closePanels(); beep([[587, 0, .08], [784, .07, .12]]);
     }
     drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
-    if (window.tbHoldItem) tbHoldItem(drag.id, e.clientX, e.clientY);   // a room can react while a thing is held over it (My Closet's full shelf); null when let go
+    tbOverTrash(e.clientX, e.clientY);
+    if (window.tbHoldItem && canUse(drag.id)) tbHoldItem(drag.id, e.clientX, e.clientY);   // a room can react while a thing is held over it (My Closet's full shelf); null when let go
   });
   const endDrag = e => {
     if (!drag) return; const d = drag; drag = null; if (window.tbHoldItem) tbHoldItem(null);
     if (!d.ghost) return;   // a tap: the click below shows the hint
-    let ok = false; try { ok = e.type === 'pointerup' && tbUseItem(d.id, e.clientX, e.clientY); } catch (err) {}
+    const bin = tbOverTrash(e.clientX, e.clientY); tbOverTrash();
+    if (bin && e.type === 'pointerup') { d.ghost.remove(); tbAskTrash(d.id); return; }
+    let ok = false; try { ok = e.type === 'pointerup' && canUse(d.id) && tbUseItem(d.id, e.clientX, e.clientY); } catch (err) {}
     if (ok) { d.ghost.remove(); tbRemoveItem(d.id); return; }
     const b = $('tbBag').getBoundingClientRect();   // not on the spot: it goes back into the backpack
     d.ghost.style.transition = 'left .35s ease-in, top .35s ease-in, opacity .35s, transform .35s'; d.ghost.style.left = (b.left + b.width / 2) + 'px'; d.ghost.style.top = (b.top + b.height / 2) + 'px';
@@ -1330,7 +1415,7 @@ document.addEventListener('click', function (e) {
   html.salon .items { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); grid-auto-rows: 170px; gap: 12px; }
   .sh-card { position: relative; min-height: 0; border: none; border-radius: 22px; background: #f3edf8; display: flex; align-items: center; justify-content: center; padding: 48px 12px 12px; cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .15s; }
   .sh-card img { max-width: 92%; max-height: 100%; object-fit: contain; pointer-events: none; transition: transform .2s; }
-  .sh-card:hover, .sh-card:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 5px #fff6b0, 0 8px 18px rgba(74, 59, 92, .2); outline: none; }
+  .sh-card:hover, .sh-card:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 5px #ffe970, 0 8px 18px rgba(74, 59, 92, .2); outline: none; }
   .sh-card:hover img { transform: translateY(-3px) rotate(-5deg); }
   .sh-price { position: absolute; right: 10px; top: 10px; min-width: 48px; padding: 5px 10px; border-radius: 14px; background: #ffc94d; box-shadow: 0 3px 0 #d9a531; color: #4a3b5c; font-size: clamp(14px, 2vw, 20px); font-weight: bold; text-align: center; box-sizing: border-box; }
   .sh-own { position: absolute; right: 10px; top: 10px; padding: 5px 9px; border-radius: 14px; background: #5fae7a; box-shadow: 0 3px 0 #468a5e; color: #fff; font-size: 13px; font-weight: bold; }
@@ -1469,7 +1554,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   @keyframes wtBlink { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
   .wt-tools { flex: 1; min-height: 170px; display: flex; align-items: center; justify-content: space-around; gap: 10px; padding: 14px; border-radius: 22px; background: #fffaf6; }
   .wt-tool { position: relative; width: 30%; max-width: 150px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-  .wt-ring { position: absolute; inset: 0; border-radius: 26px; background: rgba(255, 246, 176, .18); box-shadow: inset 0 0 0 7px #fff6b0; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .wt-ring { position: absolute; inset: 0; border-radius: 26px; background: rgba(255, 233, 112, .18); box-shadow: inset 0 0 0 7px #ffe970; opacity: 0; transition: opacity .15s; pointer-events: none; }
   .wt-tool.on .wt-ring { opacity: 1; }
   .wt-tool:hover .wt-ring { opacity: .75; }
   .wt-tool.on:hover .wt-ring { opacity: 1; }
@@ -1568,7 +1653,7 @@ html.salon header { max-width: none; justify-content: flex-start; }   /* Back si
   #clSay:empty { display: none; }
   html.closet.dressing #clSay, html.closet.dressing #closet .cl-back { opacity: 0; pointer-events: none; }
   #closet .cl-back { position: absolute; left: 16px; top: 12px; transition: opacity .3s; }
-  #tb .tb-btn.tu-lit { box-shadow: 0 0 0 5px #fff6b0, 0 0 0 10px rgba(255, 201, 77, .6) !important; animation: clLit 1.2s ease-in-out infinite; }
+  #tb .tb-btn.tu-lit { box-shadow: 0 0 0 5px #ffe970, 0 0 0 10px rgba(255, 201, 77, .6) !important; animation: clLit 1.2s ease-in-out infinite; }
   @keyframes clLit { 50% { transform: translateY(-4px); } }
   .cl-guide { position: fixed; left: 0; top: 0; z-index: 59; width: 0; height: 0; pointer-events: none; opacity: 0; }
   .cl-guide img { position: absolute; width: 72px; height: 72px; left: -36px; top: -36px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(74, 59, 92, .3)); }
@@ -2762,8 +2847,9 @@ function showSwatches(key) {
   if (!key) return;
   const tile = itemsEl.querySelector('.thumb[data-group="' + CSS.escape(key) + '"]');
   if (!tile) return;
-  tile.classList.add('open');
   const list = GROUPS[key];
+  if (list.length < 2) { openGroup = null; markTray(); return; }   // only one color: nothing to pick (the Zip-Up; Mac, Dec 15, 2026)
+  tile.classList.add('open');
   const bar = document.createElement('div'); bar.className = 'swatches';
   const lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = list[0].group === 'Graphic Tee' ? 'Pick a graphic' : 'Pick a color'; bar.appendChild(lbl);
   list.forEach(p => {
@@ -3367,6 +3453,13 @@ if (CLOSET) (function () {
     Promise.all((tb ? tb.getAnimations() : []).map(x => x.finished.catch(() => {}))).then(() => setTimeout(run, 600));
   })();
   window.tbOnShelf = () => { fixShelf(); if (page >= pages()) page = 0; shelfEl.innerHTML = ''; data.shelf.forEach((id, i) => place(i, false)); placeSpots(false); placeRides(); hint(); arrows(); };   // something you wore came off the shelf, or went back
+  window.tbTrashed = id => {   // thrown away (Mac, Dec 15, 2026): a vehicle leaves the room, a skateboard or roller skates leave the Other tab
+    placeRides();
+    const p = BY_ID[id]; if (!p || p.cat !== 'hold') return;
+    if (wearing.hold === id) takeOff('hold');
+    OWN.delete(id); const i = PIECES.indexOf(p); if (i >= 0) PIECES.splice(i, 1);
+    renderTray();
+  };
   function hint() {
     say.textContent = '';   // no written directions in My Closet (Mac, Dec 7, 2026)
   }

@@ -267,7 +267,7 @@ function buy() {
 }
 function askBuy(ms = 0) {   // the card with the Buy button comes back for the next try
   setTimeout(() => { if (busy || paid || document.querySelector('.overlay.open')) return;
-    $('hiTitle').textContent = 'Try again!'; openOverlay($('hello')); }, ms);
+    $('hiTitle').textContent = 'Try again.'; openOverlay($('hello')); }, ms);
 }
 const cardIc = document.querySelector('#tbCard .tb-plain');
 document.querySelectorAll('.ok.buy .buy-ic').forEach(b => { b.innerHTML = cardIc ? cardIc.outerHTML : ''; });
