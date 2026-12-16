@@ -55,7 +55,7 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 - **Intro pop-ups:** with no career doll, the welcome card (building logo on lavender on the left, "WELCOME TO THE", the building name in its color, a short line, one button). When a career card exists it replaces the intro and looks like the Vet Clinic's "MEET A Veterinarian" card.
 - **Highlights:** every highlight uses the same line width and the same yellow as the salon chair's glow (thin `#ffe970` line, 10% thicker since Dec 6, 2026 with a faint fill), following the object's outline in rooms.
 - **First tap in a building:** the guide line with the yellow block arrow under it, pointing at the thing to tap (the salon's "Tap the chair for a new hairstyle.").
-- **Showing how to move:** the white glove finger with a dark outline (`tools/swipe_hint.js`) that moves the way the player should (activity-rules.md section 6; Mac, Dec 6, 2026). The salon's older rub-in hint is a glowing yellow mitt.
+- **Showing how to move:** the white glove finger with a dark outline (`tools/swipe_hint.js`) that moves the way the player should (activity-rules.md section 6; Mac, Dec 6, 2026). It is the only guiding hand in every game (`tbGuide`; Mac, Dec 16, 2026).
 
 ## Arrows (Nov 25, 2026; updated Mac, Nov 29, 2026)
 - Every arrow has depth, like the town's pick arrow: a thick rounded block arrow in one color, a copy about 20% darker just under it (7 units lower), and one small light streak on top. No flat line arrows.

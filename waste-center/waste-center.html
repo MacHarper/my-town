@@ -409,9 +409,7 @@
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
   #tb .tb-trash .tb-plain { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
   #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
-  .tb-binshow { position: fixed; left: 0; top: 0; z-index: 140; width: 72px; height: 72px; pointer-events: none; }   /* a tap on the trash shows how: a finger carries a thing onto it */
-  .tb-binshow img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(74, 59, 92, .3)); }
-  .tb-binshow svg { position: absolute; left: 38%; top: 46%; width: 64px; height: 74px; overflow: visible; }
+  .tb-hand { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 140; pointer-events: none; }   /* the guided hand, over everything (tbGuide) */
   .tb-tossed { position: fixed; z-index: 140; object-fit: contain; pointer-events: none; transition: transform .6s cubic-bezier(.5, 0, .8, .6), opacity .15s .5s; }
   /* a building logo on a button sits straight on the button, no white box (Mac, Dec 3, 2026; was a white badge Nov 29).
      On a button it is only a picture (not its own button); in a task bar the logo is a button and presses in */
@@ -464,7 +462,7 @@
   .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: var(--br); background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
     box-shadow: var(--b3d), 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
   .bldg:active, .rb-btn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
-  .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; }
+  .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; background: none !important; }   /* no white box of its own: it poked out past the button's bottom edge (Mac, Dec 16, 2026) */
   .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
 </style>
 <nav id="tb" aria-label="My things">
@@ -861,7 +859,8 @@
     { id: 'barista', name: 'Barista', c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
   ];
   window.tbCareers = CAREERS;
-  const helped = j => data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
+  const helped = j => (data.met || []).includes(j.id) || data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
+  window.tbMet = id => { data.met = data.met || []; if (!data.met.includes(id)) { data.met.push(id); tbSave(); } };   // a career with no paid job: meeting the person earns the check (the barista; Mac, Dec 16, 2026)
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
@@ -1252,23 +1251,55 @@
     if (window.tbTrashed) tbTrashed(id);   // a room or game that shows it takes it away
   }
   window.tbTossPeel = (shelfAt, from) => toss(PEEL, from, shelfAt);   // My Closet: a peel on the shelf goes straight into the trash
-  // a tap on the trash: the backpack opens and a finger shows a thing going from it onto the trash, twice; any touch ends it
-  let binShow = null;
-  const stopBinShow = () => { if (binShow) { binShow.remove(); binShow = null; tbOverTrash(); } };
-  $('tbTrash').onclick = e => { e.stopPropagation(); wiggle($('tbTrash')); closePanels(); stopBinShow(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false); beep([[440, 0, .1], [660, .07, .15]]);
+  // ---------- the guided hand (Mac, Dec 16, 2026; a game rule, activity-rules.md 6): one white glove finger with a fading swipe, everywhere ----------
+  // tbGuide(hint, { times, off }): hint() says what to show now: { k, from, to, pic }, or null for nothing. k names the step (a new k stops the hand);
+  // from and to are things on the screen or [x, y] screen points; no to: it only presses; pic: a picture it carries. It stops at the next press.
+  // tbUnsure(area, hint): the hand waits until the player seems unsure: 2 taps in the area that get them nowhere on the same step.
+  // tbAt(svg, x, y): a point of a drawing as a screen point. Same motion as tools/swipe_hint.js (keep the two alike).
+  const HAND = 'M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64';
+  let gh = null;
+  const hMid = a => { if (!a) return null; if (Array.isArray(a)) return a; const r = a.getBoundingClientRect(); return r.width || r.height ? [r.left + r.width / 2, r.top + r.height / 2] : null; };
+  window.tbAt = (svg, x, y) => { const m = svg.getScreenCTM(); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
+  window.tbGuideOff = () => { if (!gh) return; const g = gh; gh = null; cancelAnimationFrame(g.raf); g.el.remove(); if (g.off) g.off(); };
+  window.tbGuide = (hint, o = {}) => {
+    tbGuideOff(); const ask = () => { try { const h = hint(), a = h && hMid(h.from); return a ? { k: h.k, a, b: hMid(h.to) || [a[0], a[1] + 12], pic: h.pic } : null; } catch (e) { return null; } };
+    let h = ask(); if (!h) return;
+    const z = Math.max(.42, Math.min(.85, innerWidth / 1500)), el = document.createElement('div'); el.className = 'tb-hand';
+    el.innerHTML = `<svg width="100%" height="100%"><line stroke="#3d3354" stroke-width="${20 * z}" stroke-linecap="round" opacity="0"/><line stroke="#fff" stroke-width="${14 * z}" stroke-linecap="round" opacity="0"/>
+      <circle fill="none" stroke="#fff" stroke-width="${6 * z}" opacity="0"/><g opacity="0">${h.pic ? `<image href="${h.pic}" x="-55" y="-55" width="110" height="110"/>` : ''}<path d="${HAND}" fill="#000" opacity=".18" transform="translate(6 8)"/><path d="${HAND}" fill="#fff" stroke="#3d3354" stroke-width="5" stroke-linejoin="round"/></g></svg>`;
+    document.body.appendChild(el);
+    const [shade, trail] = el.querySelectorAll('line'), ring = el.querySelector('circle'), hand = el.querySelector('g'), g = gh = { el, raf: 0, off: o.off }, t0 = performance.now(); let n = 0;
+    const frame = t => {
+      if (gh !== g) return;
+      const s = Math.max(0, t - t0) / 1000, at = Math.floor(s / 1.9), c = s % 1.9;   // press .3 s, swipe .45 s, fade .35 s, rest
+      if (at !== n) { n = at; const now = ask(); if (!now || now.k !== h.k || (o.times && n >= o.times)) return tbGuideOff(); h = now; }
+      const [x, y] = h.a, press = Math.min(1, c / .3), go = 1 - Math.pow(1 - Math.min(1, Math.max(0, (c - .3) / .45)), 3), fade = Math.max(0, Math.min(1, (c - .75) / .35));
+      const hx = x + (h.b[0] - x) * go, hy = y + (h.b[1] - y) * go;
+      hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${z * (c < .3 ? 1.1 - .1 * press : 1)})`); hand.setAttribute('opacity', Math.min(press * 1.5, 1) * (1 - fade));
+      ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 30 * z * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
+      [shade, trail].forEach((l, i) => { l.setAttribute('x1', x); l.setAttribute('y1', y); l.setAttribute('x2', hx); l.setAttribute('y2', hy); l.setAttribute('opacity', c > .3 ? (i ? .75 : .16) * (1 - fade) : 0); });
+      g.raf = requestAnimationFrame(frame);
+    };
+    g.raf = requestAnimationFrame(frame);
+  };
+  window.addEventListener('pointerdown', () => tbGuideOff(), true);
+  window.tbUnsure = (area, hint) => {
+    let down = null, n = 0, key = null; const ask = () => { try { return hint(); } catch (e) { return null; } };
+    window.addEventListener('pointerdown', e => { const t = e.target; down = t.closest && t.closest(area) && !t.closest('button, a, input, header, #tb, [id^="tb"]') ? { x: e.clientX, y: e.clientY, h: ask() } : null; }, true);
+    window.addEventListener('pointercancel', () => { down = null; }, true);
+    window.addEventListener('pointerup', e => {
+      const d = down; down = null; if (!d) return;
+      if (!d.h || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) { n = 0; return; }   // they moved something: not unsure
+      setTimeout(() => { const h = ask(); if (!h || h.k !== d.h.k) { n = 0; return; } n = h.k === key ? n + 1 : 1; key = h.k; if (n >= 2) tbGuide(ask); }, 300);   // (the tap got them somewhere: not unsure)
+    }, true);
+  };
+  // a tap on the trash: the backpack opens and the hand shows a thing going from it onto the trash, twice; any touch ends it
+  $('tbTrash').onclick = e => { e.stopPropagation(); wiggle($('tbTrash')); closePanels(); tbGuideOff(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false); beep([[440, 0, .1], [660, .07, .15]]);
     if (!data.backpack.length) return tbToast('Your backpack is empty.');
     $('tbPanel').classList.add('open');
-    const k = Math.max(0, data.backpack.findIndex(id => item(id).kind !== 'food')), g = binShow = document.createElement('div'); g.className = 'tb-binshow'; g.style.opacity = '0';
-    g.innerHTML = `<img src="${tbItemPic(data.backpack[k])}" alt=""><svg viewBox="-50 -5 130 150"><path d="M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64" fill="#fff" stroke="#3d3354" stroke-width="5" stroke-linejoin="round"/></svg>`;
-    document.body.appendChild(g);
-    setTimeout(() => {   // the backpack has finished opening
-      const slot = $('tbPanel').children[k]; if (binShow !== g || !slot) return;
-      const a = slot.getBoundingClientRect(), b = $('tbTrash').getBoundingClientRect(), at = (r, up, s) => `translate(${r.left + r.width / 2 - 36}px, ${r.top + r.height / 2 - 36 - up}px) scale(${s})`;
-      g.animate([{ transform: at(a, 0, 1), opacity: 0 }, { transform: at(a, 0, 1), opacity: 1, offset: .12 }, { transform: at(a, 8, 1.08), opacity: 1, offset: .25 }, { transform: at(b, 10, 1), opacity: 1, offset: .75 }, { transform: at(b, 0, .6), opacity: 1, offset: .87 }, { transform: at(b, 0, .5), opacity: 0 }],
-        { duration: 1900, iterations: 2, easing: 'ease-in-out' }).onfinish = () => { if (binShow === g) stopBinShow(); };
-    }, 320);
+    const k = Math.max(0, data.backpack.findIndex(id => item(id).kind !== 'food')), pic = tbItemPic(data.backpack[k]);
+    setTimeout(() => { if ($('tbPanel').classList.contains('open')) tbGuide(() => ({ k: 'trash', from: $('tbPanel').children[k], to: $('tbTrash'), pic }), { times: 2 }); }, 320);   // the backpack has finished opening
   };
-  document.addEventListener('pointerdown', stopBinShow, true);
   // a thing held over the trash button (the Vet Clinic, which carries toys itself, uses these too)
   window.tbOverTrash = (x, y) => { const r = $('tbTrash').getBoundingClientRect(), on = x !== undefined && x > r.left - 12 && x < r.right + 12 && y > r.top - 16; $('tbTrash').classList.toggle('over', on); return on; };
   // ---- eating a treat (Mac, Nov 27, 2026): your doll holds it up, takes bites (crumbs fall), then hearts float up; it leaves the backpack ----
@@ -1647,8 +1678,21 @@ const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function animate(ms, f) { return new Promise(res => { const t0 = performance.now(); const go = now => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); f(k); k < 1 ? requestAnimationFrame(go) : res(); }; requestAnimationFrame(go); }); }
 
 // ---------- scenes ----------
+// the guided hand comes back when a player seems unsure (2 taps that get nowhere; activity-rules.md 6): the same move, from something still waiting
+let lastSwipe = null;
+addEventListener('load', () => tbUnsure('#play', () => {
+  if (busy || drag || !lastSwipe) return null;
+  const [x, y, dx, dy] = lastSwipe; let from = tbAt(room, x, y), to = tbAt(room, x + dx, y + dy), id = '';
+  const mid = g => { const r = g.querySelector('.art').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, far = g => { const m = mid(g); return Math.hypot(m[0] - from[0], m[1] - from[1]); };
+  const job = g => (ITEM[g.key] || {}).kind, lit = [...room.querySelectorAll('.thing.pick.on')].filter(g => !/^c-/.test(g.dataset.id) || ['food', 'leaf'].includes(job(g))).sort((a, b) => far(a) - far(b))[0];
+  if (lit && /^(r|b|c|w|bale)-/.test(lit.dataset.id)) { id = lit.dataset.id; from = mid(lit);
+    if (/^r-/.test(id)) to = tbAt(room, BINS[job(lit)].x, 730);
+    if (/^b-/.test(id)) to = tbAt(room, job(lit) === 'trash' ? 1424 : 390, 930); }
+  else if (/^b-/.test((room.querySelector('.thing') || { dataset: { id: '' } }).dataset.id)) return null;   // sorting on the moving belt: nothing is waiting
+  return { k: lastSwipe.join() + id, from, to };
+}));
 function scene(back, vb) {
-  swipeHintOff(); hideReadout();
+  swipeHintOff(); lastSwipe = null; hideReadout();
   room.setAttribute('viewBox', (vb || [0, 0, 2000, 1116]).join(' '));
   room.innerHTML = `<defs>
     <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
@@ -1686,9 +1730,10 @@ const panel = `<rect x="0" y="0" width="2000" height="1116" fill="#2b2340" opaci
 const SWIPE_HAND = 'M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64';
 let swipeG = null, swipeRaf = 0;
 function swipeHint(parent, x, y, dx, dy, size) {
-  swipeHintOff();
+  swipeHintOff(); lastSwipe = [x, y, dx, dy]; if (window.tbGuideOff) tbGuideOff();
   const NSs = 'http://www.w3.org/2000/svg', mk = (t, a, p) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
   swipeG = mk('g', { 'pointer-events': 'none' }, parent);
+  const shade = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#3d3354', 'stroke-width': 20 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);   // a soft dark edge, so the swipe shows on light pictures too
   const trail = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#fff', 'stroke-width': 14 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);
   const ring = mk('circle', { cx: x, cy: y, r: 30 * size, fill: 'none', stroke: '#fff', 'stroke-width': 6 * size, opacity: 0 }, swipeG);
   const hand = mk('g', {}, swipeG);
@@ -1703,7 +1748,7 @@ function swipeHint(parent, x, y, dx, dy, size) {
     hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${size * (c < .3 ? 1.1 - .1 * press : 1)})`);
     hand.setAttribute('opacity', a);
     ring.setAttribute('r', 30 * size * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
-    trail.setAttribute('x2', hx); trail.setAttribute('y2', hy); trail.setAttribute('opacity', c > .3 ? .55 * (1 - fade) : 0);
+    [shade, trail].forEach((l, i) => { l.setAttribute('x2', hx); l.setAttribute('y2', hy); l.setAttribute('opacity', c > .3 ? (i ? .75 : .16) * (1 - fade) : 0); });
     swipeRaf = requestAnimationFrame(frame);
   };
   swipeRaf = requestAnimationFrame(frame);
@@ -2138,10 +2183,13 @@ function mixIt() {
 }
 function worms() {   // worms crawl through the soil and make it better (no faces: nothing in the game gets one; Mac, Dec 15, 2026)
   room.querySelectorAll('.thing').forEach(t => t.remove()); G('right').innerHTML = ''; G('left').innerHTML = tray(50, 530) + tag(315, 590, 'Worms', '#c9766a', 30);
-  const AT3 = [[880, 744], [1000, 706], [1106, 742]], SM = .72; let n = 0;   // 20% smaller once they are in the compost (Mac, Dec 16, 2026)
+  const AT3 = [[880, 744], [1000, 706], [1106, 742]], SM = .65; let n = 0;   // 20%, then another 10% smaller in the compost (Mac, Dec 16, 2026)
   [['worm1', 150, 800], ['worm2', 430, 800], ['worm1', 300, 970]].forEach(([k, x, y], i) => { const g = thing('w-' + i, `<g transform="translate(${x} ${y})">${png(k, 104)}</g>`, 'pick on'); g.at = [x, y]; g.key = k; g.hh = 104; });
   guide('Put the worms in the soil.'); swipeHint(G('fx'), 430, 750, 550, -60, 1);
-  HANDLERS['w-*'] = { drop(d) {
+  HANDLERS['w-*'] = { move(d) {   // it gets smaller little by little on its way to the box, so it is the right size when it lands
+    const g = d.g, dx = d.x - d.x0, dy = d.y - d.y0, k = Math.max(0, Math.min(1, dx / (CR.x0 + 60 - g.at[0])));
+    g.style.transformBox = 'view-box'; g.style.transformOrigin = `${g.at[0]}px ${g.at[1]}px`; g.style.transform = `translate(${dx}px, ${dy}px) scale(${1 - (1 - SM) * k})`;
+  }, drop(d) {
     if (!overBox(...held(d))) return false;
     const g = d.g, [x, y] = AT3[n++]; g.classList.remove('pick', 'on');
     g.style.transformOrigin = `${g.at[0]}px ${g.at[1]}px`; moveTo(g, x - g.at[0], y - 70 - g.at[1], 170, SM).then(async () => { g.style.transition = 'transform .25s ease-in'; g.style.transform = `translate(${x - g.at[0]}px, ${y - g.at[1]}px) scale(${SM})`; await wait(250); g.remove(); beep(TICK); add(`<g transform="translate(${x} ${y}) scale(${SM})"><g class="worm">${png(g.key, 104)}</g></g>`, G('inside')); });
@@ -2189,14 +2237,14 @@ function grow() {
   }
 }
 // what the plant grows (Mac, Dec 16, 2026): usually one of Mac's 9 fruits and vegetables, which you keep (a banana is 15% more likely than any other);
-// about 1 time in 4 a flower, which gives nothing until Mac's flower pictures come. w: the picture's width over its height; at: where it holds on to the stem; turn: to stand it up
+// about 1 time in 10 a flower (food 20% more often than before: 90%, was 75%), which gives nothing until Mac's flower pictures come. w: the picture's width over its height; at: where it holds on to the stem; turn: to stand it up
 const PRODUCE = {
   'food-apple': { say: 'an apple', h: 150, w: .8, at: [.42, .08] }, 'food-carrot': { say: 'a carrot', h: 230, w: .97, at: [.03, .97], turn: -43, up: 1 }, 'food-banana': { say: 'a banana', h: 170, w: .95, at: [.84, .02] },
   'food-broccoli': { say: 'broccoli', h: 180, w: .97, at: [.5, .97], top: 1 }, 'food-strawberry': { say: 'a strawberry', h: 130, w: .72, at: [.6, .04] }, 'food-eggplant': { say: 'an eggplant', h: 180, w: .88, at: [.94, .02] },
   'food-orange': { say: 'an orange', h: 145, w: .81, at: [.42, .08] }, 'food-tomato': { say: 'a tomato', h: 140, w: .93, at: [.58, .03] }, 'food-corn': { say: 'corn', h: 200, w: .91, at: [.08, .95], turn: -36, top: 1 },
 };
 function pickGrown() {
-  const pool = Object.keys(PRODUCE).filter(id => !tbOwns(id)); if (!pool.length || tbBagFull() || Math.random() < .25) return null;
+  const pool = Object.keys(PRODUCE).filter(id => !tbOwns(id)); if (!pool.length || tbBagFull() || Math.random() < .1) return null;
   const w = id => id === 'food-banana' ? 1.15 : 1; let r = Math.random() * pool.reduce((a, id) => a + w(id), 0);
   return pool.find(id => (r -= w(id)) < 0) || pool[0];
 }

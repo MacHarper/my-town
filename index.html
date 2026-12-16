@@ -906,9 +906,7 @@
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
   #tb .tb-trash .tb-plain { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
   #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
-  .tb-binshow { position: fixed; left: 0; top: 0; z-index: 140; width: 72px; height: 72px; pointer-events: none; }   /* a tap on the trash shows how: a finger carries a thing onto it */
-  .tb-binshow img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(74, 59, 92, .3)); }
-  .tb-binshow svg { position: absolute; left: 38%; top: 46%; width: 64px; height: 74px; overflow: visible; }
+  .tb-hand { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 140; pointer-events: none; }   /* the guided hand, over everything (tbGuide) */
   .tb-tossed { position: fixed; z-index: 140; object-fit: contain; pointer-events: none; transition: transform .6s cubic-bezier(.5, 0, .8, .6), opacity .15s .5s; }
   /* a building logo on a button sits straight on the button, no white box (Mac, Dec 3, 2026; was a white badge Nov 29).
      On a button it is only a picture (not its own button); in a task bar the logo is a button and presses in */
@@ -961,7 +959,7 @@
   .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: var(--br); background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
     box-shadow: var(--b3d), 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; }
   .bldg:active, .rb-btn:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
-  .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; }
+  .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; background: none !important; }   /* no white box of its own: it poked out past the button's bottom edge (Mac, Dec 16, 2026) */
   .bldg .bldg-name, .rb-btn .rb-name { padding-right: 18px; cursor: pointer; }
 </style>
 <nav id="tb" aria-label="My things">
@@ -1358,7 +1356,8 @@
     { id: 'barista', name: 'Barista', c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
   ];
   window.tbCareers = CAREERS;
-  const helped = j => data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
+  const helped = j => (data.met || []).includes(j.id) || data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
+  window.tbMet = id => { data.met = data.met || []; if (!data.met.includes(id)) { data.met.push(id); tbSave(); } };   // a career with no paid job: meeting the person earns the check (the barista; Mac, Dec 16, 2026)
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
@@ -1749,23 +1748,55 @@
     if (window.tbTrashed) tbTrashed(id);   // a room or game that shows it takes it away
   }
   window.tbTossPeel = (shelfAt, from) => toss(PEEL, from, shelfAt);   // My Closet: a peel on the shelf goes straight into the trash
-  // a tap on the trash: the backpack opens and a finger shows a thing going from it onto the trash, twice; any touch ends it
-  let binShow = null;
-  const stopBinShow = () => { if (binShow) { binShow.remove(); binShow = null; tbOverTrash(); } };
-  $('tbTrash').onclick = e => { e.stopPropagation(); wiggle($('tbTrash')); closePanels(); stopBinShow(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false); beep([[440, 0, .1], [660, .07, .15]]);
+  // ---------- the guided hand (Mac, Dec 16, 2026; a game rule, activity-rules.md 6): one white glove finger with a fading swipe, everywhere ----------
+  // tbGuide(hint, { times, off }): hint() says what to show now: { k, from, to, pic }, or null for nothing. k names the step (a new k stops the hand);
+  // from and to are things on the screen or [x, y] screen points; no to: it only presses; pic: a picture it carries. It stops at the next press.
+  // tbUnsure(area, hint): the hand waits until the player seems unsure: 2 taps in the area that get them nowhere on the same step.
+  // tbAt(svg, x, y): a point of a drawing as a screen point. Same motion as tools/swipe_hint.js (keep the two alike).
+  const HAND = 'M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64';
+  let gh = null;
+  const hMid = a => { if (!a) return null; if (Array.isArray(a)) return a; const r = a.getBoundingClientRect(); return r.width || r.height ? [r.left + r.width / 2, r.top + r.height / 2] : null; };
+  window.tbAt = (svg, x, y) => { const m = svg.getScreenCTM(); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
+  window.tbGuideOff = () => { if (!gh) return; const g = gh; gh = null; cancelAnimationFrame(g.raf); g.el.remove(); if (g.off) g.off(); };
+  window.tbGuide = (hint, o = {}) => {
+    tbGuideOff(); const ask = () => { try { const h = hint(), a = h && hMid(h.from); return a ? { k: h.k, a, b: hMid(h.to) || [a[0], a[1] + 12], pic: h.pic } : null; } catch (e) { return null; } };
+    let h = ask(); if (!h) return;
+    const z = Math.max(.42, Math.min(.85, innerWidth / 1500)), el = document.createElement('div'); el.className = 'tb-hand';
+    el.innerHTML = `<svg width="100%" height="100%"><line stroke="#3d3354" stroke-width="${20 * z}" stroke-linecap="round" opacity="0"/><line stroke="#fff" stroke-width="${14 * z}" stroke-linecap="round" opacity="0"/>
+      <circle fill="none" stroke="#fff" stroke-width="${6 * z}" opacity="0"/><g opacity="0">${h.pic ? `<image href="${h.pic}" x="-55" y="-55" width="110" height="110"/>` : ''}<path d="${HAND}" fill="#000" opacity=".18" transform="translate(6 8)"/><path d="${HAND}" fill="#fff" stroke="#3d3354" stroke-width="5" stroke-linejoin="round"/></g></svg>`;
+    document.body.appendChild(el);
+    const [shade, trail] = el.querySelectorAll('line'), ring = el.querySelector('circle'), hand = el.querySelector('g'), g = gh = { el, raf: 0, off: o.off }, t0 = performance.now(); let n = 0;
+    const frame = t => {
+      if (gh !== g) return;
+      const s = Math.max(0, t - t0) / 1000, at = Math.floor(s / 1.9), c = s % 1.9;   // press .3 s, swipe .45 s, fade .35 s, rest
+      if (at !== n) { n = at; const now = ask(); if (!now || now.k !== h.k || (o.times && n >= o.times)) return tbGuideOff(); h = now; }
+      const [x, y] = h.a, press = Math.min(1, c / .3), go = 1 - Math.pow(1 - Math.min(1, Math.max(0, (c - .3) / .45)), 3), fade = Math.max(0, Math.min(1, (c - .75) / .35));
+      const hx = x + (h.b[0] - x) * go, hy = y + (h.b[1] - y) * go;
+      hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${z * (c < .3 ? 1.1 - .1 * press : 1)})`); hand.setAttribute('opacity', Math.min(press * 1.5, 1) * (1 - fade));
+      ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 30 * z * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
+      [shade, trail].forEach((l, i) => { l.setAttribute('x1', x); l.setAttribute('y1', y); l.setAttribute('x2', hx); l.setAttribute('y2', hy); l.setAttribute('opacity', c > .3 ? (i ? .75 : .16) * (1 - fade) : 0); });
+      g.raf = requestAnimationFrame(frame);
+    };
+    g.raf = requestAnimationFrame(frame);
+  };
+  window.addEventListener('pointerdown', () => tbGuideOff(), true);
+  window.tbUnsure = (area, hint) => {
+    let down = null, n = 0, key = null; const ask = () => { try { return hint(); } catch (e) { return null; } };
+    window.addEventListener('pointerdown', e => { const t = e.target; down = t.closest && t.closest(area) && !t.closest('button, a, input, header, #tb, [id^="tb"]') ? { x: e.clientX, y: e.clientY, h: ask() } : null; }, true);
+    window.addEventListener('pointercancel', () => { down = null; }, true);
+    window.addEventListener('pointerup', e => {
+      const d = down; down = null; if (!d) return;
+      if (!d.h || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) { n = 0; return; }   // they moved something: not unsure
+      setTimeout(() => { const h = ask(); if (!h || h.k !== d.h.k) { n = 0; return; } n = h.k === key ? n + 1 : 1; key = h.k; if (n >= 2) tbGuide(ask); }, 300);   // (the tap got them somewhere: not unsure)
+    }, true);
+  };
+  // a tap on the trash: the backpack opens and the hand shows a thing going from it onto the trash, twice; any touch ends it
+  $('tbTrash').onclick = e => { e.stopPropagation(); wiggle($('tbTrash')); closePanels(); tbGuideOff(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false); beep([[440, 0, .1], [660, .07, .15]]);
     if (!data.backpack.length) return tbToast('Your backpack is empty.');
     $('tbPanel').classList.add('open');
-    const k = Math.max(0, data.backpack.findIndex(id => item(id).kind !== 'food')), g = binShow = document.createElement('div'); g.className = 'tb-binshow'; g.style.opacity = '0';
-    g.innerHTML = `<img src="${tbItemPic(data.backpack[k])}" alt=""><svg viewBox="-50 -5 130 150"><path d="M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64" fill="#fff" stroke="#3d3354" stroke-width="5" stroke-linejoin="round"/></svg>`;
-    document.body.appendChild(g);
-    setTimeout(() => {   // the backpack has finished opening
-      const slot = $('tbPanel').children[k]; if (binShow !== g || !slot) return;
-      const a = slot.getBoundingClientRect(), b = $('tbTrash').getBoundingClientRect(), at = (r, up, s) => `translate(${r.left + r.width / 2 - 36}px, ${r.top + r.height / 2 - 36 - up}px) scale(${s})`;
-      g.animate([{ transform: at(a, 0, 1), opacity: 0 }, { transform: at(a, 0, 1), opacity: 1, offset: .12 }, { transform: at(a, 8, 1.08), opacity: 1, offset: .25 }, { transform: at(b, 10, 1), opacity: 1, offset: .75 }, { transform: at(b, 0, .6), opacity: 1, offset: .87 }, { transform: at(b, 0, .5), opacity: 0 }],
-        { duration: 1900, iterations: 2, easing: 'ease-in-out' }).onfinish = () => { if (binShow === g) stopBinShow(); };
-    }, 320);
+    const k = Math.max(0, data.backpack.findIndex(id => item(id).kind !== 'food')), pic = tbItemPic(data.backpack[k]);
+    setTimeout(() => { if ($('tbPanel').classList.contains('open')) tbGuide(() => ({ k: 'trash', from: $('tbPanel').children[k], to: $('tbTrash'), pic }), { times: 2 }); }, 320);   // the backpack has finished opening
   };
-  document.addEventListener('pointerdown', stopBinShow, true);
   // a thing held over the trash button (the Vet Clinic, which carries toys itself, uses these too)
   window.tbOverTrash = (x, y) => { const r = $('tbTrash').getBoundingClientRect(), on = x !== undefined && x > r.left - 12 && x < r.right + 12 && y > r.top - 16; $('tbTrash').classList.toggle('over', on); return on; };
   // ---- eating a treat (Mac, Nov 27, 2026): your doll holds it up, takes bites (crumbs fall), then hearts float up; it leaves the backpack ----
@@ -2234,11 +2265,10 @@ const ROOMS = {
   cafe: {
     name: 'Community Cafe', view: [2000, 1116], img: CAFE_FRONT,
     bar: { logo: CAFE_LOGO, pad: true, bg: 'linear-gradient(160deg, #fdf8f2 0%, #f6eadc 55%, #ecd9c4 100%)' },
-    guide: { spots: ['door'], text: 'Enter the kitchen', x: 1732, y: 112 },
+    guide: { spots: ['door'], text: 'Enter the kitchen', x: 1732, y: 112, free: true },
     spots: [
       { id: 'door', name: 'Kitchen', x: 1518, y: 206, w: 430, h: 696, shape: CAFE_GLOW.frontDoor, room: 'cafeKitchen', card: true },
-      // tap the barista behind the counter: her career card (Mac, Dec 4, 2026)
-      { id: 'barista', name: 'Barista', x: CAFE_BARISTA.spot[0], y: CAFE_BARISTA.spot[1], w: CAFE_BARISTA.spot[2], h: CAFE_BARISTA.spot[3], shape: CAFE_BARISTA.glow, act: () => { beep([[587, 0, .08], [784, .07, .12]]); showCareer('cafeBarista'); } },
+      { id: 'barista', name: 'Barista', x: CAFE_BARISTA.spot[0], y: CAFE_BARISTA.spot[1], w: CAFE_BARISTA.spot[2], h: CAFE_BARISTA.spot[3], shape: CAFE_BARISTA.glow, act: () => { tbMet('barista'); eatAtCafe(CAFE_BARISTA.spot); } },   // she takes your order: the same screen as Eat at the cafe, and you earn the Barista check (Mac, Dec 16, 2026)
     ],
   },
   // Hospital (Mac, Nov 29, 2026): the lobby first. Its closed double doors open (Mac's picture, for a moment) onto the hallway (Dec 4, 2026).
@@ -2721,7 +2751,7 @@ const CAREERS = {
          text: 'Chefs cook food. Our cafe gives food to families who need it. How do you want to help?',
          img: CHEF_DOLL,
          choices: [{ label: 'Make food', pic: CAFE_PICS.bake, link: 'community-cafe/community-cafe.html#bake' }, { label: 'Box food', pic: CAFE_PICS.pack, link: 'community-cafe/community-cafe.html#pack' }] },
-  // the barista (the doll in Dress Up's Barista Outfit) pops up when you tap her behind the cafe counter (Mac, Dec 4, 2026)
+  // the barista (the doll in Dress Up's Barista Outfit): her card opens from Careers; tapping her in the cafe opens Eat at the cafe (Mac, Dec 16, 2026)
   cafeBarista: { title: 'Barista', kicker: 'MEET A', color: '#d38161', shadow: '#ad5f42', go: "Let's go!", img: CAFE_BARISTA.doll,
          text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
   // the Rec Center's welcome card (no career doll yet): its logo is the round dumbbell sign from the building (Mac, Dec 5, 2026)
@@ -2769,7 +2799,7 @@ document.getElementById('ccChoices').addEventListener('click', e => {
   if (o.soon) { beep([[330, 0, .15], [262, .12, .2]], 'sine'); showToast(o.soon); return; }
   if (o.shop) {   // Eat at the cafe (Mac, Nov 26, 2026): the card steps aside for a shop pop-up of the cafe's finished foods; closing it brings the card back
     const el = document.getElementById('career'); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); roomSvg.classList.remove('carding');
-    shopBack = roomId; openShop({ shop: o.shop, name: o.label, x: 1000, y: 558, w: 0, h: 0 }); return;
+    eatAtCafe(); return;
   }
   if (o.go === 'guide') { document.getElementById('ccGo').click(); return; }   // close the card; the arrow shows where to go
   if (o.link) {   // straight into that job
@@ -3917,7 +3947,26 @@ function shRender() {   // one page of 6 (3 across, 2 down); the arrows show onl
 document.getElementById('shPrev').onclick = () => { if (shPage > 0) { shPage--; beep([[587, 0, .08]]); shRender(); } };
 document.getElementById('shNext').onclick = () => { if (shPage < Math.ceil(shCards.length / 6) - 1) { shPage++; beep([[659, 0, .08]]); shRender(); } };
 let shopBack = null;   // the room whose card opened the shop
+function eatAtCafe(at) { const [x, y, w, h] = at || [1000, 558, 0, 0]; shopBack = roomId; openShop({ shop: 'food', name: 'Eat at the cafe', x, y, w, h }); }   // from the welcome card or the barista
 // closing the shop leaves you in the room with its arrow showing what to do next (the cafe: Enter the kitchen), no card again (Mac, Nov 26, 2026)
+// the guided hand when a player seems unsure (2 taps that get nowhere; activity-rules.md 6): the Hospital's tools, and any room's first thing to do
+addEventListener('load', () => tbUnsure('#roomWrap', () => {
+  if (!roomId || document.querySelector('#career.open, #shop.open')) return null;
+  if (orP) {
+    const u = orSub(), st = document.getElementById('orpStage'), at = (x, y) => tbAt(st, x, y), k = `or${orS.step}-${orS.sub}`; if (!u || orP.busy) return null;
+    if (orP.gl) { const i = orP.gl[0] < 1 ? 0 : 1, x = OR_HX + OR_HW * (i ? .75 : .25); return { k: k + 'pull' + i, from: at(x, OR_HY + OR_HH * orP.gl[i]), to: at(x, OR_HY + OR_HH * .92) }; }
+    if (u.kind === 'rinse') { const [x, y] = orTarget('hands'); return { k, from: at(x - 110, y), to: at(x + 110, y) }; }
+    const dot = u.kind === 'dots' && OR_DOTS.find(i => !orS.m.dots.includes(i)), palm = orP.palms.has(0) ? 1 : 0;
+    const to = u.kind === 'dots' ? orDot(dot) : u.kind === 'pump' ? [OR_HX + orP.dx + OR_PALMS[palm][0], OR_HY + OR_PALMS[palm][1]] : orTarget(u.at || 'hands');
+    return { k: k + (u.kind === 'dots' ? dot : u.kind === 'pump' ? palm : ''), from: st.querySelector('.opt.cur .opimg'), to: at(...to) };
+  }
+  if (['xray', 'rad'].some(i => !document.getElementById(i).hidden)) return null;
+  if (roomId === 'hospitalExam') {
+    const s = HOSP_STEPS[hosp.step]; if (hospRead || hospHeld) return null;
+    if (s && s.tool) return { k: 'exam-' + s.id, from: roomSvg.querySelector(`.htool[data-tool="${s.tool}"] .toolimg`), to: tbAt(roomSvg, ...s.at) };
+  }
+  const g = roomSvg.querySelector('.spot.guide'); return g && { k: roomId + g.dataset.spot, from: g.querySelector('rect, circle') };   // a tap spot: it presses there
+}));
 function leaveShop() { closeShop(); shopBack = null; }
 function closeShop() { closeBuy(); const el = document.getElementById('shop'); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
 function buyItem(card) {

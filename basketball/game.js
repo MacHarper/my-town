@@ -253,6 +253,7 @@ function swipeHint(parent, x, y, dx, dy, size) {
   swipeHintOff();
   const NSs = 'http://www.w3.org/2000/svg', mk = (t, a, p) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
   swipeG = mk('g', { 'pointer-events': 'none' }, parent);
+  const shade = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#3d3354', 'stroke-width': 20 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);   // a soft dark edge, so the swipe shows on light pictures too
   const trail = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#fff', 'stroke-width': 14 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);
   const ring = mk('circle', { cx: x, cy: y, r: 30 * size, fill: 'none', stroke: '#fff', 'stroke-width': 6 * size, opacity: 0 }, swipeG);
   const hand = mk('g', {}, swipeG);
@@ -267,7 +268,7 @@ function swipeHint(parent, x, y, dx, dy, size) {
     hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${size * (c < .3 ? 1.1 - .1 * press : 1)})`);
     hand.setAttribute('opacity', a);
     ring.setAttribute('r', 30 * size * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
-    trail.setAttribute('x2', hx); trail.setAttribute('y2', hy); trail.setAttribute('opacity', c > .3 ? .55 * (1 - fade) : 0);
+    [shade, trail].forEach((l, i) => { l.setAttribute('x2', hx); l.setAttribute('y2', hy); l.setAttribute('opacity', c > .3 ? (i ? .75 : .16) * (1 - fade) : 0); });
     swipeRaf = requestAnimationFrame(frame);
   };
   swipeRaf = requestAnimationFrame(frame);
