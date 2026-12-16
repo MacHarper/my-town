@@ -1,5 +1,5 @@
 """Waste and Recycling Center pictures (Mac, Dec 15, 2026). python3 waste-center/cut_art.py   (run from the My Game folder)
-From Mac's room (art/room.jpg) and recycling picture (art/recycling.jpg): the three close-ups (bg-*.jpg), the blue bin on the conveyor's right side, the sign,
+From Mac's room (art/room.jpg) and recycling picture (art/recycling.jpg): the three stations (bg-*.jpg), the sign,
 and the building's logo (its round sign)."""
 import colorsys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -21,21 +21,32 @@ def poly(size, pts, S=3):
 room, rec = Image.open(A + 'room.jpg').convert('RGB'), Image.open(A + 'recycling.jpg').convert('RGB')
 rec.crop((0, 5, 2000, 1121)).save(A + 'bg-recycle.jpg', quality=92)
 
-t = crisp(room.crop((640, 590, 1370, 997)), 2000 / 730).resize((2000, 1116))
-# the blue recycling bin: the front trash bin, flipped and turned blue, with the recycling sign; it stands over the small bin at the right
-BIN = [(470, 690), (518, 611), (773, 611), (768, 690), (757, 716), (748, 938), (769, 945), (768, 1018), (742, 1026), (726, 1060), (704, 1074), (530, 1074), (512, 1056), (490, 722), (472, 716)]
-b = t.crop((460, 600, 780, 1080)); m = poly((320, 480), [(x - 460, y - 600) for x, y in BIN]); px = b.load()
-for y in range(480):
-    for x in range(320):
-        r, g, bl = px[x, y]; h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, bl / 255)
-        if s > .12: px[x, y] = tuple(round(c * 255) for c in colorsys.hsv_to_rgb(.588, min(.78, s * 1.1 + .1), min(1, v * 1.5)))
-b = b.transpose(Image.FLIP_LEFT_RIGHT); m = m.transpose(Image.FLIP_LEFT_RIGHT)
-sg = rec.crop((864, 318, 1136, 590)).resize((148, 148), Image.LANCZOS); sm = Image.new('L', (592, 592), 0); ImageDraw.Draw(sm).ellipse((10, 10, 582, 582), fill=255); sm = sm.resize((148, 148), Image.LANCZOS)
-b.paste(sg, (320 - 153 - 74, 260 - 74), sm)
-sh = Image.new('L', t.size, 0); ImageDraw.Draw(sh).ellipse((1225, 1030, 1570, 1092), fill=80); t.paste((196, 118, 60), mask=sh.filter(ImageFilter.GaussianBlur(5)))
-t.paste(b, (1212, 600), m); t.save(A + 'bg-trash.jpg', quality=90)
+# the trash station (Mac's picture art/trash.jpg, Dec 15, 2026): the things drawn on the belt are painted out, because the game's own things ride there
+t = Image.open(A + 'trash.jpg').convert('RGB'); T0 = t.copy(); src, px = T0.load(), t.load()
+def avg(x, y): return [sum(src[x + i, y][c] for i in (-1, 0, 1)) / 3 for c in range(3)]
+def rows(x0, x1, y0, y1, ok=lambda x, y: True, right=True):   # each row runs from the color at its left to the color at its right
+    for y in range(y0, y1):
+        l, r = avg(x0 - 3, y), avg(x1 + 3 if right else x0 - 3, y)
+        for x in range(x0, x1):
+            if ok(x, y): k = (x - x0) / (x1 - x0); px[x, y] = tuple(round(l[c] * (1 - k) + r[c] * k) for c in range(3))
+def flat(x0, x1, y0, y1):   # plain belt, shaded like the belt on both sides
+    med = lambda x: [sorted(src[i, y][c] for i in range(x - 4, x + 5) for y in range(y0, y1))[int((y1 - y0) * 9 * .6)] for c in range(3)]; l, r = med(x0 - 6), med(x1 + 6)
+    for y in range(y0, y1):
+        for x in range(x0, x1): k = (x - x0) / (x1 - x0); px[x, y] = tuple(round(l[c] * (1 - k) + r[c] * k) for c in range(3))
+def seams(box, lines):   # the belt's lines again, only inside the painted part
+    S = 4; w, h = box[2] - box[0], box[3] - box[1]; m = Image.new('L', (w * S, h * S), 0); d = ImageDraw.Draw(m)
+    for (xa, ya), (xb, yb) in lines: d.line([((xa - box[0]) * S, (ya - box[1]) * S), ((xb - box[0]) * S, (yb - box[1]) * S)], fill=235, width=6)
+    t.paste((47, 46, 52), (box[0], box[1], box[2], box[3]), m.resize((w, h), Image.LANCZOS))
+flat(192, 297, 788, 862); seams((192, 788, 297, 862), [((197, 797), (410, 815)), ((180, 829), (410, 818)), ((180, 863), (410, 820))])
+flat(534, 645, 827, 885); seams((534, 827, 645, 885), [((548, 822), (487, 890)), ((647, 822), (602, 889))])
+rows(564, 665, 744, 770); flat(564, 665, 770, 800); seams((564, 770, 665, 800), [((611, 767), (563, 806)), ((681, 767), (658, 806))])
+below = lambda x, y: y > 643.3 + (x - 1299) * .39 + 2
+rows(1250, 1340, 638, 680, lambda x, y: y > 643.3 + (x - 1299) * .39 - 3, right=False); rows(1334, 1394, 672, 712, below, right=False)
+t = t.crop((0, 5, 2000, 1121)); sg = rec.crop((864, 318, 1136, 590)).resize((116, 116), Image.LANCZOS); sm = Image.new('L', (464, 464), 0); ImageDraw.Draw(sm).ellipse((10, 10, 452, 452), fill=255)
+t.paste(sg, (332, 1046), sm.resize((116, 116), Image.LANCZOS)); t.save(A + 'bg-trash.jpg', quality=92)   # the green bin gets the recycling sign
 
-crisp(room.crop((1130, 590, 1690, 902)), 2000 / 560, 5).resize((2000, 1116)).save(A + 'bg-compost.jpg', quality=90)
+# the compost station (Mac's picture art/compost.jpg, Dec 15, 2026), closer on the middle box, the one you fill: x = (picture x - 487) * 1.9, y = (picture y - 390) * 1.9
+Image.open(A + 'compost.jpg').convert('RGB').crop((487, 390, 1540, 978)).resize((2000, 1116), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.2, 90, 2)).save(A + 'bg-compost.jpg', quality=92)
 
 # the blue recycling sign, round
 g = rec.crop((864, 318, 1136, 590)).convert('RGBA'); gm = Image.new('L', (1088, 1088), 0); ImageDraw.Draw(gm).ellipse((16, 16, 1072, 1072), fill=255); g.putalpha(gm.resize((272, 272), Image.LANCZOS)); g.save(A + 'sign.png')
@@ -43,11 +54,3 @@ g = rec.crop((864, 318, 1136, 590)).convert('RGBA'); gm = Image.new('L', (1088, 
 s = Image.open('images/waste-recycling-source.webp').convert('RGB').crop((1000, 361, 1188, 549)); w = 480
 s = crisp(s, w / 188, 4).resize((w, w)); lm = Image.new('L', (w * 2, w * 2), 0); ImageDraw.Draw(lm).ellipse((14, 14, w * 2 - 20, w * 2 - 20), fill=255)
 s.putalpha(lm.resize((w, w), Image.LANCZOS)); s.resize((240, 240), Image.LANCZOS).save(A + 'logo.png'); print('done')
-
-# paint floor over the wheelbarrow's left handle, which stuck out beside the big compost box (each row takes the color just left of it)
-c = Image.open(A + 'bg-compost.jpg').convert('RGB'); p = c.load()
-for y in range(660, 848):
-    s = [p[x, yy] for x in range(492, 506) for yy in (y - 1, y, y + 1)]; f = [sum(v[i] for v in s) / len(s) for i in range(3)]
-    for x in range(506, 672):
-        k = min(1, (x - 505) / 14); p[x, y] = tuple(round(p[x, y][i] * (1 - k) + f[i] * k) for i in range(3))
-c.save(A + 'bg-compost.jpg', quality=93)

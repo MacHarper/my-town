@@ -2717,7 +2717,7 @@ function coachSay(msg) {
   if (!coach) return false;
   if (!coachBusy) {
     // once you start putting on clothes, "Now pick an outfit." doesn't come back (Mac, Dec 3, 2026)
-    const was = { t: say.textContent, bg: pic.style.background, html: pic.innerHTML, on: coach.classList.contains('show') && !(tutStep === 'outfit' && (wearing.top || wearing.bottom)) };
+    const was = { t: say.textContent, bg: pic.style.background, html: pic.innerHTML, on: coach.classList.contains('show') && !(tutStep === 'outfit' && wearing.top) };
     // a bubble that was hidden just fades out with what it says now, so an old name never flashes (Mac, Dec 3, 2026)
     coachAfter = () => { if (was.on) { say.textContent = was.t; pic.style.background = was.bg; pic.innerHTML = was.html; pic.hidden = false; } coach.classList.toggle('show', was.on); };
   }
@@ -2840,6 +2840,7 @@ function putOn(o, under) {   // dress the doll in a saved outfit, quietly
   ['bottom', 'top', 'shoes', 'hair', 'hat', 'hold'].forEach(s => { const id = o[s]; if (id && BY_ID[id] && BY_ID[id].cat === s && wearing[s] !== id) wear(id); });
   rolling = false;
   underBottom = under && BY_ID[under] ? under : null;
+  keepPants();
   markTray(); updateProgress();
 }
 document.getElementById('undoBtn').onclick = () => {
@@ -2953,6 +2954,7 @@ function wear(id, picked) {   // picked: chosen from the color row, so the toast
   // the name shows only for a new piece, and only its name without the color (Mac, Dec 3, 2026)
   if (!rolling) { sparkles(); sndPut(); lastWorn = id; if (!sameItem) toast((groupKey(p) ? p.group : p.name) + '!'); }
   if (!rolling && BOUGHT_SETS.includes(id)) { rolling = true; SET_EXTRAS[id].forEach(x => wear(x)); rolling = false; }   // the outfit's own hat and shoes
+  if (!rolling) keepPants();
   markTray(); updateProgress();
 }
 function takeOff(slot, quiet) {
@@ -2972,6 +2974,7 @@ function takeOff(slot, quiet) {
       const u = underBottom; underBottom = null;
       rolling = true; wear(u); rolling = false;   // the underwear was underneath all along
     } else if (slot === 'bottom' && wasId === underBottom) underBottom = null;
+    keepPants(slot === 'bottom' ? wasId : null);
     sndOff(); markTray(); updateProgress();
   }
 }
@@ -3070,10 +3073,19 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
   t.classList.add('active'); currentCat = t.dataset.cat; currentFilter = startFilter(currentCat); openGroup = null; renderFilters(); renderTray(); itemsEl.scrollTop = 0;
 }));
+// the doll's bottom half never shows (Mac, Dec 15, 2026): whenever it has no pants, shorts or outfit on, random pants you own go on by themselves
+function keepPants(not) {   // not: the pants that just came off, so other ones go on
+  if (isFull(wearing.top) || (wearing.bottom && !isUnder(wearing.bottom))) return;
+  const mine = PIECES.filter(p => p.cat === 'bottom' && own(p) && !isUnder(p.id) && p.id !== not), long = mine.filter(p => (TAGS[p.id] || []).includes('pants')), from = long.length ? long : mine;
+  const was = rolling; rolling = true;
+  if (from.length) wear(from[Math.floor(Math.random() * from.length)].id); else if (not) wear(not);
+  rolling = was;
+}
 function clearAll(quiet) {
   if (!quiet && Object.values(wearing).some(Boolean)) remember();
   underBottom = null;
   SLOTS.forEach(s => { if (wearing[s] && !(s === 'hair' && HAIR_LOCKED)) takeOff(s, true); });   // the hair stays (only the salon changes it)
+  keepPants();
   markTray(); updateProgress();
   if (!quiet) { sndOff(); toast('All clean.'); }
 }
@@ -3697,7 +3709,8 @@ drawBase();
 renderFilters();
 renderTray();
 updateProgress();
-if (!TUTORIAL) restoreOutfit();   // the tutorial starts with a plain doll
+if (!TUTORIAL) restoreOutfit();   // the tutorial starts with a plain doll in pants
+keepPants();
 
 /* ---------- Hair Salon visit (Mac, Nov 25, 2026): Wash, Style, Color, Pay ($5 for the whole visit), then Looks great! ----------
    Trying styles and colors is free; nothing is saved until you pay. */
