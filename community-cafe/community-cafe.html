@@ -1835,7 +1835,7 @@ const hideReadout = () => { const g = document.getElementById('readout'); if (g)
 // ========================================================================================
 const RECIPES = [
   { id: 'cupcakes', name: 'cupcakes', pan: 'cupcake-tin', temp: 350, special: null, tops: ['frost', 'sprinkles'], batter: '#f3d9a0', single: 'cupcake' },
-  { id: 'cookies', name: 'chocolate chip cookies', pan: 'cookie-tray', temp: 350, special: null, tops: ['pinkIcing', 'sprinkles'], batter: '#f1d7a6', single: 'cookie', dough: true },
+  { id: 'cookies', name: 'sugar cookies', pan: 'cookie-tray', temp: 350, special: null, tops: ['pinkIcing', 'sprinkles'], batter: '#f1d7a6', single: 'cookie', dough: true },
   { id: 'muffins', name: 'blueberry muffins', pan: 'muffin-tin', temp: 375, special: 'blueberries', tops: ['sugar'], batter: '#f2d39a', single: 'muffin' },
   { id: 'brownies', name: 'brownies', pan: 'brownie-pan', temp: 350, special: 'cocoa', tops: ['sugar'], batter: '#6b4128', single: 'brownie' },
   { id: 'rolls', name: 'cinnamon rolls', pan: 'roll-pan', temp: 350, special: 'cinnamon', tops: ['drizzle'], batter: '#eccb93', single: 'roll' },
@@ -1953,7 +1953,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 function mixCard() {
   const x = 70, y = 62, w = 540, rh = 76, top = 92;
   let s = `<rect x="${x}" y="${y}" width="${w}" height="${top + LIST.length * rh + 14}" rx="32" fill="#fffdf6" stroke="#8a5a3b" stroke-width="6"/>
-    <text x="${x + w / 2}" y="${y + 60}" text-anchor="middle" font-size="${R.name.length > 17 ? 33 : 40}" font-weight="bold" fill="#ad5f42">${cap(R.name)}</text>`;
+    <text x="${x + w / 2}" y="${y + 60}" text-anchor="middle" font-size="40" font-weight="bold" fill="#ad5f42">${cap(R.name)}</text>`;
   LIST.forEach((it, i) => {
     const ry = y + top + i * rh, done = it.got >= it.n, now = i === cur && !done;
     if (now) s += `<rect x="${x + 14}" y="${ry}" width="${w - 28}" height="${rh - 6}" rx="20" fill="#fff1a8" stroke="#ffc94d" stroke-width="5"/>`;
