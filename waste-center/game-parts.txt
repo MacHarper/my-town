@@ -1,0 +1,745 @@
+@@CSS@@
+  /* ---------- Waste and Recycling Center (built by waste-center/build.py; copies the Community Cafe's frame, task bar, guide and thanks card) ---------- */
+  body, #loading { background: linear-gradient(160deg, #f5faf5 0%, #e1f0e6 55%, #cbe3d5 100%) !important; }
+  #game { padding: 8px 12px 10px; }
+  header { max-width: none; }
+  .back.backtown { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
+  .frame { flex: none; width: 100%; margin-top: 8px; display: flex; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  .taskbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 2px solid #f3edf8; }
+  .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+  .bldg-logo { width: 54px; height: 54px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 6px;
+    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  /* the task bar logo presses in like a button (Mac, Nov 29, 2026) */
+  .bldg-logo { cursor: pointer; transition: transform .126s, box-shadow .126s; }
+  .bldg-logo:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  .bldg-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .bldg-name { margin: 0; font-size: 24px; font-weight: bold; color: #4a3b5c; white-space: nowrap; }
+  .bar-div { flex: 0 0 auto; width: 4px; height: 44px; border-radius: 2px; background: #ece4f4; }
+  .play { position: relative; overflow: hidden; flex: none; width: 100%; max-width: none; aspect-ratio: 2000 / 1116; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: #fffaf5; container-type: inline-size; }
+  #room { width: 100%; height: 100%; display: block; touch-action: none; }
+  .tasks { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; animation: tasksIn .5s .3s ease-out backwards; }
+  @keyframes tasksIn { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; transition: transform .1s, box-shadow .1s; }
+  .task svg { width: 36px; height: 36px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; }
+  .task.cur { height: 58px; padding: 0 20px 0 7px; background: #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
+  .task.cur svg { width: 44px; height: 44px; }
+  .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
+  .task.done svg { background: none; padding: 0; }
+  .task.pop { animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1); }
+  .task.blink { cursor: pointer; animation: blink 1.1s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .trail { flex: 0 1 34px; min-width: 14px; height: 14px; background: radial-gradient(circle, #ddd0ec 3.5px, transparent 4px) 0 50% / 11px 11px repeat-x; }
+  .trail.done { background-image: radial-gradient(circle, #ffc94d 3.5px, transparent 4px); }
+  @keyframes popSoft { from { transform: scale(.85); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+  @media (max-width: 900px) { .bldg-name { display: none; } }
+  @media (max-width: 760px) { .task:not(.cur) span { display: none; } .task:not(.cur) { padding: 0 6px; } .task.cur { font-size: 16px; } .taskbar { padding: 6px 8px; gap: 8px; } }
+  @media (max-height: 600px) {
+    #game { padding: 6px 8px; } header { display: none; }
+    .taskbar .backtown { flex: 0 0 auto; height: 44px; } .taskbar .backtown .back-words { display: none; }
+    .frame { margin-top: 0; } .taskbar { padding: 5px 10px; }
+    .bldg-logo { width: 42px; height: 42px; border-radius: 13px; } .bar-div { height: 34px; }
+    .task { height: 38px; font-size: 14px; } .task svg { width: 28px; height: 28px; }
+    .task.cur { height: 44px; font-size: 16px; } .task.cur svg { width: 34px; height: 34px; }
+  }
+  /* things you use: a glow that follows the thing's own outline shows when it is your turn to use it, or while you hover it */
+  .thing { outline: none; }
+  .thing .ring { opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .thing.on .ring { opacity: 1; }
+  .thing.pick { cursor: grab; }
+  .thing.pick:hover .ring { opacity: .75; }
+  .thing.on:hover .ring { opacity: 1; }
+  .thing.hint .ring { opacity: 1; animation: blink .8s ease-in-out infinite; }
+  .thing.held, .thing.held .ring { cursor: grabbing; opacity: 1; }
+  .thing.held .ring { opacity: 0 !important; }
+  #room:has(.thing:hover) .thing.on:not(:hover) .ring { opacity: 0; }   /* hovering one thing lights only that thing */
+  .thing.shake > .art { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .gone { opacity: 0 !important; pointer-events: none; transition: opacity .35s; }
+  .arrow.shake { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  .fade { transition: opacity .4s; }
+  /* the guide: one short line that says what to do next, at the bottom center like every room (activity-rules.md 1) */
+  .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
+    padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: #468a5e; box-shadow: var(--b3d), 0 4px 0 #356b48; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #356b48; }
+  .guide.hide .keep-done { pointer-events: none; }
+  .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #356b48; }
+  .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
+  .guide.nudge { animation: nudge .45s ease-out; }
+  @keyframes nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.12); } }
+  .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .readout.show { opacity: 1; }
+  .burst polygon { transform-box: fill-box; transform-origin: center; animation: burst .8s ease-out forwards; }
+  @keyframes burst { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1); } }
+  #toast { position: fixed; z-index: 60; left: 50%; top: 14px; transform: translate(-50%, -30px); background: #fff; border-radius: 14px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18); padding: 10px 18px;
+    font-size: clamp(13px, 2.6vw, 18px); font-weight: bold; opacity: 0; pointer-events: none; transition: opacity .26s, transform .26s; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* the thanks card: the Vet Clinic's, with the chef (Mac, Nov 26, 2026: every payout looks the same) */
+  .overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding-top: 2%; background: rgba(43, 35, 64, .08); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .panel { background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; transform: scale(.94); transition: transform .25s ease-out; }
+  .overlay.open .panel { transform: none; }
+  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: #468a5e; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #356b48; }
+  .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #356b48; }
+  #allDone { align-items: safe flex-end; padding-bottom: 28.4%; }   /* its bottom where the Vet Clinic's sits, just above the tallest pet (Mac, Nov 26) */
+  #allDone .done-panel { width: min(94%, 640px); flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
+  .ad-doll { flex: 0 0 auto; height: min(34vh, 250px); border-radius: 22px; background: #f3edf8; padding: 8px 5px 3px; }
+  .ad-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .ad-career { padding: 6px 18px; border-radius: 999px; background: #dff0e5; color: #356b48; font-size: clamp(16px, 2.4vw, 21px); font-weight: bold; letter-spacing: .5px; }
+  #adTitle { margin: 0; font-size: clamp(24px, 4vw, 38px); line-height: 1.1; color: #5fae7a; text-shadow: 0 3px 0 rgba(0, 0, 0, .08); }
+  .ad-say { margin: 0; font-size: clamp(14px, 2vw, 18px); line-height: 1.4; color: #2b2340; }
+  .ad-slot { display: grid; place-items: center; margin-top: 4px; }
+  .ad-slot > * { grid-area: 1 / 1; }
+  .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
+  #allDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
+  .ad-money svg { width: 2.2em; height: 1.25em; animation: paySpin 1.2s ease-in-out infinite; }
+  #adAgain { min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
+  .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+  #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
+  .ok.ad-town { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } .ad-doll { height: min(22vh, 160px); } }
+  /* the thanks card is bigger with more white space, over a clear room (Mac, Nov 29, 2026; activity-rules.md 5) */
+  #allDone .done-panel { width: min(94%, 780px); gap: 30px; padding: 34px 42px; }
+  #allDone .ad-doll { height: min(40vh, 310px); padding: 14px 12px 6px; box-sizing: border-box; }
+  #allDone .ad-body { gap: 20px; }
+  #allDone h3 { font-size: clamp(28px, 4.8vw, 46px) !important; }
+  #allDone .ad-career { font-size: clamp(17px, 2.6vw, 23px); padding: 7px 22px; }
+  #allDone .ad-money { min-height: 72px; font-size: clamp(26px, 4.4vw, 40px); }
+  #allDone .ok { min-height: 58px; font-size: 22px; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 10px; padding: 18px; } #allDone .ad-doll { height: min(22vh, 170px); } }
+  @keyframes paySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+  .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
+  #allDone { align-items: center; padding: 0; }   /* no pet under it: the card sits in the middle of the room */
+  #allDone .ad-doll { height: auto; width: min(26vw, 210px); padding: 18px; }
+  .bldg-name { font-size: 20px; }
+  @media (max-width: 1250px) { .bldg-name { display: none; } }
+  .bob { animation: bob 1s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-14px); } }
+  .shakeM { animation: shakeM .18s linear infinite; } @keyframes shakeM { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-4px, 2px); } 75% { transform: translate(4px, -2px); } }
+  .gear { transform-box: fill-box; transform-origin: center; } .shakeM .gear { animation: gear 1s linear infinite; } @keyframes gear { to { transform: rotate(360deg); } }
+  .worm { animation: worm 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; } @keyframes worm { 50% { transform: scaleX(.82) translateY(-5px); } }
+  .popIn { animation: popIn .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center bottom; } @keyframes popIn { from { transform: scale(.2); opacity: 0; } }
+
+@@HTML@@
+  <div class="frame" id="frame">
+  <div class="taskbar">
+    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">Waste and Recycling Center</h1></div>
+    <i class="bar-div"></i>
+    <div class="tasks" id="tasks" aria-label="Things to do"></div>
+  </div>
+  <div class="play" id="play">
+    <svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Inside the Waste and Recycling Center"></svg>
+    <div class="guide hide" id="guide"></div>
+    <div class="overlay" id="allDone" aria-hidden="true">
+      <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
+        <img class="ad-doll" id="adDoll" alt="Waste and Recycling Center logo">
+        <div class="ad-body">
+          <div class="ad-career">Waste and Recycling Center</div>
+          <h3 id="adTitle">Thanks for your help!</h3>
+          <p class="ad-say" id="adSay"></p>
+          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
+          <div class="ad-btns"><button class="ok ad-town" id="adTown">Back to town</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div id="toast"></div>
+@@JS@@
+// Three jobs (Mac, Dec 15, 2026): #recycle (Sort, Press, Make new), #trash (Sort, Truck, Landfill), #compost (Food, Leaves, Water, Mix, Grow).
+// Units are the pictures' pixels (2000 x 1116). Timing and dragging follow activity-rules.md.
+const MODE = (location.hash.match(/trash|compost/) || ['recycle'])[0];
+const NS = 'http://www.w3.org/2000/svg';
+const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
+const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
+const SAD = [[330, 0, .15], [262, .12, .2]], GOOD = [[523, 0, .12], [659, .1, .12], [784, .2, .2]], TICK = [[880, 0, .06]];
+const RUB_MIN = 2000;   // a tool step lasts at least 2 s and ends when you let go (activity-rules.md 3)
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = false;
+
+function svgPt(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
+function add(markup, parent) { (parent || room).insertAdjacentHTML('beforeend', markup); return (parent || room).lastElementChild; }
+// a picture standing on (cx, bottom), h tall
+function picBox(key, cx, bottom, h) { const [W, H] = SIZE[key], w = h * W / H; return { x: cx - w / 2, y: bottom - h, w, h }; }
+function pic(key, cx, bottom, h, extra) { const b = picBox(key, cx, bottom, h); return `<image href="${ART[key]}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${extra || ''}/>`; }
+// something you can use: the art, plus a glow that follows its own outline (the same art, grown and turned glow yellow)
+function thing(id, art, cls) {
+  return add(`<g class="thing ${cls || ''}" data-id="${id}"><g class="ring" filter="url(#glowF)">${art}</g><g class="art">${art}</g></g>`, document.getElementById('things'));
+}
+const T = id => room.querySelector(`.thing[data-id="${id}"]`);
+function shakeIt(g) { if (!g) return; g.classList.remove('shake'); void g.getBBox(); g.classList.add('shake'); setTimeout(() => g.classList.remove('shake'), 500); }
+function moveTo(g, dx, dy, ms, scale) {
+  g.style.transition = ms ? `transform ${ms}ms ease-in-out` : 'none';
+  g.style.transformBox = 'view-box';
+  g.style.transform = `translate(${dx}px, ${dy}px)${scale ? ` scale(${scale})` : ''}`;
+  return wait(ms || 0);
+}
+
+// ---------- guide line and toast ----------
+function guide(text, big, onDone) {   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
+  guideEl.classList.add('hide');
+  setTimeout(() => { guideEl.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
+    if (onDone) { const b = document.createElement('button'); b.className = 'keep-done'; b.textContent = 'Done'; b.onclick = () => { b.remove(); quiet(); onDone(); }; guideEl.appendChild(b); } }, guideEl.textContent ? 250 : 0);
+}
+function quiet() { guideEl.classList.add('hide'); }
+function nudge() { guideEl.classList.remove('nudge'); void guideEl.offsetWidth; guideEl.classList.add('nudge'); beep(SAD, 'sine'); }
+let toastTimer;
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), tbReadMs(msg)); }
+
+
+// ---------- the things: each is drawn with its bottom middle at 0,0; h is its height ----------
+const png = (k, h) => { const [W, H] = SIZE[k], w = h * W / H; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}"/>`; };
+const bottle = (a, b, cap, lab) => `<path d="M-19 0 Q-27 0 -27 -9 V-68 Q-27 -84 -14 -96 V-112 H14 V-96 Q27 -84 27 -68 V-9 Q27 0 19 0 Z" fill="${a}"/><path d="M8 0 H19 Q27 0 27 -9 V-68 Q27 -84 14 -96 V-112 H6 V-94 Q14 -82 14 -68 V-9 Q14 -2 8 0 Z" fill="${b}"/><rect x="-27" y="-62" width="54" height="30" fill="${lab}"/><path d="M14 -62 h13 v30 h-13 z" fill="#000" opacity=".1"/><path d="M-18 -70 Q-18 -80 -9 -90" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><rect x="-16" y="-128" width="32" height="18" rx="5" fill="${cap}"/>`;
+const can = (a, b, c) => `<path d="M-26 -70 L-21 -78 H21 L26 -70 V-8 L21 0 H-21 L-26 -8 Z" fill="${a}"/><path d="M10 -78 H21 L26 -70 V-8 L21 0 H10 Z" fill="${b}"/><path d="M-26 -50 Q0 -30 26 -52 V-30 Q0 -8 -26 -28 Z" fill="${c}"/><path d="M-26 -8 L-21 0 H21 L26 -8 Z" fill="#b9c1ca"/><ellipse cx="0" cy="-78" rx="21" ry="6" fill="#d5dbe1"/><ellipse cx="0" cy="-78" rx="14" ry="3.6" fill="#aeb7c1"/>`;
+const leafP = (x, y, r, c, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C-22 -14 -18 -42 0 -58 C18 -42 22 -14 0 0 Z" fill="${c}"/><path d="M0 6 V-46" stroke="#7a4a26" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>`;
+const ITEM = {
+  water: { name: 'Water bottle', h: 128, kind: 'plastic', art: bottle('#b7e0f6', '#97cdeb', '#3479b8', '#4a9be0') },
+  soda: { name: 'Soda bottle', h: 128, kind: 'plastic', art: bottle('#7cc98c', '#5fae7a', '#e2574c', '#fff1c4') },
+  jug: { name: 'Milk jug', h: 126, kind: 'plastic', art: `<path d="M-40 -8 V-62 Q-40 -84 -16 -98 V-112 H14 V-98 Q40 -84 40 -62 V-8 Q40 0 32 0 H-32 Q-40 0 -40 -8 Z" fill="#f4f1ea"/><path d="M22 0 H32 Q40 0 40 -8 V-62 Q40 -84 14 -98 V-112 H4 V-96 Q26 -82 26 -62 V-8 Z" fill="#ddd8cd"/><path d="M8 -74 Q26 -70 26 -54 V-34" fill="none" stroke="#c9c3b6" stroke-width="10" stroke-linecap="round"/><rect x="-40" y="-52" width="46" height="34" fill="#8ec5ee"/><rect x="-20" y="-126" width="38" height="18" rx="5" fill="#4a9be0"/>` },
+  cola: { name: 'Soda can', h: 84, kind: 'metal', art: can('#e2574c', '#c2433a', '#fff4e6') },
+  fizz: { name: 'Juice can', h: 84, kind: 'metal', art: can('#f2a33a', '#d98a24', '#fff4c9') },
+  soup: { name: 'Soup can', h: 92, kind: 'metal', art: png('soup', 92) },
+  news: { name: 'Newspaper', h: 92, kind: 'paper', art: `<path d="M-52 0 L-58 -80 L34 -92 L42 -12 Z" fill="#e7e0d2"/><path d="M-44 0 L-46 -84 L48 -84 L52 0 Z" fill="#f7f2e7"/><rect x="-36" y="-75" width="76" height="11" rx="2" fill="#8a8494"/><rect x="-36" y="-56" width="34" height="28" rx="2" fill="#a9c6da"/><path d="M6 -53 H42 M6 -43 H42 M6 -33 H42 M-36 -19 H43 M-36 -10 H43" stroke="#c2bbb0" stroke-width="4"/>` },
+  box: { name: 'Cardboard box', h: 104, kind: 'paper', art: png('box', 104) },
+  cereal: { name: 'Cereal box', h: 134, kind: 'paper', art: png('cereal', 134) },
+  chips: { name: 'Chip bag', h: 118, kind: 'trash', art: `<path d="M-44 -112 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l10 6 L46 -92 Q36 -56 46 -20 L44 -4 l-9 4 l-9 -4 l-9 4 l-9 -4 l-9 4 l-9 -4 l-9 4 l-9 -4 l-9 4 l-9 -4 L-46 -20 Q-36 -56 -46 -92 Z" fill="#8a5cc7"/><path d="M20 -116 l8 4 l10 0 L46 -92 Q36 -56 46 -20 L44 -4 L20 0 Q30 -56 20 -116 Z" fill="#7348b0"/><circle cx="-4" cy="-58" r="25" fill="#fff1c4"/><path d="M-20 -60 Q-4 -78 13 -60 Q6 -44 -6 -44 Q-16 -46 -20 -60 Z" fill="#f2b23e"/>` },
+  candy: { name: 'Candy wrapper', h: 66, kind: 'trash', art: `<path d="M-30 -33 L-66 -60 L-60 -33 L-66 -6 Z M30 -33 L66 -60 L60 -33 L66 -6 Z" fill="#d94f86"/><rect x="-38" y="-62" width="76" height="58" rx="20" fill="#f2719f"/><path d="M-20 -61 L-4 -5 M4 -62 L20 -5" stroke="#ffd6e4" stroke-width="10"/>` },
+  tissue: { name: 'Used tissue', h: 70, kind: 'trash', art: `<path d="M-50 -10 Q-60 -34 -38 -40 Q-40 -64 -14 -58 Q0 -78 20 -62 Q46 -62 42 -38 Q62 -26 48 -8 Q30 4 0 0 Q-34 4 -50 -10 Z" fill="#f6f3ef"/><path d="M-38 -40 Q-18 -38 -12 -22 M-14 -58 Q2 -46 4 -30 M42 -38 Q22 -34 18 -14 M-30 -8 Q-12 -16 4 -6" fill="none" stroke="#d8d2cb" stroke-width="6" stroke-linecap="round"/>` },
+  foam: { name: 'Foam cup', h: 96, kind: 'trash', art: `<path d="M-34 -88 H34 L24 -4 Q24 0 18 0 H-18 Q-24 0 -24 -4 Z" fill="#faf7f2"/><path d="M12 -88 H34 L24 -4 Q24 0 18 0 H6 Z" fill="#e2dcd2"/><rect x="-39" y="-97" width="78" height="13" rx="6" fill="#fffdf9"/><path d="M14 -97 H33 Q39 -97 39 -90 Q39 -84 33 -84 H14 Z" fill="#e9e3da"/><path d="M-22 -58 q8 -8 15 0 t15 0 t14 0" fill="none" stroke="#e8a27c" stroke-width="6" stroke-linecap="round"/>` },
+  brush: { name: 'Old toothbrush', h: 46, kind: 'trash', art: `<rect x="-74" y="-18" width="148" height="18" rx="9" fill="#4fb3a5"/><rect x="-74" y="-9" width="148" height="9" rx="4.5" fill="#3c968a"/><path d="M34 -18 l-4 -24 l9 5 l6 -7 l7 6 l8 -6 l6 7 l6 -5 l-2 24 Z" fill="#f4f1ea"/><path d="M48 -18 v-18 M60 -18 v-18" stroke="#8ec5ee" stroke-width="6"/>` },
+  apple: { name: 'Apple core', h: 92, kind: 'food', art: `<path d="M-30 -74 Q0 -62 30 -74 Q28 -58 13 -48 Q11 -34 15 -24 Q28 -18 29 -4 Q0 8 -29 -4 Q-28 -18 -15 -24 Q-11 -34 -13 -48 Q-28 -58 -30 -74 Z" fill="#fbecc2"/><path d="M-30 -74 Q-18 -84 0 -76 Q18 -84 30 -74 Q27 -62 18 -58 Q0 -66 -18 -58 Q-27 -62 -30 -74 Z M-29 -4 Q-28 -14 -20 -20 Q0 -10 20 -20 Q28 -14 29 -4 Q0 8 -29 -4 Z" fill="#d8453f"/><ellipse cx="-4" cy="-38" rx="3.5" ry="6" fill="#7a4a26"/><ellipse cx="5" cy="-36" rx="3.5" ry="6" fill="#7a4a26"/><path d="M0 -76 Q0 -86 6 -92" fill="none" stroke="#7a4a26" stroke-width="5" stroke-linecap="round"/>` },
+  banana: { name: 'Banana peel', h: 84, kind: 'food', art: `<path d="M-6 -78 H8 L12 -54 Q44 -44 60 -10 Q62 0 52 -2 Q34 -24 14 -28 Q18 -10 8 0 Q-2 4 -6 -6 Q-4 -20 -10 -28 Q-34 -20 -48 -2 Q-60 2 -58 -10 Q-44 -44 -10 -54 Z" fill="#f7cf4a"/><path d="M12 -54 Q44 -44 60 -10 Q62 0 52 -2 Q38 -34 4 -40 Z M-10 -28 Q-34 -20 -48 -2 Q-60 2 -58 -10 Q-40 -28 -10 -36 Z" fill="#fbe9a6"/><rect x="-7" y="-84" width="16" height="12" rx="4" fill="#8a5a2c"/>` },
+  eggs: { name: 'Egg shells', h: 56, kind: 'food', art: `<path d="M-60 -36 l10 -9 l9 8 l9 -10 l9 9 l9 -8 l8 10 Q-8 0 -33 0 Q-58 0 -60 -36 Z" fill="#f3dcc2"/><path d="M-26 0 Q-8 -4 -6 -36 l-8 -10 l-6 6 Q-20 -10 -42 -1 Z" fill="#dfc1a0"/><path d="M6 -40 l9 -12 l9 9 l10 -10 l9 10 l11 -6 l6 12 Q60 0 33 0 Q8 0 6 -40 Z" fill="#f8e7d2"/><path d="M40 0 Q58 -6 60 -37 l-6 -12 l-8 5 Q46 -10 26 -1 Z" fill="#e6cdb0"/>` },
+  carrot: { name: 'Carrot top', h: 96, kind: 'food', art: `<path d="M-4 -40 Q-40 -52 -38 -84 Q-18 -78 -8 -58 Q-16 -84 2 -98 Q16 -80 8 -56 Q22 -78 42 -80 Q40 -50 8 -40 Z" fill="#6db84f"/><path d="M2 -42 Q4 -70 2 -90 M2 -42 Q22 -58 36 -74" fill="none" stroke="#4f9a3a" stroke-width="5" stroke-linecap="round"/><path d="M-24 -38 Q0 -50 26 -38 Q24 -10 12 -2 Q4 4 -6 -2 Q-20 -12 -24 -38 Z" fill="#f08a2e"/><path d="M10 -44 Q20 -42 26 -38 Q24 -10 12 -2 Q8 1 4 1 Q16 -16 10 -44 Z" fill="#d8731d"/>` },
+  leaves: { name: 'Dry leaves', h: 84, kind: 'leaf', art: leafP(-44, -4, -60, '#c9772e') + leafP(44, -4, 62, '#b8602a') + leafP(-18, -8, -28, '#e09a3a') + leafP(22, -8, 26, '#d98730') + leafP(0, -14, 4, '#c9642c', 1.1) },
+  leaves2: { name: 'Brown leaves', h: 84, kind: 'leaf', art: leafP(-40, -2, -66, '#9a6234') + leafP(42, -2, 58, '#a96c38') + leafP(-20, -10, -20, '#b87a40') + leafP(20, -10, 30, '#8f5a2e') + leafP(0, -10, -6, '#c08a4c', 1.15) },
+  sticks: { name: 'Little sticks', h: 60, kind: 'leaf', art: `<g stroke-linecap="round" fill="none"><path d="M-62 -10 L54 -30 M10 -24 L26 -46" stroke="#8a5a34" stroke-width="13"/><path d="M-52 -40 L62 -8 M-20 -32 L-30 -54" stroke="#a4703f" stroke-width="13"/><path d="M-30 -4 L40 -50" stroke="#774a28" stroke-width="12"/></g>` },
+};
+ITEM.cola2 = ITEM.cola;
+const art = (k, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${ITEM[k].art}</g>`;
+function put(id, k, x, y, s = 1, cls = 'pick') { const g = thing(id, art(k, x, y, s), cls); g.at = [x, y]; g.key = k; g.hh = ITEM[k].h * s; return g; }
+const tag = (cx, y, text, color, size = 28) => { const w = text.length * size * .72 + 44; return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
+const mix = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+const the = k => 'the ' + ITEM[k].name.toLowerCase(), isAre = k => /s$/.test(ITEM[k].name) ? 'are' : 'is';
+const no = (g, msg) => { shakeIt(g); beep(SAD, 'sine'); showToast(msg); return false; };
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function animate(ms, f) { return new Promise(res => { const t0 = performance.now(); const go = now => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); f(k); k < 1 ? requestAnimationFrame(go) : res(); }; requestAnimationFrame(go); }); }
+
+// ---------- scenes ----------
+function scene(back, vb) {
+  swipeHintOff(); hideReadout();
+  room.setAttribute('viewBox', (vb || [0, 0, 2000, 1116]).join(' '));
+  room.innerHTML = `<defs>
+    <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <!-- the same glow as the salon chair (style-guide.md Highlights): a thin soft #fff6b0 line just outside the outline, and a faint fill -->
+      <feMorphology in="SourceAlpha" operator="dilate" radius="11.6" result="out"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="in"/>
+      <feComposite in="out" in2="in" operator="out" result="ring0"/><feGaussianBlur in="ring0" stdDeviation="1.3" result="ring"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".82"/><feComposite in2="ring" operator="in" result="r"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".25"/><feComposite in2="in" operator="in" result="f"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="r"/></feMerge>
+    </filter>
+    <clipPath id="clipIn"><rect id="clipRect" x="-200" y="-200" width="2400" height="900"/></clipPath>
+  </defs>${back}<g id="behind"></g><g id="inside" clip-path="url(#clipIn)"></g><g id="front"></g><g id="things"></g><g id="fx"></g>`;
+}
+const G = id => document.getElementById(id);
+const photo = k => `<image href="${ART[k]}" x="0" y="0" width="2000" height="1116"/>`;
+// a thing goes into a container: over its opening, then down inside, behind its front (y: the top of the front)
+async function into(g, x, y, s) {
+  g.classList.remove('pick', 'on'); g.querySelector('.ring').remove();
+  await moveTo(g, x - g.at[0], y - 16 - g.at[1], 190);
+  G('clipRect').setAttribute('height', y + 200); G('inside').appendChild(g); getComputedStyle(g).transform;
+  beep(TICK); await moveTo(g, x - g.at[0], y + g.hh + 14 - g.at[1], 280); g.remove();
+}
+room.addEventListener('pointerdown', () => swipeHintOff());
+const held = d => [d.g.at ? d.g.at[0] + d.x - d.x0 : d.x, d.g.at ? d.g.at[1] - d.g.hh / 2 + d.y - d.y0 : d.y];   // the middle of the thing in your hand
+const nameIt = d => { const [x, y] = held(d); readout(x, y - d.g.hh / 2 - 50, ITEM[d.g.key].name); };   // its name rides above it
+function nextStep(f) { setTimeout(() => { step++; drawTasks(true); busy = false; f(); }, 1100); }
+// a pop-up over the room (the press and the machine)
+const panel = `<rect x="0" y="0" width="2000" height="1116" fill="#2b2340" opacity=".3"/><rect x="500" y="352" width="1300" height="684" rx="40" fill="rgba(43,35,64,.2)"/><rect x="500" y="344" width="1300" height="684" rx="40" fill="#fffaf5"/>`;
+
+// ---------- the swipe hint (Mac, Dec 6, 2026): a finger shows how to flick, so you don't need to read. Shared by Soccer and Basketball ----------
+// swipeHint(parent, x, y, dx, dy, size): a white glove finger presses on (x, y) and flicks by (dx, dy), over and over, with a fading trail.
+// swipeHintOff() takes it away (on the first flick). Copied into each game's game.js by its build (keep the two the same).
+const SWIPE_HAND = 'M-9 50 V9 a9 9 0 0 1 18 0 V40 a8 8 0 0 1 16 2 V46 a8 8 0 0 1 16 3 V52 a8 8 0 0 1 15 4 V80 q0 30 -30 30 H-2 q-18 0 -28 -18 L-44 66 a9 9 0 0 1 14 -10 Z';
+let swipeG = null, swipeRaf = 0;
+function swipeHint(parent, x, y, dx, dy, size) {
+  swipeHintOff();
+  const NSs = 'http://www.w3.org/2000/svg', mk = (t, a, p) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  swipeG = mk('g', { 'pointer-events': 'none' }, parent);
+  const trail = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#fff', 'stroke-width': 14 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);
+  const ring = mk('circle', { cx: x, cy: y, r: 30 * size, fill: 'none', stroke: '#fff', 'stroke-width': 6 * size, opacity: 0 }, swipeG);
+  const hand = mk('g', {}, swipeG);
+  mk('path', { d: SWIPE_HAND, fill: '#000', opacity: .18, transform: 'translate(6 8)' }, hand);
+  mk('path', { d: SWIPE_HAND, fill: '#fff', stroke: '#3d3354', 'stroke-width': 5, 'stroke-linejoin': 'round' }, hand);
+  const t0 = performance.now(), ease = k => 1 - Math.pow(1 - k, 3);
+  const frame = t => {
+    if (!swipeG) return;
+    const c = ((t - t0) / 1000) % 1.9;   // press .3 s, flick .45 s, fade .35 s, rest
+    const press = Math.min(1, c / .3), go = ease(Math.min(1, Math.max(0, (c - .3) / .45))), fade = Math.max(0, Math.min(1, (c - .75) / .35));
+    const hx = x + dx * go, hy = y + dy * go, a = Math.min(press * 1.5, 1) * (1 - fade);
+    hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${size * (c < .3 ? 1.1 - .1 * press : 1)})`);
+    hand.setAttribute('opacity', a);
+    ring.setAttribute('r', 30 * size * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
+    trail.setAttribute('x2', hx); trail.setAttribute('y2', hy); trail.setAttribute('opacity', c > .3 ? .55 * (1 - fade) : 0);
+    swipeRaf = requestAnimationFrame(frame);
+  };
+  swipeRaf = requestAnimationFrame(frame);
+}
+function swipeHintOff() { if (swipeG) { swipeG.remove(); swipeG = null; cancelAnimationFrame(swipeRaf); } }
+
+
+// ========================================================================================
+// Job 1: Recycling. Sort it by what it is made of, press it into blocks, make new things
+// ========================================================================================
+const VB = [420, 300, 1460, 815];
+const BINS = { plastic: { x: 650, name: 'Plastic', c: '#3f86c9', made: 'plastic' }, metal: { x: 825, name: 'Cans', c: '#d9534a', made: 'metal' }, paper: { x: 1000, name: 'Paper', c: '#b07a35', made: 'paper' } };
+const BIN_Y = 768;
+function recycle() {
+  scene(photo('bgRecycle'), VB);
+  Object.values(BINS).forEach(b => add(tag(b.x, 632, b.name, b.c, 27), G('behind')));
+  const queue = mix(['water', 'soda', 'jug', 'cola', 'fizz', 'soup', 'news', 'box', 'cereal']), slots = [1210, 1342, 1474, 1606, 1738]; let left = 9;
+  const fill = (x, pop) => { const k = queue.shift(); if (!k) return; const g = put('r-' + k, k, x, 886, 1, 'pick on'); if (pop) g.querySelector('.art').classList.add('popIn'); g.place = x; };
+  slots.forEach(x => fill(x));
+  guide('Sort the recycling.');
+  const first = room.querySelector('.thing'), fb = BINS[ITEM[first.key].kind]; swipeHint(G('fx'), first.place, 840, fb.x - first.place, -110, .8);
+  HANDLERS['r-*'] = {
+    move: nameIt,
+    drop(d) {
+      hideReadout(); const [x, y] = held(d), k = d.g.key, kind = ITEM[k].kind;
+      if (x > 1110 || y > 1010) return false;
+      const to = Object.keys(BINS).reduce((a, b) => Math.abs(BINS[a].x - x) < Math.abs(BINS[b].x - x) ? a : b);
+      if (to !== kind) return no(d.g, `The ${ITEM[k].name.toLowerCase()} is made of ${BINS[kind].made}. Put it in ${BINS[kind].name}.`);
+      const s = d.g.place; into(d.g, BINS[kind].x, BIN_Y); setTimeout(() => fill(s, true), 350);
+      if (--left) return true;
+      busy = true; quiet(); setTimeout(() => { beep(GOOD); starBurst(825, 700); }, 450); nextStep(press); return true;
+    },
+  };
+}
+const BALE = { plastic: ['#a9d8f3', ['#7cc98c', '#fff', '#4a9be0', '#8ec5ee', '#f4f1ea']], metal: ['#c3cbd3', ['#e2574c', '#f2a33a', '#e8edf1', '#9aa5b0', '#d38161']], paper: ['#d9b285', ['#f7f2e7', '#c08a4c', '#e7e0d2', '#f3c76b', '#b87a40']] };
+const bale = kind => { const [c, l] = BALE[kind]; let s = `<rect x="-115" y="-112" width="230" height="112" rx="12" fill="${c}"/>`;
+  for (let i = 0; i < 15; i++) { const x = -104 + (i % 5) * 42, y = -102 + Math.floor(i / 5) * 33; s += `<path d="M${x} ${y + 8} l22 ${-6 + i % 3 * 4} l14 ${12 - i % 2 * 5} l-12 13 l-24 -3 Z" fill="${l[(i * 2 + i % 3) % 5]}"/>`; }
+  return s + `<path d="M85 -112 H103 Q115 -112 115 -100 V-12 Q115 0 103 0 H85 Z" fill="#000" opacity=".1"/><path d="M-50 -112 V0 M50 -112 V0" stroke="#4a3b5c" stroke-width="8"/>`; };
+const PILE = { plastic: ['water', 'jug', 'soda'], metal: ['cola', 'soup', 'fizz'], paper: ['news', 'cereal', 'box'] }, KINDS = ['plastic', 'metal', 'paper'];
+function press() {
+  scene(photo('bgRecycle') + panel, VB);
+  const B = 930, TOP = 474, MAX = B - 112 - 44 - TOP;   // the floor of the press; where the plate starts; how far it goes down
+  add(`<rect x="880" y="372" width="440" height="66" rx="16" fill="#3f86c9"/><rect x="880" y="416" width="440" height="22" rx="10" fill="#32699f"/><rect x="896" y="430" width="42" height="${B - 420}" fill="#8a949e"/><rect x="1262" y="430" width="42" height="${B - 420}" fill="#8a949e"/><rect x="924" y="430" width="14" height="${B - 420}" fill="#6f7983"/><rect x="1290" y="430" width="14" height="${B - 420}" fill="#6f7983"/>
+    <rect x="938" y="438" width="324" height="${B - 438}" fill="#e6edf2"/><rect x="856" y="${B}" width="488" height="56" rx="14" fill="#6f7983"/><rect x="856" y="${B}" width="488" height="20" rx="10" fill="#8a949e"/><image href="${ART.sign}" x="1068" y="366" width="64" height="64"/>`, G('behind'));
+  let i = 0, pressed = false, pile;
+  const load = () => { pressed = false; pile = add(`<g class="pile"><g class="popIn">${PILE[KINDS[i]].map((k, n) => art(k, 1012 + n * 88, B, 1.35)).join('')}</g></g>`, G('front')); T('press').classList.add('pick', 'on'); };
+  const g = thing('press', `<rect x="1084" y="400" width="32" height="${TOP - 390}" fill="#9aa5b0"/><rect x="942" y="${TOP}" width="316" height="44" rx="10" fill="#6f7983"/><rect x="942" y="${TOP}" width="316" height="16" rx="8" fill="#8a949e"/><rect x="1000" y="${TOP - 54}" width="200" height="40" rx="20" fill="#ffc94d"/><rect x="1000" y="${TOP - 30}" width="200" height="16" rx="8" fill="#d9a531"/><rect x="1030" y="${TOP - 24}" width="20" height="28" fill="#6f7983"/><rect x="1150" y="${TOP - 24}" width="20" height="28" fill="#6f7983"/>`, 'pick on');
+  load(); guide('Pull the press down.'); swipeHint(G('fx'), 1100, TOP - 20, 0, 260, .8);
+  const squash = dy => { if (!pile || pressed) return; const H = 178, room_ = B - (TOP + 44 + dy), k = Math.min(1, room_ / H); pile.style.transformOrigin = `1100px ${B}px`; pile.style.transform = `scale(${1 + (1 - k) * .1}, ${k})`; };
+  HANDLERS.press = {
+    pick: () => !pressed,
+    move(d) {
+      const dy = Math.max(0, Math.min(MAX, d.y - d.y0)); d.g.style.transform = `translate(0px, ${dy}px)`; squash(dy);
+      if (dy < MAX - 3 || pressed) return;
+      pressed = true; pile.remove(); const n = i, b = pile = add(`<g><g transform="translate(1100 ${B}) scale(1.3 1)">${bale(KINDS[n])}</g></g>`, G('front')); beep([[220, 0, .12], [165, .08, .16]]);
+      b.dataset.bale = n;
+    },
+    drop(d) {
+      goBack(d.g); if (!pressed) { pile.style.transition = 'transform .3s'; pile.style.transform = ''; setTimeout(() => { if (pile && !drag) pile.style.transition = ''; }, 320); return true; }
+      d.g.classList.remove('on', 'pick'); const b = pile, n = i; pile = null; b.style.transformBox = 'view-box'; b.style.transformOrigin = `1100px ${B}px`; b.style.transition = 'transform .6s ease-in-out'; getComputedStyle(b).transform;
+      setTimeout(() => { b.style.transform = `translate(470px, ${-n * 92}px) scale(.62, .8)`; beep(TICK); }, 260);   // onto the stack at the right
+      if (++i < 3) { setTimeout(load, 900); return true; }
+      busy = true; quiet(); setTimeout(() => { beep(GOOD); starBurst(1570, 800); }, 900); setTimeout(() => nextStep(make), 700); return true;
+    },
+  };
+}
+const NEW = {
+  plastic: { name: 'New slide', say: 'Old bottles made a new slide!', art: `<path d="M-88 -128 V0 M-52 -128 V0" stroke="#8a5cc7" stroke-width="11" stroke-linecap="round"/><path d="M-88 -26 H-52 M-88 -54 H-52 M-88 -82 H-52" stroke="#a77ddb" stroke-width="9"/><path d="M-94 -142 Q-94 -152 -84 -152 H-40 Q-22 -152 -10 -124 L26 -42 Q34 -24 56 -24 H92 Q100 -24 100 -14 V-8 Q100 0 90 0 H44 Q12 0 -2 -30 L-34 -104 Q-38 -112 -48 -112 H-84 Q-94 -112 -94 -122 Z" fill="#4a9be0"/><path d="M-84 -152 H-40 Q-22 -152 -10 -124 L26 -42 Q34 -24 56 -24 H92 Q100 -24 100 -16 H54 Q28 -16 18 -38 L-18 -120 Q-28 -142 -42 -142 H-94 Q-94 -152 -84 -152 Z" fill="#7dbcf0"/>` },
+  metal: { name: 'New bike', say: 'Old cans made a new bike!', art: () => png('bike', 112) },
+  paper: { name: 'New box', say: 'Old paper made a new box!', art: () => png('boxNew', 108) },
+};
+function make() {
+  scene(photo('bgRecycle') + panel, VB);
+  const HY = 520, ROW = [512, 700, 888];   // the hopper's front edge; the shelves for the new things
+  add(`<g><path d="M884 470 H1136 V500 H884 Z" fill="#2c3a44"/></g>`, G('behind'));
+  [512, 700, 888].forEach(y => add(`<rect x="1430" y="${y}" width="340" height="14" rx="7" fill="#8a949e"/><rect x="1430" y="${y + 8}" width="340" height="6" rx="3" fill="#6f7983"/>`, G('behind')));
+  const gear = (x, y, r, c) => { let t = ''; for (let a = 0; a < 8; a++) t += `<rect x="${x - r * .2}" y="${y - r * 1.22}" width="${r * .4}" height="${r * .5}" rx="4" fill="${c}" transform="rotate(${a * 45} ${x} ${y})"/>`; return `<g class="gear">${t}<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * .38}" fill="#e6f4ea"/></g>`; };
+  const mach = add(`<g id="mach"><rect x="1300" y="730" width="96" height="172" rx="14" fill="#2c3a44"/><path d="M866 492 H1154 L1106 586 H914 Z" fill="#5fae7a"/><path d="M1080 492 H1154 L1106 586 H1060 Z" fill="#4f9869"/><rect x="858" y="478" width="304" height="26" rx="13" fill="#7cc98c"/>
+    <rect x="850" y="576" width="480" height="340" rx="34" fill="#5fae7a"/><path d="M1250 576 H1296 Q1330 576 1330 610 V882 Q1330 916 1296 916 H1250 Z" fill="#4f9869"/><rect x="890" y="916" width="60" height="44" rx="8" fill="#356b48"/><rect x="1230" y="916" width="60" height="44" rx="8" fill="#356b48"/>
+    <rect x="884" y="690" width="250" height="190" rx="26" fill="#e6f4ea"/>${gear(960, 800, 42, '#ffc94d')}${gear(1054, 762, 32, '#e2834a')}<image href="${ART.sign}" x="1140" y="598" width="104" height="104"/><circle class="lamp" cx="1200" cy="760" r="17" fill="#ffc94d"/><circle cx="1200" cy="816" r="17" fill="#e2574c"/></g>`, G('front'));
+  let left = 3; const base = [586, 776, 966];
+  KINDS.forEach((k, n) => { const b = thing('bale-' + k, `<g transform="translate(672 ${base[n]}) scale(.92)">${bale(k)}</g>`, 'pick on'); b.at = [672, base[n]]; b.hh = 103; b.kind = k; b.tag = add(tag(672, base[n] + 8, BINS[k].name, BINS[k].c, 24), G('behind')); });
+  guide('Put a block in the machine.'); swipeHint(G('fx'), 672, 530, 330, -90, .8);
+  HANDLERS['bale-*'] = {
+    async drop_(g) {
+      const n = 3 - left, N = NEW[g.kind]; busy = true; g.tag.remove(); quiet(); room.querySelectorAll('.thing').forEach(t => t.classList.remove('on'));
+      await into(g, 1010, HY - 18); mach.classList.add('shakeM'); beep([[196, 0, .5], [220, .5, .5], [247, 1, .4]], 'triangle'); await wait(1500); mach.classList.remove('shakeM');
+      const a = typeof N.art === 'function' ? N.art() : N.art, out = add(`<g><g transform="translate(1600 888)">${a}</g></g>`, G('things'));
+      out.style.transformBox = 'view-box'; out.style.transformOrigin = '1600px 888px'; out.style.transform = 'translate(-250px, 0) scale(.3)'; getComputedStyle(out).transform; beep([[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .3, .25]]);   // out of the door at the right
+      out.style.transition = 'transform .6s ease-out'; out.style.transform = ''; await wait(650); starBurst(1600, 800);
+      if (n < 2) { out.style.transition = 'transform .5s ease-in-out'; out.style.transform = `translate(0px, ${ROW[n] - 888}px)`; await wait(520); }
+      add(tag(1600, ROW[n] + 22, N.name, '#468a5e', 25), G('front')); guide(N.say); busy = false; left--;
+      room.querySelectorAll('.thing').forEach(t => t.classList.add('on'));
+      if (!left) { busy = true; setTimeout(() => payMe(10, 'Recycled at the Waste and Recycling Center', 'Plastic, cans and paper can be recycled. That means they are made into new things!', 'Pick another job'), 2600); }
+    },
+    drop(d) { const [x, y] = held(d); if (x < 820 || x > 1380 || y > 900) return false; this.drop_(d.g); return true; },
+  };
+}
+
+
+// ========================================================================================
+// Job 2: Trash. Pick out what can be recycled, load the truck, cover the trash at the landfill
+// ========================================================================================
+function trash() {
+  scene(photo('bgTrash'));
+  // the belt: its lines move toward you and the things ride on it, bigger as they come closer
+  const Y0 = 442, Y1 = 734, yAt = p => Y0 + (Y1 - Y0) * Math.pow(p, 1.35), xl = y => 876 - (y - Y0) / (Y1 - Y0) * 70, xr = y => 1094 + (y - Y0) / (Y1 - Y0) * 72;
+  const belt = add(`<g><path d="M${xl(Y0)} ${Y0} H${xr(Y0)} L${xr(Y1)} ${Y1} H${xl(Y1)} Z" fill="#7d858c"/><g id="slats"></g></g>`, G('behind'));
+  const slats = ph => { let s = ''; for (let i = 0; i < 8; i++) { const y = yAt((i + ph) / 8); s += `<path d="M${xl(y)} ${y} H${xr(y)}" stroke="#626a72" stroke-width="${3 + 3 * (i + ph) / 8}"/>`; } G('slats').innerHTML = s; };
+  slats(0);
+  add(tag(622, 552, 'Trash', '#2f6b62', 34) + tag(1372, 552, 'Recycling', '#3f78b8', 34), G('behind'));
+  const all = mix([...mix(['chips', 'candy', 'tissue', 'foam', 'brush']).slice(0, 4), ...mix(['water', 'soda', 'jug', 'cola', 'soup', 'news', 'box', 'cereal']).slice(0, 4)]);
+  const P = [1, .45, .1], S = p => .55 + .8 * p, at = p => [985, yAt(p) - 8];
+  let q = all.slice(), shown = [];
+  const draw = (g, k, p) => { const [x, y] = at(p); g.innerHTML = art(k, x, y, S(p)); };
+  async function ride() {   // everything moves one place closer
+    busy = true; const from = shown.map(o => o.p);
+    while (shown.length < 3 && q.length) { const k = q.shift(), g = document.createElementNS(NS, 'g'); G('behind').insertBefore(g, G('behind').children[1]); shown.push({ k, g, p: -.1 }); from.push(-.1 + .02 * shown.length); }
+    await animate(750, k => { const e = ease(k); slats((e * 3) % 1); shown.forEach((o, i) => { o.p = from[i] + (P[i] - from[i]) * e; if (o.p > 0) { draw(o.g, o.k, o.p); o.g.setAttribute('opacity', Math.min(1, o.p * 10)); } else o.g.innerHTML = ''; }); });
+    const o = shown.shift(), [x, y] = at(1); o.g.remove(); put('t-item', o.k, x, y, S(1), 'pick on'); busy = false; return o.k;
+  }
+  ride().then(k => { guide('Trash or recycling?'); swipeHint(G('fx'), 985, 660, (ITEM[k].kind === 'trash' ? -1 : 1) * 340, -60, 1); });
+  HANDLERS['t-*'] = {
+    move: nameIt,
+    drop(d) {
+      hideReadout(); const [x] = held(d), k = d.g.key, bad = ITEM[k].kind === 'trash';
+      if (x > 835 && x < 1150) return false;
+      if (bad !== x < 985) return no(d.g, bad ? `We can't recycle ${the(k)}. It goes in the trash.` : `We can recycle ${the(k)}. Put it in the blue bin.`);
+      into(d.g, bad ? 622 : 1372, 688); setTimeout(() => beep(GOOD), 420);
+      if (shown.length || q.length) { busy = true; setTimeout(ride, 420); return true; }
+      busy = true; quiet(); setTimeout(() => starBurst(985, 520), 500); nextStep(truck); return true;
+    },
+  };
+}
+const bag = `<path d="M-14 -118 L-30 -142 Q0 -130 30 -142 L14 -118 Q62 -92 66 -42 Q68 0 34 0 H-34 Q-68 0 -66 -42 Q-62 -92 -14 -118 Z" fill="#4c5563"/><path d="M14 -118 Q62 -92 66 -42 Q68 0 34 0 H12 Q44 -20 38 -56 Q32 -94 4 -118 Z" fill="#3b4350"/><path d="M-40 -62 Q-34 -84 -20 -94" fill="none" stroke="#768092" stroke-width="8" stroke-linecap="round"/><rect x="-18" y="-124" width="36" height="12" rx="6" fill="#e2574c"/>`;
+const wheel = (x, y, r = 62) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#3a4049"/><circle cx="${x}" cy="${y}" r="${r * .52}" fill="#b9c1ca"/><circle cx="${x}" cy="${y}" r="${r * .2}" fill="#7f8992"/>`;
+// the garbage truck, from the side (the olive one parked in the building); its open back is at the left
+const TR_BACK = `<path d="M690 470 Q690 440 720 440 H830 V800 H690 Z" fill="#3d3f2a"/>`;
+const TR_FRONT = `<path d="M640 706 H830 V842 H690 Q660 842 652 812 Z" fill="#8a8040"/><path d="M640 700 H836 V724 H646 Z" fill="#a89d55"/><path d="M716 400 H1380 Q1404 400 1404 424 V842 H818 V470 L690 478 Q690 400 716 400 Z" fill="#a19750"/><path d="M818 760 H1404 V842 H818 Z" fill="#8a8040"/><path d="M930 440 V744 M1050 440 V744 M1290 440 V744" stroke="#8a8040" stroke-width="16" stroke-linecap="round"/>
+  <path d="M1424 520 H1576 Q1606 520 1618 548 L1660 660 Q1680 668 1680 692 V842 H1424 Z" fill="#a19750"/><path d="M1470 556 H1566 Q1580 556 1586 570 L1616 654 H1470 Z" fill="#a9d8f3"/><path d="M1500 556 h26 l-34 98 h-22 v-30 Z" fill="#d3ecfa"/><rect x="1470" y="690" width="44" height="12" rx="6" fill="#6f6733"/><rect x="1650" y="744" width="34" height="34" rx="8" fill="#fff1c4"/><rect x="640" y="832" width="1052" height="32" rx="10" fill="#4c5563"/><rect x="652" y="742" width="34" height="22" rx="6" fill="#e2574c"/>
+  ${wheel(850, 866)}${wheel(1000, 866)}${wheel(1540, 866)}<g transform="translate(1170 590)"><circle r="74" fill="#f4efdc"/><path d="M-30 -26 H30 L24 40 Q23 46 17 46 H-17 Q-23 46 -24 40 Z" fill="#2f6b62"/><rect x="-38" y="-40" width="76" height="13" rx="6" fill="#2f6b62"/><rect x="-13" y="-50" width="26" height="12" rx="6" fill="#2f6b62"/><path d="M-11 -14 V32 M11 -14 V32" stroke="#f4efdc" stroke-width="7" stroke-linecap="round"/></g>`;
+const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".85"><ellipse rx="90" ry="32"/><ellipse cx="-34" cy="-20" rx="42" ry="30"/><ellipse cx="28" cy="-28" rx="50" ry="36"/></g>`;
+function truck() {
+  scene(`<rect width="2000" height="1116" fill="#c5e6f6"/>${cloud(1500, 170, 1.3)}${cloud(820, 130, 1)}<path d="M500 560 Q900 400 1300 520 T2000 470 V900 H500 Z" fill="#8fbf8f"/><rect y="640" width="2000" height="476" fill="#9dc56d"/><rect y="820" width="2000" height="210" fill="#9e9ea0"/><path d="M0 925 H2000" stroke="#fff" stroke-width="10" stroke-dasharray="90 60" opacity=".7"/><rect y="806" width="2000" height="18" fill="#f5f0da"/><rect y="1026" width="2000" height="18" fill="#f5f0da"/>
+    <rect y="0" width="470" height="812" fill="#f5e6c8"/><rect x="430" width="40" height="812" fill="#dcc7a0"/><rect y="96" width="500" height="64" fill="#4f9869"/><rect y="146" width="500" height="14" fill="#3f7d56"/><rect y="770" width="480" height="42" fill="#4f9869"/><rect x="60" y="300" width="320" height="512" fill="#48525c"/><rect x="60" y="300" width="320" height="70" fill="#d5dbe1"/><path d="M60 324 H380 M60 348 H380" stroke="#b4bcc4" stroke-width="5"/>`);
+  add(`<g class="tr">${TR_BACK}</g>`, G('behind')); add(`<g class="tr">${TR_FRONT}</g>`, G('front'));
+  let left = 3;
+  [150, 320, 490].forEach((x, i) => { const g = thing('bag-' + i, `<g transform="translate(${x} ${1010 - (i % 2) * 10}) scale(1.05)">${bag}</g>`, 'pick on'); g.at = [x, 1010 - (i % 2) * 10]; g.hh = 149; });
+  guide('Put the trash bags in the truck.'); swipeHint(G('fx'), 490, 930, 255, -320, 1);
+  HANDLERS['bag-*'] = {
+    drop(d) {
+      const [x, y] = held(d); if (x < 600 || x > 980 || y > 900) return false;
+      into(d.g, 752, 702); room.querySelectorAll('.tr').forEach(t => setTimeout(() => { t.classList.add('shakeM'); setTimeout(() => t.classList.remove('shakeM'), 360); }, 480));
+      if (--left) return true;
+      busy = true; quiet();
+      setTimeout(() => { beep(GOOD); room.querySelectorAll('.tr').forEach(t => { t.style.transition = 'transform 1.7s ease-in'; t.style.transform = 'translate(1500px, 0)'; }); }, 1000);
+      setTimeout(() => nextStep(landfill), 1500); return true;
+    },
+  };
+}
+const DOZER = `<rect x="-60" y="-76" width="270" height="76" rx="38" fill="#3f4650"/><rect x="-40" y="-60" width="230" height="44" rx="22" fill="#5b636e"/>${[-16, 46, 108, 168].map(x => `<circle cx="${x}" cy="-38" r="17" fill="#98a2ad"/>`).join('')}<path d="M-56 -92 V-150 Q-56 -168 -38 -168 H60 V-262 Q60 -276 74 -276 H182 Q196 -276 196 -262 V-168 Q220 -164 220 -140 V-92 Q220 -80 208 -80 H-44 Q-56 -80 -56 -92 Z" fill="#f6b93b"/><path d="M-56 -112 H220 V-92 Q220 -80 208 -80 H-44 Q-56 -80 -56 -92 Z" fill="#dc9a22"/><path d="M80 -252 H176 V-172 H80 Z" fill="#a9d8f3"/><path d="M104 -252 h30 l-40 80 h-14 v-32 Z" fill="#d3ecfa"/><rect x="50" y="-290" width="156" height="20" rx="9" fill="#dc9a22"/><rect x="-20" y="-216" width="16" height="52" rx="6" fill="#3f4650"/><path d="M60 -52 L-104 -60" stroke="#dc9a22" stroke-width="20" stroke-linecap="round"/><path d="M-96 -150 Q-132 -80 -150 0 H-96 Q-84 -70 -82 -150 Z" fill="#f6b93b"/><path d="M-96 -150 Q-110 -78 -112 0 H-96 Q-84 -70 -82 -150 Z" fill="#dc9a22"/>`;
+function landfill() {
+  const GY = 930;
+  scene(`<rect width="2000" height="1116" fill="#cfe9f6"/>${cloud(420, 150, 1.2)}${cloud(1300, 110, 1)}<path d="M0 520 Q240 400 520 470 T1060 440 T1600 470 T2000 420 V800 H0 Z" fill="#94c3a5"/><path d="M0 600 Q200 420 480 520 Q700 600 900 590 Q1200 560 1440 470 Q1740 380 2000 560 V900 H0 Z" fill="#c69c6b"/><path d="M0 660 Q260 560 560 640 Q900 720 1300 640 Q1700 570 2000 660 V1116 H0 Z" fill="#b98c5a"/><rect y="800" width="2000" height="316" fill="#d0a674"/>
+    ${[[180, 1010, 46], [1240, 1040, 60], [1760, 1000, 40], [760, 1060, 36]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .3}" fill="#b98c5a"/>`).join('')}`);
+  // the trash pile, and the dirt that covers it as the bulldozer comes over (from the right)
+  const bags = [[560, 0, 1.1], [700, 0, 1.2], [850, 0, 1.15], [1000, 0, 1.2], [1130, 0, 1.05], [640, -96, 1], [790, -116, 1.1], [940, -110, 1.1], [1060, -86, .95], [870, -220, .95]];
+  add(bags.map(([x, y, s]) => `<g transform="translate(${x} ${GY + y}) scale(${s})">${bag}</g>`).join('') + art('chips', 500, GY, 1.1) + art('foam', 626, GY + 4, 1) + art('candy', 770, GY + 6, 1.1) + art('tissue', 930, GY + 6, 1.1) + art('brush', 1070, GY + 4, 1) + art('chips', 750, GY - 196, .9) + art('foam', 1010, GY - 190, .9), G('behind'));
+  add(`<clipPath id="dirtC"><path id="dirtR" d=""/></clipPath><g clip-path="url(#dirtC)"><path d="M410 ${GY + 24} Q470 ${GY - 130} 640 ${GY - 250} Q760 ${GY - 350} 880 ${GY - 378} Q1010 ${GY - 360} 1100 ${GY - 240} Q1210 ${GY - 120} 1260 ${GY + 24} Z" fill="#a87743"/><path d="M880 ${GY - 378} Q1010 ${GY - 360} 1100 ${GY - 240} Q1210 ${GY - 120} 1260 ${GY + 24} H1040 Q1090 ${GY - 200} 880 ${GY - 378} Z" fill="#946636"/>
+    ${[[600, -120], [760, -250], [900, -180], [720, -60], [1000, -90], [860, -310]].map(([x, y]) => `<ellipse cx="${x}" cy="${GY + y}" rx="26" ry="11" fill="#8a5c30"/>`).join('')}</g>`, G('behind'));
+  const tr = add(`<g style="transform:translate(260px,330px) scale(.42)"><g class="bob">${TR_BACK + TR_FRONT}</g></g>`, G('behind')); G('behind').insertBefore(tr, G('behind').firstChild);   // the truck drives off behind
+  getComputedStyle(tr).transform; tr.style.transition = 'transform 4s ease-in'; tr.style.transform = 'translate(2050px,330px) scale(.42)';
+  const START = 1480, END = 440; let off = 0, from = 0, done = false;
+  const dirt = x => G('dirtR').setAttribute('d', `M${x} ${GY + 30} Q${x + 60} ${GY - 120} ${x + 300} ${GY - 400} H1500 V${GY + 30} Z`);   // its front slopes up from the blade
+  const g = thing('dozer', `<g transform="translate(${START} ${GY + 40}) scale(1.15)">${DOZER}</g>`, 'pick on');
+  guide('Push the dirt over the trash.'); swipeHint(G('fx'), START + 60, GY - 120, -480, 0, 1);
+  const finish = () => { if (done) return; done = true; busy = true; g.classList.remove('on', 'pick'); beep(GOOD); starBurst(860, 620); guide('Trash stays in the landfill a long, long time.');
+    setTimeout(() => payMe(10, 'Sorted trash at the Waste and Recycling Center', 'Trash goes to the landfill and stays there. When we recycle, there is less trash!', 'Pick another job'), 3800); };
+  HANDLERS.dozer = {
+    grab() { from = off; },
+    move(d) { off = Math.max(END - START, Math.min(from, off, from + d.x - d.x0)); const x = START + off; d.g.style.transform = `translate(${off}px, 0)`;   // dirt that is pushed stays pushed
+      dirt(x - 130); if (Math.random() < .1) beep([[110, 0, .08]], 'triangle'); },
+    drop(d) { d.g.style.transform = `translate(${off}px, 0)`; if (START + off - 120 < 520) { off = END - START; dirt(200); finish(); } return true; },
+  };
+}
+
+
+// ========================================================================================
+// Job 3: Compost. Food scraps and dry leaves go in, then water and mixing turn them into soil that helps plants grow
+// ========================================================================================
+const CR = { x0: 650, x1: 1310, rim: 728 };   // the big compost box in front; rim: the top of its front
+const tray = (x, w, y = 560) => `<rect x="${x}" y="${y + 8}" width="${w}" height="${1030 - y}" rx="36" fill="rgba(74,59,92,.18)"/><rect x="${x}" y="${y}" width="${w}" height="${1030 - y}" rx="36" fill="#fffaf6"/>`;
+let inBox = [], wet = 0, soil = 0;
+function compost() {
+  scene(photo('bgCompost'));
+  add(`<path d="M712 626 H1248 L1310 734 H650 Z" fill="#4b301c"/><path d="M712 626 H1248 L1262 650 H698 Z" fill="#3b2415"/><path d="M${CR.x0 + 8} 760 Q690 694 830 690 Q980 676 1130 690 Q1270 694 ${CR.x1 - 8} 760 Z" fill="#7b5233"/><path id="soil" d="M${CR.x0 + 8} 760 Q690 668 830 660 Q980 640 1130 660 Q1270 668 ${CR.x1 - 8} 760 Z" fill="#553319" opacity="0"/>`, G('behind'));
+  G('clipRect').setAttribute('height', CR.rim + 204); add('<g id="layer"></g><g id="soil2" opacity="0"></g><g id="wet"></g>', G('inside'));
+  const plank = y => `<rect x="${CR.x0}" y="${y}" width="${CR.x1 - CR.x0}" height="62" rx="6" fill="#c08a52"/><rect x="${CR.x0}" y="${y + 46}" width="${CR.x1 - CR.x0}" height="16" rx="6" fill="#a8743f"/><path d="M${CR.x0 + 90} ${y + 20} h150 M${CR.x0 + 330} ${y + 30} h190" stroke="#ad7a45" stroke-width="5" stroke-linecap="round"/>`;
+  add(`<rect x="${CR.x0}" y="724" width="${CR.x1 - CR.x0}" height="300" fill="#5f3d22"/>${[724, 798, 872, 946].map(plank).join('')}<rect x="${CR.x0 - 14}" y="712" width="56" height="318" rx="8" fill="#b07c46"/><rect x="${CR.x1 - 42}" y="712" width="56" height="318" rx="8" fill="#b07c46"/><rect x="${CR.x0 + 26}" y="712" width="16" height="318" rx="6" fill="#966638"/><rect x="${CR.x1 - 2}" y="712" width="16" height="318" rx="6" fill="#966638"/>`, G('front'));
+  add('<g id="left"></g><g id="right"></g>', G('front'));
+  food();
+}
+const SPOT = [[760, 742], [900, 722], [1040, 738], [1190, 724], [830, 750], [980, 752], [1120, 752]];
+const overBox = (x, y) => x > CR.x0 - 60 && x < CR.x1 + 60 && y < 1000 && y > 300;
+async function land(g) {   // it drops into the box and stays on top, its bottom behind the front
+  const [x, y] = SPOT[inBox.length % SPOT.length], k = g.key; inBox.push(k); g.classList.remove('pick', 'on');
+  await moveTo(g, x - g.at[0], y - 90 - g.at[1], 170); g.style.transition = 'transform .25s ease-in'; g.style.transform = `translate(${x - g.at[0]}px, ${y - g.at[1]}px)`; await wait(250); g.remove(); beep(TICK);
+  add(`<g class="bit" style="transform-origin:${x}px ${y}px; transition: transform .25s">${art(k, x, y, 1.25)}</g>`, G('layer'));
+}
+function fillTray(list, n, words, then) {   // things on the left tray; n of them belong in the compost
+  G('left').innerHTML = tray(50, 530);
+  list.forEach((k, i) => put('c-' + k, k, 145 + (i % 3) * 170, 770 + Math.floor(i / 3) * 210, 1.25, 'pick on'));
+  guide(words); const a = list.find(k => ITEM[k].kind === 'food' || ITEM[k].kind === 'leaf'), g = T('c-' + a); if (step === 0) swipeHint(G('fx'), g.at[0], g.at[1] - 50, 980 - g.at[0], 640 - g.at[1], 1);
+  HANDLERS['c-*'] = {
+    move: nameIt,
+    drop(d) {
+      hideReadout(); const k = d.g.key, it = ITEM[k]; if (!overBox(...held(d))) return false;
+      if (it.kind !== 'food' && it.kind !== 'leaf') return no(d.g, it.kind === 'trash' ? `The ${it.name.toLowerCase()} won't turn into soil. It goes in the trash.` : `The ${it.name.toLowerCase()} won't turn into soil. It can be recycled.`);
+      land(d.g); if (--n) return true;
+      busy = true; quiet(); setTimeout(() => { beep(GOOD); starBurst(980, 600); }, 450); setTimeout(() => { room.querySelectorAll('.thing').forEach(t => t.remove()); G('left').innerHTML = ''; }, 1000); nextStep(then); return true;
+    },
+  };
+}
+function food() { fillTray(mix(['apple', 'banana', 'eggs', 'carrot', rnd(['cola', 'water']), rnd(['chips', 'candy'])]), 4, 'Put the food scraps in the compost.', leaves); }
+function leaves() { fillTray(['leaves', 'leaves2', 'sticks'], 3, 'Now put in dry leaves and sticks.', water); }
+const CAN = `<path d="M-60 -20 Q-110 -40 -150 -116" fill="none" stroke="#3f86c9" stroke-width="24" stroke-linecap="round"/><path d="M-182 -108 L-128 -138 L-120 -118 L-168 -92 Z" fill="#32699f"/><path d="M70 -110 Q140 -110 132 -50 Q124 -14 70 -20" fill="none" stroke="#32699f" stroke-width="18"/><path d="M-70 -124 H74 L86 -6 Q86 0 78 0 H-74 Q-82 0 -82 -6 Z" fill="#4a9be0"/><path d="M36 -124 H74 L86 -6 Q86 0 78 0 H42 Z" fill="#3f86c9"/><ellipse cx="2" cy="-124" rx="72" ry="15" fill="#2c5f93"/><path d="M-40 -126 Q0 -196 44 -126" fill="none" stroke="#32699f" stroke-width="14"/>`;
+const FORK = `<path d="M0 -330 V-96" stroke="#c08a52" stroke-width="18" stroke-linecap="round"/><path d="M5 -330 V-96" stroke="#a8743f" stroke-width="8" stroke-linecap="round"/><path d="M-30 -340 H30" stroke="#e2574c" stroke-width="22" stroke-linecap="round"/><path d="M0 -110 V-84 M-48 0 V-62 Q-48 -84 -26 -84 H26 Q48 -84 48 -62 V0 M-16 0 V-84 M16 0 V-84" fill="none" stroke="#8a949e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+function tool(id, artS, x, y, s, name, color, h) {   // a tool on the right tray with its name above it
+  room.querySelectorAll('.thing').forEach(t => t.remove());   // the last tool is put away
+  G('right').innerHTML = tray(1420, 530) + tag(x, 582, name, color, 30);
+  const g = thing(id, `<g transform="translate(${x} ${y}) scale(${s})"><g class="turn" style="transition: transform .25s">${artS}</g></g>`, 'pick on'); g.at = [x, y]; g.hh = h * s; return g;
+}
+const turn = (g, deg) => g.querySelectorAll('.turn').forEach(t => { t.style.transform = deg ? `rotate(${deg}deg)` : ''; });
+function water() {
+  const g = tool('can', CAN, 1690, 950, 1.25, 'Water', '#3f86c9', 160); let t = 0, last = 0, on = false, loop = 0;
+  guide('Pour water on it.'); swipeHint(G('fx'), 1690, 860, -560, -420, 1);
+  const pour = now => {   // water falls from the spout as long as you hold the can over the box
+    if (!on) { loop = 0; return; } t += Math.min(60, now - last); last = now;
+    const x = g.hx - 205 + Math.random() * 50, y = g.hy - 20, gx = Math.max(690, Math.min(1270, x - 20 + (Math.random() - .5) * 110));
+    if (x > CR.x0 - 20 && x < CR.x1 + 20) { const p = add(`<ellipse cx="${x}" cy="${y}" rx="6" ry="13" fill="#7cc4f0"/>`, G('fx')); p.animate([{ transform: 'none' }, { transform: `translate(${gx - x}px, ${690 - y}px)`, opacity: .9 }], { duration: 380, easing: 'ease-in' }).onfinish = () => p.remove();
+      if (wet < 60 && Math.random() < .4) { wet++; add(`<ellipse cx="${gx}" cy="${690 + Math.random() * 40}" rx="${14 + Math.random() * 16}" ry="6" fill="#8fd0f5" opacity=".55"/>`, G('wet')); } }
+    loop = requestAnimationFrame(pour);
+  };
+  HANDLERS.can = {
+    move(d) { g.hx = g.at[0] + d.x - d.x0; g.hy = g.at[1] - 70 + d.y - d.y0; const ok = g.hx - 190 > CR.x0 - 60 && g.hx - 190 < CR.x1 + 40 && g.hy < 700; if (ok !== on) { on = ok; turn(g, on ? -34 : 0); if (on && !loop) { last = performance.now(); loop = requestAnimationFrame(pour); } } },
+    drop() { on = false; turn(g, 0); if (t < RUB_MIN) return false; busy = true; quiet(); beep(GOOD); g.classList.remove('on', 'pick'); nextStep(mixIt); return false; },
+  };
+}
+const WORM = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><g class="worm"><path d="M-34 0 Q-20 -24 -4 -6 T32 -10" fill="none" stroke="#e58f86" stroke-width="13" stroke-linecap="round"/><circle cx="31" cy="-12" r="2.6" fill="#4a3b5c"/></g></g>`;
+function mixIt() {
+  const g = tool('fork', FORK, 1690, 1000, 1.05, 'Garden fork', '#a8743f', 350); let t = 0, last = 0, lx = 0, ly = 0, inn = false;
+  G('soil2').innerHTML = [...Array(26)].map((_, i) => `<ellipse cx="${690 + (i * 97) % 590}" cy="${692 + (i * 37) % 50}" rx="${22 + i % 4 * 6}" ry="${10 + i % 3 * 3}" fill="${['#6b4325', '#452913', '#7a5030'][i % 3]}"/>`).join('');
+  guide('Mix it up.'); swipeHint(G('fx'), 1690, 860, -700, -260, 1);
+  const look = () => { const k = Math.min(1, soil); G('soil').setAttribute('opacity', k); G('soil2').setAttribute('opacity', k); G('layer').setAttribute('opacity', 1 - k); G('wet').setAttribute('opacity', 1 - k); };
+  HANDLERS.fork = {
+    move(d) {
+      const x = g.at[0] + d.x - d.x0, tip = g.at[1] + d.y - d.y0, over = x > CR.x0 + 20 && x < CR.x1 - 20 && tip > 560 && tip < 1000;
+      if (over !== inn) { inn = over; (inn ? G('inside') : G('things')).appendChild(g); last = performance.now(); lx = x; ly = tip; }
+      if (!inn) return;
+      const py = Math.max(740, Math.min(800, tip)); d.g.style.transform = `translate(${x - g.at[0]}px, ${py - g.at[1]}px)`;   // its tips stay down in the compost
+      const now = performance.now(); t += Math.min(80, now - last); last = now; soil += Math.hypot(x - lx, (tip - ly) * .5) / 5200; lx = x; ly = tip; look();
+      G('layer').querySelectorAll('.bit').forEach(b => { const bx = parseFloat(b.style.transformOrigin); if (Math.abs(bx - x) < 90) b.style.transform = `translate(${(Math.random() - .5) * 50}px, ${Math.random() * 24}px) rotate(${(Math.random() - .5) * 60}deg)`; });
+    },
+    drop() {
+      G('things').appendChild(g); inn = false; if (soil < .6 || t < RUB_MIN) return false;
+      busy = true; quiet(); const s0 = Math.min(1, soil); animate(500, k => { soil = s0 + (1 - s0) * k; look(); }); g.classList.remove('on', 'pick'); beep(GOOD);
+      setTimeout(() => { add(WORM(790, 712, 0) + WORM(1000, 700, 8) + WORM(1180, 716, -6), G('inside')); guide('It turned into soil! Worms help.'); }, 600);
+      setTimeout(() => nextStep(grow), 2400); return false;
+    },
+  };
+}
+const TROWEL = `<path d="M0 -190 V-118" stroke="#e2574c" stroke-width="30" stroke-linecap="round"/><path d="M7 -190 V-118" stroke="#c2433a" stroke-width="13" stroke-linecap="round"/><path d="M0 -112 V-84" stroke="#8a949e" stroke-width="13"/><path d="M-34 -84 H34 Q38 -30 0 0 Q-38 -30 -34 -84 Z" fill="#b9c1ca"/><path d="M6 -84 H34 Q38 -30 0 0 Q18 -30 6 -84 Z" fill="#98a2ad"/><path class="scoop" d="M-38 -70 Q-30 -100 0 -98 Q30 -100 38 -70 Q30 -26 0 -14 Q-30 -26 -38 -70 Z" fill="#553319" opacity="0"/>`;
+const petal = (n, r, c, w) => [...Array(n)].map((_, i) => `<ellipse cx="0" cy="${-r}" rx="${w}" ry="${r * .55}" fill="${c}" transform="rotate(${i * 360 / n})"/>`).join('');
+function grow() {
+  const PX = 1590, PY = 1000, g = tool('trowel', TROWEL, 1830, 990, 1.1, 'Scoop', '#d9534a', 210); let full = false, n = 0, pouring = false;
+  G('right').querySelector('.tag').remove(); add(tag(1830, 690, 'Scoop', '#d9534a', 28), G('right'));
+  const pot = add(`<g><g id="plant"><path d="M${PX} ${PY - 150} Q${PX - 6} ${PY - 200} ${PX + 26} ${PY - 226}" fill="none" stroke="#9aa75a" stroke-width="10" stroke-linecap="round"/>${`<path d="M${PX + 26} ${PY - 226} q34 4 34 40 q-32 -2 -34 -40 Z M${PX + 2} ${PY - 190} q-36 2 -42 36 q34 0 42 -36 Z" fill="#b3b862"/>`}</g><ellipse id="potsoil" cx="${PX}" cy="${PY - 142}" rx="76" ry="12" fill="#7b5233"/><path d="M${PX - 84} ${PY - 140} H${PX + 84} L${PX + 62} ${PY - 6} Q${PX + 60} ${PY} ${PX + 52} ${PY} H${PX - 52} Q${PX - 60} ${PY} ${PX - 62} ${PY - 6} Z" fill="#d2693f"/><path d="M${PX + 30} ${PY - 140} H${PX + 84} L${PX + 62} ${PY - 6} Q${PX + 60} ${PY} ${PX + 52} ${PY} H${PX + 22} Z" fill="#b95630"/><rect x="${PX - 96}" y="${PY - 152}" width="192" height="40" rx="12" fill="#dd7a50"/><rect x="${PX - 96}" y="${PY - 124}" width="192" height="12" rx="6" fill="#b95630"/></g>`, G('right'));
+  guide('Give the plant some compost.'); swipeHint(G('fx'), 1830, 860, -620, -170, 1);
+  const scoop = v => g.querySelectorAll('.scoop').forEach(s => s.setAttribute('opacity', v));
+  HANDLERS.trowel = {
+    move(d) {
+      const x = g.at[0] + d.x - d.x0, y = g.at[1] + d.y - d.y0;   // its tip
+      if (!full && !pouring && x > CR.x0 && x < CR.x1 && y > 660 && y < 1000) { full = true; scoop(1); beep(TICK); }
+      if (full && !pouring && Math.abs(x - PX) < 130 && y < PY + 20 && y > 420) {   // above the pot: it tips and pours by itself, and stays in your hand
+        pouring = true; turn(g, -120);
+        setTimeout(() => { scoop(0); for (let i = 0; i < 22; i++) { const sx = PX - 40 + Math.random() * 80, sy = Math.min(PY - 260, y - 120) + Math.random() * 30, p = add(`<circle cx="${sx}" cy="${sy}" r="${5 + Math.random() * 6}" fill="#553319"/>`, G('fx')); p.animate([{ transform: 'none' }, { transform: `translate(0, ${PY - 146 - sy}px)` }], { duration: 300 + i * 14, easing: 'ease-in' }).onfinish = () => p.remove(); } }, 260);
+        setTimeout(() => { n++; const s = G('potsoil'); s.setAttribute('fill', '#553319'); s.setAttribute('ry', 12 + n * 9); s.setAttribute('cy', PY - 142 - n * 5); beep([[440 + n * 110, 0, .12]]); }, 620);
+        setTimeout(() => { turn(g, 0); full = pouring = false; if (n >= 2) bloom(); }, 900);
+      }
+    },
+    drop() { return false; },
+  };
+  let bloomed = false;
+  function bloom() {
+    if (bloomed) return; bloomed = true; busy = true; quiet(); letGo(); g.classList.remove('on', 'pick');
+    G('plant').innerHTML = `<g class="popIn" style="animation-duration:1.1s"><path d="M${PX} ${PY - 140} Q${PX - 14} ${PY - 300} ${PX} ${PY - 430}" fill="none" stroke="#5a9e45" stroke-width="16" stroke-linecap="round"/><path d="M${PX - 6} ${PY - 230} q-96 -10 -110 -80 q84 -4 110 80 Z M${PX - 6} ${PY - 270} q90 -10 108 -84 q-88 2 -108 84 Z" fill="#6db84f"/><g transform="translate(${PX} ${PY - 450})">${petal(12, 66, '#f7b733', 20)}${petal(12, 52, '#ffd34d', 15).replace(/rotate\(/g, 'rotate(15) rotate(')}<circle r="40" fill="#7a4a26"/><circle r="27" fill="#8f5a2e"/></g></g>`;
+    beep([[523, 0, .15], [659, .15, .15], [784, .3, .15], [1047, .45, .4]]); setTimeout(() => starBurst(PX, PY - 450), 800);
+    setTimeout(() => payMe(10, 'Made compost at the Waste and Recycling Center', 'Food scraps and leaves slowly turn into compost. Compost is soil that helps plants grow!', 'Pick another job'), 2600);
+  }
+}
+
+// ---------- task bar ----------
+const im = (k, w, h) => `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`, it = (k, s) => `<g transform="translate(0 ${ITEM[k].h * s / 2}) scale(${s})">${ITEM[k].art}</g>`;
+const ICON = {
+  sortR: im('sign', 40, 40), press: `<rect x="-17" y="-18" width="34" height="8" rx="4" fill="#ffc94d"/><rect x="-3" y="-12" width="6" height="12" fill="#8a949e"/><rect x="-16" y="-1" width="32" height="7" rx="3" fill="#6f7983"/><rect x="-13" y="8" width="26" height="10" rx="2" fill="#8ec5ee"/>`,
+  make: im('bike', 40, 32), sortT: it('foam', .38), truck: `<rect x="-20" y="-12" width="25" height="20" rx="4" fill="#a19750"/><path d="M7 -6 H14 L20 2 V8 H7 Z" fill="#8a8040"/><circle cx="-11" cy="10" r="5" fill="#3a4049"/><circle cx="12" cy="10" r="5" fill="#3a4049"/>`,
+  fill: `<g transform="translate(0 14) scale(.1)">${DOZER}</g>`, food: it('apple', .4), leaves: it('leaves', .38), water: `<g transform="translate(6 14) scale(.16)">${CAN}</g>`, mix: `<g transform="translate(0 19) scale(.11)">${FORK}</g>`,
+  grow: `<path d="M-11 4 H11 L8 18 H-8 Z" fill="#d2693f"/><path d="M0 4 V-8" stroke="#5a9e45" stroke-width="4"/><g transform="translate(0 -9) scale(.15)">${petal(10, 52, '#ffd34d', 18)}<circle r="32" fill="#7a4a26"/></g>`,
+  check: `<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const STEPS = { recycle: [['sortR', 'Sort'], ['press', 'Press'], ['make', 'Make new']], trash: [['sortT', 'Sort'], ['truck', 'Truck'], ['fill', 'Landfill']], compost: [['food', 'Food'], ['leaves', 'Leaves'], ['water', 'Water'], ['mix', 'Mix'], ['grow', 'Grow']] }[MODE];
+const icon = k => `<svg viewBox="-24 -24 48 48">${ICON[k]}</svg>`;
+let step = 0, ready = false;   // ready: this step is done and the next one waits for you (its pill blinks)
+function drawTasks(pop) {
+  document.getElementById('tasks').innerHTML = STEPS.map(([k, name], i) => {
+    const done = i < step || (i === step && ready && false), cur = i === step && !ready, next = ready && i === step + 1;
+    const cls = (i < step || (ready && i === step)) ? ' done' : cur ? ' cur' + (pop ? ' pop' : '') : next ? ' cur blink' : '';
+    return (i ? `<i class="trail${i <= step ? ' done' : ''}"></i>` : '') + `<div class="task${cls}" data-i="${i}">${icon(i < step || (ready && i === step) ? 'check' : k)}<span>${name}</span></div>`;
+  }).join('');
+}
+// a step is done: the words go quiet, the next step's pill blinks and its first thing lights up. You start it by using that thing (or tapping the pill).
+let onNext = null;
+function stepDone(prepNext) {
+  ready = true; quiet(); drawTasks();
+  onNext = prepNext || null;
+  if (step + 1 >= STEPS.length) return;
+}
+function startNext() {
+  if (!ready) return false;
+  ready = false; step++; drawTasks(true);
+  const f = onNext; onNext = null; if (f) f();
+  return true;
+}
+document.getElementById('tasks').addEventListener('click', e => {
+  if (e.target.closest('.task.blink')) startNext(); else if (e.target.closest('.task.cur')) nudge();
+});
+
+// ---------- dragging: press on a thing, carry it, let go ----------
+let drag = null;
+const HANDLERS = {};   // id -> { pick(d) -> true to allow, move(d), drop(d) }
+function handlerFor(id) { return HANDLERS[id] || HANDLERS[id.split('-')[0] + '-*']; }
+room.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.thing'); if (!g || busy || drag) return;
+  const id = g.dataset.id, h = handlerFor(id);
+  if (!h) return;
+  if (ready && h.next) startNext();   // using the next step's thing starts that step
+  if (h.tap) { e.preventDefault(); h.tap(g); return; }
+  if (!g.classList.contains('pick') || (h.pick && !h.pick(g))) { shakeIt(g); return; }
+  e.preventDefault(); try { room.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = svgPt(e);
+  drag = { g, id, h, x0: p.x, y0: p.y, x: p.x, y: p.y, base: g.style.transform || '' };
+  g.classList.add('held'); g.parentNode.appendChild(g); g.style.transition = 'none';
+  if (h.grab) h.grab(drag);
+});
+room.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = svgPt(e); drag.x = p.x; drag.y = p.y;
+  drag.g.style.transform = `translate(${p.x - drag.x0}px, ${p.y - drag.y0}px)`;
+  if (drag.h.move) drag.h.move(drag);
+});
+function letGo() {
+  if (!drag) return; const d = drag; drag = null;
+  d.g.classList.remove('held');
+  if (d.h.drop && d.h.drop(d)) return;   // used: the drop handler moves it on
+  goBack(d.g);
+}
+room.addEventListener('pointerup', letGo); room.addEventListener('pointercancel', letGo);
+function goBack(g) { g.style.transition = 'transform .3s ease-out'; g.style.transform = ''; }
+const near = (d, box, pad) => { const p = pad ?? 45, w = box.w ?? box.width, h = box.h ?? box.height; return d.x > box.x - p && d.x < box.x + w + p && d.y > box.y - p && d.y < box.y + h + p; };
+
+
+function starPts(cx, cy, R, r) { let s = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; s += `${(cx + Math.cos(a) * q).toFixed(1)},${(cy + Math.sin(a) * q).toFixed(1)} `; } return s; }
+function starBurst(cx, cy) {
+  let stars = ''; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; stars += `<polygon points="${starPts(cx, cy, 22, 9)}" fill="#ffd34d" style="--bx:${Math.cos(a) * 190}px;--by:${Math.sin(a) * 150}px"/>`; }
+  const g = add(`<g class="burst">${stars}</g>`, document.getElementById('fx')); setTimeout(() => g.remove(), 1000);
+}
+function readout(x, y, text) {   // a little white bubble with a word or number
+  let g = document.getElementById('readout');
+  if (!g) g = add(`<g id="readout" class="readout"><rect rx="26" height="64" fill="rgba(74,59,92,.16)"/><rect rx="26" height="64" fill="#fffaf5"/><text text-anchor="middle" font-size="38" font-weight="bold" fill="#4a3b5c"></text></g>`, document.getElementById('fx'));
+  const w = String(text).length * 24 + 50, [sh, bg] = g.querySelectorAll('rect');
+  sh.setAttribute('x', x - w / 2); sh.setAttribute('y', y - 28); sh.setAttribute('width', w);
+  bg.setAttribute('x', x - w / 2); bg.setAttribute('y', y - 32); bg.setAttribute('width', w);
+  const t = g.querySelector('text'); t.setAttribute('x', x); t.setAttribute('y', y + 13); t.textContent = text;
+  g.classList.add('show');
+}
+const hideReadout = () => { const g = document.getElementById('readout'); if (g) g.classList.remove('show'); };
+
+
+// ---------- Getting paid: the Vet Clinic thanks card, with the building's logo ----------
+const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" rx="5" fill="#468a5e"/><rect x="1" y="1" width="62" height="32" rx="5" fill="#8fd1a4"/>' +
+  '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
+  '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
+  '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
+function payMe(amount, words, say, again) {
+  quiet(); busy = true;
+  const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
+  document.getElementById('adDoll').src = ART.logo;
+  document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
+  m.innerHTML = `${COIN}<span>+$${amount}</span>`;
+  ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
+  beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
+  setTimeout(() => {
+    const to = document.getElementById('tbCard'), c = m.querySelector('svg').getBoundingClientRect();
+    const t = to ? to.getBoundingClientRect() : { left: innerWidth - 80, top: innerHeight - 60, width: 60, height: 40 };
+    for (let i = 0; i < 6; i++) setTimeout(() => {
+      const coin = document.createElement('div'); coin.className = 'pay-coin'; coin.innerHTML = COIN;
+      coin.style.left = (c.left + c.width / 2 + i * 6) + 'px'; coin.style.top = (c.top + c.height / 2) + 'px';
+      document.body.appendChild(coin); void coin.offsetWidth;
+      coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
+      setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
+    }, i * 110);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); }, 6 * 110 + 760);
+  }, 1400);
+}
+document.getElementById('adAgain').addEventListener('click', () => toRoom());
+document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
+// once you picked a job, the top left button goes back to the center
+{ const bb = document.querySelector('header .backtown'); bb.href = '../index.html#waste'; bb.setAttribute('aria-label', 'Back to the center');   // back to the cafe's first screen with its welcome pop-up (Mac, Nov 26)
+  bb.querySelector('.back-words').textContent = 'Back to the center'; bb.querySelector('.back-ic').src = ART.logo; }
+
+
+// ---------- frame: as big as the screen allows (the room keeps its shape) ----------
+const frame = document.getElementById('frame');
+const short = matchMedia('(max-height: 600px)'), backBtn = document.querySelector('header .backtown');
+function placeBack() { if (window.tbTakeBack) tbTakeBack(backBtn); fitFrame(); }   // Back to town sits at the toolbar's far left (Mac, Dec 3, 2026)
+// the frame stops above the toolbar, so the toolbar never covers the room, its directions or its pop-ups (iPad check, Mac, Dec 1, 2026);
+// short screens (a phone on its side) keep the full size
+// the toolbar's doll button stands taller than the bar: when the frame would reach down to it, the (centered) frame
+// stays short or narrow enough to end before it, whichever keeps the room bigger
+function tbW(g, fr, barH, k) {
+  const tb = document.getElementById('tb'), me = document.getElementById('tbMe');
+  if (!tb || !me || !me.offsetWidth) return Infinity;
+  const ts = getComputedStyle(tb), t = tb.getBoundingClientRect(), m = me.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  const meLeft = innerWidth - (parseFloat(ts.right) || 0) - (t.right - m.left), meTop = innerHeight - (parseFloat(ts.bottom) || 0) - (t.bottom - m.top);
+  const free = meTop - 8 - fr.getBoundingClientRect().top - barH;   // room height that still ends above the doll button
+  return Math.max(280, free * k);   // the toolbar is one bar across the bottom (Dec 3, 2026): the frame always ends above it
+}
+function tbRoom(g, refit) {
+  const tb = document.getElementById('tb'); if (!tb) return 0;
+  if (!tb.tbFit) { tb.tbFit = 1; new ResizeObserver(() => refit()).observe(tb); }
+  if (!tb.offsetHeight) return 0;
+  const gb = g.getBoundingClientRect().bottom - parseFloat(getComputedStyle(g).paddingBottom);   // how far the space reaches into the toolbar
+  return Math.max(0, gb - (innerHeight - tb.offsetHeight - (parseFloat(getComputedStyle(tb).bottom) || 0)) + 8);
+}
+function fitFrame() {
+  const g = document.getElementById('game'), cs = getComputedStyle(g), hd = document.querySelector('header');
+  const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const top = 0;   // no row above the frame: Back to town is in the toolbar
+  const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame);
+  frame.style.width = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 2000 / 1116), h * 2000 / 1116)) + 'px';
+}
+short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
+new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
+document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Waste and Recycling Center logo">`;
+
+placeBack(); drawTasks();
+({ recycle, trash, compost })[MODE]();
+// the logo and Pick another job go back to the building's room, with no welcome pop-up (Mac, Dec 6, 2026)
+function toRoom() { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#waste'; }
+{ const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', toRoom); }
+addEventListener('hashchange', () => location.reload());
