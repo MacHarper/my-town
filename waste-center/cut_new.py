@@ -100,15 +100,18 @@ def cut(c, trim=True, pale=False, white=247, box=False):
     out = [p if cc or kk <= 8 else tuple(min(255, round(v * 255 / kk)) for v in bb) for p, cc, kk, bb in zip(c.getdata(), core.getdata(), k.getdata(), b.getdata())]
     c = Image.new('RGB', c.size); c.putdata(out); c.putalpha(a); bb = a.point(lambda v: 255 if v > 40 else 0).getbbox(); c = c.crop(bb) if trim else c; return (c, bb) if box else c
 
-P1, P2, P3, P4 = 'paper-prizes', 'plastic-prizes-1', 'plastic-prizes-2', 'plastic-prizes-3'
+P1, P2, P3, P4, P5 = 'paper-prizes', 'plastic-prizes-1', 'plastic-prizes-2', 'plastic-prizes-3', 'metal-prizes'
 PRIZE = {
   'junk-egg-carton': (P1, (160, 110, 610, 520), eggs), 'junk-paper-bag': (P1, (820, 70, 1180, 520)), 'junk-plant-pots': (P1, (1380, 90, 1860, 520), pots), 'junk-newspapers': (P1, (140, 620, 630, 940)),
   'junk-notebook': (P1, (800, 590, 1125, 970)), 'junk-drink-tray': (P1, (1380, 600, 1860, 950), tray), 'junk-box': (P1, (170, 1055, 595, 1415)), 'junk-takeout-box': (P1, (770, 1075, 1230, 1405)),
   'junk-notepad': (P4, (815, 105, 1113, 490)),
   'junk-watering-can': (P2, (140, 110, 620, 485)), 'junk-backpack': (P2, (210, 1020, 555, 1430)), 'junk-tote-bag': (P2, (1450, 1025, 1790, 1425)),
   'junk-recycling-bin': (P3, (840, 85, 1160, 505)), 'junk-red-bin': (P3, (1415, 125, 1830, 465)), 'junk-shovel-pail': (P3, (170, 600, 595, 960)), 'junk-water-bottle': (P3, (905, 565, 1090, 995)), 'junk-birdhouse': (P3, (1410, 600, 1830, 960), seeds),
-  'junk-thermos': (P4, (265, 75, 500, 520)), 'junk-food-box': (P4, (1385, 150, 1855, 445)), 'junk-umbrella': (P4, (180, 590, 580, 970)), 'junk-flashlight': (P4, (765, 675, 1235, 885)),
+  'junk-thermos': (P4, (265, 75, 500, 520)), 'junk-food-box': (P4, (1385, 150, 1855, 445)), 'junk-umbrella': (P4, (180, 590, 580, 970)),
   'junk-pencil-case': (P4, (1380, 630, 1860, 920), pencils), 'junk-camera': (P4, (140, 1090, 625, 1360)), 'junk-radio': (P4, (1505, 1025, 1735, 1425)),
+  # things made from old cans (Mac's second sheet, Dec 17, 2026; the spoon next to the whisk is left out)
+  'junk-metal-bottle': (P5, (235, 115, 500, 615)), 'junk-tin-can': (P5, (845, 145, 1155, 590)), 'junk-saucepan': (P5, (1375, 175, 1885, 560)), 'junk-desk-lamp': (P5, (165, 750, 570, 1250)), 'junk-stapler': (P5, (765, 815, 1240, 1185)),
+  'junk-padlock': (P5, (1460, 770, 1795, 1235)), 'junk-travel-mug': (P5, (190, 1385, 570, 1885)), 'junk-flashlight': (P5, (750, 1440, 1250, 1830)), 'junk-whisk': (P5, (1455, 1385, 1640, 1885)),
 }
 PALE = ('junk-newspapers', 'junk-tote-bag', 'junk-camera')
 B, V, M = 'blocks-tools', 'vehicles', 'machines'
@@ -124,9 +127,18 @@ def nowhite(im):
         out.append((r, g, b, a) if k == 0 else (0, 0, 0, 0) if f < .08 else tuple(max(0, min(255, round((c - 255 * k) / f))) for c in (r, g, b)) + (round(a * f),))
     im = im.convert('RGBA'); im.putdata(out); return im
 
+def wires(im):   # the last bits of white between the whisk's wires
+    p = im.load()
+    for y in range(round(im.height * .55)):
+        for x in range(im.width):
+            if min(p[x, y][:3]) > 205: p[x, y] = (150, 158, 166, round(p[x, y][3] * max(0, 235 - min(p[x, y][:3])) / 30) if min(p[x, y][:3]) < 235 else 0)
+    return im
+
 if __name__ == '__main__':
     for k, v in PRIZE.items():
-        im = cut(do(v), pale=k in PALE, white=0 if k == 'junk-newspapers' else 251 if k in PALE else 247); im.thumbnail((360, 360), Image.LANCZOS); im.save(f'items/{k}.webp', quality=90, method=6); show.append((k, im))
+        im = cut(do(v), pale=k in PALE, white=0 if k in ('junk-newspapers', 'junk-flashlight') else 251 if k in PALE else 247); im = wires(im) if k == 'junk-whisk' else im; im.thumbnail((360, 360), Image.LANCZOS); im.save(f'items/{k}.webp', quality=90, method=6); show.append((k, im))
+    for k, a in (('whisk', 90), ('flashlight', 30)):   # lying down, for the recycling room's shelf
+        im = Image.open(f'items/junk-{k}.webp').rotate(-a, Image.BICUBIC, expand=True); im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()).save(f'items/made-{k}.webp', quality=90, method=6)
     for k, v in ITEM.items(): im = cut(do(v)); im.save(f'{A}items/{k}.png'); show.append((k, im))
     # the board is drawn on a slant: turned so it lies straight and wide
     im = cut(crop(B, (105, 1090, 635, 1725))).rotate(-72.4, Image.BICUBIC, expand=True); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()); im.save(f'{A}items/board.png'); show.append(('board', im))

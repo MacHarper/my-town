@@ -377,10 +377,11 @@ function press() {
 // picked fairly, so you win something good about 7% of the time. You never win a thing you already have.
 const MAKES = {   // Mac's pictures (Dec 17, 2026)
   plastic: ['junk-watering-can', 'junk-backpack', 'junk-tote-bag', 'junk-recycling-bin', 'junk-red-bin', 'junk-shovel-pail', 'junk-water-bottle', 'junk-birdhouse', 'junk-food-box', 'junk-umbrella', 'junk-pencil-case', 'junk-camera', 'junk-radio'],
-  metal: ['junk-thermos', 'junk-flashlight', 'junk-tin-can'],
+  metal: ['junk-thermos', 'junk-flashlight', 'junk-tin-can', 'junk-metal-bottle', 'junk-saucepan', 'junk-desk-lamp', 'junk-stapler', 'junk-padlock', 'junk-travel-mug', 'junk-whisk'],
   paper: ['junk-egg-carton', 'junk-paper-bag', 'junk-plant-pots', 'junk-newspapers', 'junk-notebook', 'junk-notepad', 'junk-drink-tray', 'junk-box', 'junk-takeout-box'] };
 const GREAT = { plastic: ['toy-bus', 'toy-jeep', 'toy-fire-truck', 'toy-army-truck', 'toy-tour-bus', 'toy-tank', 'toy-bat-car', 'toy-speedboat', 'toy-pickup', 'toy-monster-truck', 'toy-helicopter', 'toy-submarine', 'game-four-in-a-row'], metal: ['vehicle-bike', 'vehicle-wagon'], paper: ['puzzle-candy', 'puzzle-park'] };   // only real things that material could make (Mac, Dec 16, 2026)
-const madePic = id => tbItemPic(id === 'game-four-in-a-row' ? 'made-four-in-a-row' : id);   // the plastic board itself, not its paper box
+const MADE = { 'game-four-in-a-row': 'made-four-in-a-row', 'junk-whisk': 'made-whisk', 'junk-flashlight': 'made-flashlight' };   // the plastic board itself, not its paper box; long things lie down on the shelf
+const madePic = id => tbItemPic(MADE[id] || id);
 const WAS = { plastic: 'Old bottles', metal: 'Old cans', paper: 'Old paper' };
 const thingOf = id => tbItems.find(i => i.id === id), notMine = l => l.filter(id => !tbOwns(id));
 const named = id => { const n = thingOf(id).name, l = /^(game|puzzle)-/.test(id) ? n : n.toLowerCase(); return /[^s]s$/.test(l) ? l : (/^[aeiou]/i.test(l) ? 'an ' : 'a ') + l; };
@@ -434,7 +435,7 @@ function make() {
       out.style.transformBox = 'view-box'; out.style.transformOrigin = '1600px 888px'; out.style.transform = 'translate(-310px, -20px) scale(.3)'; getComputedStyle(out).transform; beep([[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .3, .25]]);   // out of the door at the right
       out.style.transition = 'transform .6s ease-out'; out.style.transform = ''; await wait(650); starBurst(1600, 800);
       if (n < 2) { out.style.transition = 'transform .5s ease-in-out'; out.style.transform = `translate(0px, ${ROW[n] - 888}px)`; await wait(520); }
-      add(tag(1600, ROW[n] + 22, thingOf(id).name, '#468a5e', 25), G('front')); guide(`${WAS[g.kind]} made ${named(id)}!`); busy = false; left--;
+      add(tag(1600, ROW[n] + 22, thingOf(id).name, '#468a5e', thingOf(id).name.length > 16 ? 21 : 25), G('front')); guide(`${WAS[g.kind]} made ${named(id)}!`); busy = false; left--;
       room.querySelectorAll('.thing').forEach(t => t.classList.add('on'));
       if (!left) { busy = true; await wait(2300); await showTime(outs); (() => payMe(10, 'Recycled at the Waste and Recycling Center', 'Plastic, cans and paper can be recycled. That means they are made into new things!', 'Pick another job'))(); }
     },

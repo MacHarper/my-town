@@ -18,7 +18,7 @@ SHAPES = {
   'door': (REST, [(1120, 339), (1375, 339), (1375, 764), (1339, 764), (1120, 768)], [[(1258, 800), (1273, 739), (1420, 752), (1440, 800)]]),   # the menu board stands in front
   'waitress': (REST, WAITRESS, []), 'host': (REST, HOST, []), 'menu': (REST, MENU, []),
   'case': (CAFE, CASE, []),
-  'kWindow': (KITCHEN, [(154, 205), (163, 203), (534, 342), (534, 654), (573, 655), (573, 675), (236, 764), (154, 756)], []),   # the kitchen's window and doorway back to the tables
+  'kWindow': (KITCHEN, [(154, 205), (163, 203), (534, 342), (534, 655), (581, 655), (581, 670), (236, 764), (154, 756)], []),   # the kitchen's window and doorway back to the tables
   'kDoor': (KITCHEN, [(0, 147), (85, 177), (85, 1116), (0, 1116)], []),
 }
 def glow(m):

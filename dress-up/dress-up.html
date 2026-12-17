@@ -780,7 +780,7 @@
     { id: 'food-corn', name: 'Corn', kind: 'food', diet: 'veg', crumb: '#f7cf4a', about: 'Corn you grew with compost. Yum!' },
     { id: 'banana-peel', name: 'Banana Peel', kind: 'peel', about: 'Banana peels go in the trash.' },   // left where you ate a banana; the trash takes it with no pop-up, and you can have more than one
     // small things the recycling machine makes (Mac, Dec 16, 2026; no price: won, not sold)
-    { id: 'junk-water-bottle', name: 'Water Bottle', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
+    { id: 'junk-water-bottle', name: 'Plastic Water Bottle', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
     { id: 'junk-watering-can', name: 'Watering Can', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
     { id: 'junk-sponge', name: 'Sponge', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
     { id: 'junk-spoon', name: 'Plastic Spoon', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
@@ -808,6 +808,12 @@
     { id: 'junk-radio', name: 'Radio', kind: 'junk', about: 'The recycling machine made this from old bottles.' },
     { id: 'junk-thermos', name: 'Thermos', kind: 'junk', about: 'The recycling machine made this from old cans.' },
     { id: 'junk-flashlight', name: 'Flashlight', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-metal-bottle', name: 'Metal Water Bottle', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-saucepan', name: 'Saucepan', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-desk-lamp', name: 'Desk Lamp', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-stapler', name: 'Stapler', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-padlock', name: 'Padlock', kind: 'junk', about: 'The recycling machine made this from old cans.' },
+    { id: 'junk-travel-mug', name: 'Travel Mug', kind: 'junk', about: 'The recycling machine made this from old cans.' },
     { id: 'junk-egg-carton', name: 'Egg Carton', kind: 'junk', about: 'The recycling machine made this from old paper.' },
     { id: 'junk-paper-bag', name: 'Paper Bag', kind: 'junk', about: 'The recycling machine made this from old paper.' },
     { id: 'junk-plant-pots', name: 'Plant Pots', kind: 'junk', about: 'The recycling machine made this from old paper.' },
@@ -3635,9 +3641,9 @@ if (CLOSET) (function () {
     'toy-bat-car': 40, 'toy-speedboat': 39, 'toy-pickup': 47, 'toy-monster-truck': 57, 'toy-helicopter': 56, 'toy-submarine': 60, 'toy-soccer-ball': 68, 'toy-basketball': 73,
     'toy-doll-doctor': 84, 'toy-doll-vet': 84, 'toy-doll-firefighter': 84, 'toy-doll-pilot': 84, 'toy-doll-teacher': 84, 'toy-doll-chef': 84, 'toy-doll-artist': 84, 'toy-doll-engineer': 84, 'toy-doll-fashion': 84, 'toy-doll-fishing': 84, 'toy-doll-astronaut': 84, 'toy-doll-botanist': 84, 'toy-doll-musician': 84,
     'food-apple': 40, 'food-carrot': 21, 'food-banana': 34, 'food-broccoli': 50, 'food-strawberry': 23, 'food-eggplant': 33, 'food-orange': 38, 'food-tomato': 36, 'food-corn': 41, 'banana-peel': 40,
-    'junk-water-bottle': 60, 'junk-watering-can': 66, 'junk-sponge': 34, 'junk-spoon': 23, 'junk-cup': 46, 'junk-tin-can': 46, 'junk-soda-can': 48, 'junk-whisk': 26, 'junk-muffin-pan': 38, 'junk-pan': 36, 'junk-box': 76, 'junk-paper-ball': 40, 'junk-newspapers': 48, 'junk-milk-carton': 62, 'junk-tape': 38,
+    'junk-water-bottle': 60, 'junk-watering-can': 66, 'junk-sponge': 34, 'junk-spoon': 23, 'junk-cup': 46, 'junk-tin-can': 46, 'junk-soda-can': 48, 'junk-whisk': 23, 'junk-muffin-pan': 38, 'junk-pan': 36, 'junk-box': 76, 'junk-paper-ball': 40, 'junk-newspapers': 48, 'junk-milk-carton': 62, 'junk-tape': 38,
     'junk-backpack': 82, 'junk-tote-bag': 80, 'junk-recycling-bin': 86, 'junk-red-bin': 60, 'junk-shovel-pail': 60, 'junk-birdhouse': 68, 'junk-food-box': 42, 'junk-umbrella': 30, 'junk-pencil-case': 34, 'junk-camera': 42, 'junk-radio': 62,
-    'junk-thermos': 66, 'junk-flashlight': 32, 'junk-egg-carton': 58, 'junk-paper-bag': 78, 'junk-plant-pots': 46, 'junk-notebook': 60, 'junk-notepad': 50, 'junk-drink-tray': 30, 'junk-takeout-box': 46,
+    'junk-thermos': 66, 'junk-flashlight': 32, 'junk-metal-bottle': 62, 'junk-saucepan': 46, 'junk-desk-lamp': 80, 'junk-stapler': 32, 'junk-padlock': 32, 'junk-travel-mug': 56, 'junk-egg-carton': 58, 'junk-paper-bag': 78, 'junk-plant-pots': 46, 'junk-notebook': 60, 'junk-notepad': 50, 'junk-drink-tray': 30, 'junk-takeout-box': 46,
     'plant-leafy': 84, 'plant-sunflower': 86, 'plant-daisy': 84, 'plant-tulip': 86, 'plant-succulent': 58,
     'food-salmon': 30, 'food-grillchicken': 30, 'food-tofu': 30, 'food-burrito': 35, 'food-spaghetti': 32, 'food-turkeyburger': 35, 'food-baconburger': 37, 'food-tenders': 30, 'food-pizza': 30, 'food-cheesecake': 34, 'food-chocolatecake': 39, 'food-icecream': 39,   // the Restaurant's plates (Dec 17, 2026)
     'food-cake': 58, 'food-cupcake': 48, 'food-muffin': 37, 'food-roll': 33, 'food-brownie': 29, 'food-cookie': 25,
@@ -3651,7 +3657,7 @@ if (CLOSET) (function () {
   let page = 0;
   const pages = () => data.shelf.length / 20, onPage = i => (i / 20 | 0) === page, pageFull = p => data.shelf.slice(p * 20, p * 20 + 20).every(Boolean);
   const itemName = id => ((window.tbItems || []).find(x => x.id === id) || {}).name || 'Your thing';
-  const LAY = { 'dog-rope': 45, 'junk-spoon': 38, 'junk-whisk': 43, 'junk-umbrella': 48, 'food-carrot': 41, 'food-corn': 35, 'food-eggplant': 55, 'food-banana': 26, 'food-strawberry': -56 };   // drawn on a slant: turned this many degrees so it lies flat on the shelf (Mac, Dec 14, 2026); long things you win (a spoon, a banana) lie down too, their flattest side on the shelf (Mac, Dec 16, 2026)
+  const LAY = { 'dog-rope': 45, 'junk-spoon': 38, 'junk-whisk': 90, 'junk-flashlight': 30, 'junk-umbrella': 48, 'food-carrot': 41, 'food-corn': 35, 'food-eggplant': 55, 'food-banana': 26, 'food-strawberry': -56 };   // drawn on a slant: turned this many degrees so it lies flat on the shelf (Mac, Dec 14, 2026); long things you win (a spoon, a banana) lie down too, their flattest side on the shelf (Mac, Dec 16, 2026)
   const trimmed = {};
   function trim(id) {   // the picture without its empty edges, so it stands with its bottom on the shelf
     if (trimmed[id]) return trimmed[id];
