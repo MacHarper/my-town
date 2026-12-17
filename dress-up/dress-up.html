@@ -1564,7 +1564,7 @@
     const slot = e.target.closest('.tb-slot'); if (!slot) return;
     const id = slotId(slot);
     if (!id) return;
-    const hint = id !== PEEL && canUse(id); if (hint) { tbToast(hint); wiggle(slot); return; }   // usable here: no pop-up, just how to use it
+    const hint = id !== PEEL && !window.tbTapInfo && canUse(id); if (hint) { tbToast(hint); wiggle(slot); return; }   // usable here: no pop-up, just how to use it
     if (item(id).play) return tbAskPlay(id);
     setTimeout(() => { if (!e.tbHandled) tbItemInfo(id); }, 0);   // a game can use the tap itself (the Vet Clinic gives the toy to the pet)
   });
@@ -3951,6 +3951,7 @@ if (CLOSET) (function () {
     if (L[n] === id) return false;   // the only board stays in the first place
     tbSave(); b.remove(); placeSpots(true); sndPut(); return true;
   }
+  window.tbTapInfo = true;   // a tap on a thing in the backpack opens its pop-up here too, just like in town (eat food, play a game); dragging still puts it on the shelf (Mac, Dec 17, 2026)
   window.tbCanUse = id => root.classList.contains('dressing') ? false : (window.tbIsBoard && tbIsBoard(id)) ? 'Drag it next to the shelf.' : 'Drag it onto a shelf.';
   window.tbUseItem = (id, x, y) => {
     if (root.classList.contains('dressing')) return false;

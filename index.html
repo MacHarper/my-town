@@ -1980,7 +1980,7 @@
     const slot = e.target.closest('.tb-slot'); if (!slot) return;
     const id = slotId(slot);
     if (!id) return;
-    const hint = id !== PEEL && canUse(id); if (hint) { tbToast(hint); wiggle(slot); return; }   // usable here: no pop-up, just how to use it
+    const hint = id !== PEEL && !window.tbTapInfo && canUse(id); if (hint) { tbToast(hint); wiggle(slot); return; }   // usable here: no pop-up, just how to use it
     if (item(id).play) return tbAskPlay(id);
     setTimeout(() => { if (!e.tbHandled) tbItemInfo(id); }, 0);   // a game can use the tap itself (the Vet Clinic gives the toy to the pet)
   });
