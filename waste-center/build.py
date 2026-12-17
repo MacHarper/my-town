@@ -21,8 +21,10 @@ for k, f in (('bgRecycle', 'bg-recycle.jpg'), ('bgTrash', 'bg-trash.jpg'), ('bgC
 add('logo', Image.open(A + 'logo.png'))
 add('worker', Image.open('items/career-sanitation.webp'))   # Dress Up's Sanitation Worker Uniform, drawn by dress-up/tools/career_doll.py
 for k in 'pizza chips toycar sponge pouch sock plate mug candy block leverbase lever banana apple eggs carrot lettuce orange coffee bread leaves sticks pile chopper can fork worm1 worm2 bag cola box water tin paper jar cup glass news shopbag'.split(): add(k, Image.open(f'{A}items/{k}.png'), maxw=360)   # Mac's items, cut by waste-center/cut_items.py and cut_white.py
+for k in 'baleplastic balemetal balepaper scoop scoopfull presspole gear1 gear2'.split(): add(k, Image.open(f'{A}items/{k}.png'), maxw=420)   # Mac's Dec 17, 2026 pictures, cut by waste-center/cut_new.py
+for k in 'board pressframe pressplate maker truck dozer hill plant-droopy plant-leafy plant-pot plant-sunflower plant-daisy plant-tulip plant-succulent'.split(): add(k, Image.open(f'{A}items/{k}.png'), maxw=1300)
+for k, f in (('bgTruck', 'truck-scene.jpg'), ('bgLandfill', 'landfill.jpg')): add(k, Image.open(A + f).convert('RGB').crop((0, 5, 2000, 1121)))
 sign = Image.open(A + 'sign.png'); add('sign', sign, maxw=200)
-add('bike', Image.open('items/vehicle-bike.webp'), maxw=200)   # the task bar's Make new picture
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'
 page = page.replace('const ART = {};\n', art, 1).replace('// ---------- The game ----------\n', '// ---------- The game ----------\n' + js.strip('\n') + '\n', 1).replace('<h2>Waste and Recycling Center</h2>', '', 1)
 open('waste-center/waste-center.html', 'w').write(page); print('built waste-center.html', round(len(page) / 1e6, 2), 'MB')

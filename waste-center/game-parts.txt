@@ -342,33 +342,30 @@ async function recycle() {
     },
   };
 }
-const BALE = { plastic: ['#a9d8f3', ['#7cc98c', '#fff', '#4a9be0', '#8ec5ee', '#f4f1ea']], metal: ['#c3cbd3', ['#e2574c', '#f2a33a', '#e8edf1', '#9aa5b0', '#f5c84c']], paper: ['#d9b285', ['#f7f2e7', '#c08a4c', '#e7e0d2', '#f3c76b', '#b87a40']] };
-const bale = kind => { const [c, l] = BALE[kind]; let s = `<rect x="-115" y="-112" width="230" height="112" rx="12" fill="${c}"/>`;
-  for (let i = 0; i < 15; i++) { const x = -104 + (i % 5) * 42, y = -102 + Math.floor(i / 5) * 33; s += `<path d="M${x} ${y + 8} l22 ${-6 + i % 3 * 4} l14 ${12 - i % 2 * 5} l-12 13 l-24 -3 Z" fill="${l[(i * 2 + i % 3) % 5]}"/>`; }
-  return s + `<path d="M85 -112 H103 Q115 -112 115 -100 V-12 Q115 0 103 0 H85 Z" fill="#000" opacity=".1"/><path d="M-50 -112 V0 M50 -112 V0" stroke="#4a3b5c" stroke-width="8"/>`; };
+const bale = (k, h) => png('bale' + k, h);   // Mac's crushed blocks (Dec 17, 2026)
 const PILE = { plastic: ['water', 'water2', 'water3'], metal: ['cola', 'tin', 'cola2'], paper: ['news', 'paper', 'box'] }, KINDS = ['plastic', 'metal', 'paper'];
 function press() {
   scene(photo('bgRecycle') + panel, VB);
-  const B = 930, TOP = 474, MAX = B - 112 - 44 - TOP;   // the floor of the press; where the plate starts; how far it goes down
-  add(`<rect x="880" y="372" width="440" height="66" rx="16" fill="#3f86c9"/><rect x="880" y="416" width="440" height="22" rx="10" fill="#32699f"/><rect x="896" y="430" width="42" height="${B - 420}" fill="#8a949e"/><rect x="1262" y="430" width="42" height="${B - 420}" fill="#8a949e"/><rect x="924" y="430" width="14" height="${B - 420}" fill="#6f7983"/><rect x="1290" y="430" width="14" height="${B - 420}" fill="#6f7983"/>
-    <rect x="938" y="438" width="324" height="${B - 438}" fill="#e6edf2"/><rect x="856" y="${B}" width="488" height="56" rx="14" fill="#6f7983"/><rect x="856" y="${B}" width="488" height="20" rx="10" fill="#8a949e"/><image href="${ART.sign}" x="1068" y="366" width="64" height="64"/>`, G('behind'));
+  // Mac's press (Dec 17, 2026): B: where things stand on it; TOP: the top of the handle; LOW: the plate's bottom before you pull; BH: how tall a block is
+  const B = 922, TOP = 462, LOW = TOP + 164, BH = 154, MAX = B - BH + 6 - LOW;
+  add('<clipPath id="poleC"><rect x="1000" y="450" width="200" height="600"/></clipPath>' + `<g clip-path="url(#poleC)"><g id="pole"><image href="${ART.presspole}" x="1087" y="${TOP - MAX - 40}" width="26" height="${MAX + 60}" preserveAspectRatio="none"/></g></g>` + pic('pressframe', 1100, 1006, 641), G('behind'));
   let i = 0, pressed = false, pile;
-  const load = () => { pressed = false; pile = add(`<g class="pile"><g class="popIn">${PILE[KINDS[i]].map((k, n) => art(k, 1012 + n * 88, B, 1.35)).join('')}</g></g>`, G('front')); T('press').classList.add('pick', 'on'); };
-  const g = thing('press', `<rect x="1084" y="400" width="32" height="${TOP - 390}" fill="#9aa5b0"/><rect x="942" y="${TOP}" width="316" height="44" rx="10" fill="#6f7983"/><rect x="942" y="${TOP}" width="316" height="16" rx="8" fill="#8a949e"/><rect x="1000" y="${TOP - 54}" width="200" height="40" rx="20" fill="#ffc94d"/><rect x="1000" y="${TOP - 30}" width="200" height="16" rx="8" fill="#d9a531"/><rect x="1030" y="${TOP - 24}" width="20" height="28" fill="#6f7983"/><rect x="1150" y="${TOP - 24}" width="20" height="28" fill="#6f7983"/>`, 'pick on');
-  load(); guide('Pull the press down.'); swipeHint(G('fx'), 1100, TOP - 20, 0, 260, .8);
-  const squash = dy => { if (!pile || pressed) return; const H = 178, room_ = B - (TOP + 44 + dy), k = Math.min(1, room_ / H); pile.style.transformOrigin = `1100px ${B}px`; pile.style.transform = `scale(${1 + (1 - k) * .1}, ${k})`; };
+  const load = () => { pressed = false; pile = add(`<g class="pile"><g class="popIn">${PILE[KINDS[i]].map((k, n) => art(k, 1020 + n * 80, B, 1.4)).join('')}</g></g>`, G('front')); T('press').classList.add('pick', 'on'); };
+  const g = thing('press', pic('pressplate', 1100, LOW, 164), 'pick on'), pole = (dy, ms) => { const p = G('pole'); p.style.transition = ms ? `transform ${ms}ms ease-out` : 'none'; p.style.transform = `translate(0, ${dy}px)`; };
+  load(); guide('Pull the press down.'); swipeHint(G('fx'), 1100, TOP + 10, 0, 160, .8);
+  const squash = dy => { if (!pile || pressed) return; const H = 184, room_ = B - (LOW + dy), k = Math.min(1, room_ / H); pile.style.transformOrigin = `1100px ${B}px`; pile.style.transform = `scale(${1 + (1 - k) * .1}, ${k})`; };
   HANDLERS.press = {
     pick: () => !pressed,
     move(d) {
-      const dy = Math.max(0, Math.min(MAX, d.y - d.y0)); d.g.style.transform = `translate(0px, ${dy}px)`; squash(dy);
+      const dy = Math.max(0, Math.min(MAX, d.y - d.y0)); d.g.style.transform = `translate(0px, ${dy}px)`; pole(dy); squash(dy);
       if (dy < MAX - 3 || pressed) return;
-      pressed = true; pile.remove(); const n = i, b = pile = add(`<g><g transform="translate(1100 ${B}) scale(1.3 1)">${bale(KINDS[n])}</g></g>`, G('front')); beep([[220, 0, .12], [165, .08, .16]]);
+      pressed = true; pile.remove(); const n = i, b = pile = add(`<g><g transform="translate(1100 ${B})">${bale(KINDS[n], BH)}</g></g>`, G('front')); beep([[220, 0, .12], [165, .08, .16]]);
       b.dataset.bale = n;
     },
     drop(d) {
-      goBack(d.g); if (!pressed) { pile.style.transition = 'transform .3s'; pile.style.transform = ''; setTimeout(() => { if (pile && !drag) pile.style.transition = ''; }, 320); return true; }
+      goBack(d.g); pole(0, 300); if (!pressed) { pile.style.transition = 'transform .3s'; pile.style.transform = ''; setTimeout(() => { if (pile && !drag) pile.style.transition = ''; }, 320); return true; }
       d.g.classList.remove('on', 'pick'); const b = pile, n = i; pile = null; b.style.transformBox = 'view-box'; b.style.transformOrigin = `1100px ${B}px`; b.style.transition = 'transform .6s ease-in-out'; getComputedStyle(b).transform;
-      setTimeout(() => { b.style.transform = `translate(470px, ${-n * 92}px) scale(.62, .8)`; beep(TICK); }, 260);   // onto the stack at the right
+      setTimeout(() => { b.style.transform = `translate(490px, ${40 - n * 138}px) scale(.92)`; beep(TICK); }, 260);   // onto the stack at the right
       if (++i < 3) { setTimeout(load, 900); return true; }
       busy = true; quiet(); setTimeout(() => { beep(GOOD); starBurst(1570, 800); }, 900); setTimeout(() => nextStep(make), 700); return true;
     },
@@ -377,8 +374,11 @@ function press() {
 // ---------- prizes (Mac, Dec 16, 2026): recycling always gives you one of the 3 things the machine makes, compost gives you what the plant grows ----------
 // Most things from the machine are small or silly. In 21% of games one of the 3 is something good from the stores, and each of the 3 is
 // picked fairly, so you win something good about 7% of the time. You never win a thing you already have.
-const MAKES = { plastic: ['junk-water-bottle', 'junk-watering-can', 'junk-sponge'], metal: ['junk-tin-can', 'junk-soda-can'], paper: ['junk-box', 'junk-paper-ball', 'junk-newspapers', 'junk-milk-carton'] };
-const GREAT = { plastic: ['toy-monster-truck', 'toy-helicopter', 'toy-speedboat', 'game-four-in-a-row'], metal: ['vehicle-bike', 'vehicle-wagon', 'toy-fire-truck'], paper: ['puzzle-candy', 'puzzle-park'] };   // only real things that material could make (Mac, Dec 16, 2026)
+const MAKES = {   // Mac's pictures (Dec 17, 2026)
+  plastic: ['junk-watering-can', 'junk-backpack', 'junk-tote-bag', 'junk-recycling-bin', 'junk-red-bin', 'junk-shovel-pail', 'junk-water-bottle', 'junk-birdhouse', 'junk-food-box', 'junk-umbrella', 'junk-pencil-case', 'junk-camera', 'junk-radio'],
+  metal: ['junk-thermos', 'junk-flashlight', 'junk-tin-can'],
+  paper: ['junk-egg-carton', 'junk-paper-bag', 'junk-plant-pots', 'junk-newspapers', 'junk-notebook', 'junk-notepad', 'junk-drink-tray', 'junk-box', 'junk-takeout-box'] };
+const GREAT = { plastic: ['toy-bus', 'toy-jeep', 'toy-fire-truck', 'toy-army-truck', 'toy-tour-bus', 'toy-tank', 'toy-bat-car', 'toy-speedboat', 'toy-pickup', 'toy-monster-truck', 'toy-helicopter', 'toy-submarine', 'game-four-in-a-row'], metal: ['vehicle-bike', 'vehicle-wagon'], paper: ['puzzle-candy', 'puzzle-park'] };   // only real things that material could make (Mac, Dec 16, 2026)
 const madePic = id => tbItemPic(id === 'game-four-in-a-row' ? 'made-four-in-a-row' : id);   // the plastic board itself, not its paper box
 const WAS = { plastic: 'Old bottles', metal: 'Old cans', paper: 'Old paper' };
 const thingOf = id => tbItems.find(i => i.id === id), notMine = l => l.filter(id => !tbOwns(id));
@@ -416,30 +416,28 @@ async function showTime(outs) {
 function make() {
   scene(photo('bgRecycle') + panel, VB);
   const made = pickMade(), outs = [];
-  const HY = 520, ROW = [512, 700, 888];   // the hopper's front edge; the shelves for the new things
-  add(`<g><path d="M884 470 H1136 V500 H884 Z" fill="#2c3a44"/></g>`, G('behind'));
+  // Mac's recycling machine (Dec 17, 2026), in the green of the room's posts; its gears turn while it works
+  const MX = 762, MY = 378, MS = .95, HY = MY + 18, ROW = [512, 700, 888];   // where it stands; its funnel's front edge; the shelves for the new things
   [512, 700, 888].forEach(y => add(`<rect x="1430" y="${y}" width="340" height="14" rx="7" fill="#8a949e"/><rect x="1430" y="${y + 8}" width="340" height="6" rx="3" fill="#6f7983"/>`, G('behind')));
-  const gear = (x, y, r, c) => { let t = ''; for (let a = 0; a < 8; a++) t += `<rect x="${x - r * .2}" y="${y - r * 1.22}" width="${r * .4}" height="${r * .5}" rx="4" fill="${c}" transform="rotate(${a * 45} ${x} ${y})"/>`; return `<g class="gear">${t}<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * .38}" fill="#e6f4ea"/></g>`; };
-  const mach = add(`<g id="mach"><rect x="1300" y="730" width="96" height="172" rx="14" fill="#2c3a44"/><path d="M866 492 H1154 L1106 586 H914 Z" fill="#5fae7a"/><path d="M1080 492 H1154 L1106 586 H1060 Z" fill="#4f9869"/><rect x="858" y="478" width="304" height="26" rx="13" fill="#7cc98c"/>
-    <rect x="850" y="576" width="480" height="340" rx="34" fill="#5fae7a"/><path d="M1250 576 H1296 Q1330 576 1330 610 V882 Q1330 916 1296 916 H1250 Z" fill="#4f9869"/><rect x="890" y="916" width="60" height="44" rx="8" fill="#356b48"/><rect x="1230" y="916" width="60" height="44" rx="8" fill="#356b48"/>
-    <rect x="884" y="690" width="250" height="190" rx="26" fill="#e6f4ea"/>${gear(960, 800, 42, '#ffc94d')}${gear(1054, 762, 32, '#e2834a')}<image href="${ART.sign}" x="1140" y="598" width="104" height="104"/><circle class="lamp" cx="1200" cy="760" r="17" fill="#ffc94d"/><circle cx="1200" cy="816" r="17" fill="#e2574c"/></g>`, G('front'));
-  let left = 3; const base = [586, 776, 966];
-  KINDS.forEach((k, n) => { const b = thing('bale-' + k, `<g transform="translate(672 ${base[n]}) scale(.92)">${bale(k)}</g>`, 'pick on'); b.at = [672, base[n]]; b.hh = 103; b.kind = k; b.tag = add(tag(672, base[n] + 8, BINS[k].name, BINS[k].c, 24), G('behind')); });
-  guide('Put a block in the machine.'); swipeHint(G('fx'), 672, 530, 330, -90, .8);
+  const part = (k, x, y, w, h) => `<image class="${k === 'maker' ? '' : 'gear'}" href="${ART[k]}" x="${MX + x * MS}" y="${MY + y * MS}" width="${w * MS}" height="${h * MS}"/>`;
+  const mach = add(`<g id="mach">${part('maker', 0, 0, 563, 640)}${part('gear1', 156, 307, 138, 138)}${part('gear2', 263, 382, 114, 114)}</g>`, G('front'));
+  let left = 3; const base = [560, 760, 960];
+  KINDS.forEach((k, n) => { const b = thing('bale-' + k, `<g transform="translate(645 ${base[n]})">${bale(k, 132)}</g>`, 'pick on'); b.at = [645, base[n]]; b.hh = 132; b.kind = k; b.tag = add(tag(645, base[n] + 8, BINS[k].name, BINS[k].c, 24), G('behind')); });
+  guide('Put a block in the machine.'); swipeHint(G('fx'), 645, 510, 375, -120, .8);
   HANDLERS['bale-*'] = {
     async drop_(g) {
       const n = 3 - left, id = made.out[g.kind]; busy = true; g.tag.remove(); quiet(); room.querySelectorAll('.thing').forEach(t => t.classList.remove('on'));
-      await into(g, 1010, HY - 18); mach.classList.add('shakeM'); beep([[196, 0, .5], [220, .5, .5], [247, 1, .4]], 'triangle'); await wait(1500); mach.classList.remove('shakeM');
+      await into(g, 1014, HY); mach.classList.add('shakeM'); beep([[196, 0, .5], [220, .5, .5], [247, 1, .4]], 'triangle'); await wait(1500); mach.classList.remove('shakeM');
       const a = `<image href="${madePic(id)}" x="-80" y="-112" width="160" height="112" preserveAspectRatio="xMidYMax meet"/>`, out = add(`<g><g transform="translate(1600 888)"><g class="hop" style="transition: transform .12s"><g class="ring" filter="url(#glowF)" style="opacity: 0">${a}</g><g class="art">${a}</g></g></g></g>`, G('things'));
       out.lastElementChild.style.transition = 'opacity .12s'; outs.push({ id, el: out.lastElementChild, y: ROW[n], great: g.kind === made.lucky });
-      out.style.transformBox = 'view-box'; out.style.transformOrigin = '1600px 888px'; out.style.transform = 'translate(-250px, 0) scale(.3)'; getComputedStyle(out).transform; beep([[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .3, .25]]);   // out of the door at the right
+      out.style.transformBox = 'view-box'; out.style.transformOrigin = '1600px 888px'; out.style.transform = 'translate(-310px, -20px) scale(.3)'; getComputedStyle(out).transform; beep([[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .3, .25]]);   // out of the door at the right
       out.style.transition = 'transform .6s ease-out'; out.style.transform = ''; await wait(650); starBurst(1600, 800);
       if (n < 2) { out.style.transition = 'transform .5s ease-in-out'; out.style.transform = `translate(0px, ${ROW[n] - 888}px)`; await wait(520); }
       add(tag(1600, ROW[n] + 22, thingOf(id).name, '#468a5e', 25), G('front')); guide(`${WAS[g.kind]} made ${named(id)}!`); busy = false; left--;
       room.querySelectorAll('.thing').forEach(t => t.classList.add('on'));
       if (!left) { busy = true; await wait(2300); await showTime(outs); (() => payMe(10, 'Recycled at the Waste and Recycling Center', 'Plastic, cans and paper can be recycled. That means they are made into new things!', 'Pick another job'))(); }
     },
-    drop(d) { const [x, y] = held(d); if (x < 820 || x > 1380 || y > 900) return false; this.drop_(d.g); return true; },
+    drop(d) { const [x, y] = held(d); if (x < 790 || x > 1340 || y > 960) return false; this.drop_(d.g); return true; },
   };
 }
 
@@ -565,24 +563,20 @@ function crush() {   // pull the lever: the machine crushes the trash, and a blo
     drop(d) { d.g.style.transform = ''; const k0 = g.k; animate(260, k => set(k0 * (1 - ease(k)))).then(() => { ready2 = true; }); if (n === 3) g.classList.remove('pick', 'on'); return true; },
   };
 }
-const wheel = (x, y, r = 62) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#3a4049"/><circle cx="${x}" cy="${y}" r="${r * .52}" fill="#b9c1ca"/><circle cx="${x}" cy="${y}" r="${r * .2}" fill="#7f8992"/>`;
-// the garbage truck, from the side (the olive one parked in the building); its open back is at the left
-const TR_BACK = `<path d="M690 470 Q690 440 720 440 H830 V800 H690 Z" fill="#3d3f2a"/>`;
-const TR_FRONT = `<path d="M640 706 H830 V842 H690 Q660 842 652 812 Z" fill="#8a8040"/><path d="M640 700 H836 V724 H646 Z" fill="#a89d55"/><path d="M716 400 H1380 Q1404 400 1404 424 V842 H818 V470 L690 478 Q690 400 716 400 Z" fill="#a19750"/><path d="M818 760 H1404 V842 H818 Z" fill="#8a8040"/><path d="M930 440 V744 M1050 440 V744 M1290 440 V744" stroke="#8a8040" stroke-width="16" stroke-linecap="round"/>
-  <path d="M1424 520 H1576 Q1606 520 1618 548 L1660 660 Q1680 668 1680 692 V842 H1424 Z" fill="#a19750"/><path d="M1470 556 H1566 Q1580 556 1586 570 L1616 654 H1470 Z" fill="#a9d8f3"/><path d="M1500 556 h26 l-34 98 h-22 v-30 Z" fill="#d3ecfa"/><rect x="1470" y="690" width="44" height="12" rx="6" fill="#6f6733"/><rect x="1650" y="744" width="34" height="34" rx="8" fill="#fff1c4"/><rect x="640" y="832" width="1052" height="32" rx="10" fill="#4c5563"/><rect x="652" y="742" width="34" height="22" rx="6" fill="#e2574c"/>
-  ${wheel(850, 866)}${wheel(1000, 866)}${wheel(1540, 866)}<g transform="translate(1170 590)"><circle r="74" fill="#f4efdc"/><path d="M-30 -26 H30 L24 40 Q23 46 17 46 H-17 Q-23 46 -24 40 Z" fill="#2f6b62"/><rect x="-38" y="-40" width="76" height="13" rx="6" fill="#2f6b62"/><rect x="-13" y="-50" width="26" height="12" rx="6" fill="#2f6b62"/><path d="M-11 -14 V32 M11 -14 V32" stroke="#f4efdc" stroke-width="7" stroke-linecap="round"/></g>`;
-const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".85"><ellipse rx="90" ry="32"/><ellipse cx="-34" cy="-20" rx="42" ry="30"/><ellipse cx="28" cy="-28" rx="50" ry="36"/></g>`;
 function truck() {
-  scene(`<rect width="2000" height="1116" fill="#c5e6f6"/>${cloud(1500, 170, 1.3)}${cloud(820, 130, 1)}<path d="M500 560 Q900 400 1300 520 T2000 470 V900 H500 Z" fill="#8fbf8f"/><rect y="640" width="2000" height="476" fill="#9dc56d"/><rect y="820" width="2000" height="210" fill="#9e9ea0"/><path d="M0 925 H2000" stroke="#fff" stroke-width="10" stroke-dasharray="90 60" opacity=".7"/><rect y="806" width="2000" height="18" fill="#f5f0da"/><rect y="1026" width="2000" height="18" fill="#f5f0da"/>
-    <rect y="0" width="470" height="812" fill="#f5e6c8"/><rect x="430" width="40" height="812" fill="#dcc7a0"/><rect y="96" width="500" height="64" fill="#4f9869"/><rect y="146" width="500" height="14" fill="#3f7d56"/><rect y="770" width="480" height="42" fill="#4f9869"/><rect x="60" y="300" width="320" height="512" fill="#48525c"/><rect x="60" y="300" width="320" height="70" fill="#d5dbe1"/><path d="M60 324 H380 M60 348 H380" stroke="#b4bcc4" stroke-width="5"/>`);
-  add(`<g class="tr">${TR_BACK}</g>`, G('behind')); add(`<g class="tr">${TR_FRONT}</g>`, G('front'));
+  scene(photo('bgTruck')); const TB = 1062;   // Mac's street and truck (Dec 17, 2026); TB: the bottom of its wheels
+  add(`<g class="tr"><ellipse cx="1200" cy="${TB - 4}" rx="520" ry="16" fill="#4c5560" opacity=".35"/></g>`, G('behind'));
+  add(`<g class="tr">${pic('truck', 1200, TB, 560)}</g>`, G('front'));
   let left = 3;
-  [150, 320, 490].forEach((x, i) => { const g = thing('bag-' + i, `<g transform="translate(${x} ${1010 - (i % 2) * 10})">${png('block', 158)}</g>`, 'pick on'); g.at = [x, 1010 - (i % 2) * 10]; g.hh = 158; });
-  guide('Put the crushed trash in the truck.'); swipeHint(G('fx'), 490, 930, 255, -320, 1);
+  [150, 320, 490].forEach((x, i) => { const g = thing('bag-' + i, `<g transform="translate(${x} ${1072 - (i % 2) * 10})">${png('block', 158)}</g>`, 'pick on'); g.at = [x, 1072 - (i % 2) * 10]; g.hh = 158; });
+  guide('Put the crushed trash in the truck.'); swipeHint(G('fx'), 490, 990, 190, -130, 1);
   HANDLERS['bag-*'] = {
     drop(d) {
-      const [x, y] = held(d); if (x < 600 || x > 980 || y > 900) return false;
-      into(d.g, 752, 702); room.querySelectorAll('.tr').forEach(t => setTimeout(() => { t.classList.add('shakeM'); setTimeout(() => t.classList.remove('shakeM'), 360); }, 480));
+      const [x, y] = held(d); if (x < 560 || x > 1100 || y < 480) return false;
+      // the truck's back end is open: the block goes in behind it, from the left
+      const b = d.g; b.classList.remove('pick', 'on'); b.querySelector('.ring').remove();
+      moveTo(b, 590 - b.at[0], 925 - b.at[1], 200).then(() => { G('behind').appendChild(b); getComputedStyle(b).transform; beep(TICK); return moveTo(b, 760 - b.at[0], 915 - b.at[1], 300, .8); }).then(() => b.remove());
+      room.querySelectorAll('.tr').forEach(t => setTimeout(() => { t.classList.add('shakeM'); setTimeout(() => t.classList.remove('shakeM'), 360); }, 480));
       if (--left) return true;
       busy = true; quiet();
       setTimeout(() => { beep(GOOD); room.querySelectorAll('.tr').forEach(t => { t.style.transition = 'transform 1.7s ease-in'; t.style.transform = 'translate(1500px, 0)'; }); }, 1000);
@@ -590,21 +584,18 @@ function truck() {
     },
   };
 }
-const DOZER = `<rect x="-60" y="-76" width="270" height="76" rx="38" fill="#3f4650"/><rect x="-40" y="-60" width="230" height="44" rx="22" fill="#5b636e"/>${[-16, 46, 108, 168].map(x => `<circle cx="${x}" cy="-38" r="17" fill="#98a2ad"/>`).join('')}<path d="M-56 -92 V-150 Q-56 -168 -38 -168 H60 V-262 Q60 -276 74 -276 H182 Q196 -276 196 -262 V-168 Q220 -164 220 -140 V-92 Q220 -80 208 -80 H-44 Q-56 -80 -56 -92 Z" fill="#f6b93b"/><path d="M-56 -112 H220 V-92 Q220 -80 208 -80 H-44 Q-56 -80 -56 -92 Z" fill="#dc9a22"/><path d="M80 -252 H176 V-172 H80 Z" fill="#a9d8f3"/><path d="M104 -252 h30 l-40 80 h-14 v-32 Z" fill="#d3ecfa"/><rect x="50" y="-290" width="156" height="20" rx="9" fill="#dc9a22"/><rect x="-20" y="-216" width="16" height="52" rx="6" fill="#3f4650"/><path d="M60 -52 L-104 -60" stroke="#dc9a22" stroke-width="20" stroke-linecap="round"/><path d="M-96 -150 Q-132 -80 -150 0 H-96 Q-84 -70 -82 -150 Z" fill="#f6b93b"/><path d="M-96 -150 Q-110 -78 -112 0 H-96 Q-84 -70 -82 -150 Z" fill="#dc9a22"/>`;
 function landfill() {
   const GY = 930;
-  scene(`<rect width="2000" height="1116" fill="#cfe9f6"/>${cloud(420, 150, 1.2)}${cloud(1300, 110, 1)}<path d="M0 520 Q240 400 520 470 T1060 440 T1600 470 T2000 420 V800 H0 Z" fill="#94c3a5"/><path d="M0 600 Q200 420 480 520 Q700 600 900 590 Q1200 560 1440 470 Q1740 380 2000 560 V900 H0 Z" fill="#c69c6b"/><path d="M0 660 Q260 560 560 640 Q900 720 1300 640 Q1700 570 2000 660 V1116 H0 Z" fill="#b98c5a"/><rect y="800" width="2000" height="316" fill="#d0a674"/>
-    ${[[180, 1010, 46], [1240, 1040, 60], [1760, 1000, 40], [760, 1060, 36]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .3}" fill="#b98c5a"/>`).join('')}`);
+  scene(photo('bgLandfill'));
   // the trash pile, and the dirt that covers it as the bulldozer comes over (from the right)
   const bags = [[420, 0, 1], [1270, 0, 1.1], [1200, -84, .9], [560, 0, 1.1], [700, 0, 1.2], [850, 0, 1.15], [1000, 0, 1.2], [1130, 0, 1.05], [640, -96, 1], [790, -116, 1.1], [940, -110, 1.1], [1060, -86, .95], [870, -220, .95]];
   add(bags.map(([x, y, s], i) => `<g transform="translate(${x} ${GY + y}) scale(${s})">${i % 2 ? png('bag', 150) : png('block', 138)}</g>`).join('') + art('chips', 500, GY, 1.1) + art('mug', 626, GY + 4, 1) + art('candy', 770, GY + 6, 1.1) + art('sock', 930, GY + 6, 1.1) + art('sponge', 1070, GY + 4, 1) + art('chips', 750, GY - 196, .9) + art('mug', 1010, GY - 190, .9), G('behind'));
-  add(`<clipPath id="dirtC"><path id="dirtR" d=""/></clipPath><g clip-path="url(#dirtC)"><path d="M290 ${GY + 24} Q370 ${GY - 130} 590 ${GY - 250} Q740 ${GY - 350} 880 ${GY - 378} Q1050 ${GY - 366} 1180 ${GY - 250} Q1330 ${GY - 120} 1400 ${GY + 24} Z" fill="#a87743"/><path d="M880 ${GY - 378} Q1050 ${GY - 366} 1180 ${GY - 250} Q1330 ${GY - 120} 1400 ${GY + 24} H1120 Q1090 ${GY - 200} 880 ${GY - 378} Z" fill="#946636"/>
-    ${[[600, -120], [760, -250], [900, -180], [720, -60], [1000, -90], [860, -310]].map(([x, y]) => `<ellipse cx="${x}" cy="${GY + y}" rx="26" ry="11" fill="#8a5c30"/>`).join('')}</g>`, G('behind'));
-  const tr = add(`<g style="transform:translate(260px,330px) scale(.42)"><g class="bob">${TR_BACK + TR_FRONT}</g></g>`, G('behind')); G('behind').insertBefore(tr, G('behind').firstChild);   // the truck drives off behind
-  getComputedStyle(tr).transform; tr.style.transition = 'transform 4s ease-in'; tr.style.transform = 'translate(2050px,330px) scale(.42)';
-  const START = 1620, END = 330; let off = 0, from = 0, done = false;
-  const dirt = x => G('dirtR').setAttribute('d', `M${x} ${GY + 30} Q${x + 60} ${GY - 120} ${x + 300} ${GY - 400} H1700 V${GY + 30} Z`);   // its front slopes up from the blade
-  const g = thing('dozer', `<g transform="translate(${START} ${GY + 40}) scale(1.15)">${DOZER}</g>`, 'pick on');
+  add(`<clipPath id="dirtC"><path id="dirtR" d=""/></clipPath><g clip-path="url(#dirtC)"><image href="${ART.hill}" x="180" y="${GY - 445}" width="1340" height="515" preserveAspectRatio="none"/></g>`, G('behind'));   // the big hill from Mac's landfill picture
+  const tr = add(`<g style="transform:translate(260px,350px) scale(.42)"><g class="bob">${pic('truck', 1200, 1062, 560)}</g></g>`, G('behind')); G('behind').insertBefore(tr, G('behind').firstChild);   // the truck drives off behind
+  getComputedStyle(tr).transform; tr.style.transition = 'transform 4s ease-in'; tr.style.transform = 'translate(2050px,350px) scale(.42)';
+  const START = 1540, END = 250; let off = 0, from = 0, done = false;
+  const dirt = x => G('dirtR').setAttribute('d', `M${x} ${GY + 30} Q${x + 60} ${GY - 120} ${x + 300} ${GY - 470} H1700 V${GY + 80} H${x} Z`);   // its front slopes up from the blade
+  const g = thing('dozer', `${pic('dozer', START + 150, GY + 48, 350)}`, 'pick on');
   guide('Push the dirt over the trash.'); swipeHint(G('fx'), START + 60, GY - 120, -480, 0, 1);
   const finish = () => { if (done) return; done = true; busy = true; g.classList.remove('on', 'pick'); beep(GOOD); starBurst(860, 620); guide('Trash stays in the landfill a long, long time.');
     setTimeout(() => payMe(10, 'Sorted trash at the Waste and Recycling Center', 'Trash goes to the landfill and stays there. When we recycle, there is less trash!', 'Pick another job'), 3800); };
@@ -655,7 +646,7 @@ function fillTray(list, n, words, then) {   // things on the left tray; n of the
 const hit = (d, x0, x1, y0, y1) => { const [x, y] = held(d); return x > x0 && x < x1 && y > y0 && y < y1; };
 function chop() {   // the scraps go on the board, then the chopper cuts them up (small pieces turn into soil faster)
   const C = [987, 800];
-  G('front').insertAdjacentHTML('beforeend', `<g id="board">${tray(640, 694)}<rect x="690" y="690" width="594" height="290" rx="40" fill="#a8743f"/><rect x="690" y="680" width="594" height="286" rx="40" fill="#d9a566"/><path d="M750 752 H1090 M830 822 H1220 M740 892 H1010 M1080 912 H1230" stroke="#c99352" stroke-width="6" stroke-linecap="round"/><g id="onB"></g><g id="cutB" opacity="0"><g transform="translate(987 950) scale(2.3)">${ITEM.pile.art}</g></g></g>`);
+  G('front').insertAdjacentHTML('beforeend', `<g id="board">${tray(640, 694)}${pic('board', 987, 1010, 408)}<g id="onB"></g><g id="cutB" opacity="0"><g transform="translate(987 950) scale(2.3)">${ITEM.pile.art}</g></g></g>`);
   const food = mix(['banana', 'apple', 'eggs', 'carrot', 'lettuce', 'orange', 'coffee', 'bread']).slice(0, 4), list = mix([...food, rnd(['cola', 'water']), rnd(['chips', 'candy'])]), PLACE = [[800, 830], [960, 810], [1130, 830], [1010, 940]]; let n = 0;
   G('left').innerHTML = tray(50, 530);
   list.forEach((k, i) => put('c-' + k, k, 145 + (i % 3) * 170, 770 + Math.floor(i / 3) * 210, 1.25, 'pick on'));
@@ -756,72 +747,66 @@ function worms() {   // worms crawl through the soil and make it better (no face
     busy = true; quiet(); setTimeout(() => { beep(GOOD); guide('Worms help make good soil!'); }, 700); setTimeout(() => { G('left').innerHTML = ''; nextStep(grow); }, 1900); return true;
   } };
 }
-const TROWEL = `<path d="M0 -190 V-118" stroke="#e2574c" stroke-width="30" stroke-linecap="round"/><path d="M7 -190 V-118" stroke="#c2433a" stroke-width="13" stroke-linecap="round"/><path d="M0 -112 V-84" stroke="#8a949e" stroke-width="13"/><path d="M-34 -84 H34 Q38 -30 0 0 Q-38 -30 -34 -84 Z" fill="#b9c1ca"/><path d="M6 -84 H34 Q38 -30 0 0 Q18 -30 6 -84 Z" fill="#98a2ad"/><path class="scoop" d="M-38 -70 Q-30 -100 0 -98 Q30 -100 38 -70 Q30 -26 0 -14 Q-30 -26 -38 -70 Z" fill="#553319" opacity="0"/>`;
-const petal = (n, r, c, w) => [...Array(n)].map((_, i) => `<ellipse cx="0" cy="${-r}" rx="${w}" ry="${r * .55}" fill="${c}" transform="rotate(${i * 360 / n})"/>`).join('');
+// Mac's scoop (Dec 17, 2026), empty and full, at the same slant; its tip is at 0, 0
+const TROWEL = [['scoop', .05, .96], ['scoopfull', .06, .965]].map(([k, fx, fy], i) => { const [W, H] = SIZE[k], h = 210, w = h * W / H; return `<image class="${i ? 'scoop' : 'noscoop'}" href="${ART[k]}" x="${-w * fx}" y="${-h * fy}" width="${w}" height="${h}" opacity="${i ? 0 : 1}"/>`; }).join('');
 function grow() {
-  const PX = 1590, PY = 1000, g = tool('trowel', TROWEL, 1830, 990, 1.1, 'Scoop', '#d9534a', 210); let full = false, n = 0, pouring = false;
-  G('right').querySelector('.tag').remove(); add(tag(1830, 690, 'Scoop', '#d9534a', 28), G('right'));
-  const pot = add(`<g><g id="plant"><path d="M${PX} ${PY - 150} Q${PX - 6} ${PY - 200} ${PX + 26} ${PY - 226}" fill="none" stroke="#9aa75a" stroke-width="10" stroke-linecap="round"/>${`<path d="M${PX + 26} ${PY - 226} q34 4 34 40 q-32 -2 -34 -40 Z M${PX + 2} ${PY - 190} q-36 2 -42 36 q34 0 42 -36 Z" fill="#b3b862"/>`}</g><ellipse id="potsoil" cx="${PX}" cy="${PY - 142}" rx="76" ry="12" fill="#7b5233"/><path d="M${PX - 84} ${PY - 140} H${PX + 84} L${PX + 62} ${PY - 6} Q${PX + 60} ${PY} ${PX + 52} ${PY} H${PX - 52} Q${PX - 60} ${PY} ${PX - 62} ${PY - 6} Z" fill="#d2693f"/><path d="M${PX + 30} ${PY - 140} H${PX + 84} L${PX + 62} ${PY - 6} Q${PX + 60} ${PY} ${PX + 52} ${PY} H${PX + 22} Z" fill="#b95630"/><rect x="${PX - 96}" y="${PY - 152}" width="192" height="40" rx="12" fill="#dd7a50"/><rect x="${PX - 96}" y="${PY - 124}" width="192" height="12" rx="6" fill="#b95630"/></g>`, G('right'));
-  guide('Give the plant some compost.'); swipeHint(G('fx'), 1830, 860, -620, -170, 1);
-  const scoop = v => g.querySelectorAll('.scoop').forEach(s => s.setAttribute('opacity', v));
+  const PX = 1600, PY = 1010, F = 542, frame = k => pic('plant-' + k, PX, PY, F), g = tool('trowel', TROWEL, 1850, 995, 1.1, 'Scoop', '#d9534a', 230); let full = false, n = 0, pouring = false;
+  G('right').querySelector('.tag').remove(); add(tag(1850, 610, 'Scoop', '#d9534a', 28), G('right')); const REST = -47; turn(g, REST);   // it stands straight until you pick it up
+  add(`<g id="plant">${frame('droopy')}</g>`, G('right'));   // every plant picture has the pot in the same place (Mac's, Dec 17, 2026)
+  guide('Give the plant some compost.'); swipeHint(G('fx'), 1850, 840, -640, -150, 1);
+  const scoop = v => { g.querySelectorAll('.scoop').forEach(s => s.setAttribute('opacity', v)); g.querySelectorAll('.noscoop').forEach(s => s.setAttribute('opacity', 1 - v)); };
   HANDLERS.trowel = {
+    grab() { if (!pouring) turn(g, 0); },
     move(d) {
       const x = g.at[0] + d.x - d.x0, y = g.at[1] + d.y - d.y0;   // its tip
       if (!full && !pouring && x > CR.x0 && x < CR.x1 && y > 660 && y < 1000) { full = true; scoop(1); beep(TICK); }
       if (full && !pouring && Math.abs(x - PX) < 130 && y < PY + 20 && y > 420) {   // above the pot: it tips and pours by itself, and stays in your hand
-        pouring = true; turn(g, -120);
+        pouring = true; turn(g, -75);
         setTimeout(() => { scoop(0); for (let i = 0; i < 22; i++) { const sx = PX - 40 + Math.random() * 80, sy = Math.min(PY - 260, y - 120) + Math.random() * 30, p = add(`<circle cx="${sx}" cy="${sy}" r="${5 + Math.random() * 6}" fill="#553319"/>`, G('fx')); p.animate([{ transform: 'none' }, { transform: `translate(0, ${PY - 146 - sy}px)` }], { duration: 300 + i * 14, easing: 'ease-in' }).onfinish = () => p.remove(); } }, 260);
-        setTimeout(() => { n++; const s = G('potsoil'); s.setAttribute('fill', '#553319'); s.setAttribute('ry', 12 + n * 9); s.setAttribute('cy', PY - 142 - n * 5); beep([[440 + n * 110, 0, .12]]); }, 620);
-        setTimeout(() => { turn(g, 0); full = pouring = false; if (n >= 2) bloom(); }, 900);
+        setTimeout(() => { n++; beep([[440 + n * 110, 0, .12]]); }, 620);
+        setTimeout(() => { turn(g, drag ? 0 : REST); full = pouring = false; if (n >= 2) bloom(); }, 900);
       }
     },
-    drop() { return false; },
+    drop() { if (!pouring) turn(g, REST); return false; },
   };
   let bloomed = false;
   function bloom() {
     if (bloomed) return; bloomed = true; busy = true; quiet(); letGo(); g.classList.remove('on', 'pick');
-    const id = pickGrown(), P = id && PRODUCE[id], S0 = `M${PX} ${PY - 140} Q${PX - 14} ${PY - 290}`, LEAF = `<path d="M${PX - 6} ${PY - 230} q-96 -10 -110 -80 q84 -4 110 80 Z M${PX - 6} ${PY - 270} q90 -10 108 -84 q-88 2 -108 84 Z" fill="#6db84f"/>`;
+    const id = pickGrown(), P = PRODUCE[id];
     const img = P && (([fx, fy], h, r) => { const im = new Image(); im.src = tbItemPic(id); const w = h * P.w; return `<g transform="rotate(${r})"><image id="grown" href="${tbItemPic(id)}" x="${-w * fx}" y="${-h * fy}" width="${w}" height="${h}"/></g>`; })(P.at, P.h, P.turn || 0);
-    let art_;
-    if (!P) art_ = rnd(FLOWERS)(PX, PY, S0, LEAF);
-    else if (P.up) art_ = `<g class="pullUp"><g transform="translate(${PX} ${PY - 40})">${img}</g></g>`;   // a carrot grows down in the soil, then comes up
-    else if (P.top) art_ = `<path d="${S0} ${PX} ${PY - 350}" fill="none" stroke="#5a9e45" stroke-width="16" stroke-linecap="round"/>${LEAF}<g transform="translate(${PX} ${PY - 340})">${img}</g>`;
-    else art_ = `<path d="${S0} ${PX - 14} ${PY - 420} Q${PX - 6} ${PY - 520} ${PX + 64} ${PY - 500} Q${PX + 92} ${PY - 490} ${PX + 92} ${PY - 452}" fill="none" stroke="#5a9e45" stroke-width="15" stroke-linecap="round"/>${LEAF}<path d="M${PX + 10} ${PY - 500} q-70 -44 -120 -6 q60 44 120 6 Z" fill="#7cc75c"/><g transform="translate(${PX + 92} ${PY - 458})">${img}</g>`;   // it hangs from the end of the stem
-    G('plant').innerHTML = P && P.up ? art_ : `<g class="popIn" style="animation-duration:1.1s">${art_}</g>`;
+    const grows = s => `<g class="popIn" style="animation-duration:1.1s">${s}</g>`;
+    if (!P) G('plant').innerHTML = grows(frame(id.slice(6)).replace('<image', '<image id="grown"'));   // a flower: you keep it, pot and all
+    else if (P.up) G('plant').innerHTML = `<clipPath id="soilC"><path d="M${PX - 250} 0 H${PX + 250} V${PY - 172} H${PX + 80} Q${PX} ${PY - 148} ${PX - 80} ${PY - 172} H${PX - 250} Z"/></clipPath>${frame('pot')}<g clip-path="url(#soilC)"><g class="pullUp"><g transform="translate(${PX} ${PY - 70})">${img}</g></g></g>`;   // a carrot grows down in the soil, then comes up
+    else if (P.top) G('plant').innerHTML = grows(`${frame('leafy')}<g transform="translate(${PX} ${PY - 330})">${img}</g>`);
+    else G('plant').innerHTML = grows(`${frame('leafy')}<g transform="translate(${PX + 30} ${PY - 400})">${img}</g>`);   // it hangs in the leaves
     beep([[523, 0, .15], [659, .15, .15], [784, .3, .15], [1047, .45, .4]]); setTimeout(() => starBurst(PX, PY - 450), 800);
     const pay = () => payMe(10, 'Made compost at the Waste and Recycling Center', 'Food scraps and leaves slowly turn into compost. Compost is soil that helps plants grow!', 'Pick another job');
-    if (!P) { setTimeout(pay, 2600); return; }
-    setTimeout(() => guide(`You grew ${P.say}!`, true), 900);
+    setTimeout(() => guide(`You grew ${P ? P.say : named(id)}!`, true), 900);
     setTimeout(async () => { await winIt(id, G('grown')); await wait(900); pay(); }, 2900);
   }
 }
 // what the plant grows (Mac, Dec 16, 2026): usually one of Mac's 9 fruits and vegetables, which you keep (a banana is 15% more likely than any other);
-// about 1 time in 10 a flower (food 20% more often than before: 90%, was 75%), which gives nothing until Mac's flower pictures come. w: the picture's width over its height; at: where it holds on to the stem; turn: to stand it up
+// about 1 time in 10 one of her 4 potted flowers, which you keep too (Mac, Dec 17, 2026). w: the picture's width over its height; at: where it holds on to the stem; turn: to stand it up
 const PRODUCE = {
   'food-apple': { say: 'an apple', h: 150, w: .8, at: [.42, .08] }, 'food-carrot': { say: 'a carrot', h: 230, w: .97, at: [.03, .97], turn: -43, up: 1 }, 'food-banana': { say: 'a banana', h: 170, w: .95, at: [.84, .02] },
   'food-broccoli': { say: 'broccoli', h: 180, w: .97, at: [.5, .97], top: 1 }, 'food-strawberry': { say: 'a strawberry', h: 130, w: .72, at: [.6, .04] }, 'food-eggplant': { say: 'an eggplant', h: 180, w: .88, at: [.94, .02] },
   'food-orange': { say: 'an orange', h: 145, w: .81, at: [.42, .08] }, 'food-tomato': { say: 'a tomato', h: 140, w: .93, at: [.58, .03] }, 'food-corn': { say: 'corn', h: 200, w: .91, at: [.08, .95], turn: -36, top: 1 },
 };
 function pickGrown() {
-  const pool = Object.keys(PRODUCE).filter(id => !tbOwns(id)); if (!pool.length || tbBagFull() || Math.random() < .1) return null;
+  const pool = Object.keys(PRODUCE).filter(id => !tbOwns(id)), fl = notMine(FLOWERS); if (!pool.length || (fl.length && Math.random() < .1)) return rnd(fl.length ? fl : FLOWERS);
   const w = id => id === 'food-banana' ? 1.15 : 1; let r = Math.random() * pool.reduce((a, id) => a + w(id), 0);
   return pool.find(id => (r -= w(id)) < 0) || pool[0];
 }
-// drawn flowers, only until Mac's pictures come
-const FLOWERS = [
-  (x, y, s, leaf) => `<path d="${s} ${x} ${y - 430}" fill="none" stroke="#5a9e45" stroke-width="16" stroke-linecap="round"/>${leaf}<g transform="translate(${x} ${y - 450})">${petal(12, 66, '#f7b733', 20)}${petal(12, 52, '#ffd34d', 15).replace(/rotate\(/g, 'rotate(15) rotate(')}<circle r="40" fill="#7a4a26"/><circle r="27" fill="#8f5a2e"/></g>`,
-  (x, y, s, leaf) => `<path d="${s} ${x} ${y - 430}" fill="none" stroke="#5a9e45" stroke-width="14" stroke-linecap="round"/>${leaf}<g transform="translate(${x} ${y - 450})">${petal(11, 58, '#b79be6', 15)}<circle r="28" fill="#ffc94d"/></g>`,
-  (x, y, s, leaf) => `<path d="${s} ${x} ${y - 420}" fill="none" stroke="#5a9e45" stroke-width="14" stroke-linecap="round"/>${leaf}<g transform="translate(${x} ${y - 410})"><path d="M-58 -118 Q-30 -96 -22 -60 L0 -20 L22 -60 Q30 -96 58 -118 Q82 -20 0 0 Q-82 -20 -58 -118 Z" fill="#d94f7e"/><path d="M0 -136 Q52 -60 0 0 Q-52 -60 0 -136 Z" fill="#ee7aa0"/></g>`,
-  (x, y) => `<g transform="translate(${x} ${y - 150})">${[[-62, '#6fa886'], [62, '#6fa886'], [-36, '#85bd9a'], [36, '#85bd9a'], [-84, '#5f9877'], [84, '#5f9877'], [0, '#9ccfae']].map(([r, c]) => `<path d="M0 14 Q-44 -46 0 -128 Q44 -46 0 14 Z" fill="${c}" transform="rotate(${r})"/>`).join('')}</g>`,
-];
+// Mac's potted flowers (Dec 17, 2026): you keep them, pot and all
+const FLOWERS = ['plant-sunflower', 'plant-daisy', 'plant-tulip', 'plant-succulent'];
 
 // ---------- task bar ----------
 const im = (k, w, h) => `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`, it = (k, s) => `<g transform="translate(0 ${ITEM[k].h * s / 2}) scale(${s})">${ITEM[k].art}</g>`;
 const ICON = {
-  sortR: im('sign', 40, 40), press: `<rect x="-17" y="-18" width="34" height="8" rx="4" fill="#ffc94d"/><rect x="-3" y="-12" width="6" height="12" fill="#8a949e"/><rect x="-16" y="-1" width="32" height="7" rx="3" fill="#6f7983"/><rect x="-13" y="8" width="26" height="10" rx="2" fill="#8ec5ee"/>`,
-  make: im('bike', 40, 32), sortT: it('chips', .34), truck: `<rect x="-20" y="-12" width="25" height="20" rx="4" fill="#a19750"/><path d="M7 -6 H14 L20 2 V8 H7 Z" fill="#8a8040"/><circle cx="-11" cy="10" r="5" fill="#3a4049"/><circle cx="12" cy="10" r="5" fill="#3a4049"/>`,
-  fill: `<g transform="translate(0 14) scale(.1)">${DOZER}</g>`, go: `<circle r="17" fill="#3f8a54"/><circle cy="-3" r="15" fill="#5fb978"/>`, crush: `<g transform="translate(0 17) scale(.2)">${png('block', 168)}</g>`, chop: `<g transform="translate(0 15) scale(.15)">${png('chopper', 210)}</g>`, layers: it('leaves', .34), worms: `<g transform="translate(0 14) scale(.28)">${png('worm1', 100)}</g>`, water: `<g transform="translate(0 15) scale(.14)">${CAN}</g>`, mix: `<g transform="translate(0 19) scale(.1)">${FORK}</g>`,
-  grow: `<path d="M-11 4 H11 L8 18 H-8 Z" fill="#d2693f"/><path d="M0 4 V-8" stroke="#5a9e45" stroke-width="4"/><g transform="translate(0 -9) scale(.15)">${petal(10, 52, '#ffd34d', 18)}<circle r="32" fill="#7a4a26"/></g>`,
+  sortR: im('sign', 40, 40), press: im('pressframe', 30, 40),
+  make: im('maker', 36, 41), sortT: it('chips', .34), truck: im('truck', 46, 23.1),
+  fill: im('dozer', 46, 27.3), go: `<circle r="17" fill="#3f8a54"/><circle cy="-3" r="15" fill="#5fb978"/>`, crush: `<g transform="translate(0 17) scale(.2)">${png('block', 168)}</g>`, chop: `<g transform="translate(0 15) scale(.15)">${png('chopper', 210)}</g>`, layers: it('leaves', .34), worms: `<g transform="translate(0 14) scale(.28)">${png('worm1', 100)}</g>`, water: `<g transform="translate(0 15) scale(.14)">${CAN}</g>`, mix: `<g transform="translate(0 19) scale(.1)">${FORK}</g>`,
+  grow: im('plant-sunflower', 28.8, 43),
   check: `<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 const STEPS = { recycle: [['sortR', 'Sort'], ['press', 'Press'], ['make', 'Make new']], trash: [['go', 'Start'], ['sortT', 'Sort'], ['crush', 'Crush'], ['truck', 'Truck'], ['fill', 'Landfill']], compost: [['chop', 'Chop'], ['layers', 'Layers'], ['water', 'Water'], ['mix', 'Mix'], ['worms', 'Worms'], ['grow', 'Grow']] }[MODE];
