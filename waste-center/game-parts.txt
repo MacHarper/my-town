@@ -787,7 +787,7 @@ function grow() {
   }
 }
 // what the plant grows (Mac, Dec 16, 2026): usually one of Mac's 9 fruits and vegetables, which you keep (a banana is 15% more likely than any other);
-// about 1 time in 10 one of her 4 potted flowers, which you keep too (Mac, Dec 17, 2026). w: the picture's width over its height; at: where it holds on to the stem; turn: to stand it up
+// about 1 time in 10 one of her 5 potted plants, which you keep too (Mac, Dec 17, 2026). w: the picture's width over its height; at: where it holds on to the stem; turn: to stand it up
 const PRODUCE = {
   'food-apple': { say: 'an apple', h: 150, w: .8, at: [.42, .08] }, 'food-carrot': { say: 'a carrot', h: 230, w: .97, at: [.03, .97], turn: -43, up: 1 }, 'food-banana': { say: 'a banana', h: 170, w: .95, at: [.84, .02] },
   'food-broccoli': { say: 'broccoli', h: 180, w: .97, at: [.5, .97], top: 1 }, 'food-strawberry': { say: 'a strawberry', h: 130, w: .72, at: [.6, .04] }, 'food-eggplant': { say: 'an eggplant', h: 180, w: .88, at: [.94, .02] },
@@ -798,8 +798,8 @@ function pickGrown() {
   const w = id => id === 'food-banana' ? 1.15 : 1; let r = Math.random() * pool.reduce((a, id) => a + w(id), 0);
   return pool.find(id => (r -= w(id)) < 0) || pool[0];
 }
-// Mac's potted flowers (Dec 17, 2026): you keep them, pot and all
-const FLOWERS = ['plant-sunflower', 'plant-daisy', 'plant-tulip', 'plant-succulent'];
+// Mac's potted plants (Dec 17, 2026): you keep them, pot and all
+const FLOWERS = ['plant-leafy', 'plant-sunflower', 'plant-daisy', 'plant-tulip', 'plant-succulent'];
 
 // ---------- task bar ----------
 const im = (k, w, h) => `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`, it = (k, s) => `<g transform="translate(0 ${ITEM[k].h * s / 2}) scale(${s})">${ITEM[k].art}</g>`;

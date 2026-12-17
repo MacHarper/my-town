@@ -116,6 +116,14 @@ ITEM = {'baleplastic': (B, (100, 340, 640, 760)), 'balemetal': (B, (740, 340, 12
   'truck': (V, (290, 190, 1740, 930), lambda c: green(c, (76, 164, 71))), 'dozer': (V, (350, 1085, 1615, 1840)), 'pressframe': (M, (110, 650, 690, 1345)), 'pressplate': (M, (760, 830, 1240, 1170)), 'maker': (M, (1310, 670, 1890, 1330), lambda c: green(c, (85, 171, 133), to=POST))}
 show = []
 def do(v): c = crop(v[0], v[1]); return v[2](c) if len(v) > 2 else c
+def nowhite(im):
+    """The little gaps between the leafy plant's stems: nothing in that picture is white, so any white left is background."""
+    out = []
+    for r, g, b, a in im.convert('RGBA').getdata():
+        k = max(0, min(1, (b - 105) / 130)); f = 1 - k
+        out.append((r, g, b, a) if k == 0 else (0, 0, 0, 0) if f < .08 else tuple(max(0, min(255, round((c - 255 * k) / f))) for c in (r, g, b)) + (round(a * f),))
+    im = im.convert('RGBA'); im.putdata(out); return im
+
 if __name__ == '__main__':
     for k, v in PRIZE.items():
         im = cut(do(v), pale=k in PALE, white=0 if k == 'junk-newspapers' else 251 if k in PALE else 247); im.thumbnail((360, 360), Image.LANCZOS); im.save(f'items/{k}.webp', quality=90, method=6); show.append((k, im))
@@ -124,8 +132,8 @@ if __name__ == '__main__':
     im = cut(crop(B, (105, 1090, 635, 1725))).rotate(-72.4, Image.BICUBIC, expand=True); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()); im.save(f'{A}items/board.png'); show.append(('board', im))
     # potted plants: all in the same frame, so the pot never moves when one takes the place of another
     for i, k in enumerate('droopy leafy sunflower daisy tulip succulent'.split()):
-        cx, by = (373, 999, 1626)[i % 3], (950, 1857)[i // 3]; im = cut(crop('plants', (cx - 275, by - 815, cx + 275, by + 6)), trim=False); im.save(f'{A}items/plant-{k}.png'); show.append((k, im))
-        if i > 1: p = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()); p.thumbnail((360, 360), Image.LANCZOS); p.save(f'items/plant-{k}.webp', quality=90, method=6)
+        cx, by = (373, 999, 1626)[i % 3], (950, 1857)[i // 3]; im = cut(crop('plants', (cx - 275, by - 815, cx + 275, by + 6)), trim=False); im = nowhite(im) if k == 'leafy' else im; im.save(f'{A}items/plant-{k}.png'); show.append((k, im))
+        if i > 0: p = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()); p.thumbnail((360, 360), Image.LANCZOS); p.save(f'items/plant-{k}.webp', quality=90, method=6)
     # an empty pot (the sunflower's, with the stem painted out) for things that grow down in the soil
     c = crop('plants', (1626 - 275, 135, 1626 + 275, 956)); ImageDraw.Draw(c).rectangle((0, 0, 550, 498), fill='white'); m = Image.new('L', c.size); m.putdata([255 if g > r + 4 and g > b + 25 else 0 for r, g, b in c.getdata()])
     im = cut(sideways(c, grow(m, 9)), trim=False); im.save(f'{A}items/plant-pot.png'); show.append(('pot', im))
