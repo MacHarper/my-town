@@ -910,15 +910,16 @@
   window.tbTrophy = ids => {
     const fresh = [].concat(ids).filter(id => id && !has(id) && TROPHIES.some(t => t.id === id));
     if (!fresh.length) return false;
-    data.trophies.push(...fresh); fresh.forEach(id => tbAddItem('trophy-' + id)); tbSave();
+    data.trophies.push(...fresh); fresh.forEach(id => { if (!tbOwns('trophy-' + id)) putAway('trophy-' + id); }); tbSave();   // straight onto the closet shelf, not the backpack (Mac, Dec 17, 2026)
+    if (window.tbOnShelf) tbOnShelf();
     const idle = !$('tbWon').classList.contains('open');
     wonQ.push(...fresh.map(id => TROPHIES.find(t => t.id === id)));
     if (idle) showWon(); wiggle($('tbTroBtn'));
     return true;
   };
-  // Yay!: the trophy flies into the backpack, the same as something you buy (Mac, Dec 7, 2026)
+  // Yay!: the trophy flies into the Trophies button (Mac, Dec 17, 2026; it used to fly into the backpack)
   function troFly() {
-    const img = $('tbWonPic'), bag = $('tbBag'); if (!img || !bag || !img.src) return;
+    const img = $('tbWonPic'), bag = $('tbTroBtn'); if (!img || !bag || !img.src) return;
     const a = img.getBoundingClientRect(), b = bag.getBoundingClientRect(); if (!a.width || !b.width) return;
     const fly = img.cloneNode(); fly.removeAttribute('id'); fly.className = 'tb-fly';
     Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
@@ -1029,6 +1030,11 @@
     #tbPlay .tp-go.to-pc { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
     #tbPlay .tp-go .bl-logo { width: 46px; height: 38px; object-fit: contain; flex: none; pointer-events: none; }
     #tbPlay .tp-btns button[hidden] { display: none; }
+    /* after eating: a longer copy of the toolbar's health button (Mac, Dec 17, 2026) */
+    #tbPlay .tp-health { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; padding: 7px 28px 7px 10px; border: none; border-radius: var(--br); background: #4a9be0; box-shadow: var(--b3d), 0 4px 0 #3479b8, 0 8px 18px rgba(74, 59, 92, .15); color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .126s, box-shadow .126s; }
+    #tbPlay .tp-health[hidden] { display: none; }
+    #tbPlay .tp-health:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #3479b8, 0 3px 8px rgba(74, 59, 92, .12); }
+    #tbPlay .tp-health svg { width: 50px; height: 50px; flex: none; overflow: visible; }
     #tbPlay .tp-btns button:active { transform: translateY(4px); box-shadow: none; }
     #tbPlay .tp-x { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 5px 0 #46424f; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     #tbPlay .tp-x { z-index: 2; }   /* above the game picture (Mac, Nov 29, 2026) */
@@ -1047,8 +1053,10 @@
   const play = document.createElement('div'); play.id = 'tbPlay'; play.setAttribute('aria-hidden', 'true');
   play.innerHTML = `<div class="tp-box" role="dialog" aria-labelledby="tpName"><button class="tp-x" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
     <div class="tp-pic"><img alt=""><div class="tp-eat" hidden><img class="te-doll" alt=""><img class="te-food" alt=""></div></div><h3 id="tpName"></h3><p class="tp-text" hidden></p>
-    <div class="tp-btns"><button class="tp-go">Play now</button><button class="tp-save">Save in backpack</button></div></div>`;
+    <div class="tp-btns"><button class="tp-go">Play now</button><button class="tp-save">Save in backpack</button></div><button class="tp-health" hidden></button></div>`;
   document.body.appendChild(play);
+  { const hb = play.querySelector('.tp-health'); hb.innerHTML = $('tbHealthBtn').querySelector('svg').outerHTML + '<span>Check your health</span>';
+    hb.onclick = () => { closePlay(); setTimeout(() => $('tbHealthBtn').click(), 120); }; }
   const closePlay = () => { play.classList.remove('open'); play.setAttribute('aria-hidden', 'true'); setTimeout(() => { if (!play.classList.contains('open')) resetEat(); }, 250); };
   window.tbAskPlay = (id, bought) => {   // bought: just bought at the store
     const it = item(id); if (!it.play) return false;
@@ -1222,13 +1230,14 @@
         if (shelfAt >= 0 && window.tbOnShelf) tbOnShelf();
         tx.textContent = `You loved the ${it.name}!` + (peel ? ' Put the peel in the trash.' : ''); tx.hidden = false;
         if (peel) { food.src = tbItemPic(peel); food.animate([{ transform: at(mx, my) + ' scale(.2)' }, { transform: at(sx, sy) + ' scale(1.25)' }], { duration: 500, delay: 150, easing: 'cubic-bezier(.3, 1.3, .5, 1)', fill: 'both' }); }
+        play.querySelector('.tp-health').hidden = false;
         go.textContent = 'OK'; go.hidden = false; go.onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); if (peel && !(shelfAt >= 0)) wiggle($('tbBag')); };
       }, 900 + 4 * 480 + 250);
     };
     let ran = false; const go1 = () => { if (!ran) { ran = true; requestAnimationFrame(run); } };
     if (doll.hidden || (doll.complete && doll.naturalWidth)) go1(); else { doll.onload = go1; setTimeout(go1, 600); }
   }
-  const resetEat = () => { const s = play.querySelector('.tp-eat'); s.hidden = true; s.querySelectorAll('.te-crumb, .te-heart').forEach(x => x.remove()); play.querySelector('.tp-pic img').classList.remove('tp-off'); play.querySelector('.tp-go').hidden = false; };
+  const resetEat = () => { const s = play.querySelector('.tp-eat'); s.hidden = true; play.querySelector('.tp-health').hidden = true; s.querySelectorAll('.te-crumb, .te-heart').forEach(x => x.remove()); play.querySelector('.tp-pic img').classList.remove('tp-off'); play.querySelector('.tp-go').hidden = false; };
   play.querySelector('.tp-save').onclick = () => { closePlay(); wiggle($('tbBag')); tbSparkle($('tbBag'), 14); beep([[659, 0, .1], [523, .08, .15]]); };
   play.querySelector('.tp-x').onclick = () => { closePlay(); beep([[660, 0, .1], [440, .07, .15]]); };
   play.addEventListener('click', e => { if (e.target === play && play.querySelector('.tp-save').hidden) closePlay(); });
