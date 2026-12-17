@@ -185,3 +185,8 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - **New players** (fewer than 5 foods): the same math on what they have eaten, mixed with a middle score that fades out with each food. They start at Not Bad.
 
 **Pictures** (Mac, Dec 16, 2026): the nine badges are `items/health-1.webp` (Very Bad) to `items/health-9.webp` (Excellent): two thumbs down, thumbs down, heart almost empty, heart half full, sideways thumb, heart almost full, thumbs up, star, crown. The meter, pointer, button meter and trash can are cut from Mac's sheets in `images/health/` by `tools/cut_health.py`.
+
+## 14. Opening tutorial (Mac, Dec 17, 2026; a game rule)
+- **Toolbar order:** the tutorial's toolbar cards go in the order of the toolbar buttons, left to right. If the toolbar changes, the tutorial changes with it: index.html sorts the cards by where each card's button sits in `#tb` (a card that isn't about a button, like the Department Store card, rides with the one it follows via `at`). A new toolbar button that needs teaching gets its own card, put in by its button.
+- **Real buttons:** every button the tutorial shows is a copy of the real toolbar button, with its icon and color (never an empty square). Check every tutorial card after any toolbar change.
+- **Don't give away goals:** the Trophies card only shows tapping the button and the screen of trophies not won yet (gray). The Careers card shows a few roomy career cards, not every one squeezed in.
