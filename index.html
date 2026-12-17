@@ -2507,7 +2507,7 @@ const ROOMS = {
     home: 'hospital',
     name: 'Hospital', view: [2000, 1116], img: HOSP_RAD,
     bar: { logo: HOSP_LOGO, pad: true, bg: 'linear-gradient(160deg, #fdf8f2 0%, #f9e9da 55%, #f1d6c0 100%)' },
-    guide: { spots: ['mri', 'ct'], text: 'Tap a machine to learn about it.', x: 0, y: 0, noArrow: true },
+    guide: { spots: ['mri', 'ct', 'hall'], text: 'Tap a machine to learn about it.', x: 0, y: 0, noArrow: true },
     spots: [radSpot('mri', 'MRI', HOSP_MRI, [470, 338]), radSpot('ct', 'CT scan', HOSP_CT, [1585, 402]),
       { id: 'hall', name: 'Hallway', x: HOSP_RAD_DOOR.box[0], y: HOSP_RAD_DOOR.box[1], w: HOSP_RAD_DOOR.box[2], h: HOSP_RAD_DOOR.box[3], shape: HOSP_RAD_DOOR.glow, room: 'hospitalHall', label: [805, 330] }],   // the door goes back to the hallway (Mac, Dec 17, 2026)
   },
@@ -2598,8 +2598,8 @@ function building(p) {
       const [ex, ey] = p.cornerPath, [cx, cy] = p.cornerRoad, d = Math.hypot(ex - cx, ey - cy), ux = (ex - cx) / d, uy = (ey - cy) / d;
       path = `<path d="M${dx},${base - 10} C${dx},${base + 35} ${ex + ux * 55},${ey + uy * 55} ${ex},${ey}" fill="none" stroke="${PATH}" stroke-width="30"/>`;
     } else {   // the path leans the way the door faces (p.face: -1 the building faces down-left, 1 down-right; Mac, Dec 17, 2026)
-      const y0 = base - 6, y1 = p.walkY || SIDEWALK_Y, sh = (p.face || 0) * (y1 - y0);
-      path = `<path d="M${dx - 20},${y0} L${dx + 20},${y0} L${dx + 20 + sh},${y1} L${dx - 20 + sh},${y1} Z" fill="${PATH}"/>`;
+      const y0 = base - 6, y1 = p.walkY || SIDEWALK_Y, sh = (p.face || 0) * (y1 - base);   // straight under the door, leaning from the doorstep down
+      path = `<path d="M${dx - 20},${y0} L${dx + 20},${y0} L${dx + 20},${base} L${dx + 20 + sh},${y1} L${dx - 20 + sh},${y1} L${dx - 20},${base} Z" fill="${PATH}"/>`;
     }
     // the shadow hugs the building's base (made from the picture itself), so the building sits on the grass
     ground = `${path}

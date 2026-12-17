@@ -1,11 +1,12 @@
 """Draws the My Town road map (roundabout layout) as a sharp PNG. Change the numbers and rerun.
-python3 tools/roads.py  ->  images/roads-3840.png and images/roads-layout.json (for car lanes)"""
+python3 tools/roads.py  ->  images/roads-5760.png and images/roads-layout.json (for car lanes)"""
 import math, json
 from PIL import Image, ImageDraw
-W, H, SS = 3840, 2160, 2                       # final size, drawn at 2x then shrunk for smooth edges
+W, H, SS = 3840, 2160, 3                       # layout size; drawn at 3x then shrunk to OUT x for smooth edges
+OUT = 1.5                                      # saved 1.5x bigger (5760x3240) so the map stays sharp (Mac, Dec 17, 2026)
 ROAD, WALK = 150, 34                           # road width, sidewalk width on each side
-GRASS, GRAY, CREAM, WHITE = (157, 197, 109), (158, 158, 160), (245, 240, 218), (255, 255, 255)
-EDGE = (214, 210, 186)                         # faint line where sidewalk meets grass
+GRASS, GRAY, CREAM, WHITE = (157, 197, 109), (158, 158, 160), (210, 214, 215), (255, 255, 255)   # CREAM: now the school sidewalk gray (Mac, Dec 17, 2026)
+EDGE = (192, 197, 199)                         # faint line where sidewalk meets grass
 CURB_R, WALK_R = 34, 46                        # how round the corners are where roads meet
 CX, CY = W / 2, H / 2
 RB = 300                                       # roundabout: radius of the road's middle line
@@ -106,9 +107,9 @@ for a, b in [(0, y0 - e), (y0 + e, CY - ro), (CY + ro, y1 - e), (y1 + e, H)]:
 for a, b in [(0, x0 - e), (x0 + e, CX - ro), (CX + ro, x1 - e), (x1 + e, W)]:
     centered((a, CY), (b, CY))
 
-im = im.resize((W, H), Image.LANCZOS)
-im.save('images/roads-3840.png', optimize=True)
+im = im.resize((round(W * OUT), round(H * OUT)), Image.LANCZOS)
+im.save('images/roads-5760.png', optimize=True)
 json.dump({'size': [W, H], 'road': ROAD, 'walk': WALK, 'center': [CX, CY], 'roundabout_r': RB,
            'ring_box': RING, 'ring_corner_r': RR, 'note': 'all are middle lines of the roads, in pixels of the 3840x2160 picture'},
           open('images/roads-layout.json', 'w'), indent=1)
-print('saved images/roads-3840.png')
+print('saved images/roads-5760.png')
