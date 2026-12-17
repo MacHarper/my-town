@@ -1243,10 +1243,16 @@ document.addEventListener('click', function (e) {
   #fsBtn:hover svg, #fsBtn:focus-visible svg, #tbSetBtn:hover svg, #tbSetBtn:focus-visible svg { transform: scale(1.12); }
   #fsBtn:active, #tbSetBtn:active { transform: translateY(4px); box-shadow: 0 0 0 2px #e0d6ec, 0 0 0 2px #e0d6ec, 0 3px 8px rgba(74, 59, 92, .12); }
   #tbSetBtn { right: 66px; }
+  html.tb-sm #fsBtn, html.tb-sm #tbSetBtn { width: 36px; height: 36px; padding: 6px; }   /* a full task bar: smaller corner buttons, never over the steps (Mac, Dec 16, 2026) */
   #fsBtn .fs-in { display: none; } #fsBtn.on .fs-in { display: block; } #fsBtn.on .fs-out { display: none; }
   /* task bars leave room at their right end for the buttons */
   .taskbar, #roomBar { padding-right: 66px !important; }
   body:has(#fsBtn:not([hidden])) .taskbar, body:has(#fsBtn:not([hidden])) #roomBar { padding-right: 118px !important; }
+  html.tb-noname body .taskbar .bldg-name, html.tb-noname body #roomBar .rb-name { display: none; }
+  html.tb-sm .taskbar, html.tb-sm #roomBar { padding-right: 56px !important; }
+  html.tb-sm body:has(#fsBtn:not([hidden])) .taskbar, html.tb-sm body:has(#fsBtn:not([hidden])) #roomBar { padding-right: 100px !important; }
+  html body .taskbar .tasks.tb-tight .task:not(.cur) span:not(.count), html body #roomBar .tasks.tb-tight .task:not(.cur) span:not(.count) { display: none; }
+  html body .taskbar .tasks.tb-tight .task:not(.cur), html body #roomBar .tasks.tb-tight .task:not(.cur) { padding: 0 6px; }
   /* a phone held upright: finished steps step aside and nothing peeks out behind the two buttons */
   @media (max-width: 540px) { .taskbar .tasks { overflow-x: clip; } .taskbar .task.done, .taskbar .trail.done { display: none; } }
   /* in full screen a game's frame runs the whole width and sits right on the toolbar; the doll covers its bottom right corner */
@@ -1266,14 +1272,39 @@ document.addEventListener('click', function (e) {
   var homeApp = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
   b.hidden = !req || homeApp;   // phones without full screen, or opened from the Home Screen (already no bars): just the gear
   // sit inside the right end of the task bar when there is one, else in the top right corner
+  function b_() { return el.classList.contains('tb-sm') ? 36 : 44; }
+  // the steps always end before the corner buttons (Mac, Dec 16, 2026): first smaller corner buttons, then slightly smaller steps,
+  // then only the current step keeps its name, then smaller again
+  var fitKey = '';
+  function fitSteps() {
+    var ts = [].filter.call(d.querySelectorAll('.taskbar .tasks, #roomBar .tasks'), function (q) { return q.offsetParent && q.children.length; })[0];
+    var bar = [].filter.call(d.querySelectorAll('.taskbar, #roomBar'), function (q) { return q.offsetParent; })[0], bl = bar && bar.querySelector('.bldg, .rb-btn');
+    var key = (bar ? bar.offsetWidth + bl?.textContent : '') + (ts ? innerWidth + '|' + innerHeight + '|' + ts.parentElement.offsetWidth + '|' + [].map.call(ts.children, function (c) { return c.className.replace('pop', '').trim() + c.textContent; }).join() : '');
+    if (key === fitKey) return; fitKey = key;
+    el.classList.remove('tb-sm', 'tb-noname');
+    // a narrow task bar: only the logo, so a long name never runs under the corner buttons
+    if (bl) { var cs = getComputedStyle(bar); if (bl.offsetWidth + (ts ? 230 : 0) > bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) el.classList.add('tb-noname'); }
+    if (!ts) return;
+    ts.classList.remove('tb-tight'); ts.style.zoom = '';
+    var over = function () {
+      var w = 0, n = 0, gap = parseFloat(getComputedStyle(ts).columnGap) || 0;
+      [].forEach.call(ts.children, function (c) { if (c.offsetWidth) { w += c.offsetWidth; n++; } });
+      return w + gap * (n - 1) + 4 > ts.clientWidth;
+    };
+    if (!over()) return;
+    el.classList.add('tb-sm');
+    var tries = [[0, 1], [0, .92], [0, .85], [1, 1], [1, .9], [1, .8], [1, .7], [1, .6], [1, .5]];
+    for (var i = 0; i < tries.length; i++) { ts.classList.toggle('tb-tight', !!tries[i][0]); ts.style.zoom = tries[i][1] === 1 ? '' : tries[i][1]; if (!over()) break; }
+  }
   function place() {
+    fitSteps();
     var bars = d.querySelectorAll('.taskbar, #roomBar'), r = null;
     for (var i = 0; i < bars.length; i++) { var q = bars[i].getBoundingClientRect(); if (q.width > 200 && q.height > 30 && q.top < 200) { r = q; break; } }
-    g.style.top = b.style.top = (r ? Math.round(r.top + (r.height - 44) / 2) : 14) + 'px';
+    g.style.top = b.style.top = (r ? Math.round(r.top + (r.height - b_()) / 2) : 14) + 'px';
     var x = r ? Math.round(innerWidth - r.right + 11) : 14;
-    b.style.right = x + 'px'; g.style.right = (b.hidden ? x : x + 52) + 'px';   // the gear sits just left of it
+    b.style.right = x + 'px'; g.style.right = (b.hidden ? x : x + b_() + 8) + 'px';   // the gear sits just left of it
   }
-  place(); addEventListener('resize', place); addEventListener('load', place); setInterval(place, 500);
+  place(); addEventListener('resize', place); addEventListener('load', place); setInterval(place, 250);
   if (b.hidden) return;
   var leaving = false; addEventListener('pagehide', function () { leaving = true; }); addEventListener('beforeunload', function () { leaving = true; });
   function go() { try { var p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
@@ -1302,6 +1333,53 @@ document.addEventListener('click', function (e) {
     var again = function (e) { if (e.target === b || (b.contains && b.contains(e.target))) return; evs.forEach(function (n) { d.removeEventListener(n, again, true); }); if (!now()) go(); };
     evs.forEach(function (n) { d.addEventListener(n, again, true); });
   }
+})();
+</script>
+<!-- The building button always works (Mac, Dec 16, 2026): when a pop-up's dim covers the task bar, a bright copy of the button sits on top of it. -->
+<style>
+  /* the toolbar's own pop-ups open between the task bar and the toolbar, so nothing covers them */
+  html body #tbSet, html body #tbJobs, html body #tbTro, html body #tbHealth { padding-top: var(--tbTop, 14px); padding-bottom: calc(var(--tbH, 108px) + 12px); }
+  html body #tbSet > *, html body #tbHealth > * { max-height: 100%; overflow-y: auto; }
+  #tbBldg { position: fixed; z-index: 131; margin: 0; border: none; box-sizing: border-box; display: flex; align-items: center; border-radius: var(--br); background: #fff; cursor: pointer;
+    box-shadow: var(--b3d), 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; -webkit-tap-highlight-color: transparent; }
+  #tbBldg[hidden] { display: none; }
+  #tbBldg:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  #tbBldg * { pointer-events: none; }
+</style>
+<button id="tbBldg" hidden></button>
+<script>
+(function () {
+  var d = document, c = d.getElementById('tbBldg'), real = null, key = '';
+  var PROPS = ['display', 'width', 'height', 'padding', 'margin', 'gap', 'align-items', 'justify-content', 'box-sizing', 'border-radius', 'object-fit', 'font', 'color', 'white-space', 'letter-spacing', 'text-align', 'flex'];
+  function copy(from, to) {
+    var s = getComputedStyle(from); PROPS.forEach(function (p) { to.style.setProperty(p, s.getPropertyValue(p)); });
+    to.removeAttribute('id'); for (var i = 0; i < from.children.length; i++) copy(from.children[i], to.children[i]);
+  }
+  function off() { if (!c.hidden) { c.hidden = true; if (real) real.style.visibility = ''; real = null; key = ''; } }
+  function check() {
+    var b = [].filter.call(d.querySelectorAll('.taskbar .bldg, #roomBar .rb-btn'), function (q) { return q.offsetParent; })[0]; if (!b) return off();
+    var r = b.getBoundingClientRect(), bar = b.closest('.taskbar, #roomBar');
+    if (r.width < 20 || r.bottom < 10) return off();
+    var top = d.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).filter(function (q) { return q !== c; })[0];
+    if (!top || bar.contains(top) || top.closest('#loading')) return off();
+    var img = b.querySelector('img'), k = [r.left, r.top, r.width, r.height, b.textContent, img && (img.src.length + img.src.slice(-40))].join('|');
+    if (real === b && k === key) return;
+    if (real && real !== b) real.style.visibility = '';
+    real = b; key = k; b.style.visibility = '';
+    c.innerHTML = b.innerHTML; for (var i = 0; i < b.children.length; i++) copy(b.children[i], c.children[i]);
+    var s = getComputedStyle(b); c.style.padding = s.padding; c.style.gap = s.gap;
+    c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+    c.setAttribute('aria-label', 'Back to the main room: ' + b.textContent.trim());
+    b.style.visibility = 'hidden'; c.hidden = false;
+  }
+  c.addEventListener('click', function (e) {
+    e.stopPropagation(); var b = real; if (!b) return;
+    ['tbSet', 'tbJobs', 'tbTro', 'tbHealth', 'tbTroPop', 'tbPanel', 'tbMoneyPanel'].forEach(function (id) { var p = d.getElementById(id); if (p) { p.classList.remove('open'); if (p.hasAttribute('aria-hidden')) p.setAttribute('aria-hidden', 'true'); } });
+    var x = d.querySelector('#tbPlay.open .tp-x'); if (x) x.click();
+    var l = b.querySelector('.bldg-logo, .rb-logo'); if (l) l.click();
+    setTimeout(check, 30);
+  });
+  setInterval(check, 100); addEventListener('resize', check);
 })();
 </script>
 <!-- ===== end toolbar ===== -->
