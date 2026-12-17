@@ -856,6 +856,7 @@
   window.tbMoney = () => data.money;
   window.tbEarn = (amount, words, place) => {   // place (optional): { p: 'the Vet Clinic', u: 'animals' } groups lines in a row from the same place
     data.money += amount; data.ledger.push(Object.assign({ w: words, a: amount }, place || {})); tbSave(); actByMoney(words, place); renderMoney(); bump();
+    if (window.tbCareerOutfits) tbCareerOutfits();   // finishing a career's job puts its outfit in your closet (Mac, Dec 17, 2026)
     tbSparkle($('tbCard'), 16); beep([[784, 0, .1], [988, .08, .1], [1319, .16, .25]]);
   };
   window.tbSpend = (amount, words, place) => {   // place (optional): { p: 'the Department Store' }
@@ -930,9 +931,11 @@
   // ---- Careers (Mac, Nov 29, 2026): every career card in town, the words match the card in its building.
   // A check shows the ones you have helped with (any money earned there). Tapping a card goes to the building's career card.
   const CAREERS = [
-    { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
+    { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /checkup at the Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
+    { id: 'surgeon', name: 'Surgeon', c: '#2f8f86', e: '#22706a', room: 'hospitalOR', done: /operation at the Hospital/i, text: 'Surgeons fix hurt parts of the body in the operating room.' },
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
-    { id: 'chef', name: 'Chef', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /Cafe|Restaurant/i, text: 'Chefs cook food. Our cafe gives food to families who need it.' },
+    { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /at the Community Cafe/i, text: 'Bakers make bread, muffins and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
+    { id: 'chef', name: 'Chef', c: '#d6343a', e: '#a6262b', room: 'restaurantKitchen', done: /at the Restaurant/i, text: 'Chefs cook meals for people to enjoy at the restaurant.' },
     { id: 'sanitation', name: 'Sanitation Worker', c: '#468a5e', e: '#356b48', room: 'waste', done: /Waste and Recycling/i, text: 'Sanitation workers pick up our trash and recycling. They help keep our town clean and healthy.' },
     { id: 'barista', name: 'Barista', meet: 1, c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
     { id: 'host', name: 'Host', both: 'Host / Hostess', meet: 1, c: '#d6343a', e: '#a6262b', room: 'restaurantHost', done: /^$a/, text: 'Hosts welcome people to a restaurant. They find each group a table and give them menus.' },
@@ -940,20 +943,26 @@
   ];
   window.tbCareers = CAREERS;   // meet: no paid job, Okay! on its card earns the check. both: boy / girl names, shown only on the toolbar's cards (Mac, Dec 17, 2026)
   const helped = j => (data.met || []).includes(j.id) || data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
-  window.tbMet = id => { data.met = data.met || []; if (!data.met.includes(id)) { data.met.push(id); tbSave(); } };   // a career with no paid job: meeting the person earns the check (the barista; Mac, Dec 16, 2026)
-  // Meeting a career gives you that person's outfit for free (Mac, Dec 17, 2026; a game rule). By the card's room: [name, its set id in the store's CLOTHES list, pieces].
-  // Every new career card gets a line here. The town calls tbMeetOutfit when a card opens.
+  window.tbMet = id => { data.met = data.met || []; if (!data.met.includes(id)) { data.met.push(id); tbSave(); } if (window.tbCareerOutfits) tbCareerOutfits(); };   // a career with no paid job: meeting the person earns the check (the barista; Mac, Dec 16, 2026)
+  // A career's outfit is free, and it comes only when you finish helping with that career (its check in Careers): all the steps of the job,
+  // or Okay! on the card for careers with no job (Mac, Dec 17, 2026; a game rule). By the card's room: [name, its set id in the store's CLOTHES list, pieces].
+  // Only the outfit and its shoes: never a hat, mask or gloves (Mac, Dec 17, 2026; a game rule). Every new career gets a line here.
   const UNIFORMS = {
     hospital: ['Doctor Lab Coat', 'set_labcoat', ['outfit_labcoat', 'shoe_blue_skyblue']], hospitalOR: ['Surgeon Scrubs', 'set_surgeon', ['outfit_surgeon', 'shoe_foam_blue']],
-    vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'hat_chef', 'shoe_oxford_black']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'hat_chef', 'shoe_oxford_black']],
+    vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Baker Outfit', 'set_baker', ['outfit_baker', 'shoe_dress_tanbrown']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_oxford_black']],
     waste: ['Sanitation Worker Uniform', 'set_sanitation', ['outfit_sanitation', 'shoe_rain_orangenavy']], cafeBarista: ['Barista Outfit', 'set_barista', ['outfit_barista', 'shoe_oxford_darkbrown']],
     restaurantHost: ['Host Outfit', 'set_host', ['outfit_host', 'shoe_dress_black']], restaurantWaitress: ['Waitress Outfit', 'set_waitress', ['outfit_waitress', 'shoe_dress_black']],
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!L.includes(p)) L.push(p); }); };
-  window.tbMeetOutfit = room => { const n = (data.closet || []).length; giveUniform(room); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
+  window.tbMeetOutfit = () => {};   // meeting a career no longer gives its outfit (Mac, Dec 17, 2026)
   window.tbCareerPieces = [...new Set(Object.values(UNIFORMS).flatMap(u => u[2]))];   // the opening Dress Up hides these: they can't be bought (Mac, Dec 17, 2026)
   window.tbCareerSets = Object.values(UNIFORMS).map(u => u[1]);   // the Department Store never shows these: you get them by meeting the career
-  { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave(); }   // careers you met before this rule
+  window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
+  {   // once: outfits given just for meeting a career, before this rule, go back until that career is done (only the outfit pieces; shoes stay)
+    if (!data.outfitRule2) { const keep = new Set(CAREERS.filter(helped).flatMap(j => (UNIFORMS[j.room] || [])[2] || []));
+      data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
+    tbCareerOutfits();
+  }
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
