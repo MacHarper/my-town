@@ -12,12 +12,14 @@ HOST = [(1652, 500), (1654, 488), (1661, 477), (1671, 470), (1681, 462), (1697, 
         (1562, 676), (1590, 671), (1587, 665), (1593, 655), (1610, 648), (1622, 637), (1637, 626), (1641, 612), (1648, 588), (1655, 575), (1664, 568), (1680, 561), (1668, 552), (1662, 538), (1660, 519), (1655, 512)]
 MENU = [(1808, 594), (1814, 593), (1822, 591), (1850, 592), (1870, 596), (1895, 594), (1923, 596), (1936, 599), (1938, 602), (1929, 646), (1937, 686), (1919, 683), (1916, 692), (1890, 692), (1884, 695), (1805, 688), (1806, 683), (1787, 681), (1788, 676)]
 CASE = [(1068, 930), (1080, 840), (1096, 762), (1110, 710), (1121, 680), (1217, 658), (1507, 700), (1519, 702), (1519, 948), (1374, 1028)]   # the cafe's glass case
-REST, CAFE = 'images/restaurant-room.jpg', 'images/cafe-front-room.jpg'
+REST, KITCHEN, CAFE = 'images/restaurant-room.jpg', 'images/restaurant-kitchen.jpg', 'images/cafe-front-room.jpg'
 SHAPES = {
   'window': (REST, [(701, 383), (1030, 383), (1030, 540), (1037, 541), (1037, 549), (1028, 557), (685, 557), (685, 547), (701, 541)], [WAITRESS, [(700, 600), (702, 566), (712, 554), (730, 552), (748, 556), (757, 570), (763, 600)]]),   # the waitress and the guest stand in front
   'door': (REST, [(1120, 339), (1375, 339), (1375, 764), (1339, 764), (1120, 768)], [[(1258, 800), (1273, 739), (1420, 752), (1440, 800)]]),   # the menu board stands in front
   'waitress': (REST, WAITRESS, []), 'host': (REST, HOST, []), 'menu': (REST, MENU, []),
   'case': (CAFE, CASE, []),
+  'kWindow': (KITCHEN, [(154, 205), (163, 203), (534, 342), (534, 654), (573, 655), (573, 675), (236, 764), (154, 756)], []),   # the kitchen's window and doorway back to the tables
+  'kDoor': (KITCHEN, [(0, 147), (85, 177), (85, 1116), (0, 1116)], []),
 }
 def glow(m):
     inner = m.filter(ImageFilter.MaxFilter(11)); outer = m.filter(ImageFilter.MaxFilter(23))
@@ -43,15 +45,15 @@ for k, (room, pts, front) in SHAPES.items():
     out[k] = {'box': box, 'img': url(g, lossless=True)}; prev[k] = (room, g, off)
 L = logo()
 if len(sys.argv) > 1:
-    sh = Image.new('RGB', (2000, 2232), 'white')
-    for i, room in enumerate((REST, CAFE)):
+    sh = Image.new('RGB', (2000, 3348), 'white')
+    for i, room in enumerate((REST, CAFE, KITCHEN)):
         r = Image.open(room).convert('RGBA')
         for k, (rm, g, off) in prev.items():
             if rm == room: g = g.copy(); g.putalpha(g.getchannel('A').point(lambda v: min(255, v * 2))); r.alpha_composite(Image.merge('RGBA', [Image.new('L', g.size, v) for v in (255, 220, 0)] + [g.getchannel('A')]), (max(0, off[0]), off[1]))
         sh.paste(r.convert('RGB'), (0, i * 1116))
-    sh.paste(L, (1740, 150), L); sh.crop((600, 100, 2000, 2232)).save(sys.argv[1])
+    sh.paste(L, (1740, 150), L); sh.save(sys.argv[1])
 jpg = lambda p: 'data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
-block = ('// RESTAURANT_ROOM start (made by tools/restaurant_rooms.py)\n' f"const REST_ROOM = '{jpg(REST)}';\nconst REST_LOGO = '{url(L, quality=92)}';\nconst REST_GLOW = {json.dumps(out)};   // case: the Community Cafe's glass case\n" '// RESTAURANT_ROOM end\n')
+block = ('// RESTAURANT_ROOM start (made by tools/restaurant_rooms.py)\n' f"const REST_ROOM = '{jpg(REST)}';\nconst REST_KITCHEN = '{jpg(KITCHEN)}';\nconst REST_LOGO = '{url(L, quality=92)}';\nconst REST_GLOW = {json.dumps(out)};   // case: the Community Cafe's glass case\n" '// RESTAURANT_ROOM end\n')
 t = open('index.html').read()
 if '// RESTAURANT_ROOM start' in t: t = re.sub(r'// RESTAURANT_ROOM start.*?// RESTAURANT_ROOM end\n', lambda m: block, t, flags=re.S)
 else: assert t.count('\nconst ROOMS = {') == 1; t = t.replace('\nconst ROOMS = {', '\n' + block + 'const ROOMS = {', 1)
