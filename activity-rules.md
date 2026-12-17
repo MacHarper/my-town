@@ -163,6 +163,8 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - Five white rounded boxes in a row for foods (the food's picture), five below for activities (a picture of the thing: soccer ball, basketball, paddle, mallet...), newest first; empty boxes until used.
 - In the red or yellow, one short idea for whatever holds the rating back most ("Eat a fruit or vegetable to be healthier!"). It has no label. Nothing in the green.
 
+**The health button's first time** (Mac, Dec 17, 2026): the health button stays out of the toolbar until the player eats something. After the first food's pop-up closes, the button pops in with sparkles, a glow, the yellow arrow and the hand pressing it. Tapping it opens My health with a short tutorial: a sideways arrow at the foods row ("These are the foods you eat."), one at the activities row ("These are the things you do."), then one card on getting healthier, very generally. Saved as `healthOn` and `healthTut`. On a phone, with no room beside the rows, the arrow points up from just under the row.
+
 **What counts:** only the 5 foods and 5 activities shown; anything older no longer matters.
 
 **Foods**
