@@ -1,0 +1,1397 @@
+@@CSS@@
+  /* ---------- Community Cafe (built by community-cafe/build.py; copies the Vet Clinic's frame, task bar, guide and thanks card) ---------- */
+  body, #loading { background: linear-gradient(160deg, #fdf8f2 0%, #f6eadc 55%, #ecd9c4 100%) !important; }
+  #game { padding: 8px 12px 10px; }
+  header { max-width: none; }
+  .back.backtown { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
+  .frame { flex: none; width: 100%; margin-top: 8px; display: flex; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  .taskbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 2px solid #f3edf8; }
+  .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+  .bldg-logo { width: 54px; height: 54px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 6px;
+    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  /* the task bar logo presses in like a button (Mac, Nov 29, 2026) */
+  .bldg-logo { cursor: pointer; transition: transform .126s, box-shadow .126s; }
+  .bldg-logo:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  .bldg-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .bldg-name { margin: 0; font-size: 24px; font-weight: bold; color: #4a3b5c; white-space: nowrap; }
+  .bar-div { flex: 0 0 auto; width: 4px; height: 44px; border-radius: 2px; background: #ece4f4; }
+  .play { position: relative; overflow: hidden; flex: none; width: 100%; max-width: none; aspect-ratio: 2000 / 1116; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: #fffaf5; container-type: inline-size; }
+  #room { width: 100%; height: 100%; display: block; touch-action: none; }
+  .tasks { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; animation: tasksIn .5s .3s ease-out backwards; }
+  @keyframes tasksIn { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; transition: transform .1s, box-shadow .1s; }
+  .task svg { width: 36px; height: 36px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; }
+  .task.cur { height: 58px; padding: 0 20px 0 7px; background: #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
+  .task.cur svg { width: 44px; height: 44px; }
+  .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
+  .task.done svg { background: none; padding: 0; }
+  .task.pop { animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1); }
+  .task.blink { cursor: pointer; animation: blink 1.1s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .trail { flex: 0 1 34px; min-width: 14px; height: 14px; background: radial-gradient(circle, #ddd0ec 3.5px, transparent 4px) 0 50% / 11px 11px repeat-x; }
+  .trail.done { background-image: radial-gradient(circle, #ffc94d 3.5px, transparent 4px); }
+  @keyframes popSoft { from { transform: scale(.85); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+  @media (max-width: 900px) { .bldg-name { display: none; } }
+  @media (max-width: 760px) { .task:not(.cur) span { display: none; } .task:not(.cur) { padding: 0 6px; } .task.cur { font-size: 16px; } .taskbar { padding: 6px 8px; gap: 8px; } }
+  @media (max-height: 600px) {
+    #game { padding: 6px 8px; } header { display: none; }
+    .taskbar .backtown { flex: 0 0 auto; height: 44px; } .taskbar .backtown .back-words { display: none; }
+    .frame { margin-top: 0; } .taskbar { padding: 5px 10px; }
+    .bldg-logo { width: 42px; height: 42px; border-radius: 13px; } .bar-div { height: 34px; }
+    .task { height: 38px; font-size: 14px; } .task svg { width: 28px; height: 28px; }
+    .task.cur { height: 44px; font-size: 16px; } .task.cur svg { width: 34px; height: 34px; }
+  }
+  /* things you use: a glow that follows the thing's own outline shows when it is your turn to use it, or while you hover it */
+  .thing { outline: none; }
+  .thing .ring { opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .thing.on .ring { opacity: 1; }
+  .thing.pick { cursor: grab; }
+  .thing.pick:hover .ring { opacity: .75; }
+  .thing.on:hover .ring { opacity: 1; }
+  .thing.hint .ring { opacity: 1; animation: blink .8s ease-in-out infinite; }
+  .thing.held, .thing.held .ring { cursor: grabbing; opacity: 1; }
+  .thing.held .ring { opacity: 0 !important; }
+  #room:has(.thing:hover) .thing.on:not(:hover) .ring { opacity: 0; }   /* hovering one thing lights only that thing */
+  .thing.shake > .art { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .gone { opacity: 0 !important; pointer-events: none; transition: opacity .35s; }
+  .arrow.shake { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  .fade { transition: opacity .4s; }
+  /* the guide: one short line that says what to do next, at the bottom center like every room (activity-rules.md 1) */
+  .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
+    padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: #d38161; box-shadow: var(--b3d), 0 4px 0 #ad5f42; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #ad5f42; }
+  .guide.hide .keep-done { pointer-events: none; }
+  .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #ad5f42; }
+  .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
+  .guide.nudge { animation: nudge .45s ease-out; }
+  @keyframes nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.12); } }
+  /* the recipe card and the packing list: a white card on the wall, top right (recipe) or top left (list) */
+  .card { position: absolute; z-index: 2; width: 21%; background: #fffaf5; border-radius: 1.4cqw; box-shadow: 0 .5cqw 1.4cqw rgba(74, 59, 92, .18); padding: 1cqw 1.2cqw; font-size: 1.25cqw; color: #4a3b5c; }
+  .card h3 { margin: 0 0 .6cqw; font-size: 1.55cqw; color: #ad5f42; text-align: center; }
+  .card .row { display: flex; align-items: center; gap: .6cqw; padding: .3cqw .2cqw; border-radius: .8cqw; }
+  .card .row img, .card .row svg { width: 2.6cqw; height: 2.6cqw; object-fit: contain; flex: 0 0 auto; }
+  .card .row b { flex: 1; font-weight: bold; }
+  .card .row.now { background: #fff1c4; }
+  .card .row.done b { color: #9b90a8; }
+  .card .dots { display: flex; gap: .3cqw; }
+  .card .dot { width: 1.1cqw; height: 1.1cqw; border-radius: 50%; background: #ece4f4; }
+  .card .dot.on { background: #5fae7a; }
+  .card .tick { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; background: #ece4f4; display: flex; align-items: center; justify-content: center; }
+  .card .row.done .tick { background: #5fae7a; }
+  .card .oven { margin-top: .5cqw; padding-top: .5cqw; border-top: .2cqw solid #f3edf8; text-align: center; font-weight: bold; }
+  #recipe { right: 1.4%; top: 3%; }
+  #list { right: 1.4%; top: 3%; width: 23%; }
+  .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .readout.show { opacity: 1; }
+  .burst polygon { transform-box: fill-box; transform-origin: center; animation: burst .8s ease-out forwards; }
+  @keyframes burst { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1); } }
+  .oven-glow { animation: ovenGlow 1.2s ease-in-out infinite; }
+  @keyframes ovenGlow { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+  #toast { position: fixed; z-index: 60; left: 50%; top: 14px; transform: translate(-50%, -30px); background: #fff; border-radius: 14px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18); padding: 10px 18px;
+    font-size: clamp(13px, 2.6vw, 18px); font-weight: bold; opacity: 0; pointer-events: none; transition: opacity .26s, transform .26s; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* the thanks card: the Vet Clinic's, with the chef (Mac, Nov 26, 2026: every payout looks the same) */
+  .overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding-top: 2%; background: rgba(43, 35, 64, .08); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .panel { background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; transform: scale(.94); transition: transform .25s ease-out; }
+  .overlay.open .panel { transform: none; }
+  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: #d38161; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #ad5f42; }
+  .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #ad5f42; }
+  #allDone { align-items: safe flex-end; padding-bottom: 28.4%; }   /* its bottom where the Vet Clinic's sits, just above the tallest pet (Mac, Nov 26) */
+  #allDone .done-panel { width: min(94%, 640px); flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
+  .ad-doll { flex: 0 0 auto; height: min(34vh, 250px); border-radius: 22px; background: #f3edf8; padding: 8px 5px 3px; }
+  .ad-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .ad-career { padding: 6px 18px; border-radius: 999px; background: #f8e3d9; color: #ad5f42; font-size: clamp(16px, 2.4vw, 21px); font-weight: bold; letter-spacing: .5px; }
+  #adTitle { margin: 0; font-size: clamp(24px, 4vw, 38px); line-height: 1.1; color: #5fae7a; text-shadow: 0 3px 0 rgba(0, 0, 0, .08); }
+  .ad-say { margin: 0; font-size: clamp(14px, 2vw, 18px); line-height: 1.4; color: #2b2340; }
+  .ad-slot { display: grid; place-items: center; margin-top: 4px; }
+  .ad-slot > * { grid-area: 1 / 1; }
+  .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
+  #allDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
+  .ad-money svg { width: 2.2em; height: 1.25em; animation: paySpin 1.2s ease-in-out infinite; }
+  #adAgain { min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
+  .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+  #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
+  .ok.ad-town { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } .ad-doll { height: min(22vh, 160px); } }
+  /* the thanks card is bigger with more white space, over a clear room (Mac, Nov 29, 2026; activity-rules.md 5) */
+  #allDone .done-panel { width: min(94%, 780px); gap: 30px; padding: 34px 42px; }
+  #allDone .ad-doll { height: min(40vh, 310px); padding: 14px 12px 6px; box-sizing: border-box; }
+  #allDone .ad-body { gap: 20px; }
+  #allDone h3 { font-size: clamp(28px, 4.8vw, 46px) !important; }
+  #allDone .ad-career { font-size: clamp(17px, 2.6vw, 23px); padding: 7px 22px; }
+  #allDone .ad-money { min-height: 72px; font-size: clamp(26px, 4.4vw, 40px); }
+  #allDone .ok { min-height: 58px; font-size: 22px; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 10px; padding: 18px; } #allDone .ad-doll { height: min(22vh, 170px); } }
+  @keyframes paySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+  .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
+@@HTML@@
+  <div class="frame" id="frame">
+  <div class="taskbar">
+    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">Community Cafe</h1></div>
+    <i class="bar-div"></i>
+    <div class="tasks" id="tasks" aria-label="Things to do"></div>
+  </div>
+  <div class="play" id="play">
+    <svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Inside the Community Cafe"></svg>
+    <div class="card" id="recipe" hidden></div>
+    <div class="card" id="list" hidden></div>
+    <div class="guide hide" id="guide"></div>
+    <div class="overlay" id="allDone" aria-hidden="true">
+      <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
+        <img class="ad-doll" id="adDoll" alt="The chef">
+        <div class="ad-body">
+          <div class="ad-career">Chef</div>
+          <h3 id="adTitle">Thanks for your help!</h3>
+          <p class="ad-say" id="adSay"></p>
+          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
+          <div class="ad-btns"><button class="ok ad-town" id="adTown">Back to town</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div id="toast"></div>
+@@JS@@
+// Two jobs (ideas/community-cafe-plan.md): #bake (Mix, Bake, Plate, Decorate in the kitchen) and #pack (Pack, Close, Load in the Food Share room).
+// Room units are the room picture's pixels (2000 x 1116). Timing and rubbing follow activity-rules.md (the Vet Clinic).
+const MODE = /pack/.test(location.hash) ? 'pack' : 'bake';
+const NS = 'http://www.w3.org/2000/svg';
+const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
+const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
+const SAD = [[330, 0, .15], [262, .12, .2]], GOOD = [[523, 0, .12], [659, .1, .12], [784, .2, .2]], TICK = [[880, 0, .06]];
+const RUB_DONE = .4, RUB_MIN = 2000, HAND_R = 46;   // 40% and 2 s, never forced to keep going (Mac, Dec 1, 2026)
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = false;
+
+function svgPt(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
+function add(markup, parent) { (parent || room).insertAdjacentHTML('beforeend', markup); return (parent || room).lastElementChild; }
+// a picture standing on (cx, bottom), h tall
+function picBox(key, cx, bottom, h) { const [W, H] = SIZE[key], w = h * W / H; return { x: cx - w / 2, y: bottom - h, w, h }; }
+function pic(key, cx, bottom, h, extra) { const b = picBox(key, cx, bottom, h); return `<image href="${ART[key]}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${extra || ''}/>`; }
+// something you can use: the art, plus a glow that follows its own outline (the same art, grown and turned glow yellow)
+function thing(id, art, cls) {
+  return add(`<g class="thing ${cls || ''}" data-id="${id}"><g class="ring" filter="url(#glowF)">${art}</g><g class="art">${art}</g></g>`, document.getElementById(typeof THINGS === 'string' ? THINGS : 'things'));
+}
+const T = id => room.querySelector(`.thing[data-id="${id}"]`);
+function shakeIt(g) { if (!g) return; g.classList.remove('shake'); void g.getBBox(); g.classList.add('shake'); setTimeout(() => g.classList.remove('shake'), 500); }
+function moveTo(g, dx, dy, ms, scale) {
+  g.style.transition = ms ? `transform ${ms}ms ease-in-out` : 'none';
+  g.style.transformBox = 'view-box';
+  g.style.transform = `translate(${dx}px, ${dy}px)${scale ? ` scale(${scale})` : ''}`;
+  return wait(ms || 0);
+}
+
+// ---------- guide line and toast ----------
+function guide(text, big, onDone) {   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
+  guideEl.classList.add('hide');
+  setTimeout(() => { guideEl.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
+    if (onDone) { const b = document.createElement('button'); b.className = 'keep-done'; b.textContent = 'Done'; b.onclick = () => { b.remove(); quiet(); onDone(); }; guideEl.appendChild(b); } }, guideEl.textContent ? 250 : 0);
+}
+function quiet() { guideEl.classList.add('hide'); }
+function nudge() { guideEl.classList.remove('nudge'); void guideEl.offsetWidth; guideEl.classList.add('nudge'); beep(SAD, 'sine'); }
+let toastTimer;
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), tbReadMs(msg)); }
+
+// ---------- task bar ----------
+const ICON = {
+  mix: `<image href="${ART.whisk}" x="-17" y="-20" width="34" height="40"/>`,
+  bake: `<rect x="-17" y="-16" width="34" height="32" rx="8" fill="#f3edf8"/><rect x="-12" y="-6" width="24" height="16" rx="4" fill="#ffb066"/><circle cx="-8" cy="-11" r="2.5" fill="#d38161"/><circle cx="0" cy="-11" r="2.5" fill="#d38161"/>`,
+  plate: `<ellipse cx="0" cy="6" rx="18" ry="8" fill="#e6dcef"/><ellipse cx="0" cy="4" rx="18" ry="8" fill="#fff" stroke="#e6dcef" stroke-width="2"/><circle cx="-6" cy="0" r="5" fill="#f2b45a"/><circle cx="5" cy="-1" r="5" fill="#e9a54a"/>`,
+  decorate: `<circle cx="0" cy="2" r="13" fill="#f7a8c4"/><rect x="-7" y="-4" width="6" height="2.6" rx="1.3" fill="#ffd34d" transform="rotate(30)"/><rect x="2" y="2" width="6" height="2.6" rx="1.3" fill="#8fd3b6" transform="rotate(-20)"/><rect x="-3" y="6" width="6" height="2.6" rx="1.3" fill="#a9d3f5"/>`,
+  pack: `<path d="M-15 -2 L15 -2 L12 16 L-12 16 Z" fill="#d9a066"/><circle cx="-5" cy="-6" r="6" fill="#e2574c"/><rect x="2" y="-14" width="9" height="13" rx="2" fill="#ffc94d"/>`,
+  close: `<rect x="-16" y="-8" width="32" height="22" rx="4" fill="#d9a066"/><rect x="-16" y="-10" width="32" height="7" rx="3" fill="#e0ad73"/><rect x="-3" y="-10" width="6" height="24" fill="#f3e2b8"/>`,
+  load: `<rect x="-19" y="-12" width="26" height="20" rx="4" fill="#f3edf8"/><path d="M7 -6 H14 L19 1 V8 H7 Z" fill="#d38161"/><circle cx="-10" cy="10" r="5" fill="#4a3b5c"/><circle cx="11" cy="10" r="5" fill="#4a3b5c"/>`,
+  check: `<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const icon = k => `<svg viewBox="-24 -24 48 48">${ICON[k]}</svg>`;
+const STEPS = MODE === 'bake' ? [['mix', 'Mix'], ['bake', 'Bake'], ['plate', 'Plate'], ['decorate', 'Decorate']] : [['pack', 'Pack'], ['close', 'Tape'], ['load', 'Load']];
+let step = 0, ready = false;   // ready: this step is done and the next one waits for you (its pill blinks)
+function drawTasks(pop) {
+  document.getElementById('tasks').innerHTML = STEPS.map(([k, name], i) => {
+    const done = i < step || (i === step && ready && false), cur = i === step && !ready, next = ready && i === step + 1;
+    const cls = (i < step || (ready && i === step)) ? ' done' : cur ? ' cur' + (pop ? ' pop' : '') : next ? ' cur blink' : '';
+    return (i ? `<i class="trail${i <= step ? ' done' : ''}"></i>` : '') + `<div class="task${cls}" data-i="${i}">${icon(i < step || (ready && i === step) ? 'check' : k)}<span>${name}</span></div>`;
+  }).join('');
+}
+// a step is done: the words go quiet, the next step's pill blinks and its first thing lights up. You start it by using that thing (or tapping the pill).
+let onNext = null;
+function stepDone(prepNext) {
+  ready = true; quiet(); drawTasks();
+  onNext = prepNext || null;
+  if (step + 1 >= STEPS.length) return;
+}
+function startNext() {
+  if (!ready) return false;
+  ready = false; step++; drawTasks(true);
+  const f = onNext; onNext = null; if (f) f();
+  return true;
+}
+document.getElementById('tasks').addEventListener('click', e => {
+  if (e.target.closest('.task.blink')) startNext(); else if (e.target.closest('.task.cur')) nudge();
+});
+
+// ---------- dragging: press on a thing, carry it, let go ----------
+let drag = null;
+const HANDLERS = {};   // id -> { pick(d) -> true to allow, move(d), drop(d) }
+function handlerFor(id) { return HANDLERS[id] || HANDLERS[id.split('-')[0] + '-*']; }
+room.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.thing'); if (!g || busy || drag) return;
+  const id = g.dataset.id, h = handlerFor(id);
+  if (!h) return;
+  if (ready && h.next) startNext();   // using the next step's thing starts that step
+  if (h.tap) { e.preventDefault(); h.tap(g); return; }
+  if (!g.classList.contains('pick') || (h.pick && !h.pick(g))) { shakeIt(g); return; }
+  e.preventDefault(); try { room.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = svgPt(e);
+  drag = { g, id, h, x0: p.x, y0: p.y, x: p.x, y: p.y, base: g.style.transform || '' };
+  g.classList.add('held'); g.parentNode.appendChild(g); g.style.transition = 'none';
+  if (h.grab) h.grab(drag);
+});
+room.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = svgPt(e); drag.x = p.x; drag.y = p.y;
+  drag.g.style.transform = `translate(${p.x - drag.x0}px, ${p.y - drag.y0}px)`;
+  if (drag.h.move) drag.h.move(drag);
+});
+function letGo() {
+  if (!drag) return; const d = drag; drag = null;
+  d.g.classList.remove('held');
+  if (d.h.drop && d.h.drop(d)) return;   // used: the drop handler moves it on
+  goBack(d.g);
+}
+room.addEventListener('pointerup', letGo); room.addEventListener('pointercancel', letGo);
+function goBack(g) { g.style.transition = 'transform .3s ease-out'; g.style.transform = ''; }
+const near = (d, box, pad) => { const p = pad ?? 45, w = box.w ?? box.width, h = box.h ?? box.height; return d.x > box.x - p && d.x < box.x + w + p && d.y > box.y - p && d.y < box.y + h + p; };
+
+// ---------- rubbing (activity-rules.md 3): 70% of the spots and at least 3 seconds, done 0.2 s after you let go ----------
+// opts.dwell (ms): each spot fills a little at a time while the tool stays over it (opts.grow(s, i, 0..1)), so toppings go on in small bits (Mac, Nov 26)
+function rubber(spots, onSpot, onDone, minMs, opts) {
+  const r = { spots, got: new Set(), t0: 0, fired: false, prog: {}, pos: null, last: 0, loop: 0 };
+  r.start = () => { if (!r.t0) r.t0 = performance.now(); };
+  const hit = (s, x, y, rad) => Math.hypot(s.x - x, s.y - y) < (rad || HAND_R) + (s.r || 0);
+  const tick = () => {
+    if (!r.pos) { r.loop = 0; return; }
+    const now = performance.now(), dt = Math.min(60, now - r.last); r.last = now;
+    const [x, y, rad] = r.pos;
+    spots.forEach((s, i) => { if (r.got.has(i) && r.fired && hit(s, x, y, rad)) { opts.grow && opts.grow(s, i, 1); return; }   // keep going after the step is done
+      if (r.got.has(i) || !hit(s, x, y, rad)) return;
+      const p = Math.min(1, (r.prog[i] || 0) + dt / opts.dwell); r.prog[i] = p; opts.grow && opts.grow(s, i, p);
+      if (p >= 1) { r.got.add(i); onSpot && onSpot(s, i, r.got.size / spots.length); } });
+    r.loop = requestAnimationFrame(tick);
+  };
+  r.at = (x, y, rad) => {
+    r.start();
+    if (opts && opts.dwell) { r.pos = [x, y, rad]; if (!r.loop) { r.last = performance.now(); r.loop = requestAnimationFrame(tick); } return; }
+    spots.forEach((s, i) => { if (!r.got.has(i) && hit(s, x, y, rad)) { r.got.add(i); onSpot && onSpot(s, i, r.got.size / spots.length); } });
+  };
+  r.part = () => r.got.size / spots.length;
+  r.release = () => {
+    r.pos = null;
+    if (r.fired || r.part() < RUB_DONE || !r.t0) return;
+    r.fired = true;
+    setTimeout(onDone, Math.max(200, (minMs || RUB_MIN) - (performance.now() - r.t0)));
+  };
+  return r;
+}
+
+// ---------- the room ----------
+function drawRoom() {
+  room.innerHTML = `<defs>
+    <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <!-- the same glow as the salon chair (style-guide.md Highlights): a thin soft #fff6b0 line just outside the outline, and a faint fill -->
+      <feMorphology in="SourceAlpha" operator="dilate" radius="11.6" result="out"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="in"/>
+      <feComposite in="out" in2="in" operator="out" result="ring0"/><feGaussianBlur in="ring0" stdDeviation="1.3" result="ring"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".82"/><feComposite in2="ring" operator="in" result="r"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".25"/><feComposite in2="in" operator="in" result="f"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="r"/></feMerge>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <image href="${ART[MODE === 'bake' ? 'kitchen' : 'packing']}" x="0" y="0" width="2000" height="1116"/>
+  <g id="behind"></g><g id="things"></g><g id="front"></g><g id="fx"></g>`;
+}
+// the tool tray: tools sit outside the work spot, on a soft tray at the bottom left
+const TRAY_X = 240;   // a little closer to the counter, clear of the plant (Mac, Nov 26)
+function tray(w, x0) {
+  const x = x0 ?? TRAY_X;
+  return add(`<g id="tray"><rect x="${x}" y="940" width="${w}" height="160" rx="34" fill="rgba(74,59,92,.12)" transform="translate(0 6)"/><rect x="${x}" y="940" width="${w}" height="160" rx="34" fill="#fffaf5" opacity=".96"/></g>`, document.getElementById('behind'));
+}
+function starPts(cx, cy, R, r) { let s = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; s += `${(cx + Math.cos(a) * q).toFixed(1)},${(cy + Math.sin(a) * q).toFixed(1)} `; } return s; }
+function starBurst(cx, cy) {
+  let stars = ''; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; stars += `<polygon points="${starPts(cx, cy, 22, 9)}" fill="#ffd34d" style="--bx:${Math.cos(a) * 190}px;--by:${Math.sin(a) * 150}px"/>`; }
+  const g = add(`<g class="burst">${stars}</g>`, document.getElementById('fx')); setTimeout(() => g.remove(), 1000);
+}
+function readout(x, y, text) {   // a little white bubble with a word or number
+  let g = document.getElementById('readout');
+  if (!g) g = add(`<g id="readout" class="readout"><rect rx="26" height="64" fill="rgba(74,59,92,.16)"/><rect rx="26" height="64" fill="#fffaf5"/><text text-anchor="middle" font-size="38" font-weight="bold" fill="#4a3b5c"></text></g>`, document.getElementById('fx'));
+  const w = String(text).length * 24 + 50, [sh, bg] = g.querySelectorAll('rect');
+  sh.setAttribute('x', x - w / 2); sh.setAttribute('y', y - 28); sh.setAttribute('width', w);
+  bg.setAttribute('x', x - w / 2); bg.setAttribute('y', y - 32); bg.setAttribute('width', w);
+  const t = g.querySelector('text'); t.setAttribute('x', x); t.setAttribute('y', y + 13); t.textContent = text;
+  g.classList.add('show');
+}
+const hideReadout = () => { const g = document.getElementById('readout'); if (g) g.classList.remove('show'); };
+
+// ========================================================================================
+// Job 1: Bake for the cafe
+// ========================================================================================
+const RECIPES = [
+  { id: 'cupcakes', name: 'cupcakes', pan: 'cupcake-tin', temp: 350, special: null, tops: ['frost', 'sprinkles'], batter: '#f3d9a0', single: 'cupcake' },
+  { id: 'cookies', name: 'sugar cookies', pan: 'cookie-tray', temp: 350, special: null, tops: ['pinkIcing', 'sprinkles'], batter: '#f1d7a6', single: 'cookie', dough: true },
+  { id: 'muffins', name: 'blueberry muffins', pan: 'muffin-tin', temp: 375, special: 'blueberries', tops: ['sugar'], batter: '#f2d39a', single: 'muffin' },
+  { id: 'brownies', name: 'brownies', pan: 'brownie-pan', temp: 350, special: 'cocoa', tops: ['sugar'], batter: '#6b4128', single: 'brownie' },
+  { id: 'rolls', name: 'cinnamon rolls', pan: 'roll-pan', temp: 350, special: 'cinnamon', tops: ['drizzle'], batter: '#eccb93', single: 'roll' },
+  { id: 'cake', name: 'chocolate cake', pan: 'cake-pan', temp: 350, special: 'cocoa', tops: ['chocFrost', 'berries'], batter: '#6b4128', single: 'cake', onePiece: true },
+];
+const ING = {
+  flour: { name: 'flour', pic: 'flour-jar', color: '#fbf7ef' }, sugar: { name: 'sugar', pic: 'sugar-jar', color: '#ffffff' },
+  milk: { name: 'milk', pic: 'milk-jug', color: '#fdf6e6' }, butter: { name: 'butter', pic: 'butter', color: '#f7e08a' },
+  eggs: { name: 'eggs', pic: 'egg-carton', color: '#f8c84a' }, cocoa: { name: 'cocoa', pic: 'cocoa-jar', color: '#6b4128' },
+  cinnamon: { name: 'cinnamon', pic: 'cinnamon-jar', color: '#b06a35' }, blueberries: { name: 'blueberries', pic: 'blueberries', color: '#5b5fa8' },
+};
+// each measuring tool has its own color and name tag, and the recipe card shows its amounts in that color (like the Vet Clinic's cat food spoons)
+const TOOL_INFO = { 'cup-1': ['1 cup', '#e0457b'], 'cup-half': ['½ cup', '#4a9be0'], tablespoon: ['Tbsp', '#8a5cc7'], teaspoon: ['tsp', '#f08a24'], whisk: ['Whisk', '#5fae7a'] };
+function makeList(r) {
+  const L = [], f = rnd([1, 2]), s = rnd([0, 1]), e = rnd([1, 2]), m = rnd([0, 1]);
+  L.push({ ing: 'flour', tool: 'cup-1', n: f, amt: f === 1 ? '1 cup' : '2 cups', one: '1 cup' });
+  L.push({ ing: 'sugar', tool: s ? 'cup-1' : 'cup-half', n: 1, amt: s ? '1 cup' : '½ cup', one: s ? '1 cup' : '½ cup' });
+  L.push({ ing: 'butter', n: 1, amt: '1 stick' });
+  L.push({ ing: 'eggs', n: e, amt: e === 1 ? '1 egg' : '2 eggs' });
+  L.push({ ing: 'milk', tool: m ? 'cup-1' : 'cup-half', n: 1, amt: m ? '1 cup' : '½ cup', one: m ? '1 cup' : '½ cup' });
+  if (r.special === 'cocoa') { const c = rnd([2, 3]); L.push({ ing: 'cocoa', tool: 'tablespoon', n: c, amt: c + ' Tbsp', one: '1 Tbsp' }); }
+  if (r.special === 'cinnamon') { const c = rnd([1, 2]); L.push({ ing: 'cinnamon', tool: 'teaspoon', n: c, amt: c + ' tsp', one: '1 tsp' }); }
+  if (r.special === 'blueberries') L.push({ ing: 'blueberries', n: 1, amt: '1 bowl' });
+  return L.map(x => Object.assign(x, { got: 0 }));
+}
+// Mix happens in a close-up of the counter (a pop-up over the kitchen), so everything is a good size and easy to see
+const MIX = { x: 40, y: 30, w: 1920, h: 1056, counter: 700, base: 880 };
+const MIX_BOWL = { cx: 1000, bottom: 862, h: 250 };
+// where each ingredient stands on the counter, at its real size: jars and the milk at the back, butter, eggs and the special one in front [cx, bottom, height]
+const MIX_SPOTS = { flour: [1290, 752, 178], sugar: [1462, 752, 178], milk: [1735, 752, 172], butter: [1345, 872, 96], eggs: [1560, 872, 194], cocoa: [1745, 872, 122], cinnamon: [1745, 872, 122], blueberries: [1745, 872, 108] };   // close to real sizes next to each other (Mac, Nov 26)
+const TOOL_H = { 'cup-1': 140, 'cup-half': 115, tablespoon: 160, teaspoon: 138, whisk: 165, 'oven-mitt': 112 };
+let BOWL = MIX_BOWL;
+// the pan: in the close-up the bowl pours into it; in the kitchen it stands on the counter top (its bottom on the counter, not over the front edge)
+const MIX_PAN = { cx: 1500, bottom: 862, w: 400 }, ROOM_PAN = { cx: 1215, bottom: 694, w: 160 };
+let PAN = ROOM_PAN;
+const PLATE = (() => { const rx = 100, f = SIZE.plate[1] / SIZE.plate[0]; return { cx: 905, cy: 606 + (158 - rx) * 1.1 * f, rx, ry: 28 }; })();   // smaller (Mac, Nov 26); its front edge stays on the counter top
+const OVEN = { x: 1620, y: 560, w: 360, h: 370 }, WINDOW = { x: 1634, y: 660, w: 100, h: 160 }, DIAL = { cx: 1686, cy: 590 };
+const TEMP_LO = 250, TEMP_HI = 450, TEMP_STEP = 25;   // the oven dial pop-up: arrows go up and down by 25
+const CASE = [[900, 337], [1112, 337], [900, 434], [1112, 434], [1006, 525]];   // display case shelves: [x, the shelf's top] where finished food sits
+// where the scoop sits inside each tool: [center x, center y (parts of the picture), half-width (part of its width), half-height (part of its height), tilt]
+const TOOL_SPOT = { 'cup-1': [.42, .14, .33, .07, 0], 'cup-half': [.35, .235, .27, .075, 0], tablespoon: [.68, .24, .13, .15, 38], teaspoon: [.75, .2, .12, .13, 38] };
+// pouring, like the dog food cup: where the food comes out (parts of the picture) and how far the tool tips
+const POUR = { 'cup-1': -110, 'cup-half': -110, tablespoon: 110, teaspoon: 110 };   // how far each tool turns: nearly upside down, so it pours from its opening straight down (Mac, Nov 26)
+const LIDDED = ['flour', 'sugar', 'cocoa', 'cinnamon'];   // jars whose lid opens when you scoop
+const LABELED = ['flour', 'sugar', 'milk'];   // hard to tell apart, so they wear a label (the Vet Clinic's white label with a dark edge)
+const label = (cx, y, text) => `<g class="label" pointer-events="none"><rect x="${cx - text.length * 11 - 30}" y="${y}" width="${text.length * 22 + 60}" height="56" rx="28" fill="#fff" stroke="#4a3b5c" stroke-width="5"/>
+  <text x="${cx}" y="${y + 39}" text-anchor="middle" font-size="32" font-weight="bold" fill="#4a3b5c">${text}</text></g>`;
+const TOOLPOS = {};   // where each tool waits: [cx, bottom, height]
+// a name tag: a pill in the tool's color with its name in white (above where the tool waits)
+const tagW = text => text.length * 21 + 46;
+function tag(cx, y, text, color, k) { const w = tagW(text); return `<g class="tag" data-for="${k || ''}" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="54" rx="27" fill="${color}" stroke="#fff" stroke-width="5"/><text x="${cx}" y="${y + 38}" text-anchor="middle" font-size="32" font-weight="bold" fill="#fff">${text}</text></g>`; }
+function toolAt(k, cx, bottom, h, cls, name, color, tagY) {   // a tool where it waits, with its name tag above it (tagY: one height for a row of tags)
+  TOOLPOS[k] = [cx, bottom, h];
+  const b = picBox(k, cx, bottom, h), g = thing(k, pic(k, cx, bottom, h) + `<g class="scoop"></g>`, cls);
+  g.insertAdjacentHTML('beforebegin', tag(cx, tagY ?? b.y - 64, name || TOOL_INFO[k][0], color || TOOL_INFO[k][1], k));
+  return g;
+}
+
+let R, LIST, cur = 0, filled = null, THINGS = 'things';
+function bake() {
+  R = rnd(RECIPES); LIST = makeList(R);
+  drawRoom();
+  document.getElementById('recipe').hidden = true;
+  // the close-up: the counter's back wall, the cream counter top and the dark wood front
+  const P = MIX;
+  add(`<g id="mix"><rect x="0" y="0" width="2000" height="1116" fill="rgba(43,35,64,.3)"/>
+    <clipPath id="mixClip"><rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" rx="46"/></clipPath>
+    <rect x="${P.x - 8}" y="${P.y - 8}" width="${P.w + 16}" height="${P.h + 16}" rx="54" fill="#fff"/>
+    <g clip-path="url(#mixClip)"><rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" fill="#e6c7a6"/>
+      <rect x="${P.x}" y="${P.y}" width="${P.w}" height="60" fill="#efd8bf"/><rect x="1260" y="${P.y}" width="700" height="${P.counter - P.y}" fill="#dcb994"/>
+      <rect x="${P.x}" y="${P.counter}" width="${P.w}" height="${P.base - P.counter}" fill="#fbf3e7"/><rect x="${P.x}" y="${P.counter - 14}" width="${P.w}" height="26" rx="10" fill="#fffaf2"/>
+      <rect x="${P.x}" y="${P.base}" width="${P.w}" height="${P.y + P.h - P.base}" fill="#7e5234"/><rect x="${P.x}" y="${P.base}" width="${P.w}" height="18" fill="#6b4128"/></g>
+    <g id="mixCard"></g><g id="mixThings"></g></g>`, document.getElementById('front'));
+  THINGS = 'mixThings';
+  // the ingredients on the counter
+  LIST.forEach(it => { const [cx, b, h] = MIX_SPOTS[it.ing]; it.at = [cx, b, h];
+    if (it.ing === 'butter') {   // the butter dish stays on the counter; only the stick of butter goes in the bowl (Mac, Nov 26)
+      const dw = 175, dh = dw * SIZE['butter-dish'][1] / SIZE['butter-dish'][0]; add(pic('butter-dish', cx, b, dh), document.getElementById('mixThings'));
+      thing('butter', pic('butter-block', cx, b - dh * .3, 112 * SIZE['butter-block'][1] / SIZE['butter-block'][0])); return; }
+    const g = thing(it.ing, LIDDED.includes(it.ing) ? jarArt(it.ing, cx, b, h) : pic(ING[it.ing].pic, cx, b, h));
+    if (LABELED.includes(it.ing)) g.insertAdjacentHTML('afterend', label(cx, b - h - 70, cap(ING[it.ing].name))); });
+  // the bowl
+  const bb = picBox('mixing-bowl', BOWL.cx, BOWL.bottom, BOWL.h);
+  BOWL.mouth = { cx: BOWL.cx, cy: bb.y + bb.h * .2, rx: bb.w * .42, ry: bb.h * .13 };
+  const m = BOWL.mouth;
+  document.getElementById('mix').insertAdjacentHTML('afterbegin', `<clipPath id="mouthClip"><ellipse cx="${m.cx}" cy="${m.cy}" rx="${m.rx}" ry="${m.ry}"/></clipPath>`);
+  thing('bowl', pic('mixing-bowl', BOWL.cx, BOWL.bottom, BOWL.h) + `<g class="bowlIn" clip-path="url(#mouthClip)"><ellipse class="level" cx="${m.cx}" cy="${m.cy + m.ry * 2}" rx="${m.rx * .6}" ry="${m.ry * .6}" fill="#f1e6d2"/><g class="blobs"></g></g>`);
+  mixColors = [];
+  // only the tools this recipe needs, each with its name tag
+  const need = [...new Set(LIST.filter(x => x.tool).map(x => x.tool))].sort((a, b) => Object.keys(TOOL_INFO).indexOf(a) - Object.keys(TOOL_INFO).indexOf(b));
+  // close to the bowl (Mac, Nov 26); name tags side by side at one height, never overlapping (each tool gets room for its tag)
+  const slot = k => Math.max(tagW(TOOL_INFO[k][0]), 150) + 24, mixTagY = Math.min(...need.map(k => 872 - TOOL_H[k])) - 64;
+  let mx = 790; [...need].reverse().forEach(k => { mx -= slot(k); toolAt(k, mx + slot(k) / 2, 872, TOOL_H[k], 'pick', null, null, mixTagY); });
+  mixCard();
+  step = 0; ready = false; drawTasks(true);
+  // say what we are making, in the usual guide line, long enough to read (activity-rules.md 6); the first thing to do lights up right away
+  const hi = `Let's make ${R.name}!`;
+  guide(hi); nextIngredient(true);
+  setTimeout(() => { if (guideEl.textContent === hi) nextIngredient(); }, tbReadMs(hi));
+}
+// a jar whose lid can open: the jar and its lid are the same picture, cut at the lid's bottom edge
+function jarArt(ing, cx, b, h) {
+  const key = ING[ing].pic, bx = picBox(key, cx, b, h), ly = bx.y + bx.h * .19, im = `href="${ART[key]}" x="${bx.x}" y="${bx.y}" width="${bx.w}" height="${bx.h}"`;
+  return `<clipPath id="jb-${ing}"><rect x="${bx.x - 20}" y="${ly}" width="${bx.w + 40}" height="${bx.h}"/></clipPath><clipPath id="jl-${ing}"><rect x="${bx.x - 20}" y="${bx.y - 20}" width="${bx.w + 40}" height="${ly - bx.y + 20}"/></clipPath>
+    <image ${im} clip-path="url(#jb-${ing})"/><g class="lid" data-hx="${bx.x + bx.w * .08}" data-hy="${ly}"><image ${im} clip-path="url(#jl-${ing})"/></g>`;
+}
+function lid(ing, open) {
+  room.querySelectorAll(`.thing[data-id="${ing}"] .lid`).forEach(l => {
+    l.style.transformBox = 'view-box'; l.style.transformOrigin = `${l.dataset.hx}px ${l.dataset.hy}px`; l.style.transition = 'transform .25s ease-out';
+    l.style.transform = open ? 'translate(-12px, -30px) rotate(-30deg)' : '';
+  });
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+// the recipe card: like the cat food list. The current row is yellow, done rows get a green check, amounts are in their tool's color, a dot for each scoop.
+function mixCard() {
+  const x = 70, y = 62, w = 540, rh = 76, top = 92;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${top + LIST.length * rh + 14}" rx="32" fill="#fffdf6" stroke="#8a5a3b" stroke-width="6"/>
+    <text x="${x + w / 2}" y="${y + 60}" text-anchor="middle" font-size="40" font-weight="bold" fill="#ad5f42">${cap(R.name)}</text>`;
+  LIST.forEach((it, i) => {
+    const ry = y + top + i * rh, done = it.got >= it.n, now = i === cur && !done;
+    if (now) s += `<rect x="${x + 14}" y="${ry}" width="${w - 28}" height="${rh - 6}" rx="20" fill="#fff1a8" stroke="#ffc94d" stroke-width="5"/>`;
+    s += done ? `<g transform="translate(${x + 44} ${ry + 35}) scale(.85)">${ICON.check}</g>` : `<circle cx="${x + 44}" cy="${ry + 35}" r="8" fill="#6b4329"/>`;
+    s += `<g opacity="${done ? .55 : 1}">${pic(ING[it.ing].pic, x + 106, ry + rh - 12, rh - 22)}</g>`;
+    const col = done ? '#8d8597' : '#4a3b5c', ac = done ? col : it.tool ? TOOL_INFO[it.tool][1] : '#4a3b5c';
+    s += `<text x="${x + 150}" y="${ry + 48}" font-size="31" font-weight="bold"><tspan fill="${ac}">${it.amt}</tspan><tspan fill="${col}">${it.ing === 'eggs' ? '' : ' ' + ING[it.ing].name}</tspan></text>`;
+    if (it.n > 1) for (let k = 0; k < it.n; k++) s += `<circle cx="${x + w - 44 - (it.n - 1 - k) * 30}" cy="${ry + 35}" r="10" fill="${k < it.got ? '#5fae7a' : '#fff'}" stroke="${k < it.got ? '#5fae7a' : '#b9a99a'}" stroke-width="4"/>`;
+  });
+  document.getElementById('mixCard').innerHTML = s;
+}
+const cardRows = () => mixCard();
+function lights(ids) { room.querySelectorAll('.thing').forEach(g => g.classList.toggle('on', ids.includes(g.dataset.id))); }
+function nextIngredient(silent) {
+  cur = LIST.findIndex(it => it.got < it.n); cardRows();
+  const say = s => { if (!silent) guide(s); };
+  if (cur < 0) return stirTime();
+  const it = LIST[cur], ing = ING[it.ing];
+  room.querySelectorAll('.thing').forEach(g => g.classList.remove('hint'));
+  if (it.tool) {   // scoop with a measuring tool: the food lights up; you pick the right tool (its tag matches the color on the card)
+    T(it.ing).classList.remove('pick');
+    lights([it.ing]);
+    say(filled === it.ing ? `Pour it in the bowl.` : `Scoop ${it.one} of ${ing.name}.`);
+  } else {   // butter, an egg, the blueberries: carry it to the bowl
+    T(it.ing).classList.add('pick'); lights([it.ing]);
+    say(it.ing === 'eggs' ? 'Crack an egg into the bowl.' : it.ing === 'butter' ? 'Put the butter in the bowl.' : 'Add the blueberries.');
+  }
+}
+// what is in the bowl: it fills up as you pour (the level rises and widens), and each thing you add shows on top
+let mixColors = [];
+function fillPart() { const all = LIST.reduce((a, x) => a + x.n, 0), got = LIST.reduce((a, x) => a + x.got, 0); return all ? got / all : 0; }
+function levelAt() { const m = BOWL.mouth, f = fillPart(); return { cx: m.cx, cy: m.cy + m.ry * 1.1 * (1 - f), rx: m.rx * (.86 + .12 * f), ry: m.ry * (.84 + .12 * f) }; }   // close to the bowl's edge (Mac, Nov 26)
+function bowlBlob(color, n, sparkle) {
+  mixColors.push(color);
+  const avg = [0, 1, 2].map(i => Math.round(mixColors.reduce((a, c) => a + parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0) / mixColors.length));
+  const L = levelAt();
+  room.querySelectorAll('.bowlIn .level').forEach(e => { e.style.transition = 'all .4s'; ['cx', 'cy', 'rx', 'ry'].forEach(k => e.setAttribute(k, L[k])); e.setAttribute('fill', `rgb(${avg.map(v => Math.round(v * .92 + 235 * .08)).join(',')})`); });
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, d = Math.random() * .5, x = L.cx + Math.cos(a) * L.rx * d, y = L.cy + Math.sin(a) * L.ry * d;
+    s += `<ellipse class="blob" cx="${x}" cy="${y}" rx="${L.rx * (.22 + Math.random() * .1)}" ry="${L.ry * (.45 + Math.random() * .2)}" fill="${color}"/>` + (sparkle ? `<circle class="blob" cx="${x + 8}" cy="${y - 4}" r="4" fill="#fff"/>` : '');
+  }
+  room.querySelectorAll('.bowlIn .blobs').forEach(g => g.insertAdjacentHTML('beforeend', s));
+}
+function setScoop(toolId, color) {
+  const g = T(toolId), [cx, bottom, h] = TOOLPOS[toolId], b = picBox(toolId, cx, bottom, h), [fx, fy, rx, ry, tilt] = TOOL_SPOT[toolId];
+  const x = b.x + b.w * fx, y = b.y + b.h * fy, RX = b.w * rx, RY = b.h * ry;
+  g.querySelectorAll('.scoop').forEach(s => s.innerHTML = color ? `<g transform="rotate(${tilt} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${RX}" ry="${RY}" fill="${color}"/>
+    <ellipse cx="${x}" cy="${y - RY * .45}" rx="${RX * .7}" ry="${RY * .8}" fill="${color}"/><ellipse cx="${x - RX * .25}" cy="${y - RY * .7}" rx="${RX * .25}" ry="${RY * .25}" fill="#fff" opacity=".5"/></g>` : '');
+}
+// turning a tool in your hand (activity-rules.md 2): the picture turns around its own middle, wherever you are carrying it
+function tilt(g, deg, ox, oy, ms, s) {   // s: slide it a little too (so the spout ends up just above what it pours into)
+  g.querySelectorAll(':scope > .ring, :scope > .art').forEach(x => { x.style.transformBox = 'view-box'; x.style.transformOrigin = `${ox}px ${oy}px`;
+    x.style.transition = `transform ${ms ?? 350}ms ease-in-out`; x.style.transform = deg || s ? `translate(${s ? s[0] : 0}px, ${s ? s[1] : 0}px) rotate(${deg}deg)` : ''; });
+}
+// pouring from above (Mac, Nov 26): the tool turns and slides so its spout is just over the target, never down on it. Returns the slide.
+function overTarget(d, p, c, deg, target) { const now = held(d, p, c, deg); return [target[0] - now[0], target[1] - now[1]]; }
+// where a held tool's middle is now
+const heldMid = (d, c) => [c[0] + d.x - d.x0, c[1] + d.y - d.y0];
+// is the held tool above this box (over it, its bottom above the top of it: above, not on it)?
+function aboveBox(d, c, h, box, top) { const [x, y] = heldMid(d, c), w = box.w ?? box.width, bh = box.h ?? box.height; return x > box.x - 90 && x < box.x + w + 90 && y + h / 2 > top - 340 && y + h / 2 < top + 90; }   // a bit wider and lower (Mac, Nov 26)
+// where a point of the tool's picture is now: moved with your hand and turned with the tool
+function held(d, p, c, deg) { const r = deg * Math.PI / 180, v = [p[0] - c[0], p[1] - c[1]];
+  return [c[0] + (d.x - d.x0) + v[0] * Math.cos(r) - v[1] * Math.sin(r), c[1] + (d.y - d.y0) + v[0] * Math.sin(r) + v[1] * Math.cos(r)]; }
+// the lowest point of a rim once the tool is turned: the food comes over the lip there (Mac, Nov 26). spot: [x, y, half-width, half-height, tilt] as parts of box b
+function lipPoint(b, spot, c, rot) {
+  const [fx, fy, rx, ry, t] = spot, cx = b.x + b.w * fx, cy = b.y + b.h * fy, RX = b.w * rx, RY = b.h * ry, tr = (t || 0) * Math.PI / 180, r = rot * Math.PI / 180;
+  let best = null, by = -1e9;
+  for (let a = 0; a < 6.29; a += .04) {
+    const ex = RX * Math.cos(a), ey = RY * Math.sin(a), px = cx + ex * Math.cos(tr) - ey * Math.sin(tr), py = cy + ex * Math.sin(tr) + ey * Math.cos(tr);
+    const y = (px - c[0]) * Math.sin(r) + (py - c[1]) * Math.cos(r); if (y > by) { by = y; best = [px, py]; }
+  }
+  return best;
+}
+// food falling (Mac, Nov 26): dry food falls as lots of small grains straight down from the opening; milk and batter fall as a smooth stream
+function grains(from, to, color, spread, n, size) {   // size: how big a grain is next to the usual (powdered sugar is fine)
+  const fx = document.getElementById('fx');
+  for (let i = 0; i < (n || 26); i++) setTimeout(() => {
+    const x = from[0] + (Math.random() - .5) * spread, d = add(`<circle cx="${x}" cy="${from[1] + Math.random() * 10}" r="${(2.5 + Math.random() * 3) * (size || 1)}" fill="${color}"/>`, fx);
+    d.animate([{ transform: 'translate(0,0)', easing: 'ease-in' }, { transform: `translate(${(Math.random() - .5) * 10}px, ${to[1] - from[1]}px)`, opacity: 1, offset: .9 }, { transform: `translate(0, ${to[1] - from[1]}px)`, opacity: 0 }], { duration: 380, fill: 'forwards' });
+    setTimeout(() => d.remove(), 420);
+  }, i * 22);
+}
+function ribbon(from, to, color, w, ms) {   // a stream that runs down, holds, then runs out from the top
+  const fx = document.getElementById('fx'), len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const d = add(`<path d="M${from[0]} ${from[1]} Q${from[0] + (to[0] - from[0]) * .15} ${(from[1] + to[1]) / 2} ${to[0]} ${to[1]}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none" stroke-dasharray="${len + 40}" stroke-dashoffset="${len + 40}"/>`, fx);
+  d.animate([{ strokeDashoffset: len + 40 }, { strokeDashoffset: 0, offset: .25 }, { strokeDashoffset: 0, offset: .75 }, { strokeDashoffset: -(len + 40) }], { duration: ms || 900, fill: 'forwards' });
+  setTimeout(() => d.remove(), (ms || 900) + 50);
+}
+// pour, like the dog food cup: over the bowl the tool turns, the food falls in, and it turns back up, still in your hand
+async function pourIn(d, k) {
+  d.pouring = true; const it = LIST[cur], color = ING[it.ing].color;
+  const [cx, bottom, h] = TOOLPOS[k], b = picBox(k, cx, bottom, h), c = [b.x + b.w / 2, b.y + b.h / 2], rot = POUR[k];
+  d.lockT = d.g.style.transform;   // it snaps over the bowl and stays there while it pours
+  const m = BOWL.mouth, spout = [m.cx, m.cy - m.ry - 40], s = overTarget(d, lipPoint(b, TOOL_SPOT[k], c, rot), c, rot, spout);   // the lip goes right over the middle of the bowl
+  tilt(d.g, rot, c[0], c[1], 360, s); await wait(360);
+  const L = levelAt();
+  if (it.ing === 'milk') ribbon(spout, [L.cx, L.cy], color, 12, 800); else grains(spout, [L.cx, L.cy], color, 10);
+  setTimeout(() => setScoop(k, null), 250); beep([[587, 0, .1], [784, .08, .14]]);
+  await wait(600);
+  filled = null; it.got++; bowlBlob(color, 2, it.ing === 'sugar'); cardRows();
+  tilt(d.g, 0, c[0], c[1]); await wait(360);
+  d.pouring = false; nextIngredient();
+}
+['cup-1', 'cup-half', 'tablespoon', 'teaspoon'].forEach(k => HANDLERS[k] = {
+  pick(g) {
+    const it = LIST[cur]; if (step !== 0 || !it || !it.tool) return false;
+    if (k !== it.tool) { beep(SAD, 'sine'); T(it.tool).classList.add('hint'); showToast(`Use the ${TOOL_INFO[it.tool][0]} for ${it.one}.`); return false; }
+    T(it.tool).classList.remove('hint'); return true;
+  },
+  move(d) {
+    if (d.pouring) { d.g.style.transform = d.lockT; return; }   // snapped over the bowl while it pours
+    const it = LIST[cur]; if (!it || busy) return;
+    if (filled !== it.ing && !d.filling && near(d, T(it.ing).getBBox(), 10)) {   // over the food: the lid opens and the tool fills
+      d.filling = true; if (LIDDED.includes(it.ing)) lid(it.ing, true);
+      setTimeout(() => { filled = it.ing; setScoop(k, ING[it.ing].color); beep(TICK); lights(['bowl']); guide('Pour it in the bowl.'); d.filling = false; }, 260);
+      setTimeout(() => lid(it.ing, false), 750);
+    } else if (filled === it.ing) {   // above the bowl: it pours by itself from above, and stays in your hand
+      const [cx, bottom, h] = TOOLPOS[k], b = picBox(k, cx, bottom, h);
+      if (aboveBox(d, [b.x + b.w / 2, b.y + b.h / 2], b.h, picBox('mixing-bowl', BOWL.cx, BOWL.bottom, BOWL.h), BOWL.mouth.cy)) pourIn(d, k);
+    }
+  },
+  drop(d) { if (d.pouring) { tilt(d.g, 0, 0, 0, 0); d.pouring = false; } return false; },   // only letting go sends it back to its place
+});
+HANDLERS.butter = HANDLERS.blueberries = {
+  pick(g) { const it = LIST[cur]; return step === 0 && it && it.ing === g.dataset.id; },
+  drop(d) {
+    const it = LIST[cur];
+    if (!near(d, T('bowl').getBBox(), 30)) return false;
+    it.got = it.n; bowlBlob(ING[it.ing].color, it.ing === 'butter' ? 2 : 6); beep([[587, 0, .1], [784, .08, .14]]);
+    d.g.classList.add('gone'); d.g.classList.remove('pick', 'on'); cardRows(); setTimeout(nextIngredient, 250); return true;
+  },
+};
+HANDLERS.eggs = {   // the carton stays; you carry one egg from it
+  pick() { return step === 0 && LIST[cur] && LIST[cur].ing === 'eggs'; },
+  grab(d) {
+    const it = LIST[cur], [cx, b] = it.at;
+    d.egg = add(`<g style="pointer-events:none">${pic('egg', cx, b - 38, 120)}</g>`, document.getElementById('fx'));
+    d.g.style.transform = ''; d.g.classList.remove('held'); d.carton = d.g;
+    d.g = d.egg;
+  },
+  async drop(d) {
+    const it = LIST[cur], egg = d.egg;
+    if (!near(d, T('bowl').getBBox(), 30)) { egg.style.transition = 'transform .3s, opacity .3s'; egg.style.transform = ''; egg.style.opacity = 0; setTimeout(() => egg.remove(), 320); return true; }
+    egg.remove(); it.got++;
+    // crack: two shell halves pop apart and the yolk drops in
+    const m = BOWL.mouth, fx = document.getElementById('fx');
+    const c = add(`<g><path d="M${m.cx - 54} ${m.cy - 100} q26 -54 52 0 l-9 9 l-9 -9 l-9 9 l-9 -9 z" fill="#fffaf0"/><path d="M${m.cx + 4} ${m.cy - 100} q26 -54 52 0 l-9 9 l-9 -9 l-9 9 l-9 -9 z" fill="#fffaf0" transform="rotate(180 ${m.cx + 30} ${m.cy - 100})"/></g>`, fx);
+    c.style.transition = 'opacity .5s .3s'; requestAnimationFrame(() => c.style.opacity = 0); setTimeout(() => c.remove(), 900);
+    bowlBlob('#f8c84a', 1); bowlBlob('#fffaf0', 1); beep([[700, 0, .05], [523, .06, .12]]);
+    cardRows(); setTimeout(nextIngredient, 350); return true;
+  },
+};
+// stir: the measuring tools go away and the whisk comes out. Pick it up and it flips over, wires down; dip it in the bowl and rub (the Vet Clinic's cat food)
+let rub = null;
+function stirTime() {
+  Object.keys(TOOLPOS).forEach(k => { const g = T(k); if (g) g.classList.add('gone'); room.querySelectorAll(`.tag[data-for="${k}"]`).forEach(x => x.classList.add('gone')); });
+  toolAt('whisk', 690, 872, TOOL_H.whisk, 'pick on');
+  guide('Stir with the whisk.');
+  const L = levelAt(); T('bowl').querySelector('.art .bowlIn').id = 'bowlInArt';   // the front copy shows exactly what is in the bowl, so there is no line
+  room.querySelectorAll('.bowlIn').forEach(g => g.insertAdjacentHTML('beforeend', `<ellipse class="batter" cx="${L.cx}" cy="${L.cy}" rx="${L.rx}" ry="${L.ry}" fill="${R.batter}" opacity="0"/>`));
+  // the bowl's front and the batter, drawn over the whisk, so its wires look down in the batter
+  const bb = picBox('mixing-bowl', BOWL.cx, BOWL.bottom, BOWL.h);
+  document.getElementById('fx').insertAdjacentHTML('beforeend', `<g id="bowlFront" opacity="0" pointer-events="none"><clipPath id="frontClip"><rect x="${bb.x - 10}" y="${L.cy}" width="${bb.w + 20}" height="${bb.h}"/></clipPath>
+    <g clip-path="url(#frontClip)">${pic('mixing-bowl', BOWL.cx, BOWL.bottom, BOWL.h)}<use href="#bowlInArt"/></g></g>`);
+  // like the Vet Clinic's cat food (Mac, Nov 26): every bit of stirring counts (about 4 times round the bowl), and it finishes by itself
+  const lap = Math.PI * (L.rx * .78 + L.ry * .75);
+  rub = { mix: 0, fired: false, last: null, need: lap * 4 };
+  rub.at = (x, y) => {
+    if (rub.fired) return;
+    if (rub.last) rub.mix = Math.min(1, rub.mix + Math.hypot(x - rub.last[0], y - rub.last[1]) / rub.need);
+    rub.last = [x, y]; const k = rub.mix;
+    room.querySelectorAll('.bowlIn .batter').forEach(b => b.setAttribute('opacity', k));
+    room.querySelectorAll('.bowlIn .blobs').forEach(b => b.setAttribute('opacity', 1 - k));
+    if (k >= 1) { rub.fired = true; const d = drag; if (d && d.id === 'whisk') { drag = null; d.g.classList.remove('held'); HANDLERS.whisk.drop(d); goBack(d.g); } mixDone(); }
+  };
+  rub.release = () => { rub.last = null; };
+}
+const WHISK_TIP = [.8, .14];   // the end of the wires in the whisk picture
+HANDLERS.whisk = {
+  pick() { return step === 0 && rub && !rub.fired; },
+  grab(d) { const [cx, bottom, h] = TOOLPOS.whisk, b = picBox('whisk', cx, bottom, h); d.c = [b.x + b.w / 2, b.y + b.h / 2]; d.tip = [b.x + b.w * WHISK_TIP[0], b.y + b.h * WHISK_TIP[1]]; tilt(d.g, 180, d.c[0], d.c[1], 250); },
+  // like the cat food spoon: once it is in the bowl the wires stay down in the batter wherever you go (even below the middle),
+  // so you stir round and round; it leans toward the side it is on. Only going well away from the bowl takes it out.
+  move(d) {
+    const L = levelAt(), bb = picBox('mixing-bowl', BOWL.cx, BOWL.bottom, BOWL.h), [rx, ry] = held(d, d.tip, d.c, 180), front = document.getElementById('bowlFront');
+    const inBowl = rx > bb.x - 60 && rx < bb.x + bb.w + 60 && ry > L.cy - L.ry * 3 && ry < bb.y + bb.h + 90;
+    if (!inBowl) { front.setAttribute('opacity', 0); tilt(d.g, 180, d.c[0], d.c[1], 0); rub.last = null; return; }
+    let dx = rx - L.cx, dy = (ry - L.cy) * .35; const r = Math.hypot(dx / (L.rx * .8), dy / (L.ry * .9)); if (r > 1) { dx /= r; dy /= r; }   // your circles become the bowl's flat circle, so you stir all the way round
+    const x = L.cx + dx, y = L.cy + dy, deg = 180 + dx / 5, a = deg * Math.PI / 180, v = [d.tip[0] - d.c[0], d.tip[1] - d.c[1]];
+    d.g.style.transform = `translate(${x - d.c[0] - (v[0] * Math.cos(a) - v[1] * Math.sin(a))}px, ${y - d.c[1] - (v[0] * Math.sin(a) + v[1] * Math.cos(a))}px)`;
+    tilt(d.g, deg, d.c[0], d.c[1], 0);
+    document.querySelector('#frontClip rect').setAttribute('y', y - 18);   // the batter covers the wires below where they dip in
+    front.setAttribute('opacity', 1); rub.at(x, y);
+  },
+  drop(d) { document.getElementById('bowlFront').setAttribute('opacity', 0); tilt(d.g, 0, d.c[0], d.c[1], 200); rub.release(); return false; },
+};
+async function mixDone() {
+  T('whisk').classList.remove('pick', 'on');
+  const b = BOWL.mouth; starBurst(b.cx, b.cy - 40); beep(GOOD);
+  document.getElementById('bowlFront')?.remove();
+  await wait(900);
+  // pouring into the pan happens in the same close-up (Mac, Nov 26): the ingredients go away, the pan comes out on the counter, the bowl lights up
+  room.querySelectorAll('#mixThings .thing:not([data-id="bowl"]), #mixThings .label, #mixThings .tag, #mixThings > image').forEach(x => x.classList.add('gone'));
+  PAN = MIX_PAN;
+  const pan = thing('pan', pic(R.pan + '-empty', PAN.cx, PAN.bottom, panH('empty')));
+  pan.style.opacity = 0; pan.style.transition = 'opacity .35s'; requestAnimationFrame(() => pan.style.opacity = 1);
+  T('bowl').classList.add('pick', 'on');
+  stepDone(() => guide(R.dough ? 'Put the dough on the tray.' : 'Pour the batter into the pan.'));
+}
+const panH = state => PAN.w * SIZE[R.pan + '-' + state][1] / SIZE[R.pan + '-' + state][0];
+function panArt(state) { T('pan').querySelectorAll('.art, .ring').forEach(g => g.innerHTML = pic(R.pan + '-' + state, PAN.cx, PAN.bottom, panH(state))); }
+// pouring into the pan (Mac, Nov 26): the batter runs out of the bowl's lip as a thick stream and fills the pan where it lands
+// (each cup of a tin, each cookie spot, or one pool that spreads across a pan), then the pan shows its full picture.
+const FILL_R = { cupcake: [.12, .15], muffin: [.17, .14], cookie: [.11, .16] }, FILL_Y = { cupcake: [.12, .33, .56], muffin: [.1, .32, .55] };   // how big each filled spot is (parts of the pan picture)
+function fillSpots(pb) {
+  const r = FILL_R[R.single];
+  if (!r) return [{ x: pb.x + pb.w * .5, y: pb.y + pb.h * .48, rx: pb.w * .64, ry: pb.h * .64, one: true }];
+  const s = SINGLES[R.single].map((q, i, all) => ({ x: pb.x + pb.w * q[0], y: pb.y + pb.h * (FILL_Y[R.single] ? FILL_Y[R.single][Math.floor(i / (all.length / 3))] : q[1]), rx: pb.w * r[0], ry: pb.h * r[1] }));
+  const rows = [...new Set(s.map(q => Math.round(q.y / 20)))].sort((a, b) => a - b);   // row by row from the back, back and forth like a real pour
+  return rows.flatMap((ry, j) => { const row = s.filter(q => Math.round(q.y / 20) === ry).sort((a, b) => a.x - b.x); return j % 2 ? row.reverse() : row; });
+}
+// a thick stream: wide at the lip, a little narrower where it lands, with a soft wobble and a small pool where it hits
+function streamPath(a, b, t) {
+  const w0 = 26, w1 = 18, wob = Math.sin(t / 70) * 3, mx = (a[0] + b[0]) / 2 + wob, my = (a[1] + b[1]) / 2;
+  return `M${a[0] - w0 / 2} ${a[1]} Q${mx - (w0 + w1) / 4} ${my} ${b[0] - w1 / 2} ${b[1]} L${b[0] + w1 / 2} ${b[1]} Q${mx + (w0 + w1) / 4} ${my} ${a[0] + w0 / 2} ${a[1]} Z`;
+}
+function animate(ms, f) { return new Promise(res => { const t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / ms); f(k, now); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); }); }
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+HANDLERS.bowl = {
+  next: true,
+  pick() { return step === 1 && !R.poured; },
+  async move(d) {   // above the pan, the bowl tips and the batter pours in from above (it stays in your hand)
+    if (d.pouring) { d.g.style.transform = d.lockT; return; }
+    if (R.poured) return;
+    const b = picBox('mixing-bowl', BOWL.cx, BOWL.bottom, BOWL.h), c = [b.x + b.w / 2, b.y + b.h / 2], pb = picBox(R.pan + '-empty', PAN.cx, PAN.bottom, panH('empty'));
+    if (!aboveBox(d, c, b.h, { x: pb.x - b.w * .75, y: pb.y, w: pb.w * .6 + b.w * .75, h: pb.h }, pb.y)) return;   // up and to the left of the pan is enough
+    d.pouring = true; d.lockT = d.g.style.transform; T('bowl').classList.remove('on');
+    const dl = { x: d.x, y: d.y, x0: d.x0, y0: d.y0 };   // where the bowl is held while it pours (your hand may keep moving)
+    const lipAt = lipPoint(b, [.5, .2, .42, .13, 0], c, 70);   // the bowl's lip, not thin air; it stays on its own side and tips toward the pan (Mac, Nov 26)
+    const spots = fillSpots(pb);
+    // the full pan picture shows through each spot as it fills, so the end matches the full pan exactly
+    const mix = document.getElementById('mix');
+    mix.insertAdjacentHTML('afterbegin', `<clipPath id="fillClip">${spots.map(s => `<ellipse cx="${s.x}" cy="${s.y}" rx="0" ry="0"/>`).join('')}</clipPath>`);
+    T('pan').querySelector('.art').insertAdjacentHTML('beforeend', `<image href="${ART[R.pan + '-raw']}" x="${pb.x}" y="${pb.y}" width="${pb.w}" height="${pb.h}" preserveAspectRatio="none" clip-path="url(#fillClip)"/>`);
+    const els = [...mix.querySelectorAll('#fillClip ellipse')], fx = document.getElementById('fx');
+    const st = add(`<g pointer-events="none"><path fill="${R.batter}"/><ellipse fill="${R.batter}" rx="0" ry="0"/></g>`, fx), path = st.querySelector('path'), pool = st.querySelector('ellipse');
+    const lipOver = s => [s.x - 4, pb.y - (s.one ? 70 : 40)];   // the lip stays above the pan's back edge, so the bowl is held above it (never down beside it)
+    const per = spots.length > 1 ? 4200 / spots.length : 2200, moveMs = spots.length > 1 ? per * .4 : 0;
+    d.g.querySelectorAll('.bowlIn').forEach(x => { x.style.transition = `opacity ${per * spots.length / 1000}s linear`; x.style.opacity = 0; });   // the bowl empties as it pours
+    beep([[392, 0, .15], [523, .12, .2]]);
+    let from = lipOver(spots[0]);
+    tilt(d.g, 70, c[0], c[1], 380, overTarget(dl, lipAt, c, 70, from)); await wait(380);
+    // the stream runs down to the first spot
+    await animate(180, (k, now) => { const land = [spots[0].x, from[1] + (spots[0].y - from[1]) * k]; path.setAttribute('d', streamPath(from, land, now)); });
+    for (let i = 0; i < spots.length; i++) {
+      const s = spots[i], to = lipOver(s), el = els[i];
+      if (i) tilt(d.g, 70, c[0], c[1], moveMs, overTarget(dl, lipAt, c, 70, to));   // the bowl moves along so the stream lands on the next spot
+      const start = from;
+      await animate(per, (k, now) => {
+        const m = moveMs ? Math.min(1, k * per / moveMs) : 1, lip = [start[0] + (to[0] - start[0]) * ease(m), start[1] + (to[1] - start[1]) * ease(m)];
+        const sway = s.one ? Math.sin(now / 260) * s.rx * .25 : 0, land = [lip[0] + 4 + sway, s.y + (s.one ? 0 : 0)];
+        path.setAttribute('d', streamPath(lip, land, now));
+        pool.setAttribute('cx', land[0]); pool.setAttribute('cy', land[1]); pool.setAttribute('rx', 16); pool.setAttribute('ry', 6);
+        const g = moveMs && k * per < moveMs ? 0 : ease(moveMs ? (k * per - moveMs) / (per - moveMs) : k);   // it fills once the stream is over it
+        el.setAttribute('rx', s.rx * g); el.setAttribute('ry', s.ry * g);
+      });
+      from = to;
+    }
+    // the stream runs out from the top
+    await animate(220, (k, now) => { const top = [from[0], from[1] + (spots[spots.length - 1].y - from[1]) * k]; path.setAttribute('d', streamPath(top, [from[0] + 4, spots[spots.length - 1].y], now)); pool.setAttribute('opacity', 1 - k); });
+    st.remove();
+    R.poured = true;
+    tilt(d.g, 0, c[0], c[1]); await wait(360); d.pouring = false;
+    starBurst(PAN.cx, PAN.bottom - 120); beep(GOOD);
+    if (drag && drag.g === d.g) { drag = null; d.g.classList.remove('held'); }
+    await wait(700); toKitchen();
+  },
+  drop(d) { return !!d.pouring; },   // letting go while it pours: it finishes pouring first
+};
+// ---------- the oven (Mac, Nov 26): it opens when you bring the pan or the oven mitt to it, and closes again after ----------
+const OVEN_OPEN = { x: 1328, y: 556, w: 444, h: 392 };   // the open-oven picture, laid over the kitchen's oven (only the oven changes)
+const CAVITY = '1621,612 1756,656 1756,862 1621,876';   // inside the open oven (its light comes on when it opens, so the pan shows)
+const RACK = { cx: 1692, bottom: 758, w: 120 };   // the pan on the lower rack, seen from the side
+const OVEN_SPOT = { x: 1450, y: 560, w: 530, h: 390 };   // bring something here and the oven opens
+const RACK_SPOT = { x: 1610, y: 660, w: 150, h: 140 };   // the mitt takes the pan here
+let ovenIsOpen = false;
+function ovenDoor(open) {
+  let g = document.getElementById('ovenG');
+  if (!g) { document.getElementById('behind').insertAdjacentHTML('afterbegin', `<g id="ovenG" pointer-events="none" style="opacity:0;transition:opacity .25s"><clipPath id="cavClip"><polygon points="${CAVITY}"/></clipPath>
+    <image href="${ART['oven-open']}" x="${OVEN_OPEN.x}" y="${OVEN_OPEN.y}" width="${OVEN_OPEN.w}" height="${OVEN_OPEN.h}"/><g clip-path="url(#cavClip)"><ellipse cx="1700" cy="745" rx="95" ry="80" fill="#ffd9a0" opacity=".4" filter="url(#soft)"/></g><g id="inOven" clip-path="url(#cavClip)"></g></g>`); g = document.getElementById('ovenG'); }
+  if (open === ovenIsOpen) return; ovenIsOpen = open;
+  g.style.opacity = open ? 1 : 0; beep(open ? [[392, 0, .06], [523, .05, .08]] : [[440, 0, .05], [294, .05, .1]]);
+}
+function panInOven(slideIn) {   // the pan on the rack, from the side; it slides in from the door
+  const k = R.pan + '-side', h = RACK.w * SIZE[k][1] / SIZE[k][0], ip = document.getElementById('inOven');
+  ip.innerHTML = `<g style="transition:transform .25s ease-out, opacity .2s;transform:translateX(${slideIn ? -30 : 0}px);opacity:${slideIn ? 0 : 1}">${pic(k, RACK.cx, RACK.bottom, h)}</g>`;
+  if (slideIn) requestAnimationFrame(() => requestAnimationFrame(() => { ip.firstElementChild.style.transform = ''; ip.firstElementChild.style.opacity = 1; }));
+}
+// back to the kitchen: the close-up closes, the pan of batter is on the counter, the recipe card keeps the oven number
+async function toKitchen() {
+  const mix = document.getElementById('mix'); mix.style.transition = 'opacity .35s'; mix.style.opacity = 0; await wait(380); mix.remove();
+  THINGS = 'things'; PAN = ROOM_PAN;
+  // no recipe card here: the oven number shows in the dial pop-up, which opens by itself (Mac, Nov 26)
+  ovenDoor(false);
+  const low = 'raw';   // every pan picture is seen from the counter's angle (Mac's sheet, Dec 16, 2026)
+  thing('pan', pic(R.pan + '-' + low, PAN.cx, PAN.bottom, panH(low)), 'pick on');
+  guide('Put the pan in the oven.');
+}
+HANDLERS.pan = {
+  pick() { return step === 1 && R.poured && !R.inOven; },
+  move(d) { ovenDoor(near(d, OVEN_SPOT, 0)); },
+  drop(d) {
+    if (!near(d, OVEN_SPOT, 0)) { ovenDoor(false); return false; }
+    R.inOven = true; d.g.classList.remove('pick', 'on');
+    const b = d.g.querySelector('.art').getBBox();   // it goes into the oven, getting smaller, and you see it on the rack
+    d.g.style.transformBox = 'view-box'; d.g.style.transformOrigin = `${b.x + b.width / 2}px ${b.y + b.height}px`;
+    d.g.style.transition = 'transform .2s ease-in, opacity .16s ease-in';   // quick, fading as it goes in (Mac, Nov 26)
+    d.g.style.transform = `translate(${RACK.cx - 70 - (b.x + b.width / 2)}px, ${RACK.bottom - (b.y + b.height)}px) scale(${RACK.w / b.width})`; d.g.style.opacity = 0;
+    setTimeout(() => { d.g.remove(); panInOven(true); beep([[330, 0, .1], [262, .1, .15]]); }, 170);
+    setTimeout(() => {
+      ovenDoor(false);
+      // the oven dial lights up: tap it and it opens big in a pop-up with up and down arrows (Mac, Nov 26)
+      ovenAt = TEMP_LO + TEMP_STEP * 2; if (ovenAt === R.temp) ovenAt -= TEMP_STEP; drawDial();
+      setTimeout(openDial, 350);   // the dial pop-up opens by itself once the pan is in (Mac, Nov 26)
+    }, 650);
+    return true;
+  },
+};
+let ovenAt = 300, dialOpen = false;
+const dialDeg = t => -135 + (t - TEMP_LO) / (TEMP_HI - TEMP_LO) * 270;
+function drawDial() {   // the little dial on the oven (a clear circle around it so it is easy to tap)
+  const a = dialDeg(ovenAt), art = `<circle cx="${DIAL.cx}" cy="${DIAL.cy}" r="62" fill="rgba(255,255,255,0)"/><circle cx="${DIAL.cx}" cy="${DIAL.cy}" r="26" fill="#fbf3e6"/><circle cx="${DIAL.cx}" cy="${DIAL.cy}" r="20" fill="#f1e2cc"/><rect x="${DIAL.cx - 3.5}" y="${DIAL.cy - 22}" width="7" height="16" rx="3.5" fill="#ad5f42" transform="rotate(${a} ${DIAL.cx} ${DIAL.cy})"/>`;
+  let g = T('dial'); if (!g) g = thing('dial', art); else g.querySelectorAll('.art, .ring').forEach(x => x.innerHTML = art);
+  g.style.cursor = 'pointer';
+}
+HANDLERS.dial = {
+  tap() { if (step === 1 && R.inOven && !R.baking && !dialOpen) openDial(); },
+};
+// the dial pop-up: a big oven dial, the number in a window, and an up and a down arrow
+const DP = { x: 600, y: 170, w: 800, h: 760, cx: 880, cy: 625, r: 190, ax: 1210 };
+function openDial() {
+  dialOpen = true; T('dial').classList.remove('on'); quiet();
+  const arrow = (dir, y) => `<g class="arrow" data-dir="${dir}" style="cursor:pointer"><circle cx="${DP.ax}" cy="${y}" r="74" fill="#d38161" stroke="#fff" stroke-width="7"/>
+    <path d="${dir > 0 ? `M${DP.ax - 34} ${y + 18} L${DP.ax} ${y - 24} L${DP.ax + 34} ${y + 18} Z` : `M${DP.ax - 34} ${y - 18} L${DP.ax} ${y + 24} L${DP.ax + 34} ${y - 18} Z`}" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></g>`;
+  let ticks = '';
+  for (let t = TEMP_LO; t <= TEMP_HI; t += TEMP_STEP) { const a = (dialDeg(t) - 90) * Math.PI / 180, big = t % 50 === 0;
+    ticks += `<line x1="${DP.cx + Math.cos(a) * (DP.r - 16)}" y1="${DP.cy + Math.sin(a) * (DP.r - 16)}" x2="${DP.cx + Math.cos(a) * (DP.r - (big ? 40 : 30))}" y2="${DP.cy + Math.sin(a) * (DP.r - (big ? 40 : 30))}" stroke="#c9a98a" stroke-width="${big ? 7 : 5}" stroke-linecap="round"/>`; }
+  add(`<g id="dialPop"><rect x="0" y="0" width="2000" height="1116" fill="rgba(43,35,64,.3)"/>
+    <rect x="${DP.x}" y="${DP.y + 10}" width="${DP.w}" height="${DP.h}" rx="46" fill="rgba(74,59,92,.18)"/><rect x="${DP.x}" y="${DP.y}" width="${DP.w}" height="${DP.h}" rx="46" fill="#fffdf6" stroke="#8a5a3b" stroke-width="6"/>
+    <text x="${DP.x + DP.w / 2}" y="${DP.y + 78}" text-anchor="middle" font-size="46" font-weight="bold" fill="#ad5f42">Set the oven to ${R.temp}°</text>
+    <rect x="${DP.cx - 130}" y="${DP.y + 120}" width="260" height="110" rx="30" fill="#4a3b5c"/><text id="dialNum" x="${DP.cx}" y="${DP.y + 200}" text-anchor="middle" font-size="72" font-weight="bold" fill="#ffd34d">${ovenAt}°</text>
+    <circle cx="${DP.cx}" cy="${DP.cy + 8}" r="${DP.r}" fill="rgba(74,59,92,.14)"/><circle cx="${DP.cx}" cy="${DP.cy}" r="${DP.r}" fill="#fbf3e6" stroke="#e3cdb4" stroke-width="8"/>${ticks}
+    <g id="dialKnob" style="transform-box:view-box;transform-origin:${DP.cx}px ${DP.cy}px;transition:transform .25s ease-out;transform:rotate(${dialDeg(ovenAt)}deg)"><circle cx="${DP.cx}" cy="${DP.cy}" r="${DP.r * .62}" fill="#f1e2cc" stroke="#e3cdb4" stroke-width="6"/>
+      <rect x="${DP.cx - 13}" y="${DP.cy - DP.r * .58}" width="26" height="${DP.r * .42}" rx="13" fill="#ad5f42"/></g>
+    ${arrow(1, DP.cy - 110)}${arrow(-1, DP.cy + 110)}</g>`, document.getElementById('fx'));
+  guide('Tap the arrows.');
+}
+room.addEventListener('click', e => {
+  const b = e.target.closest('#dialPop .arrow'); if (!b || R.baking) return;
+  const n = ovenAt + TEMP_STEP * +b.dataset.dir;
+  if (n < TEMP_LO || n > TEMP_HI) { beep(SAD, 'sine'); shakeIt(b); return; }
+  ovenAt = n; drawDial(); beep([[560 + (n - TEMP_LO) * 2, 0, .06]]);
+  document.getElementById('dialNum').textContent = n + '°'; document.getElementById('dialKnob').style.transform = `rotate(${dialDeg(n)}deg)`;
+  if (n !== R.temp) return;
+  R.baking = true; document.getElementById('dialNum').setAttribute('fill', '#8fe0a8');
+  setTimeout(() => { const g = document.getElementById('dialPop'); g.style.transition = 'opacity .3s'; g.style.opacity = 0; setTimeout(() => { g.remove(); dialOpen = false; bakeNow(); }, 320); }, 700);
+});
+async function bakeNow() {
+  R.baking = true; beep(GOOD);
+  const glass = '1644,674 1720,712 1720,814 1644,756';   // the window glass (a slanted shape): the heat stays inside it (Mac, Nov 26)
+  const glow = add(`<g class="oven-glow"><clipPath id="glassClip"><polygon points="${glass}"/></clipPath><g clip-path="url(#glassClip)"><polygon points="1660,694 1704,716 1704,796 1660,764" fill="#ffb066" filter="url(#soft)"/><polygon points="${glass}" fill="#ff9a40" opacity=".35"/></g></g>`, document.getElementById('behind'));
+  guide('Baking...');
+  for (let s = 5; s > 0; s--) { readout(DIAL.cx, DIAL.cy - 90, s); beep([[520, 0, .05]]); await wait(1000); }
+  readout(DIAL.cx, DIAL.cy - 90, 'Done!'); beep([[1047, 0, .25], [1319, .15, .35]]);
+  glow.remove(); R.baked = true;
+  // only now does the oven mitt come out (Mac, Nov 26: tools show only when it's time to use them)
+  tray(250); const mitt = toolAt('oven-mitt', TRAY_X + 124, 1088, TOOL_H['oven-mitt'], 'pick on', 'Oven mitt', '#d38161');
+  mitt.dataset.front = mitt.querySelector('.art').innerHTML;
+  guide('Take it out with the oven mitt.');
+}
+// the oven mitt: bring it to the oven and it opens; touch the pan and the mitt takes hold of it; carry it out and it sets down on the counter
+HANDLERS['oven-mitt'] = {
+  pick() { return step === 1 && R.baked && !R.out; },
+  move(d) {
+    if (d.pan) return;
+    if (near(d, OVEN_SPOT, 0)) ovenDoor(true);
+    if (ovenIsOpen && near(d, RACK_SPOT, 0)) {   // it takes hold of the pan: the mitt from the side, its fingers on the pan's rim
+      d.pan = true; document.getElementById('inOven').innerHTML = ''; beep(TICK);
+      const k = R.pan + '-baked', ph = panH('baked'), mw = 150, mh = mw * SIZE['oven-mitt-side'][1] / SIZE['oven-mitt-side'][0];
+      const px = d.x0 + 70, pbot = d.y0 + ph * .5;   // the pan hangs from the mitt, to its right
+      d.panAt = [px, pbot];
+      d.g.querySelectorAll('.art, .ring').forEach(x => x.innerHTML = pic(k, px, pbot, ph) + pic('oven-mitt-side', d.x0 - 30, pbot - ph * .62 + mh / 2, mh));
+      guide('Put it on the counter.');
+    }
+  },
+  drop(d) {
+    if (!d.pan) { ovenDoor(false); return false; }
+    if (near(d, OVEN_SPOT, 0)) {   // back on the rack
+      d.pan = false; panInOven(false); d.g.querySelectorAll('.art, .ring').forEach(x => x.innerHTML = d.g.dataset.front); guide('Take it out with the oven mitt.'); return false; }
+    // it snaps onto the counter, at its spot
+    R.out = true; d.g.classList.remove('pick', 'on'); hideReadout();
+    const pan = thing('pan', pic(R.pan + '-baked', PAN.cx, PAN.bottom, panH('baked')));
+    pan.style.transition = 'none'; pan.style.transform = `translate(${d.panAt[0] + d.x - d.x0 - PAN.cx}px, ${d.panAt[1] + d.y - d.y0 - PAN.bottom}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { pan.style.transition = 'transform .35s ease-out'; pan.style.transform = ''; }));
+    d.g.querySelectorAll('.art, .ring').forEach(x => x.innerHTML = d.g.dataset.front);
+    d.g.style.transition = 'transform .3s ease-out, opacity .3s .3s'; d.g.style.transform = ''; d.g.style.opacity = 0;   // the mitt goes back and is put away, with its tray
+    setTimeout(() => ovenDoor(false), 300);
+    setTimeout(() => { room.querySelectorAll('#tray, .tag[data-for="oven-mitt"]').forEach(x => { x.style.transition = 'opacity .3s'; x.style.opacity = 0; }); }, 300);
+    setTimeout(() => { room.querySelectorAll('#tray, .tag[data-for="oven-mitt"]').forEach(x => x.remove()); d.g.remove(); }, 700);
+    beep(GOOD);
+    setTimeout(() => { starBurst(PAN.cx, PAN.bottom - 80); stepDone(() => guide(`Put the ${R.name} on the plate.`)); setupPlate(); }, 650);
+    return true;
+  },
+};
+// ---------- Plate: carry the baked goods from the pan to the plate, 3 at a time (Mac, Dec 16, 2026; 7 cinnamon rolls: 4 and 3; a cake goes over in one piece) ----------
+let groups = 0, moves = 0;   // how many handfuls, and how many are on the plate
+function plateSlots(size) {   // where one handful lands: each one is a row or a layer, so the plate always looks finished
+  const { cx, cy } = PLATE, row = (n, gap, dx, y) => [...Array(n)].map((_, i) => [cx + (i - (n - 1) / 2) * gap + dx, y]);
+  if (R.onePiece) return [[cx, cy + 30]];   // a little lower, so the cake sits on the plate (Mac, Nov 26)
+  if (R.single === 'cupcake' || R.single === 'muffin') {   // all standing on the plate's flat top, in rows from the back (Mac, Nov 26: not a tower)
+    const back = cy + 22 - (groups - 1) * 13; return row(size, 50, moves % 2 ? 14 : 0, back + moves * 13);
+  }
+  if (R.single === 'roll') return size > 3 ? row(4, 46, 0, cy + 24) : row(3, 50, 0, cy + 2);   // side by side: 3 behind, 4 in front
+  const up = R.single === 'brownie' ? 24 : 17;   // cookies and brownies: each handful is a layer on top of the last, set a little to the side
+  return row(size, 52, [0, 9, -3][moves % 3], cy + 18 - moves * up);
+}
+const PIECE_W = { cupcake: 60, muffin: 60, cookie: 64, brownie: 62, roll: 58 };   // each piece on the plate
+function plateArt() { const w = PLATE.rx * 2.2, [W, H] = SIZE.plate, h = w * H / W; return pic('plate', PLATE.cx, PLATE.cy + h / 2 + 6, h); }
+function setupPlate() {
+  document.getElementById('behind').insertAdjacentHTML('beforeend', `<g id="plateG">${plateArt()}<g id="onPlate"></g><g id="marks"></g></g>`);
+  const pan = T('pan'), k = PAN.w / SIZE[R.pan + '-baked'][0], ph = panH('baked'), px = PAN.cx - PAN.w / 2, py = PAN.bottom - ph;
+  const all = SINGLES[R.single]; groups = new Set(all.map(q => q[4])).size; moves = 0;
+  panArt('empty');
+  for (let gi = 0; gi < groups; gi++) {
+    const g = thing('food-' + gi, all.filter(q => q[4] === gi).map(([fx, fy, key, z]) => {
+      const [w, h] = SIZE['s-' + key], cx = px + fx * PAN.w, cy = py + fy * ph, W = w * k * z, H = h * k * z;
+      return `<image href="${ART['s-' + key]}" x="${cx - W / 2}" y="${cy - H / 2}" width="${W}" height="${H}"/>`; }).join(''), 'food pick on');
+    if (R.onePiece) { const im = g.querySelector('image'), v = a => +im.getAttribute(a); g.dataset.w = v('width'); g.dataset.cx = v('x') + v('width') / 2; g.dataset.cy = v('y') + v('height') / 2; }
+  }
+}
+HANDLERS['food-*'] = {
+  next: true,
+  pick(g) { if (step !== 2) return false; return true; },
+  grab(d) {   // a cake comes out of its pan whole: as soon as you lift it, it is the full cake seen from the side (Mac, Nov 26)
+    const side = 'side-' + R.single; if (!R.onePiece) return;
+    const g = d.g, w = +g.dataset.w, [W, H] = SIZE[side], h = w * H / W, cx = +g.dataset.cx, cy = +g.dataset.cy;
+    g.querySelectorAll('image').forEach(im => { im.setAttribute('href', ART[side]); im.setAttribute('x', cx - w / 2); im.setAttribute('y', cy - h / 2); im.setAttribute('height', h); });
+  },
+  drop(d) {
+    if (!near(d, { x: PLATE.cx - PLATE.rx, y: PLATE.cy - PLATE.ry - 60, w: PLATE.rx * 2, h: PLATE.ry * 2 + 60 }, 30)) return false;
+    // every piece of the handful goes to its own place on the plate, changing size smoothly on the way
+    const g = d.g, side = 'side-' + R.single, fromSide = ART[side] && R.single !== 'roll', ims = [...g.querySelectorAll('.art image')], places = plateSlots(ims.length), list = document.getElementById('onPlate');
+    ims.forEach((im, i) => {
+      const v = a => +im.getAttribute(a), key = fromSide ? ART[side] : im.getAttribute('href'), [sx, sy] = places[i];
+      const w = R.onePiece ? +g.dataset.w : PIECE_W[R.single], [W, H] = fromSide ? SIZE[side] : [v('width'), v('height')], h = w * H / W * (R.single === 'roll' ? 1.35 : 1);   // on the plate you see it from the side (Mac's side-view sheet, Nov 26)
+      const turn = R.single === 'cookie' || R.single === 'brownie' ? (Math.random() - .5) * 8 : 0;
+      const p = add(`<g class="thing" data-id="plated-${moves}-${i}"><g class="art"><image href="${key}" x="${sx - w / 2}" y="${sy - h}" width="${w}" height="${h}" transform="rotate(${turn} ${sx} ${sy})"/></g><g class="marks"></g></g>`, list);
+      Object.assign(p.dataset, { w, h, cx: sx, cy: sy - h / 2, bottom: sy }); if (R.onePiece) p.dataset.top = sy - h * .84;
+      const fx = v('x') + v('width') / 2 + d.x - d.x0, fy = v('y') + v('height') + d.y - d.y0;
+      p.style.transformBox = 'view-box'; p.style.transformOrigin = '0 0';
+      const k = v('width') / w, ky = v('height') / h; p.animate([{ transform: `translate(${fx - sx * k}px, ${fy - sy * ky}px) scale(${k}, ${ky})` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    });
+    g.remove(); moves++;
+    [...list.children].sort((a, b) => R.single === 'roll' ? a.dataset.bottom - b.dataset.bottom : 0).forEach(c => list.appendChild(c));   // the row behind stays behind
+    beep([[659 + moves * 60, 0, .08]]);
+    if (moves === groups) plateDone(); else platingStart();   // the rest in the pan keeps glowing
+    return true;
+  },
+};
+function platingStart() { room.querySelectorAll('.thing.food').forEach(g => g.classList.add('pick', 'on')); }
+function plateDone() {
+  starBurst(PLATE.cx, PLATE.cy - 60); beep(GOOD); const pn = T('pan'); pn.style.transition = 'opacity .35s'; pn.style.opacity = 0; pn.style.pointerEvents = 'none';
+  stepDone(() => decoStart(0));
+  decoTools(); lights([R.tops[0]]);
+}
+// ---------- Decorate: rub each topping tool over the food ----------
+// tool pictures from item sheet C: [picture, height on the tray, where the topping comes out (part of the picture's width, height)]
+const TOOL_PIC = { bag: ['bag-pink', 150, .06, .97], bagChoc: ['bag-choc', 150, .06, .97], shaker: ['shaker', 128, .5, .2], sifter: ['sifter', 86, .3, .4], bottle: ['bottle', 140, .5, .03], berryBowl: ['berry-bowl', 100, .5, .3] };
+const TOPS = {
+  frost: { tool: 'bag', name: 'Frosting', tag: '#e0457b', color: '#f7a8c4', say: 'Put frosting on the cupcakes.' },
+  chocFrost: { tool: 'bagChoc', name: 'Frosting', tag: '#8a5532', color: '#c4916a', say: 'Put frosting on the cake.' },
+  pinkIcing: { tool: 'bag', name: 'Icing', tag: '#e0457b', color: '#f7b6cc', say: 'Put pink icing on the cookies.' },
+  sprinkles: { tool: 'shaker', name: 'Sprinkles', tag: '#8a5cc7', say: 'Shake sprinkles on top.' },
+  sugar: { tool: 'sifter', name: 'Sugar', tag: '#4a9be0', say: 'Sift powdered sugar on top.' },
+  drizzle: { tool: 'bottle', name: 'Icing', tag: '#4a9be0', say: 'Drizzle the white icing on top.' },
+  berries: { tool: 'berryBowl', name: 'Strawberries', tag: '#e2574c', say: 'Put strawberries on the cake.' },
+};
+// stand-in tool pictures until item sheet C is made (they keep the game's soft flat look: no outlines)
+const TOOL_ART = {
+  bag: c => `<path d="M-34 -50 Q0 -62 34 -50 L6 40 Q0 48 -6 40 Z" fill="${c}"/><path d="M-34 -50 Q0 -62 34 -50 Q0 -40 -34 -50 Z" fill="#fff" opacity=".55"/><path d="M-6 38 L6 38 L2 56 L-2 56 Z" fill="#e6dcef"/><path d="M-20 -30 L-8 20" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>`,
+  shaker: () => `<rect x="-28" y="-40" width="56" height="88" rx="18" fill="#f6f1fb"/><rect x="-28" y="-58" width="56" height="26" rx="10" fill="#e0457b"/>` + [['#ffd34d', -12, -8], ['#8fd3b6', 8, 4], ['#a9d3f5', -6, 22], ['#ff8fb1', 12, 30], ['#c9a0e8', -14, 36], ['#ffd34d', 6, -20]].map(([c, x, y]) => `<rect x="${x - 6}" y="${y - 2.5}" width="12" height="5" rx="2.5" fill="${c}" transform="rotate(${x * 3} ${x} ${y})"/>`).join(''),
+  sifter: () => `<rect x="34" y="-6" width="56" height="12" rx="6" fill="#d38161"/><circle r="44" fill="#e9e3dc"/><circle r="36" fill="#f6f2ee"/>` + [...Array(12)].map((_, i) => `<circle cx="${Math.cos(i) * (i % 3) * 11}" cy="${Math.sin(i) * (i % 3) * 11}" r="3" fill="#d9d1c8"/>`).join(''),
+  bottle: () => `<rect x="-26" y="-34" width="52" height="84" rx="20" fill="#fffdf8"/><rect x="-26" y="-34" width="52" height="84" rx="20" fill="#e6dcef" opacity=".35"/><path d="M-14 -34 L14 -34 L6 -56 L-6 -56 Z" fill="#f3edf8"/><rect x="-3" y="-70" width="6" height="16" rx="3" fill="#e6dcef"/>`,
+  berryBowl: () => `<path d="M-52 -4 Q-48 40 0 44 Q48 40 52 -4 Z" fill="#f3e6d6"/><ellipse cx="0" cy="-4" rx="52" ry="14" fill="#fbf4ea"/>` + [[-26, -12], [0, -16], [24, -12], [-12, -4], [14, -3]].map(([x, y]) => berry(x, y, 14)).join(''),
+};
+TOOL_ART.bagChoc = () => TOOL_ART.bag('#8a5532');
+function berry(x, y, s) { return `<path d="M${x} ${y + s} C${x - s * 1.2} ${y + s * .1} ${x - s} ${y - s * .7} ${x} ${y - s * .5} C${x + s} ${y - s * .7} ${x + s * 1.2} ${y + s * .1} ${x} ${y + s} Z" fill="#e2574c"/><path d="M${x - s * .6} ${y - s * .55} L${x} ${y - s * .25} L${x + s * .6} ${y - s * .55} L${x} ${y - s * .9} Z" fill="#739448"/><circle cx="${x - s * .3}" cy="${y}" r="${s * .1}" fill="#ffd9a0"/><circle cx="${x + s * .25}" cy="${y + s * .3}" r="${s * .1}" fill="#ffd9a0"/>`; }
+function decoTools() {
+  // the mixing tools leave the tray; the topping tools come in
+  room.querySelectorAll('#tray, #things > .tag').forEach(x => x.classList.add('gone')); if (T('oven-mitt')) T('oven-mitt').classList.add('gone');
+  // each tool gets room for its name tag, so the tags sit side by side at one height and never overlap (Mac, Nov 26)
+  // the tools are spread just enough for their tags to sit side by side; the tray hugs the tools (so it stays clear of the guide line)
+  const tw = R.tops.map(t => tagW(TOPS[t].name)), decoTagY = 1088 - Math.max(...R.tops.map(t => TOOL_PIC[TOPS[t].tool][1])) - 64;
+  const cxs = tw.reduce((a, w, i) => (a.push(i ? a[i - 1] + (tw[i - 1] + w) / 2 + 14 : TRAY_X + Math.max(w / 2, 90)), a), []);
+  tray(cxs[cxs.length - 1] - cxs[0] + 180, cxs[0] - 90);
+  R.tops.forEach((top, i) => { const [key, h, fx, fy] = TOOL_PIC[TOPS[top].tool], cx = cxs[i], b = picBox(key, cx, 1088, h);
+    let g;
+    if (top === 'berries') {   // an empty bowl with five strawberries in it: they go one by one as they go on the cake
+      const bh = 76, bb = picBox('mixing-bowl', cx, 1088, bh), sp = [[-30, 2], [30, 2], [-12, -6], [14, -8], [0, 6]];
+      g = thing(top, pic('mixing-bowl', cx, 1088, bh) + sp.map(([x, y], i) => `<g class="bb" data-i="${i}">${pic('strawberry', cx + x, bb.y + bb.h * .3 + y, 42)}</g>`).join(''));
+      g.dataset.tip = [bb.x + bb.w * .97, bb.y + bb.h * .2].join(',');
+    } else { g = thing(top, pic(key, cx, 1088, h)); g.dataset.tip = [b.x + b.w * fx, b.y + b.h * fy].join(','); }
+    g.insertAdjacentHTML('beforebegin', tag(cx, decoTagY, TOPS[top].name, TOPS[top].tag, top)); });
+}
+let deco = -1, tipAt = null;
+function decoSpots() {   // where the topping goes: on top of each piece (a few spots across the top of a cake or a pan of rolls)
+  const spots = [];
+  document.querySelectorAll('#onPlate .thing').forEach(g => {
+    const w = +g.dataset.w, h = +g.dataset.h, cx = +g.dataset.cx, b = +g.dataset.bottom;
+    if (R.onePiece) { const cy = g.dataset.top ? +g.dataset.top : b - h * .66; for (let j = -1; j <= 1; j++) for (let i = -2; i <= 2; i++) { if (Math.abs(i) === 2 && j) continue; spots.push({ x: cx + i * w * .17, y: cy + j * h * .14, s: w * .22, r: 10 }); } }
+    else spots.push({ x: cx, y: b - h * (R.single === 'cookie' || R.single === 'roll' ? .6 : .8), s: w * .95, r: 14, on: g.querySelector('.marks') });   // the topping belongs to its piece, so a piece in front or on top covers it
+  });
+  return spots;
+}
+function mark(top, s) {   // one dab of topping at a spot
+  const { x, y } = s, z = s.s, m = s.on || document.getElementById('marks'), t = TOPS[top];
+  let out = '';
+  if (top === 'frost' || top === 'chocFrost') {   // a piped swirl of icing, squirted out of the bag's tip (Mac, Nov 26)
+    const [dark, lite] = top === 'frost' ? ['#ec8fb2', '#fde0ea'] : ['#a8734c', '#e2bd98'], c = t.color, q = Math.max(z, 34);
+    out = `<ellipse cx="${x}" cy="${y + q * .04}" rx="${q * .36}" ry="${q * .17}" fill="${dark}"/><ellipse cx="${x}" cy="${y}" rx="${q * .34}" ry="${q * .15}" fill="${c}"/>
+      <ellipse cx="${x}" cy="${y - q * .09}" rx="${q * .25}" ry="${q * .12}" fill="${dark}"/><ellipse cx="${x}" cy="${y - q * .11}" rx="${q * .23}" ry="${q * .11}" fill="${c}"/>
+      <ellipse cx="${x}" cy="${y - q * .2}" rx="${q * .13}" ry="${q * .08}" fill="${c}"/><path d="M${x - q * .06} ${y - q * .24} Q${x + q * .02} ${y - q * .38} ${x + q * .05} ${y - q * .27} Z" fill="${c}"/>
+      <path d="M${x - q * .2} ${y - q * .04} Q${x - q * .05} ${y - q * .1} ${x + q * .12} ${y - q * .06}" stroke="${lite}" stroke-width="${q * .04}" stroke-linecap="round" fill="none"/><ellipse cx="${x - q * .05}" cy="${y - q * .22}" rx="${q * .04}" ry="${q * .025}" fill="${lite}"/>
+      <ellipse cx="${x - q * .14}" cy="${y - q * .02}" rx="${q * .09}" ry="${q * .028}" fill="#fff" opacity=".55" transform="rotate(-12 ${x - q * .14} ${y - q * .02})"/><ellipse cx="${x - q * .08}" cy="${y - q * .14}" rx="${q * .06}" ry="${q * .02}" fill="#fff" opacity=".5"/>
+      <ellipse cx="${x + q * .12}" cy="${y + q * .02}" rx="${q * .07}" ry="${q * .022}" fill="#fff" opacity=".22"/>`;   // a soft shine, like real frosting (Mac, Nov 26)
+    if (tipAt && performance.now() - (mark.sq || 0) > 90) { mark.sq = performance.now(); const sq = add(`<path d="M${tipAt[0]} ${tipAt[1]} L${x} ${y - q * .2}" stroke="${c}" stroke-width="${Math.max(8, q * .09)}" stroke-linecap="round"/>`, document.getElementById('fx')); sq.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); setTimeout(() => sq.remove(), 280); }
+  }
+  else if (top === 'pinkIcing') out = `<ellipse cx="${x}" cy="${y}" rx="${z * .4}" ry="${z * .2}" fill="${t.color}"/><ellipse cx="${x - z * .1}" cy="${y - z * .06}" rx="${z * .14}" ry="${z * .05}" fill="#fcdbe7"/>`;
+  else if (top === 'sprinkles') out = [...Array(7)].map(() => { const a = Math.random() * 6.28, d = Math.random() * z * .3, c = rnd(['#ffd34d', '#8fd3b6', '#a9d3f5', '#ff8fb1', '#c9a0e8']);
+    return `<rect x="${x + Math.cos(a) * d - 6}" y="${y + Math.sin(a) * d * .5 - 2.5}" width="12" height="5" rx="2.5" fill="${c}" transform="rotate(${Math.random() * 180} ${x + Math.cos(a) * d} ${y + Math.sin(a) * d * .5})"/>`; }).join('');
+  else if (top === 'sugar') out = [...Array(90)].map(() => { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * z * .36;   // a fine dust, not dots (Mac, Dec 16, 2026)
+    return `<circle cx="${x + Math.cos(a) * d}" cy="${y + Math.sin(a) * d * .45}" r="${(.7 + Math.random() * .9).toFixed(2)}" fill="#fff" opacity="${(.65 + Math.random() * .35).toFixed(2)}"/>`; }).join('');
+  else if (top === 'drizzle') { const w = z * .9; out = `<path d="M${x - w / 2} ${y} q${w / 8} ${-Math.min(14, z * .22)} ${w / 4} 0 t${w / 4} 0 t${w / 4} 0 t${w / 4} 0" fill="none" stroke="#fffdf8" stroke-width="${Math.min(7, z * .09)}" stroke-linecap="round"/>`; }
+  else if (top === 'berries') { const h = Math.max(34, z * .5); out = pic('strawberry', x + (Math.random() - .5) * 8, y + h * .45, h); }
+  m.insertAdjacentHTML('beforeend', `<g class="mk">${out}</g>`); return m.lastElementChild;
+}
+// a topping goes on bit by bit (Mac, Nov 26): icing swirls grow from small to full, sprinkles and sugar land a few at a time,
+// a strawberry goes on once its spot is done
+const decoMarks = {};
+function growMark(top, s, i, p) {
+  if (top === 'berries') { if (p >= 1 && !decoMarks[i]) decoMarks[i] = mark(top, s); return; }
+  let g = decoMarks[i]; if (!g) g = decoMarks[i] = mark(top, s);
+  else if (['frost', 'chocFrost'].includes(top) && tipAt && performance.now() - (mark.sq || 0) > 90) { mark.sq = performance.now(); const q = Math.max(s.s, 34), sq = add(`<path d="M${tipAt[0]} ${tipAt[1]} L${s.x} ${s.y - q * .2}" stroke="${TOPS[top].color}" stroke-width="${Math.max(8, q * .09)}" stroke-linecap="round"/>`, document.getElementById('fx')); sq.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); setTimeout(() => sq.remove(), 280); }
+  if (top === 'sprinkles' || top === 'sugar') { const k = [...g.children], n = Math.ceil(p * k.length); k.forEach((c, j) => c.style.opacity = j < n ? '' : 0); }
+  else { const k = .25 + .75 * p; g.setAttribute('transform', `translate(${s.x} ${s.y}) scale(${k}) translate(${-s.x} ${-s.y})`); }
+}
+function decoStart(i) {
+  deco = i; const top = R.tops[i];
+  T(top).classList.add('pick'); lights([top]); guide(TOPS[top].say);
+  for (const k in decoMarks) delete decoMarks[k];
+  rub = rubber(decoSpots(), (s, i, part) => { if (top === 'berries') room.querySelectorAll('.thing[data-id="berries"] .bb').forEach(b => { if (+b.dataset.i >= Math.ceil(5 * (1 - part / RUB_DONE))) b.style.opacity = 0; }); }, () => decoNext(), RUB_MIN, { dwell: top === 'berries' ? 300 : 550, grow: (s, i, p) => growMark(top, s, i, p) });   // powdered sugar goes slower, so you sift longer (Mac, Nov 26)
+}
+['frost', 'chocFrost', 'pinkIcing', 'sprinkles', 'sugar', 'drizzle', 'berries'].forEach(top => HANDLERS[top] = {
+  next: true,
+  pick() { return step === 3 && (R.tops[deco] === top || R.tops[keepDeco] === top); },
+  grab(d) {
+    if (top !== 'berries' && top !== 'sprinkles') return; const b = d.g.querySelector('.art').getBBox(); d.c = [b.x + b.width / 2, b.y + b.height / 2];
+    tilt(d.g, top === 'berries' ? 80 : 180, d.c[0], d.c[1], 250);   // the bowl tips over (Mac, Nov 26); the sprinkles turn upside down (Mac, Nov 27)
+  },
+  move(d) {
+    const [tx, ty] = T(top).dataset.tip.split(',').map(Number);   // where the topping comes out of the tool
+    const [x, y] = top === 'berries' ? held(d, [tx, ty], d.c, 80) : [tx + d.x - d.x0, ty + d.y - d.y0];
+    if (top === 'sprinkles') {   // shaken upside down over the food: it rocks side to side and sprinkles fall out of the cap (Mac, Nov 27)
+      const [sx, sy] = held(d, [tx, ty], d.c, 180), now = performance.now();
+      if (!d.lastShake || now - d.lastShake > 130) {
+        d.lastShake = now; d.rock = !d.rock; tilt(d.g, d.rock ? 166 : 194, d.c[0], d.c[1], 110);
+        ['#ffd34d', '#8fd3b6', '#a9d3f5', '#ff8fb1', '#c9a0e8'].sort(() => Math.random() - .5).slice(0, 3).forEach(c => grains([sx, sy], [sx, sy + 50], c, 30, 1));
+      }
+      tipAt = [sx, sy]; rub.at(sx, sy + 50); return;
+    }
+    if (top === 'sugar') {   // the sifter is held above: fine sugar falls from it onto the food, a little at a time (Mac, Nov 26)
+      const now = performance.now(); if (!d.lastSift || now - d.lastSift > 120) { d.lastSift = now; grains([x, y], [x, y + 55], '#fff', 44, 14, .32); }
+      tipAt = [x, y]; rub.at(x, y + 55, 22); return;
+    }
+    tipAt = [x, y]; rub.at(x, y);
+  },
+  drop(d) { tipAt = null; if (top === 'berries' || top === 'sprinkles') tilt(d.g, 0, d.c[0], d.c[1], 200); rub.release(); return false; },
+});
+// a topping is done: you can keep putting it on, or move on (Mac, Nov 29, 2026); nothing moves on by itself
+let keepDeco = -1;
+function decoNext() {
+  const top = R.tops[deco]; beep(GOOD); keepDeco = deco;
+  if (deco + 1 < R.tops.length) {
+    const nx = deco + 1, nt = R.tops[nx]; lights([top, nt]); T(nt).classList.add('pick'); HANDLERS[nt].start = true; deco = -1; pendingDeco = nx;
+    guide(`Pick up the ${TOPS[nt].name.toLowerCase()}.`); return;
+  }
+  deco = -1;
+  guide('');   // the last topping: no Done button; it finishes a moment after you put it down (Mac, Dec 1, 2026)
+  const end = () => { if (keepDeco < 0) return; if (drag) return setTimeout(end, 400); T(top).classList.remove('pick', 'on'); keepDeco = -1; bakeFinished(); };
+  setTimeout(end, 500);
+}
+let pendingDeco = -1;
+const _pick = HANDLERS.frost.pick;
+// the next topping waits until you pick up its tool (no step moves on by itself)
+room.addEventListener('pointerdown', e => {
+  if (pendingDeco < 0) return; const g = e.target.closest('.thing'); if (!g || g.dataset.id !== R.tops[pendingDeco]) return;
+  const i = pendingDeco; pendingDeco = -1; if (keepDeco >= 0) T(R.tops[keepDeco]).classList.remove('pick', 'on'); keepDeco = -1; decoStart(i);
+}, true);
+async function bakeFinished() {
+  ready = true; step = STEPS.length - 1; drawTasks(); quiet();
+  starBurst(PLATE.cx, PLATE.cy - 80);
+  SAVE.set('baked', SAVE.get('baked', 0) + 1);   // the finished food stays on the counter (Mac, Nov 26: not on the shelves)
+  await wait(900);
+  room.querySelectorAll('#tray, .tag, .label, .thing:not(#onPlate .thing)').forEach(x => x.classList.add('gone'));
+  await wait(600);
+  payMe(10, `Baked ${R.name} at the Community Cafe`, `You baked ${R.name} for the cafe!`, 'Bake again');
+}
+// the display case shows what you baked before (one plate per spot)
+function drawCase() {
+  const saved = SAVE.get('case', []), out = document.getElementById('behind');
+  saved.forEach((id, i) => {
+    const r = RECIPES.find(x => x.id === id); if (!r) return;
+    const [cx, b] = CASE[i], key = r.pan + '-baked', h = 44;
+    out.insertAdjacentHTML('beforeend', `<g opacity=".97">${pic('plate', cx, b + 2, 140 * SIZE.plate[1] / SIZE.plate[0])}${pic(key, cx, b - 6, 100 * SIZE[key][1] / SIZE[key][0])}</g>`);
+  });
+}
+
+// ========================================================================================
+// Job 2: Pack food to share
+// ========================================================================================
+const FOODS = {
+  apple: ['apple', 'apples'], soup: ['can of soup', 'cans of soup'], pasta: ['box of pasta', 'boxes of pasta'], bread: ['loaf of bread', 'loaves of bread'],
+  cereal: ['box of cereal', 'boxes of cereal'], milk: ['carton of milk', 'cartons of milk'], pb: ['jar of peanut butter', 'jars of peanut butter'], rice: ['bag of rice', 'bags of rice'],
+  bananas: ['bunch of bananas', 'bunches of bananas'], crackers: ['box of crackers', 'boxes of crackers'],
+};
+// The packing room (Mac, Nov 26): the food stands on the counter at its real size, each with a small label; the box stands on the floor.
+// Food you put in goes down inside the box (behind its front); once everything on the list is in, the box shuts by itself.
+const FOOD_H = { apple: 32, soup: 44, pasta: 88, bread: 48, cereal: 120, milk: 100, pb: 48, rice: 72, bananas: 56, crackers: 88 };   // about 4 units to a centimeter
+const FOOD_LABEL = { apple: 'Apple', soup: 'Soup', pasta: 'Pasta', bread: 'Bread', cereal: 'Cereal', milk: 'Milk', pb: 'Peanut butter', rice: 'Rice', bananas: 'Bananas', crackers: 'Crackers' };
+// the packing pop-up is a stocked pantry (Mac, Nov 26): three foods on a deep wall shelf, three on the counter, a few of each side by side.
+// You take one at a time; the rest stay. Labels sit on the shelf's lip and on the counter's edge.
+const SHELF = { x0: 70, x1: 1000, top: 420 }, ROWS = [SHELF.top + 4, 822], FOOD_X = [60, 1020];
+const POPK = 2.3, fh = k => FOOD_H[k] * POPK;   // the pop-up is a close-up, so everything is bigger
+const smallLabel = (cx, y, text) => { const w = text.length * 11.5 + 30; return `<g class="label" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="38" rx="19" fill="#fff" stroke="#4a3b5c" stroke-width="4"/><text x="${cx}" y="${y + 27}" text-anchor="middle" font-size="21" font-weight="bold" fill="#4a3b5c">${text}</text></g>`; };
+// the box: its open, half shut and closed pictures are lined up by their front bottom corner and the width of the box's body
+const POP_BOX = { x: 1330, y: 862, w: 440 }, ROOM_BOX = { x: 1530, y: 1000, w: 320 };   // the box on the pop-up's counter, then on the room's floor
+let BOXF = POP_BOX;   // the front bottom corner, and the body's width
+const BOXPIC = { 'box-open': [.515, .998, .764], 'box-half': [.509, .995, .737], 'box-closed': [.503, .992, .989], 'box-closed-plain': [.503, .992, .989] };   // [corner x, corner y, body width] as parts of the picture
+function boxPic(key, extra) { const [fx, fy, bw] = BOXPIC[key], [W, H] = SIZE[key], w = BOXF.w / bw, h = w * H / W; return `<image href="${ART[key]}" x="${BOXF.x - fx * w}" y="${BOXF.y - fy * h}" width="${w}" height="${h}" ${extra || ''}/>`; }
+const OKf = () => BOXF.w / 430, ob = (x, y) => [BOXF.x + (x - 290) * OKf(), BOXF.y + (y - 452) * OKf()];   // a point of the open box picture (563 x 453)
+const CKf = () => BOXF.w / 440, cb = (x, y) => [BOXF.x + (x - 224) * CKf(), BOXF.y + (y - 389) * CKf()];   // a point of the closed box picture (445 x 392)
+const rimY = x => x < 285 ? 155 + (x - 75) * 63 / 210 : 218 - (x - 285) * 73 / 200;   // the open box's front rim: the edge of its dark inside (Mac, Nov 26)
+const TRUCK = { x: 1494, y: 410, w: 192, h: 240 }, IN_TRUCK = { x: 1588, y: 652, k: .375 };   // the open back of the truck; where the box sits in it, and how small
+let NEED, have, inBox = [];
+function pack() {
+  drawRoom();
+  // the list: 3 or 4 foods, with how many of each; the tall boxes come first on the list so they go in the back of the box (Mac, Nov 26)
+  const all = Object.keys(FOODS).sort(() => Math.random() - .5), n = rnd([3, 4]);
+  NEED = {}; all.slice(0, n).sort((a, b) => FOOD_H[b] - FOOD_H[a]).forEach(k => NEED[k] = rnd([1, 2, 3])); have = {}; inBox = [];
+  const out = all.slice(0, 6);   // the foods you need, plus a couple you don't
+  // packing happens in a close-up pop-up of the table (Mac, Nov 26): the wall, the table top and its wood front, like Mix
+  const P = MIX, S = SHELF;
+  add(`<g id="packPop"><rect x="0" y="0" width="2000" height="1116" fill="rgba(43,35,64,.3)"/>
+    <clipPath id="packClip"><rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" rx="46"/></clipPath>
+    <rect x="${P.x - 8}" y="${P.y - 8}" width="${P.w + 16}" height="${P.h + 16}" rx="54" fill="#fff"/>
+    <g clip-path="url(#packClip)"><rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" fill="#e6c7a6"/>
+      <rect x="${P.x}" y="${P.y}" width="${P.w}" height="60" fill="#efd8bf"/>
+      <rect x="${P.x}" y="${P.counter}" width="${P.w}" height="${P.base - P.counter}" fill="#fbf3e7"/><rect x="${P.x}" y="${P.counter - 14}" width="${P.w}" height="26" rx="10" fill="#fffaf2"/>
+      <rect x="${P.x}" y="${P.base}" width="${P.w}" height="${P.y + P.h - P.base}" fill="#7e5234"/><rect x="${P.x}" y="${P.base}" width="${P.w}" height="18" fill="#6b4128"/>
+      <rect x="${S.x0 + 10}" y="${S.top + 40}" width="${S.x1 - S.x0 - 20}" height="34" rx="14" fill="rgba(74,59,92,.18)" filter="url(#soft)"/>
+      ${[S.x0 + 90, S.x1 - 90].map(x => `<path d="M${x - 14} ${S.top + 40} h28 v34 q0 26 -28 44 z" fill="#a8744a"/>`).join('')}
+      <path d="M${S.x0 + 14} ${S.top - 30} H${S.x1 - 14} L${S.x1} ${S.top + 14} H${S.x0} Z" fill="#e2bb8e"/>
+      <rect x="${S.x0}" y="${S.top + 10}" width="${S.x1 - S.x0}" height="32" rx="8" fill="#b98557"/><rect x="${S.x0}" y="${S.top + 10}" width="${S.x1 - S.x0}" height="5" rx="2" fill="#cf9d6c"/>
+      <g id="foodSign"></g></g>
+    <g id="packDefs"></g><g id="packThings"></g></g>`, document.getElementById('front'));
+  THINGS = 'packThings'; BOXF = POP_BOX;
+  drawBox('packDefs'); foodShareSign();
+  // three foods on the shelf, three on the counter: each row shares out its width, a big one with a small one
+  const wOf = k => { const [W, H] = SIZE['f-' + k]; return fh(k) * W / H; }, copies = k => wOf(k) < 110 ? 4 : 3;
+  const bySize = out.slice().sort((a, b) => wOf(b) - wOf(a)), rows = [[], []];
+  bySize.forEach((k, i) => rows[[0, 1, 1, 0, 0, 1][i]].push(k));
+  rows.forEach(r => r.sort(() => Math.random() - .5));
+  const labels = []; let z = 0;
+  rows.forEach((r, ri) => {
+    const bottom = ROWS[ri], room0 = FOOD_X[1] - FOOD_X[0] - 40, gap = 36;
+    let f = .5; const span = k => wOf(k) * (1 + f * (copies(k) - 1));
+    while (f > .3 && r.reduce((a, k) => a + span(k), 0) + gap * (r.length - 1) > room0) f -= .02;
+    let x = FOOD_X[0] + 20 + (room0 - r.reduce((a, k) => a + span(k), 0) - gap * (r.length - 1)) / 2;
+    r.forEach(k => {
+      const w = wOf(k), c = copies(k), x0 = x + w / 2, xs = [...Array(c).keys()].map(j => x0 + j * w * f);
+      const order = c === 4 ? [0, 3, 1, 2] : [0, 2, 1];   // the middle one stands in front
+      // the one in front sits lowest, the ones behind a little higher on the shelf or counter, so none looks like it floats (Mac, Nov 26); bananas lie flat
+      order.forEach((j, d) => { const fb = k === 'bananas' ? bottom : bottom - (c - 1 - d) * 9, g = thing('food-' + k, pic('f-' + k, xs[j], fb, fh(k)), 'pick');
+        g.dataset.food = k; g.dataset.x = xs[j]; g.dataset.bottom = fb; g.dataset.z = z++; });
+      labels.push(smallLabel((xs[0] + xs[c - 1]) / 2, ri === 0 ? S.top + 7 : bottom + 14, FOOD_LABEL[k]));
+      x += span(k) + gap;
+    });
+  });
+  document.getElementById('packThings').insertAdjacentHTML('beforeend', labels.join(''));
+  const card = document.getElementById('list'); card.hidden = false; drawList();
+  lightNextFood(true);
+  step = 0; ready = false; drawTasks(true);
+}
+// at the start, one of the first food on the list glows; after that only the one under your finger does (Mac, Nov 26)
+function lightNextFood(first) {
+  room.querySelectorAll('.thing[data-food]').forEach(g => g.classList.remove('on'));
+  if (!first) return;
+  const k = Object.keys(NEED)[0], c = [...room.querySelectorAll(`.thing[data-food="${k}"]`)].pop(); if (c) c.classList.add('on');
+}
+// the sign on the packing room wall says what the job is for (Mac, Nov 26): Mac's wooden Food Share sign, "free food for families", hanging from its nail
+function foodShareSign() {
+  const W = 400, [w0, h0] = SIZE['sign-foodshare'], H = W * h0 / w0, cx = 1240, y = 26;
+  document.getElementById('foodSign').innerHTML = `<image href="${ART['sign-foodshare']}" x="${cx - W / 2}" y="${y}" width="${W}" height="${H}"/>`;
+}
+function drawList() {
+  const card = document.getElementById('list');
+  card.innerHTML = `<h3>Food Share list</h3>` + Object.entries(NEED).map(([k, n]) => `<div class="row${(have[k] || 0) >= n ? ' done' : ''}"><img src="${ART['f-' + k]}" alt=""><b>${n} ${n === 1 ? FOODS[k][0] : FOODS[k][1]}</b><span class="tick">${(have[k] || 0) >= n ? '<svg viewBox="-12 -12 24 24" style="width:1.3cqw;height:1.3cqw"><path d="M-6 0 L-2 5 L7 -5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</span></div>`).join('');
+}
+function drawBox(where) {
+  const pts = a => a.map(([x, y]) => ob(x, y).join(',')).join(' ');
+  const rim = pts([[-400, -600], [1000, -600], [1000, 145], [485, 145], [285, 218], [75, 155], [-400, 155]]);   // everything above the box's front rim
+  document.getElementById(where || 'behind').insertAdjacentHTML('beforeend', `<clipPath id="aboveRim"><polygon points="${rim}"/></clipPath>
+    <mask id="tapeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="1116"><g id="tapeDabs"></g></mask>
+    <polygon id="boxShadow" points="${pts([[55, 390], [290, 466], [520, 382], [285, 310]])}" fill="rgba(74,59,92,.3)" filter="url(#soft)"/>`);   // the box's shadow, right under its bottom on the floor
+  thing('box', `<g class="bx-open">${boxPic('box-open')}<g class="boxIn" clip-path="url(#aboveRim)"></g></g>
+    <g class="bx-half" style="opacity:0">${boxPic('box-half')}</g>
+    <g class="bx-closed" style="opacity:0">${boxPic('box-closed-plain')}${boxPic('box-closed', 'mask="url(#tapeMask)"')}</g>`);
+}
+// where each food stands inside the box (Mac, Nov 26): it fills from the back corner forward, so the back never looks empty.
+// [x, how far back] in the box picture; the tall boxes (first on the list) take the back spots. About 60% of each is hidden below the front edge.
+const BOX_SPOTS = [[285, 70], [222, 52], [348, 52], [190, 34], [380, 34], [255, 26], [318, 26], [215, 10], [355, 10], [285, 4], [245, 0], [325, 0]];
+function boxSlot(k) {
+  // the next free spot, back to front; small things keep less of themselves showing at the back so they never float
+  const i = inBox.length - 1, [x0, up0] = BOX_SPOTS[i % BOX_SPOTS.length];
+  const [W, H] = SIZE['f-' + k], hw = fh(k) * W / H / 2 / OKf(), x = hw > 175 ? 285 : Math.max(105 + hw, Math.min(465 - hw, x0));
+  const depth = .6 * fh(k) / OKf(), up = Math.min(up0, depth * .7);
+  return ob(x, rimY(x) + depth - up);
+}
+HANDLERS['food-*'] = Object.assign(HANDLERS['food-*'] || {}, MODE === 'pack' ? {
+  pick() { return step === 0 && !ready; },
+  grab(d) {   // the counter keeps its food; you carry one
+    const k = d.g.dataset.food, copy = d.g;
+    d.carry = add(`<g style="pointer-events:none">${pic('f-' + k, +copy.dataset.x, +copy.dataset.bottom, fh(k))}</g>`, document.getElementById('fx'));
+    copy.style.transform = ''; copy.classList.remove('held', 'on'); copy.style.visibility = 'hidden';   // you took this one; the others stay on the shelf
+    d.copy = copy; d.food = k; d.home = +copy.dataset.x; d.homeB = +copy.dataset.bottom; d.g = d.carry;
+  },
+  drop(d) {
+    const k = d.food, c = d.carry, b = T('box').getBBox();
+    const back = () => { c.style.transition = 'transform .35s ease-out'; c.style.transform = ''; setTimeout(() => { c.remove(); const cp = d.copy, after = [...cp.parentNode.children].find(x => x.dataset.z && +x.dataset.z > +cp.dataset.z);
+      cp.parentNode.insertBefore(cp, after || cp.parentNode.querySelector('.label')); cp.style.visibility = ''; }, 360); };   // it goes back to its place
+    if (!near(d, b, 30)) { back(); return true; }
+    const n = NEED[k] || 0, got = have[k] || 0;
+    if (!n) { back(); beep(SAD, 'sine'); showToast(`We don't need ${FOODS[k][1]} today.`); return true; }
+    if (got >= n) { back(); beep(SAD, 'sine'); showToast(`We only need ${n} ${n === 1 ? FOODS[k][0] : FOODS[k][1]}.`); return true; }
+    have[k] = got + 1; inBox.push(k); drawList(); lightNextFood(false); d.copy.remove();
+    // it goes over the box, then down inside it (behind the front of the box)
+    const [sx, sb] = boxSlot(k), h = fh(k), lift = h + 50;
+    c.style.transition = 'transform .25s ease-out'; c.style.transform = `translate(${sx - d.home}px, ${sb - lift - d.homeB}px)`;
+    const all = Object.entries(NEED).every(([q, m]) => (have[q] || 0) >= m);
+    if (all) room.querySelectorAll('.thing[data-food]').forEach(g => g.classList.remove('pick', 'on'));
+    setTimeout(() => {
+      c.remove();
+      room.querySelectorAll('.boxIn').forEach(x => { const f = add(`<g>${pic('f-' + k, sx, sb, h)}</g>`, x);
+        f.animate([{ transform: `translate(0, ${-lift}px)` }, { transform: 'translate(0, 0)' }], { duration: 280, easing: 'ease-in' }); });
+      beep([[659 + inBox.length * 30, 0, .1]]);
+      if (all) setTimeout(packDone, 350);
+    }, 260);
+    return true;
+  },
+} : {});
+async function packDone() {
+  beep(GOOD); await wait(400);
+  // the box shuts by itself (Mac, Nov 26): open, half shut, then closed
+  const show = (cls, v) => room.querySelectorAll(cls).forEach(x => { x.style.transition = 'opacity .22s'; x.style.opacity = v; });
+  show('.bx-half', 1); show('.bx-open', 0); beep([[392, 0, .1]]); await wait(320);
+  show('.bx-closed', 1); show('.bx-half', 0); beep([[523, 0, .12]]); await wait(300);
+  const [tx, ty] = cb(222, 0); starBurst(tx, ty - 20);
+  room.querySelectorAll('#packThings .thing[data-food], #packThings .label').forEach(x => x.classList.add('gone'));   // the table is cleared for the tape
+  tapeTime(); stepDone(() => guide('Tape the box closed.'));
+}
+// Close: run the tape roll across the top of the box (the tape shows where it goes)
+function tapeTime() {
+  tapeShut = false;
+  toolAt('tape-roll', 560, 850, 160, 'pick on', 'Tape', '#d38161'); T('tape-roll').dataset.id = 'tape';   // on the pop-up's table, next to the box
+  const spots = []; for (let i = 0; i < 7; i++) { const [x, y] = cb(100 + i * 38, 92 - i * 11.5); spots.push({ x, y }); }
+  const [fx, fy] = cb(112, 150); spots.push({ x: fx, y: fy });   // the tape's end down the front
+  rub = rubber(spots, s => { document.getElementById('tapeDabs').insertAdjacentHTML('beforeend', `<circle cx="${s.x}" cy="${s.y}" r="${CKf() * 70}" fill="#fff"/>`); }, () => { beep(GOOD); guide(''); const end = () => drag ? setTimeout(end, 400) : closeDone(); setTimeout(end, 500); });   // no Done button (Mac, Dec 1, 2026)
+}
+HANDLERS.tape = { next: true, pick() { return step === 1 && rub && !tapeShut; }, move(d) { rub.at(d.x, d.y); }, drop() { rub.release(); return false; } };
+let tapeShut = false;
+async function closeDone() {
+  if (tapeShut) return; tapeShut = true;
+  T('tape').classList.add('gone'); room.querySelectorAll('.tag[data-for="tape-roll"]').forEach(x => x.classList.add('gone')); beep(GOOD);
+  const [tx, ty] = cb(222, 0); starBurst(tx, ty - 20);
+  document.getElementById('tapeDabs').innerHTML = '<rect x="0" y="0" width="2000" height="1116" fill="#fff"/>';   // all the tape shows
+  await wait(900);
+  // the pop-up closes; the taped box is on the floor by the truck
+  const pop = document.getElementById('packPop'); pop.style.transition = 'opacity .35s'; pop.style.opacity = 0; await wait(380); pop.remove();
+  THINGS = 'things'; BOXF = ROOM_BOX; drawBox();
+  room.querySelectorAll('.bx-open').forEach(x => x.style.opacity = 0); room.querySelectorAll('.bx-closed').forEach(x => x.style.opacity = 1);
+  document.getElementById('tapeDabs').innerHTML = '<rect x="0" y="0" width="2000" height="1116" fill="#fff"/>';
+  T('box').classList.add('pick', 'on');
+  stepDone(() => guide('Put the box in the truck.'));
+}
+// Load: the box gets smaller as it gets closer to the truck (it is farther away), and sits inside it
+HANDLERS.box = {
+  next: true,
+  pick() { return step === 2; },
+  grab(d) {
+    const b = d.g.getBBox(); d.c = [b.x + b.width / 2, b.y + b.height / 2];
+    d.to = [TRUCK.x + TRUCK.w / 2, TRUCK.y + TRUCK.h * .6]; d.dist0 = Math.hypot(d.to[0] - d.c[0], d.to[1] - d.c[1]);
+    d.g.style.transformBox = 'view-box'; d.g.style.transformOrigin = `${d.c[0]}px ${d.c[1]}px`;
+    document.getElementById('boxShadow').style.opacity = 0;
+  },
+  move(d) {
+    const x = d.c[0] + d.x - d.x0, y = d.c[1] + d.y - d.y0, p = Math.max(0, Math.min(1, 1 - Math.hypot(d.to[0] - x, d.to[1] - y) / d.dist0));
+    d.g.style.transform = `translate(${d.x - d.x0}px, ${d.y - d.y0}px) scale(${1 - (1 - IN_TRUCK.k) * p})`;
+  },
+  drop(d) {
+    if (!near(d, TRUCK, 60)) { document.getElementById('boxShadow').style.opacity = 1; return false; }
+    intoTruck(d); return true;
+  },
+};
+async function intoTruck(d) {
+  busy = true; const g = d.g, K = IN_TRUCK.k; g.classList.remove('pick', 'on');
+  const tx = IN_TRUCK.x - d.c[0] - (BOXF.x - d.c[0]) * K, ty = IN_TRUCK.y - d.c[1] - (BOXF.y - d.c[1]) * K;   // its bottom corner on the truck's floor
+  g.style.transition = 'transform .35s ease-out'; g.style.transform = `translate(${tx}px, ${ty}px) scale(${K})`;
+  beep([[330, 0, .1], [262, .1, .15]]);
+  await wait(500); starBurst(IN_TRUCK.x, IN_TRUCK.y - 140); beep(GOOD);
+  await wait(900); busy = false;
+  SAVE.set('packed', SAVE.get('packed', 0) + 1);
+  ready = true; step = STEPS.length - 1; drawTasks();
+  payMe(10, 'Packed food at the Community Cafe', 'Thanks for packing food for families in our town!', 'Pack another box');
+}
+
+// ---------- Getting paid: the Vet Clinic thanks card, with the chef ----------
+const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" rx="5" fill="#468a5e"/><rect x="1" y="1" width="62" height="32" rx="5" fill="#8fd1a4"/>' +
+  '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
+  '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
+  '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
+function payMe(amount, words, say, again) {
+  quiet(); busy = true;
+  const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
+  document.getElementById('adDoll').src = ART.chef;
+  document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
+  m.innerHTML = `${COIN}<span>+$${amount}</span>`;
+  ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
+  beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
+  setTimeout(() => {
+    const to = document.getElementById('tbCard'), c = m.querySelector('svg').getBoundingClientRect();
+    const t = to ? to.getBoundingClientRect() : { left: innerWidth - 80, top: innerHeight - 60, width: 60, height: 40 };
+    for (let i = 0; i < 6; i++) setTimeout(() => {
+      const coin = document.createElement('div'); coin.className = 'pay-coin'; coin.innerHTML = COIN;
+      coin.style.left = (c.left + c.width / 2 + i * 6) + 'px'; coin.style.top = (c.top + c.height / 2) + 'px';
+      document.body.appendChild(coin); void coin.offsetWidth;
+      coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
+      setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
+    }, i * 110);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); }, 6 * 110 + 760);
+  }, 1400);
+}
+document.getElementById('adAgain').addEventListener('click', () => location.reload());
+document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
+// Back to town (the starter's own button) goes to the town map, like every game (Mac, Dec 16, 2026); the logo goes back to the cafe
+
+// ---------- frame: as big as the screen allows (the room keeps its shape) ----------
+const frame = document.getElementById('frame');
+const short = matchMedia('(max-height: 600px)'), backBtn = document.querySelector('header .backtown');
+function placeBack() { if (window.tbTakeBack) tbTakeBack(backBtn); fitFrame(); }   // Back to town sits at the toolbar's far left (Mac, Dec 3, 2026)
+// the frame stops above the toolbar, so the toolbar never covers the room, its directions or its pop-ups (iPad check, Mac, Dec 1, 2026);
+// short screens (a phone on its side) keep the full size
+// the toolbar's doll button stands taller than the bar: when the frame would reach down to it, the (centered) frame
+// stays short or narrow enough to end before it, whichever keeps the room bigger
+function tbW(g, fr, barH, k) {
+  const tb = document.getElementById('tb'), me = document.getElementById('tbMe');
+  if (!tb || !me || !me.offsetWidth) return Infinity;
+  const ts = getComputedStyle(tb), t = tb.getBoundingClientRect(), m = me.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  const meLeft = innerWidth - (parseFloat(ts.right) || 0) - (t.right - m.left), meTop = innerHeight - (parseFloat(ts.bottom) || 0) - (t.bottom - m.top);
+  const free = meTop - 8 - fr.getBoundingClientRect().top - barH;   // room height that still ends above the doll button
+  return Math.max(280, free * k);   // the toolbar is one bar across the bottom (Dec 3, 2026): the frame always ends above it
+}
+function tbRoom(g, refit) {
+  const tb = document.getElementById('tb'); if (!tb) return 0;
+  if (!tb.tbFit) { tb.tbFit = 1; new ResizeObserver(() => refit()).observe(tb); }
+  if (!tb.offsetHeight) return 0;
+  const gb = g.getBoundingClientRect().bottom - parseFloat(getComputedStyle(g).paddingBottom);   // how far the space reaches into the toolbar
+  return Math.max(0, gb - (innerHeight - tb.offsetHeight - (parseFloat(getComputedStyle(tb).bottom) || 0)) + 8);
+}
+function fitFrame() {
+  const g = document.getElementById('game'), cs = getComputedStyle(g), hd = document.querySelector('header');
+  const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const top = 0;   // no row above the frame: Back to town is in the toolbar
+  const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame);
+  frame.style.width = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 2000 / 1116), h * 2000 / 1116)) + 'px';
+}
+short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
+new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
+document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="Community Cafe logo">`;
+placeBack();
+// ---------- the guided hand when a player seems unsure (2 taps that get nowhere; activity-rules.md 6) ----------
+function unsureHint() {
+  if (busy || drag) return null;
+  const at = (x, y) => tbAt(room, x, y), art = id => { const g = T(id); return g && !g.classList.contains('gone') ? g.querySelector('.art') : null; }, box = b => at(b.x + b.w / 2, b.y + b.h / 2), go = (k, a, to) => a ? { k, from: a, to } : null;
+  const bowl = () => at(BOWL.mouth.cx, BOWL.mouth.cy);
+  if (MODE === 'pack') {
+    if (step === 0 && !ready) { const k = Object.keys(NEED).find(k => (have[k] || 0) < NEED[k]), g = k && [...room.querySelectorAll(`.thing[data-food="${k}"]`)].pop(); return g ? go('pack' + inBox.length, g.querySelector('.art'), art('box')) : null; }
+    if (art('tape') && !tapeShut) return go('tape', art('tape'), at(...cb(222, 30)));
+    return step === 2 ? go('load', art('box'), box(TRUCK)) : null;
+  }
+  if (step === 0 && !ready) {
+    if (rub && !rub.fired) return go('whisk', art('whisk'), bowl());
+    const it = LIST[cur]; if (!it) return null;
+    if (!it.tool) return go(it.ing + it.got, art(it.ing), bowl());
+    return filled === it.ing ? go('pour' + it.ing + it.got, art(it.tool), bowl()) : go('scoop' + it.ing + it.got, art(it.tool), art(it.ing));
+  }
+  if (dialOpen) return R.baking ? null : go('dial' + ovenAt, room.querySelector(`#dialPop .arrow[data-dir="${ovenAt < R.temp ? 1 : -1}"]`));
+  const lit = [...room.querySelectorAll('.thing.on')].filter(g => !g.classList.contains('gone')).pop(); if (!lit) return null;
+  const id = lit.dataset.id, a = lit.querySelector('.art');
+  if (id === 'bowl') return go('bowl', a, art('pan'));
+  if (id === 'pan') return go('pan', a, box(OVEN_SPOT));
+  if (id === 'dial') return go('dial', a);
+  if (id === 'oven-mitt') return go('mitt', a, box(RACK_SPOT));
+  if (/^food-/.test(id)) return go('plate' + moves, a, at(PLATE.cx, PLATE.cy));
+  return R.tops && R.tops.includes(id) ? go(id, a, document.getElementById('onPlate')) : null;
+}
+addEventListener('load', () => tbUnsure('#play', unsureHint));
+if (MODE === 'bake') bake(); else pack();
+// tapping the building's logo in the task bar goes back to the building's first room, with no welcome or career pop-up (Mac, Nov 29 and Dec 6, 2026)
+(function () {
+  var l = document.querySelector('#bldgLogo'); if (!l) return;
+  l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building');
+  l.addEventListener('click', function () { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#cafe'; });
+})();

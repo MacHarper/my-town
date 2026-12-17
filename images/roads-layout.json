@@ -1,0 +1,21 @@
+{
+ "size": [
+  3840,
+  2160
+ ],
+ "road": 150,
+ "walk": 34,
+ "center": [
+  1920.0,
+  1080.0
+ ],
+ "roundabout_r": 300,
+ "ring_box": [
+  880.0,
+  480.0,
+  2960.0,
+  1680.0
+ ],
+ "ring_corner_r": 260,
+ "note": "all are middle lines of the roads, in pixels of the 3840x2160 picture"
+}

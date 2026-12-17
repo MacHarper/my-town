@@ -793,8 +793,7 @@
   const item = id => ITEMS.find(i => i.id === id) || { id, name: id };
 
   // ---- money: start with $20; every change is a line in the list ----
-  if (typeof data.money !== 'number') { data.money = 500; data.ledger = [{ w: 'Starting money', a: 500 }]; tbSave(); }   // TEMPORARY: 500 for testing (Mac, Dec 3, 2026); was 20
-  if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
+  if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; tbSave(); }   // starting money 20 (test money 500 ended Dec 17, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   const GONE = /^(dog-disc|toy-car-(classic|bat|red|race))$/;   // taken out of town (Mac, Dec 7, 2026): the flying disc and the model cars
@@ -1945,7 +1944,7 @@ function newCpuMiss() {   // how the computer plays the next ball: a short wait 
 async function point(who) {
   state = 'point';
   if (who === 'me') { you++; numYou.textContent = you; pop(numYou); wonPoint = true; setTasks(); flashText('Your point!', '#5fae7a'); beep([[523, 0, .1], [659, .1, .1], [784, .2, .2]]); }
-  else { them++; numThem.textContent = them; pop(numThem); flashText('Computer\'s point', '#4a9be0'); beep([[392, 0, .14], [330, .12, .2]], 'sine'); say('Move your paddle in front of the ball.'); }
+  else { them++; numThem.textContent = them; pop(numThem); flashText('Blue scored', '#4a9be0'); beep([[392, 0, .14], [330, .12, .2]], 'sine'); say('Move your paddle in front of the ball.'); }
   await wait(1500);
   if (you >= WIN || them >= WIN) return finish();
   ball = null; newCpuMiss(); serve();
@@ -1963,7 +1962,7 @@ function finish() {
   setTimeout(() => window.tbTrophy && tbTrophy([won && 'tt1', you - them >= 3 && 'tt2'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
   $('adPic').src = ART.paddleRed;
   $('adTitle').textContent = won ? 'You won!' : 'Good try!';
-  $('adText').textContent = `You ${you}, computer ${them}.`;
+  $('adText').textContent = won ? `You beat the computer ${you} to ${them}.` : `You scored ${you}. Play again to beat it!`;
   openOverlay($('allDone')); if (won && window.tbSparkle) tbSparkle($('adTitle'), 22);
   beep(won ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]]);
 }

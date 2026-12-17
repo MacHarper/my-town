@@ -179,7 +179,7 @@ function newCpuMiss() {   // how the computer plays the next ball: a short wait 
 async function point(who) {
   state = 'point';
   if (who === 'me') { you++; numYou.textContent = you; pop(numYou); wonPoint = true; setTasks(); flashText('Your point!', '#5fae7a'); beep([[523, 0, .1], [659, .1, .1], [784, .2, .2]]); }
-  else { them++; numThem.textContent = them; pop(numThem); flashText('Computer\'s point', '#4a9be0'); beep([[392, 0, .14], [330, .12, .2]], 'sine'); say('Move your paddle in front of the ball.'); }
+  else { them++; numThem.textContent = them; pop(numThem); flashText('Blue scored', '#4a9be0'); beep([[392, 0, .14], [330, .12, .2]], 'sine'); say('Move your paddle in front of the ball.'); }
   await wait(1500);
   if (you >= WIN || them >= WIN) return finish();
   ball = null; newCpuMiss(); serve();
@@ -197,7 +197,7 @@ function finish() {
   setTimeout(() => window.tbTrophy && tbTrophy([won && 'tt1', you - them >= 3 && 'tt2'].filter(Boolean)), 1300);   // trophies (Mac, Dec 6, 2026)
   $('adPic').src = ART.paddleRed;
   $('adTitle').textContent = won ? 'You won!' : 'Good try!';
-  $('adText').textContent = `You ${you}, computer ${them}.`;
+  $('adText').textContent = won ? `You beat the computer ${you} to ${them}.` : `You scored ${you}. Play again to beat it!`;
   openOverlay($('allDone')); if (won && window.tbSparkle) tbSparkle($('adTitle'), 22);
   beep(won ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]]);
 }

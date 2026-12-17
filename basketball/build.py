@@ -17,7 +17,6 @@ if '// @@GAME@@' not in s:
            ('<h3 class="ad-title" id="hiTitle">Kick a goal!</h3>', '<h3 class="ad-title" id="hiTitle">Shoot hoops!</h3>'),
            ('<p class="ad-text">Flick the ball at the target in the goal. A harder flick kicks it higher. You get 5 kicks!</p>',
             '<p class="ad-text">Flick the ball up at the hoop. A harder flick throws it farther. Each basket is 3 points. The clock starts on your first shot: you have 30 seconds!</p>'),
-           ('Back to the field</button>', 'Back to the courts</button>'),
            ('Pumping up the ball...', 'Pumping up the basketball...'), ('/* soccer (Mac, Dec 6, 2026) */', '/* basketball (Mac, Dec 6, 2026) */')]
     for a, b in rep:
         if a not in s: print('not found:', a[:60])

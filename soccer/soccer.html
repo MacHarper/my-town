@@ -182,7 +182,7 @@
   .ok { min-height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: #5fae7a; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 5px 0 #468a5e; transition: transform .1s, box-shadow .1s; }
   .ok:hover { background: #56a170; }
   .ok:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
-  /* Back to the field wears the Rec Center's logo and color (Mac, Nov 29, 2026 rule) */
+  /* Back to Rec Center wears the Rec Center's logo and color (Mac, Nov 29, 2026 rule) */
   .ok.ad-town { background: #3a64b8; box-shadow: var(--b3d), 0 5px 0 #284b91; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
   .ok.ad-town:hover { background: #3359a8; }
   .ok.ad-town:active { box-shadow: var(--b3d), 0 1px 0 #284b91; }
@@ -797,8 +797,7 @@
   const item = id => ITEMS.find(i => i.id === id) || { id, name: id };
 
   // ---- money: start with $20; every change is a line in the list ----
-  if (typeof data.money !== 'number') { data.money = 500; data.ledger = [{ w: 'Starting money', a: 500 }]; tbSave(); }   // TEMPORARY: 500 for testing (Mac, Dec 3, 2026); was 20
-  if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
+  if (typeof data.money !== 'number') { data.money = 20; data.ledger = [{ w: 'Starting money', a: 20 }]; tbSave(); }   // starting money 20 (test money 500 ended Dec 17, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   const GONE = /^(dog-disc|toy-car-(classic|bat|red|race))$/;   // taken out of town (Mac, Dec 7, 2026): the flying disc and the model cars
@@ -1742,7 +1741,7 @@ document.addEventListener('click', function (e) {
           <div class="ad-career">Soccer</div>
           <h3 class="ad-title" id="adTitle">You did it!</h3>
           <p class="ad-text" id="adText"></p>
-          <div class="ad-btns"><button class="ok" id="adAgain">Play again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-rec-center.webp" alt="">Back to the field</button></div>
+          <div class="ad-btns"><button class="ok" id="adAgain">Play again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-rec-center.webp" alt="">Back to Rec Center</button></div>
         </div>
       </div>
     </div>
