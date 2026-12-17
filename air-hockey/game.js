@@ -1,5 +1,5 @@
 // ---------- Air Hockey (Mac, Dec 3, 2026) ----------
-// The air hockey table in the middle of the Play Center. You are red (left), the computer is blue (right).
+// The air hockey table in the middle of the Arcade. You are red (left), the computer is blue (right).
 // Move your paddle (mouse, finger or arrow keys) to hit the puck into the blue goal. The first to score 3 wins.
 // Pictures are Mac's (play-center-art/air-hockey/, cut by air-hockey/cut_art.py): the table, two paddles and the puck seen from above,
 // and the scoreboard. Nothing is paid; the game saves how many games you played and won (airHockey: played, won).
@@ -53,7 +53,7 @@ let puckImg, puckSh, meImg, meSh, cpuImg, cpuSh, numRed, numBlue, flash;
 function drawRoom() {
   room.innerHTML = '';
   const all = el('g', { transform: 'translate(-8 0)' }, room);
-  // the Play Center's wall and wood floor; the table stands on the floor
+  // the Arcade's wall and wood floor; the table stands on the floor
   el('rect', { x: 0, y: 0, width: 2000, height: 1116, fill: '#fbe6d3' }, all);
   el('rect', { x: 0, y: 1040, width: 2000, height: 76, fill: '#e3a06b' }, all);
   el('rect', { x: 0, y: 1040, width: 2000, height: 6, fill: '#d38f5c' }, all);
@@ -239,6 +239,6 @@ async function start() {   // 2 s to try your paddle before the puck can be hit 
   warm = 0; flashText('Go!', '#5fae7a'); beep([[784, 0, .12]], 'triangle'); say('Hit the puck.');
 }
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
-$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Play Center
+$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Arcade
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
 drawRoom();

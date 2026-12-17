@@ -1,4 +1,4 @@
-"""Go-kart track (Play Center door, Mac Dec 1, 2026). Makes go-kart/go-kart.html from the Crane Game's shell (task bar, cards, frame)
+"""Go-kart track (Arcade door, Mac Dec 1, 2026). Makes go-kart/go-kart.html from the Crane Game's shell (task bar, cards, frame)
 the first time; later runs only swap in game.js and the pictures. python3 go-kart/build.py
 Pictures: go-kart/art/front-*.webp (cut by go-kart/cut_vehicles.py) and the Department Store logo from index.html."""
 import base64, os, re

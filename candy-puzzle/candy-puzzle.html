@@ -178,7 +178,7 @@
   .ok { min-height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: #5fae7a; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 5px 0 #468a5e; transition: transform .1s, box-shadow .1s; }
   .ok:hover { background: #56a170; }
   .ok:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
-  /* Back to Play Center wears the Play Center's logo and color (Mac, Nov 29, 2026) */
+  /* Back to Arcade wears the Arcade's logo and color (Mac, Nov 29, 2026) */
   .ok.ad-town { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
   .ok.ad-town:hover { background: #4293d8; }
   .ok.ad-town:active { box-shadow: var(--b3d), 0 1px 0 #3479b8; }
@@ -613,10 +613,15 @@
 
   // ---- every item in town: id, name, what it is (dogToy, catToy, vehicle, toy, game, clothing), price; pictures are items/<id>.webp ----
   const ITEMS = [
+    // cat toys (Mac's second sheet, Dec 17, 2026, cut by tools/cut_cat_toys.py)
     { id: 'cat-mouse', name: 'Toy Mouse', kind: 'catToy', price: 3 },
-    { id: 'cat-zoom-ball', name: 'Zoom Ball', kind: 'catToy', price: 4 },
-    { id: 'cat-bell-ball', name: 'Bell Ball', kind: 'catToy', price: 4 },
-    { id: 'cat-feather-ball', name: 'Feather Ball', kind: 'catToy', price: 5 },
+    { id: 'cat-yarn-ball', name: 'Yarn Ball', kind: 'catToy', price: 3 },
+    { id: 'cat-balls', name: 'Ball Pack', kind: 'catToy', price: 4 },
+    { id: 'cat-rope-mouse', name: 'Rope Mouse', kind: 'catToy', price: 4 },
+    { id: 'cat-feather-wand', name: 'Feather Wand', kind: 'catToy', price: 4 },
+    { id: 'cat-fish', name: 'Kicker Fish', kind: 'catToy', price: 5 },
+    { id: 'cat-spinner', name: 'Feather Spinner', kind: 'catToy', price: 6 },
+    { id: 'cat-tunnel', name: 'Cat Tunnel', kind: 'catToy', price: 7 },
     { id: 'cat-ball-tower', name: 'Ball Tower', kind: 'catToy', price: 8 },
     { id: 'cat-couch-blue', name: 'Blue Cat Couch', kind: 'catToy', price: 8, about: 'A comfy couch for cats. Give it to a cat at the Vet Clinic.' },
     { id: 'cat-couch-pink', name: 'Pink Cat Couch', kind: 'catToy', price: 8, about: 'A comfy couch for cats. Give it to a cat at the Vet Clinic.' },
@@ -631,7 +636,7 @@
     { id: 'game-four-in-a-row', name: '4 in a Row', kind: 'game', price: 20, play: 'four-in-a-row/four-in-a-row.html' },   // play: the game it opens
     { id: 'puzzle-candy', name: 'Candy Puzzle', kind: 'game', price: 15, play: 'candy-puzzle/candy-puzzle.html' },
     { id: 'puzzle-park', name: 'Park Puzzle', kind: 'game', price: 15, play: 'park-puzzle/park-puzzle.html' },
-    // things to ride, sold at the Department Store's Sports sign (Mac, Dec 1, 2026); kept at the Play Center like games and driven on its go-kart track
+    // things to ride, sold at the Department Store's Sports sign (Mac, Dec 1, 2026); kept at the Arcade like games and driven on its go-kart track
     { id: 'vehicle-wagon', name: 'Wagon', kind: 'vehicle', price: 10, play: 'go-kart/go-kart.html?v=vehicle-wagon' },
     { id: 'vehicle-bike', name: 'Bike', kind: 'vehicle', price: 15, play: 'go-kart/go-kart.html?v=vehicle-bike' },
     { id: 'vehicle-kart', name: 'Go Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
@@ -648,7 +653,7 @@
     { id: 'sport-skate-alien', name: 'Alien Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-tiedye', name: 'Tie-Dye Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-boxing-gloves', name: 'Boxing Gloves', kind: 'sport', price: 6, hold: 'hands' },
-    // stuffed animals won at the Play Center crane game (Mac, Nov 29, 2026); a try costs $5 (Dec 4)
+    // stuffed animals won at the Arcade crane game (Mac, Nov 29, 2026); a try costs $5 (Dec 4)
     // the same toys are sold in the Department Store's Toys section (Mac, Nov 29, 2026); price is the store price
     { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 6 },
     { id: 'plush-bunny', name: 'Bunny', kind: 'plush', price: 6 },
@@ -779,8 +784,10 @@
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   const GONE = /^(dog-disc|toy-car-(classic|bat|red|race))$/;   // taken out of town (Mac, Dec 7, 2026): the flying disc and the model cars
+  const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-yarn-ball', 'cat-feather-ball': 'cat-feather-wand' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
+  if (data.backpack.some(id => SWAP[id]) || (data.shelf || []).some(id => SWAP[id])) { data.backpack = data.backpack.map(id => SWAP[id] || id); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => SWAP[id] || id); tbSave(); }
   if (data.backpack.some(id => GONE.test(id)) || (data.shelf || []).some(id => GONE.test(id))) { data.backpack = data.backpack.filter(id => !GONE.test(id)); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => GONE.test(id) ? null : id); tbSave(); }
-  // games and puzzles you own (Mac, Nov 29, 2026): kept at the Play Center, not in the backpack; old saves move theirs out of the backpack
+  // games and puzzles you own (Mac, Nov 29, 2026): kept at the Arcade, not in the backpack; old saves move theirs out of the backpack
   data.games = data.games || [];
   data.backpack.filter(id => (ITEMS.find(i => i.id === id) || {}).play).forEach(id => { if (!data.games.includes(id)) data.games.push(id); });
   if (data.backpack.some(id => (ITEMS.find(i => i.id === id) || {}).play)) { data.backpack = data.backpack.filter(id => !(ITEMS.find(i => i.id === id) || {}).play); tbSave(); }
@@ -1061,7 +1068,7 @@
   // ---- Trophies (Mac, Dec 6, 2026): a trophy for each goal in a game. Gray until you win it; tap one to see how to win it and go there.
   // Games call tbTrophy(['bb1', ...]) when you reach a goal; a new one pops up with a cheer. Saved in data.trophies.
   // pic: items/trophy-<id>.webp (Mac's pictures); null uses the standard trophy until Mac's picture comes.
-  const REC = { name: 'Rec Center', logo: 'logo-rec-center', c: '#3a64b8', e: '#284b91' }, PLAY = { name: 'Play Center', logo: 'logo-play-center', c: '#4a9be0', e: '#3479b8' };
+  const REC = { name: 'Rec Center', logo: 'logo-rec-center', c: '#3a64b8', e: '#284b91' }, PLAY = { name: 'Arcade', logo: 'logo-play-center', c: '#4a9be0', e: '#3479b8' };
   const VET = { name: 'Vet Clinic', logo: 'logo-vet-clinic', c: '#5fae7a', e: '#468a5e' };
   const TROPHIES = [
     { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in Basketball.' },
@@ -1234,8 +1241,8 @@
     // the doll opens Dress Up from anywhere; All Done brings you back to this screen (the Boutique's wardrobe does not)
     location.href = ROOT + 'dress-up/dress-up.html?back=' + encodeURIComponent(location.href); };
 
-  // ---- games and puzzles (Mac, Nov 29, 2026): you play them only at the Play Center. There the pop-up says Play now;
-  // anywhere else (right after buying one at the Department Store) it says Play at Play Center and takes you there. ----
+  // ---- games and puzzles (Mac, Nov 29, 2026): you play them only at the Arcade. There the pop-up says Play now;
+  // anywhere else (right after buying one at the Department Store) it says Play at Arcade and takes you there. ----
   const playCss = document.createElement('style');
   playCss.textContent = `
     #tbPlay { position: fixed; inset: 0; z-index: 130; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .2s; font-family: Verdana, Geneva, sans-serif; }
@@ -1251,7 +1258,7 @@
     #tbPlay .tp-btns button { min-height: 54px; padding: 0 30px; border: none; border-radius: var(--br); color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
     #tbPlay .tp-go { background: #5fae7a; box-shadow: var(--b3d), 0 5px 0 #468a5e; }
     #tbPlay .tp-save { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; }
-    /* a button that takes you to another building shows its logo and that building's color (Mac, Nov 29, 2026): the Play Center is blue */
+    /* a button that takes you to another building shows its logo and that building's color (Mac, Nov 29, 2026): the Arcade is blue */
     #tbPlay .tp-go.to-pc { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
     #tbPlay .tp-go .bl-logo { width: 46px; height: 38px; object-fit: contain; flex: none; pointer-events: none; }
     #tbPlay .tp-btns button[hidden] { display: none; }
@@ -1279,11 +1286,11 @@
   window.tbAskPlay = (id, bought) => {   // bought: just bought at the store
     const it = item(id); if (!it.play) return false;
     closePanels();
-    const here = window.tbPlayHere && tbPlayHere();   // in the Play Center room
+    const here = window.tbPlayHere && tbPlayHere();   // in the Arcade room
     play.querySelector('img').src = tbItemPic(id);
     play.querySelector('#tpName').textContent = bought ? `You got ${it.name}!` : it.name;
     play.querySelector('.tp-save').hidden = true; play.querySelector('.tp-x').hidden = false;
-    play.querySelector('.tp-text').hidden = true; const goB = play.querySelector('.tp-go'); goB.classList.toggle('to-pc', !here); const go = it.kind === 'vehicle' ? 'Drive' : 'Play'; goB.innerHTML = here ? go + ' now' : `<img class="bl-logo" src="${ROOT}items/logo-play-center.webp" alt="">${go} at Play Center`;
+    play.querySelector('.tp-text').hidden = true; const goB = play.querySelector('.tp-go'); goB.classList.toggle('to-pc', !here); const go = it.kind === 'vehicle' ? 'Drive' : 'Play'; goB.innerHTML = here ? go + ' now' : `<img class="bl-logo" src="${ROOT}items/logo-play-center.webp" alt="">${go} at Arcade`;
     play.querySelector('.tp-go').onclick = () => {
       beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]);
       if (here) { location.href = ROOT + it.play; return; }
@@ -1299,7 +1306,7 @@
   const USE = {
     catToy: 'A toy for cats. Give it to a cat at the Vet Clinic.',
     dogToy: 'A toy for dogs. Give it to a dog at the Vet Clinic.',
-    plush: 'A stuffed animal. Win one at the Play Center crane game.',
+    plush: 'A stuffed animal. Win one at the Arcade crane game.',
     sport: 'Wear it in My Closet under Other, or put it on your closet shelf.',
   };
   const about = it => it.about || USE[it.kind] || 'You bought this at the Department Store.';
@@ -1319,7 +1326,7 @@
   // ---- Trash (Mac, Dec 15, 2026): drag a thing onto the trash button (a tap only shows how). A pop-up asks first: OK throws it away, the X keeps it.
   // Then it is gone for good, with no money back, as if you never had it: the stores sell it again, a trophy turns gray and can be won again.
   // Never clothes or hair (they are not things in the backpack), and food asks to be eaten instead. Things on the closet shelf go into the backpack first;
-  // games are dragged from the Play Center's game cards and vehicles from My Closet (tbCarry). ----
+  // games are dragged from the Arcade's game cards and vehicles from My Closet (tbCarry). ----
   const binThings = () => [...data.backpack, ...data.games];
   window.tbAskTrash = (id, x, y) => {   // x, y: where you let go of it
     const it = item(id); if (!binThings().includes(id)) return;
@@ -1469,7 +1476,7 @@
     if (!id || window.tbOwnDrag) return;   // (the Vet Clinic carries its toys itself)
     e.preventDefault(); drag = { id, x0: e.clientX, y0: e.clientY, ghost: null, slot };
   });
-  // a game or vehicle you own, dragged from where it is shown (a Play Center game card, My Closet): it can only go into the trash, or back to its place.
+  // a game or vehicle you own, dragged from where it is shown (an Arcade game card, My Closet): it can only go into the trash, or back to its place.
   // e: the pointerdown; src: its picture on the screen
   window.tbCarry = (e, id, src) => { if (e.button > 0 || !binThings().includes(id)) return; const r = src.getBoundingClientRect(); drag = { id, src, r, x0: e.clientX, y0: e.clientY, dx: r.left + r.width / 2 - e.clientX, dy: r.top + r.height / 2 - e.clientY, ghost: null }; };
   window.addEventListener('pointermove', e => {
@@ -1683,7 +1690,7 @@ document.addEventListener('click', function (e) {
   </header>
   <div class="frame" id="frame">
   <div class="taskbar">
-    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">Play Center</h1></div>
+    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">Arcade</h1></div>
     <i class="bar-div"></i>
     <div class="tasks" id="tasks" aria-label="Things to do"></div>
   </div>
@@ -1708,7 +1715,7 @@ document.addEventListener('click', function (e) {
           <div class="ad-career">Candy Puzzle</div>
           <h3 class="ad-title" id="adTitle">You did it!</h3>
           <p class="ad-text">You put the whole puzzle together.</p>
-          <div class="ad-btns"><button class="ok" id="adAgain">Play again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Play Center</button></div>
+          <div class="ad-btns"><button class="ok" id="adAgain">Play again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Arcade</button></div>
         </div>
       </div>
     </div>
@@ -1872,7 +1879,7 @@ function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidd
 function newGame() { drawRoom(); setTasks(); }
 function start() { arrow.style.display = firstGo ? '' : 'none'; say('Drag the pieces into the box.'); }
 $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); start(); });
-$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Play Center (Mac, Nov 29, 2026)
+$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Arcade (Mac, Nov 29, 2026)
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
 
 // ---------- the frame: task bar on top, the table under it, as big as the screen allows (like the Vet Clinic) ----------
@@ -1906,7 +1913,7 @@ function fitFrame() {
 }
 short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
 new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
-$('bldgLogo').innerHTML = `<img src="../items/logo-play-center.webp" alt="Play Center logo">`;
+$('bldgLogo').innerHTML = `<img src="../items/logo-play-center.webp" alt="Arcade logo">`;
 $('hiPic').src = $('adPic').src = ART.box;
 
 // ---------- go ----------

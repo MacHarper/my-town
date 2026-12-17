@@ -1,4 +1,4 @@
-"""Crane game (Play Center). First run makes crane-game/crane-game.html from the Candy Puzzle's shell (task bar, cards, frame);
+"""Crane game (Arcade). First run makes crane-game/crane-game.html from the Candy Puzzle's shell (task bar, cards, frame);
 later runs only swap in game.js and the pictures. python3 crane-game/build.py"""
 import base64, io, json, os, re
 from PIL import Image

@@ -97,7 +97,7 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 ## Screens
 - The town map fills the whole screen, with no title bar or instruction text. Rooms and games sit in a frame between the task bar on top and the toolbar at the bottom.
 - The toolbar is one bar across the whole bottom of every screen (Mac, Dec 3, 2026); frames stop above it so it never covers anything.
-- Back to town sits at the toolbar's far left: the arrow, the town icon and the words "Back to town", and it always goes to the town map. On small screens only the arrow and icon show. Game end cards say Back to the building (Back to Play Center).
+- Back to town sits at the toolbar's far left: the arrow, the town icon and the words "Back to town", and it always goes to the town map. On small screens only the arrow and icon show. Game end cards say Back to the building (Back to Arcade).
 - Text is Verdana, bold for buttons, and kept to a minimum: icons first, for emerging readers.
 - Pictures from Gemini: match the Boutique building (Mac, Nov 22, 2026): no dark outlines, soft clay-like rounded shapes, a thick soft roof, low detail. Check every new picture with the town-style-check skill before adding it. Everything Claude draws on top follows this guide.
 

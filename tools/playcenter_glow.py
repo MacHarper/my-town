@@ -1,4 +1,4 @@
-"""Play Center room outline glows (Mac, Nov 29, 2026): the games bookcase and the game table, traced from images/play-center-room.jpg.
+"""Arcade room outline glows (Mac, Nov 29, 2026): the games bookcase and the game table, traced from images/play-center-room.jpg.
 Same glow as the cafe and salon chair (community-cafe/tools/cafe_rooms.py glow()). Writes const PC_GLOW into index.html.
 python3 tools/playcenter_glow.py [preview.png]"""
 import base64, io, json, re, sys

@@ -1,6 +1,6 @@
 """Rec Center rooms (Mac, Dec 5, 2026): the lobby you enter (rec-center-art/lobby.jpg) and the upstairs gym (rec-center-art/upstairs-gym.jpg).
 Writes REC_LOBBY, REC_GYM, REC_COURTS (rec-center-art/courts.jpg, through the lobby's glass window and door), REC_FIELD (rec-center-art/field.jpg, through the lobby's back window and door; its field and near goal open soccer/soccer.html, the building goes back to the lobby), REC_LOGO (the building's round dumbbell sign) and REC_GLOW (stairs up, stairs down) into index.html
-between the REC_ROOMS markers. Same outline glow as the Play Center (tools/playcenter_glow.py).
+between the REC_ROOMS markers. Same outline glow as the Arcade (tools/playcenter_glow.py).
 Run tools/sharpen_pictures.py after this.   python3 tools/rec_rooms.py [preview.png]"""
 import base64, io, json, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops

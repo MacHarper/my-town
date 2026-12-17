@@ -1,5 +1,5 @@
 // ---------- The go-kart track (Mac, Dec 1, 2026) ----------
-// The Play Center's door opens onto the track. You drive a ride you bought at the Department Store's Sports sign (wagon, bike,
+// The Arcade's door opens onto the track. You drive a ride you bought at the Department Store's Sports sign (wagon, bike,
 // go kart, bumper car). You see the front of your ride as if you sit in it, and the track moves toward you (the ride stays put).
 // Hold the up arrow to drive; let go and it rolls slower and slower, like in neutral. Turn with the left and right arrows (Mac, Dec 4, 2026).
 // The same keys sit under the little map: they light up while pressed and can be pressed on the screen (iPads have no arrow keys).
@@ -192,7 +192,7 @@ function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidd
 const LOCK = '<svg viewBox="0 0 24 24"><path d="M8 11V8.5a4 4 0 0 1 8 0V11" fill="none" stroke="#8f8a9b" stroke-width="2.6" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="3" fill="#8f8a9b"/><circle cx="12" cy="15.5" r="1.6" fill="#ecebef"/></svg>';
 const DEPT_BTN = `<button class="ok to-dept" id="goDept"><img class="bl-logo" src="${ART.dept}" alt="">Go to the Department Store</button>`;
 function goDept() { beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); try { sessionStorage.setItem('myTown.openShop', 'sports'); } catch (e) {} location.href = '../index.html#department'; }
-function showPick() {   // your rides look normal; the ones you don't have are gray with a lock (like the Play Center's games shelf)
+function showPick() {   // your rides look normal; the ones you don't have are gray with a lock (like the Arcade's games shelf)
   state = 'pick'; closeOverlay($('hello')); closeOverlay($('allDone'));
   const mine = owned();
   $('pickGrid').innerHTML = RIDES.map(r => mine.includes(r)
@@ -310,12 +310,12 @@ function finish() {   // over the finish line: the ride slows to a stop, then th
   setTimeout(() => window.tbTrophy && tbTrophy(['gk1']), 2600);   // trophy for a lap (Mac, Dec 6, 2026)
   setTimeout(() => {
     card($('allDone'), ride, 'You did a lap!', `You drove the ${ride.name.toLowerCase()} all the way around the track.`,
-      `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Play Center</button>`);
+      `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Arcade</button>`);
     $('adAgain').onclick = () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); owned().length > 1 ? showPick() : choose(ride); };
-    $('adTown').onclick = () => { location.href = '../index.html#playcenter'; };   // back inside the Play Center
+    $('adTown').onclick = () => { location.href = '../index.html#playcenter'; };   // back inside the Arcade
   }, 1600);
 }
-function boot() {   // ?v= a ride you picked in the Play Center; one ride: straight to it; otherwise pick
+function boot() {   // ?v= a ride you picked in the Arcade; one ride: straight to it; otherwise pick
   const v = new URLSearchParams(location.search).get('v'), mine = owned(), r = mine.find(x => x.id === v) || (mine.length === 1 ? mine[0] : null);
   sizeUp(); requestAnimationFrame(tick);
   if (r) choose(r); else showPick();

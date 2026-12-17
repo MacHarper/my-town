@@ -1,4 +1,4 @@
-"""Air Hockey (Play Center, Mac Dec 3, 2026). Makes air-hockey/air-hockey.html from the Crane Game's shell (task bar, cards, frame, toolbar)
+"""Air Hockey (Arcade, Mac Dec 3, 2026). Makes air-hockey/air-hockey.html from the Crane Game's shell (task bar, cards, frame, toolbar)
 the first time; later runs only swap in game.js and the pictures. python3 air-hockey/build.py
 Pictures: air-hockey/art/*.webp (cut by air-hockey/cut_art.py from Mac's pictures in play-center-art/air-hockey/)."""
 import base64, os, re

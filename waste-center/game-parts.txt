@@ -390,14 +390,14 @@ function pickMade() {
   KINDS.forEach(k => { const mine = notMine(MAKES[k]); out[k] = k === lucky ? rnd(notMine(GREAT[k])) : rnd(mine.length ? mine : MAKES[k]); });
   return { out, lucky };
 }
-// it lifts up bigger, travels over and shrinks into the backpack (things for the Play Center just lift up and go there)
+// it lifts up bigger, travels over and shrinks into the backpack (things for the Arcade just lift up and go there)
 async function winIt(id, el) {
   const it = thingOf(id), a = el.getBoundingClientRect(), cx = a.left + a.width / 2, cy = a.top + a.height / 2, fly = new Image(), w = Math.max(a.width, a.height), bag = tbBagButton();
   if (!it.play && !tbAddItemOk(id)) { showToast(tbOwns(id) ? `You already have ${named(id)}.` : 'Your backpack is full.'); return; }
   fly.src = madePic(id); fly.style.cssText = `position: fixed; z-index: 95; left: ${cx - w / 2}px; top: ${cy - w / 2}px; width: ${w}px; height: ${w}px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(74, 59, 92, .3));`;
   document.body.appendChild(fly); el.style.opacity = 0;
   await fly.animate([{ transform: 'none' }, { transform: 'translateY(-40px) scale(1.7)' }], { duration: 450, easing: 'cubic-bezier(.3, 1.4, .5, 1)', fill: 'forwards' }).finished; await wait(650);
-  if (it.play) { tbAddGame(id); tbSparkle(fly, 20); showToast(`Your ${it.name} is at the Play Center.`); await fly.animate([{ transform: 'translateY(-40px) scale(1.7)' }, { transform: 'translateY(-120px) scale(.2)', opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished; fly.remove(); return; }
+  if (it.play) { tbAddGame(id); tbSparkle(fly, 20); showToast(`Your ${it.name} is at the Arcade.`); await fly.animate([{ transform: 'translateY(-40px) scale(1.7)' }, { transform: 'translateY(-120px) scale(.2)', opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished; fly.remove(); return; }
   const b = bag.getBoundingClientRect();
   await fly.animate([{ transform: 'translateY(-40px) scale(1.7)' }, { transform: `translate(${b.left + b.width / 2 - cx}px, ${b.top + b.height / 2 - cy}px) scale(${Math.min(.6, 44 / w)})`, opacity: .9 }], { duration: 700, easing: 'cubic-bezier(.5, 0, .6, 1)', fill: 'forwards' }).finished;
   fly.remove(); tbAddItem(id); beep([[659, 0, .08], [880, .07, .08], [1175, .14, .16]]);

@@ -1,5 +1,5 @@
 // ---------- The crane game (Mac, Nov 29, 2026) ----------
-// The Play Center's crane machine. Hold the joystick and push it left, right, up (to the back) or down (to the front) to move the claw, then press the red button ($5 a try, Mac Dec 4, 2026).
+// The Arcade's crane machine. Hold the joystick and push it left, right, up (to the back) or down (to the front) to move the claw, then press the red button ($5 a try, Mac Dec 4, 2026).
 // The claw goes down, closes, and lifts the toy under it, carries it to the chute, and drops it in. It comes out of the prize door
 // and goes into your backpack. Pictures are in play-center-art/crane/ (cut from Mac's Gemini pictures).
 const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
@@ -28,7 +28,7 @@ let clawX = CHUTE, clawY = REST, tilt = 0, busy = false, moved = false, won = nu
 function drawRoom() {
   room.innerHTML = ''; busy = false; moved = false; won = null; clawX = CHUTE; clawY = REST; tilt = 0; clawZ = 1; tiltZ = 0;
   const all = el('g', { transform: 'translate(-8 0)' }, room);
-  // the Play Center's wall and wood floor; the machine stands on the floor
+  // the Arcade's wall and wood floor; the machine stands on the floor
   el('rect', { x: 0, y: 0, width: 2000, height: 1116, fill: '#fbe6d3' }, all);
   el('rect', { x: 0, y: 1040, width: 2000, height: 76, fill: '#e3a06b' }, all);
   el('rect', { x: 0, y: 1040, width: 2000, height: 6, fill: '#d38f5c' }, all);
@@ -262,7 +262,7 @@ let paid = false;
 function buy() {
   if (window.tbBagFull && tbBagFull()) { no('Your backpack is full.'); return false; }
   if (window.tbMoney && tbMoney() < 5) { no('You need $5 to play.'); return false; }
-  if (window.tbSpend) tbSpend(5, 'Played the crane game', { p: 'the Play Center' });
+  if (window.tbSpend) tbSpend(5, 'Played the crane game', { p: 'the Arcade' });
   paid = true; return true;
 }
 function askBuy(ms = 0) {   // the card with the Buy button comes back for the next try
@@ -272,5 +272,5 @@ function askBuy(ms = 0) {   // the card with the Buy button comes back for the n
 const cardIc = document.querySelector('#tbCard .tb-plain');
 document.querySelectorAll('.ok.buy .buy-ic').forEach(b => { b.innerHTML = cardIc ? cardIc.outerHTML : ''; });
 $('adAgain').addEventListener('click', () => { if (!buy()) return; closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); if (toys.length < 3) newGame(); setTasks(0); start(); });
-$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Play Center (Mac, Nov 29, 2026)
+$('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Arcade (Mac, Nov 29, 2026)
 $('hiGo').addEventListener('click', () => { if (!buy()) return; closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
