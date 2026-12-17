@@ -2063,12 +2063,13 @@ const tray = (x, w, y = 560) => `<rect x="${x}" y="${y + 8}" width="${w}" height
 let inBox = [], wet = 0, soil = 0;
 async function compost() {   // the picture is placed so that its middle box sits where you work
   scene(`<image href="${ART.bgCompost}" x="-925.3" y="-741" width="3800" height="2137.5"/>`); await glide([-925, -732, 3800, 2120], [0, 0, 2000, 1116]);
-  add(`<path d="M823 630 H1136 L1207 742 H767 Z" fill="#4b301c"/><path d="M823 630 H1136 L1146 648 H812 Z" fill="#3b2415"/><path d="M768 742 Q800 704 884 698 Q987 686 1090 698 Q1176 704 1206 742 Z" fill="#7b5233"/><path id="soil" d="M768 742 Q800 680 884 668 Q987 652 1090 668 Q1176 680 1206 742 Z" fill="#553319" opacity="0"/>`, G('behind'));
-  G('clipRect').setAttribute('height', CR.rim + 200); add('<g id="layer"></g><g id="soil2" opacity="0"></g><g id="wet"></g>', G('inside'));
+  // binC: the inside lining of the box, traced from the picture (Mac, Dec 16, 2026); everything drawn in the box stays inside it
+  add(`<clipPath id="binC"><path d="M798 628 L821 622.5 H1141 L1164 627 L1199.5 730 L1176 733 L1172 737 H787 L783 733 L760 730.5 Z"/></clipPath><g clip-path="url(#binC)"><rect x="750" y="615" width="460" height="130" fill="#4b301c"/><rect x="750" y="615" width="460" height="27" fill="#3b2415"/><path d="M750 745 V736 Q796 704 884 698 Q980 686 1076 698 Q1164 704 1210 736 V745 Z" fill="#7b5233"/><path id="soil" d="M750 745 V728 Q796 680 884 668 Q980 652 1076 668 Q1164 680 1210 728 V745 Z" fill="#553319" opacity="0"/></g>`, G('behind'));
+  G('clipRect').setAttribute('height', CR.rim + 200); add('<g id="layer"></g><g id="soil2" clip-path="url(#binC)" opacity="0"></g><g id="wet" clip-path="url(#binC)"></g>', G('inside'));
   add('<g id="left"></g><g id="right"></g>', G('front'));
   chop();
 }
-const SPOT = [[838, 750], [932, 730], [1032, 746], [1132, 732], [884, 758], [987, 760], [1088, 760]];
+const SPOT = [[885, 750], [979, 730], [1079, 746]];   // scraps, leaves, sticks: centered in the box (Mac, Dec 16, 2026)
 const overBox = (x, y) => x > CR.x0 - 60 && x < CR.x1 + 60 && y < 1000 && y > 300;
 async function land(g) {   // it drops into the box and stays on top, its bottom behind the front
   const [x, y] = SPOT[inBox.length % SPOT.length], k = g.key; inBox.push(k); g.classList.remove('pick', 'on');
