@@ -1121,6 +1121,24 @@
   window.tbCareers = CAREERS;
   const helped = j => (data.met || []).includes(j.id) || data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
   window.tbMet = id => { data.met = data.met || []; if (!data.met.includes(id)) { data.met.push(id); tbSave(); } };   // a career with no paid job: meeting the person earns the check (the barista; Mac, Dec 16, 2026)
+  // Meeting a career gives you that person's outfit for free (Mac, Dec 17, 2026; a game rule). By the card's room: [name, its set (picture items/uniform-<id>.webp, made by dress-up/tools/uniform_pics.py), pieces].
+  // Every new career card gets a line here. The town calls tbMeetOutfit when a card opens.
+  const UNIFORMS = {
+    hospital: ['Doctor Lab Coat', 'set_labcoat', ['outfit_labcoat', 'shoe_blue_skyblue']], hospitalOR: ['Doctor Scrubs', 'set_scrubs', ['outfit_scrubs', 'shoe_blue_teal']],
+    vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_oxford_black']],
+    waste: ['Sanitation Worker Uniform', 'set_sanitation', ['outfit_sanitation', 'shoe_rain_orangenavy']], cafeBarista: ['Barista Outfit', 'set_barista', ['outfit_barista', 'shoe_oxford_darkbrown']],
+    restaurantHost: ['Host Outfit', 'set_host', ['outfit_host', 'shoe_dress_black']], restaurantWaitress: ['Waitress Outfit', 'set_waitress', ['outfit_waitress', 'shoe_dress_black']],
+  };
+  const giveUniform = room => {   // true when there was something new to give
+    const u = UNIFORMS[room]; if (!u) return false;
+    const L = data.closet = data.closet || [], add = u[2].filter(p => !L.includes(p)); if (!add.length) return false;
+    L.push(...add); return add.includes(u[2][0]);
+  };
+  window.tbMeetOutfit = room => {
+    const n = (data.closet || []).length, isNew = giveUniform(room); if ((data.closet || []).length > n) tbSave();
+    return isNew ? { name: UNIFORMS[room][0], pic: ROOT + 'items/' + UNIFORMS[room][1].replace('set_', 'uniform-') + '.webp' } : null;
+  };
+  { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave(); }   // careers you met before this rule
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
