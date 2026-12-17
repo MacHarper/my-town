@@ -1121,11 +1121,11 @@
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
     { id: 'chef', name: 'Chef', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /Cafe/i, text: 'Chefs cook food. Our cafe gives food to families who need it.' },
     { id: 'sanitation', name: 'Sanitation Worker', c: '#468a5e', e: '#356b48', room: 'waste', done: /Waste and Recycling/i, text: 'Sanitation workers pick up our trash and recycling. They help keep our town clean and healthy.' },
-    { id: 'barista', name: 'Barista', c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
-    { id: 'host', name: 'Host', c: '#d6343a', e: '#a6262b', room: 'restaurantHost', done: /^$a/, text: 'Hosts welcome people to a restaurant. They find each group a table and give them menus.' },
-    { id: 'waitress', name: 'Waitress', c: '#d6343a', e: '#a6262b', room: 'restaurantWaitress', done: /^$a/, text: 'Waitresses take orders at a restaurant. They bring food to the tables and help people enjoy their meal.' },   // like the barista: meeting them earns the check (Mac, Dec 17, 2026)
+    { id: 'barista', name: 'Barista', meet: 1, c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
+    { id: 'host', name: 'Host', both: 'Host / Hostess', meet: 1, c: '#d6343a', e: '#a6262b', room: 'restaurantHost', done: /^$a/, text: 'Hosts welcome people to a restaurant. They find each group a table and give them menus.' },
+    { id: 'waitress', name: 'Waitress', both: 'Waiter / Waitress', meet: 1, c: '#d6343a', e: '#a6262b', room: 'restaurantWaitress', done: /^$a/, text: 'Waitresses take orders at a restaurant. They bring food to the tables and help people enjoy their meal.' },   // like the barista: meeting them earns the check (Mac, Dec 17, 2026)
   ];
-  window.tbCareers = CAREERS;
+  window.tbCareers = CAREERS;   // meet: no paid job, Okay! on its card earns the check. both: boy / girl names, shown only on the toolbar's cards (Mac, Dec 17, 2026)
   const helped = j => (data.met || []).includes(j.id) || data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
   window.tbMet = id => { data.met = data.met || []; if (!data.met.includes(id)) { data.met.push(id); tbSave(); } };   // a career with no paid job: meeting the person earns the check (the barista; Mac, Dec 16, 2026)
   // Meeting a career gives you that person's outfit for free (Mac, Dec 17, 2026; a game rule). By the card's room: [name, its set id in the store's CLOTHES list, pieces].
@@ -1143,8 +1143,8 @@
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
-    $('tbJobsGrid').innerHTML = CAREERS.map(j => `<button class="tj-card" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp" alt=""><span class="tj-name">${j.name}</span><p class="tj-text">${j.text}</p></button>`).join('');
+    $('tbJobsGrid').innerHTML = CAREERS.map(j => `<button class="tj-card" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></button>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
