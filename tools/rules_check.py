@@ -14,7 +14,7 @@ for n, l in enumerate(lines, 1):
     if re.search(r"getElementById\('(room|game)'\)\.style\.transform", l):
         bad.append(f'{n}: moves the whole screen')
 # the task bar shows the building, never the game (Mac, Dec 4, 2026)
-BUILDINGS = {'Play Center', 'Community Cafe', 'Vet Clinic', 'Hospital', 'Department Store', 'Hair Salon', 'Rec Center', 'Waste and Recycling Center', 'Boutique'}
+BUILDINGS = {'Play Center', 'Community Cafe', 'Restaurant', 'Vet Clinic', 'Hospital', 'Department Store', 'Hair Salon', 'Rec Center', 'Waste and Recycling Center', 'Boutique'}
 for m in re.finditer(r'<h1 class="bldg-name">([^<]+)</h1>', src):
     if m.group(1).strip() not in BUILDINGS:
         bad.append(f'{src[:m.start()].count(chr(10)) + 1}: the task bar says "{m.group(1)}"; it must say the building\'s name (section 9)')

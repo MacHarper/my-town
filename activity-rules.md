@@ -167,7 +167,7 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - Only fruits and vegetables rates lower than a balanced diet. Different ones rate higher than repeats (strawberry, banana, broccoli beats two bananas and broccoli). Two different vegetables and a fruit equals two different fruits and a vegetable.
 - Only cafe sweets is the worst. All desserts count the same, except the muffin (not as bad) and the chocolate cake (the worst). Five cakes is below five cupcakes, which is below four cupcakes and a muffin. Cake and cookie is worse than cookie and cupcake; muffin and cupcake beats cupcake and brownie; muffin and cake equals cupcake and brownie.
 - A chocolate cake in a balanced diet takes away 1 rating.
-- **Restaurant meals (to come):** Mac says which are healthy, just OK or not healthy. Set `diet: 'meal-healthy'`, `'meal-ok'` or `'meal-unhealthy'` on the toolbar item. One unhealthy meal takes nothing away. Every new food needs a `diet`.
+- **Restaurant meals** (Mac, Dec 17, 2026): healthy: grilled salmon, chicken salad, tofu stir-fry; OK: chicken burrito, spaghetti, turkey burger; unhealthy: bacon cheeseburger, chicken tenders, pepperoni pizza. Cheesecake, the slice of chocolate cake and ice cream count like the cafe's cupcake and cookie (`dessert`). Set `diet: 'meal-healthy'`, `'meal-ok'` or `'meal-unhealthy'` on the toolbar item. One unhealthy meal takes nothing away. Every new food needs a `diet`.
 
 **Activities**
 - Exercise: soccer, basketball, ping pong, air hockey, packing food at the cafe, go-karts.

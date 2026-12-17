@@ -659,6 +659,19 @@
     { id: 'food-muffin', name: 'Blueberry Muffin', kind: 'food', diet: 'muffin', price: 3, about: 'A blueberry muffin from the Community Cafe. Yum!' },
     { id: 'food-roll', name: 'Cinnamon Roll', kind: 'food', diet: 'dessert', price: 4, about: 'A cinnamon roll with white icing from the Community Cafe. Yum!' },
     { id: 'food-cake', name: 'Strawberry Cake', kind: 'food', diet: 'cake', price: 8, about: 'A chocolate cake with strawberries from the Community Cafe. Yum!' },
+    // the Restaurant's menu (Mac, Dec 17, 2026), pictures from tools/restaurant_food.py; at: sold only there. Its desserts count like the cafe's cupcake and cookie
+    { id: 'food-salmon', name: 'Grilled Salmon', kind: 'food', at: 'restaurant', diet: 'meal-healthy', price: 10, about: 'Grilled salmon with brown rice and broccoli from the Restaurant. Yum!' },
+    { id: 'food-grillchicken', name: 'Chicken Salad', kind: 'food', at: 'restaurant', diet: 'meal-healthy', price: 9, about: 'Grilled chicken salad with vinaigrette from the Restaurant. Yum!' },
+    { id: 'food-tofu', name: 'Tofu Stir-Fry', kind: 'food', at: 'restaurant', diet: 'meal-healthy', price: 9, about: 'Vegetable and tofu stir-fry with brown rice from the Restaurant. Yum!' },
+    { id: 'food-burrito', name: 'Chicken Burrito', kind: 'food', at: 'restaurant', diet: 'meal-ok', price: 8, about: 'A chicken burrito with rice, beans, cheese and salsa from the Restaurant. Yum!' },
+    { id: 'food-spaghetti', name: 'Spaghetti', kind: 'food', at: 'restaurant', diet: 'meal-ok', price: 8, about: 'Spaghetti with meatballs and marinara sauce from the Restaurant. Yum!' },
+    { id: 'food-turkeyburger', name: 'Turkey Burger', kind: 'food', at: 'restaurant', diet: 'meal-ok', price: 8, about: 'A turkey burger with sweet potato fries from the Restaurant. Yum!' },
+    { id: 'food-baconburger', name: 'Bacon Cheeseburger', kind: 'food', at: 'restaurant', diet: 'meal-unhealthy', price: 8, about: 'A bacon cheeseburger with french fries from the Restaurant. Yum!' },
+    { id: 'food-tenders', name: 'Chicken Tenders', kind: 'food', at: 'restaurant', diet: 'meal-unhealthy', price: 7, about: 'Fried chicken tenders with macaroni and cheese from the Restaurant. Yum!' },
+    { id: 'food-pizza', name: 'Pepperoni Pizza', kind: 'food', at: 'restaurant', diet: 'meal-unhealthy', price: 7, about: 'Pepperoni pizza with garlic bread from the Restaurant. Yum!' },
+    { id: 'food-cheesecake', name: 'Cheesecake', kind: 'food', at: 'restaurant', diet: 'dessert', price: 4, about: 'A slice of cheesecake with strawberry sauce from the Restaurant. Yum!' },
+    { id: 'food-chocolatecake', name: 'Chocolate Cake', kind: 'food', at: 'restaurant', diet: 'dessert', price: 4, about: 'A slice of chocolate cake with a cherry from the Restaurant. Yum!' },
+    { id: 'food-icecream', name: 'Ice Cream', kind: 'food', at: 'restaurant', diet: 'dessert', price: 3, about: 'Two scoops of ice cream from the Restaurant. Yum!' },
     // what you grow at the Waste and Recycling Center's compost job (Mac, Dec 16, 2026; no price: won, not sold). crumb: the color of the bites
     { id: 'food-apple', name: 'Apple', kind: 'food', diet: 'fruit', crumb: '#f7e3a8', about: 'An apple you grew with compost. Yum!' },
     { id: 'food-carrot', name: 'Carrot', kind: 'food', diet: 'veg', crumb: '#f08a2c', about: 'A carrot you grew with compost. Yum!' },
@@ -888,6 +901,8 @@
     { id: 'chef', name: 'Chef', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /Cafe/i, text: 'Chefs cook food. Our cafe gives food to families who need it.' },
     { id: 'sanitation', name: 'Sanitation Worker', c: '#468a5e', e: '#356b48', room: 'waste', done: /Waste and Recycling/i, text: 'Sanitation workers pick up our trash and recycling. They help keep our town clean and healthy.' },
     { id: 'barista', name: 'Barista', c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
+    { id: 'host', name: 'Host', c: '#d6343a', e: '#a6262b', room: 'restaurantHost', done: /^$a/, text: 'Hosts welcome people to a restaurant. They find each group a table and give them menus.' },
+    { id: 'waitress', name: 'Waitress', c: '#d6343a', e: '#a6262b', room: 'restaurantWaitress', done: /^$a/, text: 'Waitresses take orders at a restaurant. They bring food to the tables and help people enjoy their meal.' },   // like the barista: meeting them earns the check (Mac, Dec 17, 2026)
   ];
   window.tbCareers = CAREERS;
   const helped = j => (data.met || []).includes(j.id) || data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
