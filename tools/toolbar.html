@@ -787,7 +787,12 @@
     { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /^Baked .*at the Community Cafe/i, text: 'Bakers make bread, muffins and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
     { id: 'chef', name: 'Chef', c: '#d6343a', e: '#a6262b', room: 'restaurantKitchen', done: /at the Restaurant/i, text: 'Chefs cook meals for people to enjoy at the restaurant.' },
     { id: 'sanitation', name: 'Sanitation Worker', c: '#468a5e', e: '#356b48', room: 'waste', done: /Waste and Recycling/i, text: 'Sanitation workers pick up our trash and recycling. They help keep our town clean and healthy.' },
-    { id: 'scientist', name: 'Scientist', c: '#2f8ca3', e: '#226b7d', room: 'schoolScience', done: /Science Lab at the School/i, text: 'Scientists study the natural world. They ask questions and test things to find answers.' },   // the School (Mac, Dec 18, 2026); its other careers get a line here when their jobs are ready
+    { id: 'scientist', name: 'Scientist', c: '#2f8ca3', e: '#226b7d', room: 'schoolScience', done: /Science Lab at the School/i, text: 'Scientists study the natural world. They ask questions and test things to find answers.' },   // the School (Mac, Dec 18, 2026)
+    // the School's other careers (Mac, Dec 18, 2026): on the dashboard now, not checked off until their own jobs are built (then done matches the job's pay words)
+    { id: 'teacher', name: 'Teacher', c: '#2f8ca3', e: '#226b7d', room: 'school', done: /^$a/, text: 'Teachers help people learn new things.' },
+    { id: 'engineer', name: 'Engineer', c: '#2f8ca3', e: '#226b7d', room: 'schoolEngineering', done: /^$a/, text: 'Engineers solve problems by following steps: ask, plan, create, test.' },
+    { id: 'musician', name: 'Musician', c: '#2f8ca3', e: '#226b7d', room: 'schoolMusic', done: /^$a/, text: 'Musicians play instruments or sing to make music for people to enjoy.' },
+    { id: 'artist', name: 'Artist', c: '#2f8ca3', e: '#226b7d', room: 'schoolArt', done: /^$a/, text: 'Artists use colors and shapes to share ideas. Their art can make a whole town brighter.' },
     { id: 'barista', name: 'Barista', meet: 1, c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
     { id: 'host', name: 'Host', both: 'Host / Hostess', meet: 1, c: '#d6343a', e: '#a6262b', room: 'restaurantHost', done: /^$a/, text: 'Hosts welcome people to a restaurant. They find each group a table and give them menus.' },
     { id: 'waitress', name: 'Waitress', both: 'Waiter / Waitress', meet: 1, c: '#d6343a', e: '#a6262b', room: 'restaurantWaitress', done: /^$a/, text: 'Waitresses take orders at a restaurant. They bring food to the tables and help people enjoy their meal.' },   // like the barista: meeting them earns the check (Mac, Dec 17, 2026)
@@ -803,8 +808,9 @@
     vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Baker Outfit', 'set_baker', ['outfit_baker', 'shoe_dress_tanbrown']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_black']],
     waste: ['Sanitation Worker Uniform', 'set_sanitation', ['outfit_sanitation', 'shoe_rain_orangenavy']], cafeBarista: ['Barista Outfit', 'set_barista', ['outfit_barista', 'shoe_oxford_darkbrown']],
     restaurantHost: ['Host Outfit', 'set_host', ['outfit_host', 'shoe_dress_black']], restaurantWaitress: ['Waitress Outfit', 'set_waitress', ['outfit_waitress', 'shoe_dress_black']],
-    // the School (Mac, Dec 18, 2026); the Engineer Outfit gets its line when the Engineering Lab's job is ready (until then the store still sells it)
+    // the School (Mac, Dec 18, 2026): the store sells none of these
     school: ['Teacher Outfit', 'set_teacher', ['outfit_teacher', 'shoe_loafer_darkbrown']], schoolScience: ['Scientist Lab Coat', 'set_scientist', ['outfit_scientist', 'shoe_oxford_black']],
+    schoolEngineering: ['Engineer Outfit', 'set_engineer', ['outfit_engineer', 'shoe_work']],
     schoolMusic: ['Musician Outfit', 'set_musician', ['outfit_musician', 'shoe_coral_blackgray']], schoolArt: ['Artist Outfit', 'set_artist', ['outfit_artist', 'shoe_chelsea']],
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!L.includes(p)) L.push(p); }); };
@@ -815,7 +821,7 @@
   window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
   {   // once: outfits given just for meeting a career, before this rule, go back until that career is done (only the outfit pieces; shoes stay)
     if (!data.outfitRule2) { const keep = new Set(CAREERS.filter(helped).flatMap(j => (UNIFORMS[j.room] || [])[2] || []));
-      data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
+      data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || p === 'outfit_engineer' || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
     tbCareerOutfits();
   }
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';

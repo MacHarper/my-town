@@ -25,6 +25,12 @@ for n, l in enumerate(lines, 1):
 # a game that charges starts with a Buy button with the money card (Mac, Dec 4, 2026)
 if any(re.search(r"\btbSpend\(\d+, '", l) and not l.strip().startswith('//') for l in lines) and 'class="ok buy"' not in src and 'by-go' not in src:
     bad.append('a game that takes money needs the green Buy button with the money card and price (section 5)')
+# every "Meet a ..." career card in the town is on the career dashboard and has an outfit line (Mac, Dec 18, 2026, section 9)
+if 'const UNIFORMS = {' in src:
+    dash = set(re.findall(r"\{ id: '\w+', name: '[^']+',[^\n]*? room: '(\w+)', done:", src)); uni = src[src.index('const UNIFORMS = {'):]; uni = uni[:uni.index('\n  };')]
+    for room in re.findall(r"^  (\w+): \{ title: '[^']+', kicker: 'MEET AN?'", src, re.M):
+        if room not in dash: bad.append(f'the {room} career card is not on the career dashboard (CAREERS in tools/toolbar.html)')
+        if not re.search(r'\b' + room + r': \[', uni): bad.append(f'the {room} career has no outfit line, so the store may sell it (UNIFORMS in tools/toolbar.html)')
 # scoreboards: colors say who is who, no YOU or COMPUTER words (Mac, Dec 6, 2026, section 12)
 for n, l in enumerate(lines, 1):
     if re.search(r"""['"`>](YOU|COMPUTER)['"`<]""", l) and not l.strip().startswith('//'):

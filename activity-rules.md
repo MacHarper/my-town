@@ -109,6 +109,7 @@ Every building opens the same way, the Vet Clinic way:
   - **Shoe names:** shoes in a color you can only get from a career are named for that career (Doctor Style Sneakers, Veterinarian Style Sneakers, Surgeon Foam Sandals, Sanitation Worker Rain Boots), so a player can put the whole outfit back together. Shoes everyone starts with keep their names.
   - **Never sold:** the Department Store never sells anything a career doll wears, in that color. The same item in other colors is fine (Style Sneakers yes, Doctor Style Sneakers no). "Choose an outfit" never shows them either.
   - **New people in rooms:** Mac says when a person is in a room and whether they go on the career dashboard. Don't add one without asking.
+  - **Every "Meet a ..." career is on the dashboard** (Mac, Dec 18, 2026), even when its job is not built yet: it shows unchecked (`done: /^$a/`) until you can finish its job. `tools/rules_check.py index.html` finds any that are missing.
   - **In the code** (tools/toolbar.html): each career gets a `CAREERS` line (`done` matches only its own job's pay words; `meet: 1` for no job) and a `UNIFORMS` line (its set leaves the store by itself). In dress-up.html, its special shoes get the career's name and `career: true`.
 
 ## 10. Things in rooms look real (Mac, Nov 26, 2026)
