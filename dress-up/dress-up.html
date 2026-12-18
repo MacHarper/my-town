@@ -56,6 +56,7 @@
   .wrap { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
   .floor { position: absolute; left: 22%; right: 22%; bottom: 3%; height: 5%; border-radius: 50%; background: #ffd6e7; }
   #stage .worn { pointer-events: auto; cursor: grab; touch-action: none; animation: drop-in .263s cubic-bezier(.3,1.6,.5,1); }
+  #stage .worn.diced { animation: dice-in .4s ease-out backwards; }
   #stage .worn.leaving { animation: fade-out .315s forwards; pointer-events: none; }
   .hint { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 13px; color: #8a7a9c; pointer-events: none; }
 
@@ -97,7 +98,7 @@
   .tool.dice svg { will-change: transform; } .tool.dice.rolling svg { animation: roll .9s cubic-bezier(.35, .05, .25, 1); }
   @keyframes roll { 0% { transform: rotate(0) scale(1); } 45% { transform: rotate(230deg) scale(1.16); } 100% { transform: rotate(360deg) scale(1); } }
   /* the dice's new outfit melts in over the old one, with no bounce or gap (Mac, Dec 18, 2026) */
-  #stage.dicing .worn { animation: dice-in .4s ease-out backwards; } #stage.dicing .worn.leaving { animation: dice-out .3s .3s ease-in both; }
+  #stage.dicing .worn.leaving { animation: dice-out .3s .3s ease-in both; }
   @keyframes dice-in { from { opacity: 0; } } @keyframes dice-out { to { opacity: 0; } }
   .tool:active { transform: scale(.96); }
 
@@ -1073,7 +1074,8 @@
   window.tbOpenBag = () => { closePanels(); $('tbPanel').classList.add('open'); };
 
   // ---- Careers (Mac, Nov 29, 2026): every career card in town, the words match the card in its building.
-  // A check shows the ones you have helped with (any money earned there). Tapping a card goes to the building's career card.
+  // This pop-up is the career dashboard (Mac, Dec 18, 2026): a checklist. A check means that career is finished; tapping a career does nothing.
+  // The "Meet a ..." pop-ups in the buildings are the career cards.
   const CAREERS = [
     { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /checkup at the Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
     { id: 'surgeon', name: 'Surgeon', c: '#2f8f86', e: '#22706a', room: 'hospitalOR', done: /operation at the Hospital/i, text: 'Surgeons fix hurt parts of the body in the operating room.' },
@@ -3537,7 +3539,7 @@ function wear(id, picked) {   // picked: chosen from the color row, so the toast
   const wrap = document.createElement('div');
   wrap.className = 'wrap'; wrap.dataset.slot = p.cat; wrap.style.zIndex = LAYER[p.cat];
   const img = document.createElement('img');
-  img.className = 'layer worn'; img.alt = p.name; img.dataset.slot = p.cat;
+  img.className = 'layer worn' + (stage.classList.contains('dicing') ? ' diced' : ''); img.alt = p.name; img.dataset.slot = p.cat;
   place(img, id);
   img.addEventListener('pointerdown', e => startDrag(e, id, null, img));
   wrap.appendChild(img);

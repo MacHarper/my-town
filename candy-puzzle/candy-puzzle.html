@@ -1010,7 +1010,8 @@
   window.tbOpenBag = () => { closePanels(); $('tbPanel').classList.add('open'); };
 
   // ---- Careers (Mac, Nov 29, 2026): every career card in town, the words match the card in its building.
-  // A check shows the ones you have helped with (any money earned there). Tapping a card goes to the building's career card.
+  // This pop-up is the career dashboard (Mac, Dec 18, 2026): a checklist. A check means that career is finished; tapping a career does nothing.
+  // The "Meet a ..." pop-ups in the buildings are the career cards.
   const CAREERS = [
     { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /checkup at the Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
     { id: 'surgeon', name: 'Surgeon', c: '#2f8f86', e: '#22706a', room: 'hospitalOR', done: /operation at the Hospital/i, text: 'Surgeons fix hurt parts of the body in the operating room.' },

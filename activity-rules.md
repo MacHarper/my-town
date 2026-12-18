@@ -99,7 +99,17 @@ Every building opens the same way, the Vet Clinic way:
 
 - **Task bar and step pills look like the Vet Clinic's** (Mac, Dec 6, 2026). Main tasks in the task bar: the building's logo and name, a divider, then pills joined by dots (`.task` + `.trail`), each with its picture in a white circle; the current one is sunny yellow, bigger and raised; done ones are white with a green check. Steps inside a job's pop-up (the bath's Soap, Rinse, Dry, Brush; the operating room's Heart clip, Mask) use the same pills a little smaller, with their pictures, side by side with no dots. Never plain word pills or a typed check mark.
 
-- **Finishing a career gives you the outfit** (Mac, Dec 17, 2026; a game rule): a career's outfit goes into My Closet for free only when you finish helping with that career, the moment its check appears in Careers: every step of the job (for example, all the operating room steps for the Surgeon), or OK! on the card for careers with no job (Barista, Host, Waitress). Meeting the person is not enough. No message or animation. Every career is listed in Careers. **Only the outfit and its shoes** (a game rule): a career outfit never comes with a hat, mask or gloves (no Chef Hat, no surgeon cap or mask). The Department Store never shows those outfits. Careers already helped or met count too. Every new career card gets a line in `UNIFORMS` in tools/toolbar.html (its set then leaves the store by itself).
+- **Careers** (Mac, Dec 18, 2026; game rules, also for every new career, outfit and room with a person in it):
+  - **Names:** the **career dashboard** is the Careers pop-up from the toolbar. The **career cards** are the "Meet a ..." pop-ups in the buildings.
+  - **The career dashboard is a checklist:** tapping a career there does nothing. All its names are the same size and fit on one line.
+  - **Careers with a job:** the check and the outfit come only when you finish that career's own job and reach the screen where they pay you. Helping with part of it earns nothing. Seeing the career card earns nothing.
+  - **Careers with no job** (Barista, Host / Hostess, Waiter / Waitress): find the person around town and tap them. That earns the check and the outfit.
+  - **Only the right job counts:** the Hospital shows the Doctor's card when you walk in, but the Doctor is earned only in the exam room. Helping the surgeon in the operating room earns the Surgeon, not the Doctor. Baking earns the Baker; packing food boxes does not.
+  - **What you get:** when the career is checked off, its outfit and shoes go into My Closet, with no message. Never a hat, mask or gloves.
+  - **Shoe names:** shoes in a color you can only get from a career are named for that career (Doctor Style Sneakers, Veterinarian Style Sneakers, Surgeon Foam Sandals, Sanitation Worker Rain Boots), so a player can put the whole outfit back together. Shoes everyone starts with keep their names.
+  - **Never sold:** the Department Store never sells anything a career doll wears, in that color. The same item in other colors is fine (Style Sneakers yes, Doctor Style Sneakers no). "Choose an outfit" never shows them either.
+  - **New people in rooms:** Mac says when a person is in a room and whether they go on the career dashboard. Don't add one without asking.
+  - **In the code** (tools/toolbar.html): each career gets a `CAREERS` line (`done` matches only its own job's pay words; `meet: 1` for no job) and a `UNIFORMS` line (its set leaves the store by itself). In dress-up.html, its special shoes get the career's name and `career: true`.
 
 ## 10. Things in rooms look real (Mac, Nov 26, 2026)
 Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>` before publishing any game change; it catches the ones a script can see.
@@ -107,6 +117,7 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 - **Glows** are only the outline glow (the salon chair's thin line made from the thing's own picture, `glowF`; `#ffe970` with a 10% thicker outside line since Dec 6, 2026: glow pictures wear it through the `glowPlus` filter). Never draw a glow by hand: no yellow rings, rectangles or polygons over parts of a picture. A glow lines up exactly with the thing because it comes from the thing itself.
 - **No faces on things** (Mac, Dec 15, 2026; a game rule): the dolls have no faces, so nothing new gets one: no eyes or smiles on worms, food, toys or tools. Say so in every Gemini prompt.
 - **Nothing floats.** Things stand on a floor, counter or shelf with their bottom on it; a box on the floor has its shadow right under its bottom corners.
+- **Food is its real size next to the kitchen** (Mac, Dec 18, 2026): when it would be too small to use, move the view in close on that part of the room with a bigger, sharper picture; never make the food huge. Stacked food touches, with no space between the pieces.
 - **Real sizes.** Things next to each other keep their real sizes compared to each other (an apple is small, a cereal box is tall), and each wears a small label near it (white pill, dark edge).
 - **Into a container means inside it.** Food put in a box goes down inside, behind the box's front, with only its top showing. It never sits on top of the box.
 - **No taps that do nothing.** When a step's goal is reached it finishes by itself (the box shuts by itself when everything is in). Never ask for taps that just move a picture along.
@@ -193,6 +204,8 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 ## 14. Opening tutorial (Mac, Dec 17, 2026; a game rule)
 - **Toolbar order:** the tutorial's toolbar cards go in the order of the toolbar buttons, left to right. If the toolbar changes, the tutorial changes with it: index.html sorts the cards by where each card's button sits in `#tb` (a card that isn't about a button, like the Department Store card, rides with the one it follows via `at`). A new toolbar button that needs teaching gets its own card, put in by its button.
 - **Real buttons:** every button the tutorial shows is a copy of the real toolbar button, with its icon and color (never an empty square). Check every tutorial card after any toolbar change.
+- **No trash can in the tutorial** (Mac, Dec 18, 2026): the trash button appears once the game starts.
+- **Demos match the game** (Mac, Dec 18, 2026): a tutorial animation copies the game's own (the flying bills, the store's shirts, colors and Buy button).
 - **Don't give away goals:** the Trophies card only shows tapping the button and the screen of trophies not won yet (gray). The Careers card shows a few roomy career cards, not every one squeezed in.
 
 ## 15. My money (Mac, Dec 17, 2026; a game rule)
