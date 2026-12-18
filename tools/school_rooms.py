@@ -54,6 +54,7 @@ def url(im, fmt, **kw): b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:i
 logo.save('school-art/logo.png'); logo.save('items/logo-school.webp', quality=92)
 # the pictures the game shows: straight from Mac's originals at 3740 wide, never shrunk first (Mac, Dec 18, 2026: sharper)
 def big(f, h):
+    if f == 'hallway': return Image.open('school-art/hallway-crisp.jpg').crop((0, 9, 4400, 9 + 2455))   # the main room is crisper and bigger (tools/crisp_zooms.py hall; Mac, Dec 18, 2026)
     im = Image.open(f'school-art/{f}.jpg').convert('RGB'); k = im.width / 2000
     if h == 1125: im = im.crop((0, round(TOP * k), im.width, round((TOP + 1116) * k))); h = 1116
     return im.resize((3740, round(h * 1.87)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))

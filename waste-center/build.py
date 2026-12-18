@@ -21,7 +21,7 @@ from PIL import ImageFilter
 def room(im):   # room pictures 10% bigger than before, with a light sharpen (Mac, Dec 17, 2026)
     im = im.convert('RGB'); w = min(round(im.width * 1.1), 3960); im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     return im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=45, threshold=2))
-for k, f in (('bgRecycle', 'bg-recycle.jpg'), ('bgTrash', 'bg-trash.jpg'), ('bgCompost', 'bg-compost.jpg')): add(k, room(Image.open(A + f)), q=92)
+for k, f in (('bgRecycle', 'bg-recycle.jpg'), ('bgTrash', 'bg-trash.jpg'), ('bgCompost', 'bg-compost-crisp.jpg')): add(k, room(Image.open(A + f)) if k != 'bgCompost' else Image.open(A + f), q=92)
 add('logo', Image.open(A + 'logo.png'))
 add('worker', Image.open('items/career-sanitation.webp'))   # Dress Up's Sanitation Worker Uniform, drawn by dress-up/tools/career_doll.py
 for k in 'pizza chips toycar sponge pouch sock plate mug candy block leverbase lever banana apple eggs carrot lettuce orange coffee bread leaves sticks pile chopper can fork worm1 worm2 bag cola box water tin paper jar cup glass news shopbag'.split(): add(k, Image.open(f'{A}items/{k}.png'), maxw=360)   # Mac's items, cut by waste-center/cut_items.py and cut_white.py

@@ -18,7 +18,7 @@ def add(key, f, maxw=640, q=90):
     if im.mode != 'RGB': im = im.convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())   # things stand right on the table
     if im.width > maxw: im = im.resize((maxw, round(im.height * maxw / im.width)), Image.LANCZOS)
     o = io.BytesIO(); im.save(o, 'WEBP', quality=q, method=6); ART[key], SIZE[key] = 'data:image/webp;base64,' + base64.b64encode(o.getvalue()).decode(), im.size
-add('table', 'school/art/lab-table.jpg', 3400, 90); add('logo', 'school-art/logo.png'); add('scientist', 'items/career-scientist.webp')
+add('table', 'school/art/lab-table-crisp.jpg', 3740, 93); add('logo', 'school-art/logo.png'); add('scientist', 'items/career-scientist.webp')
 # every thing in the lab is one of Mac's pictures
 for k in 'sticks jar sponge sock shopbag box cola pressplate'.split(): add(k, f'waste-center/art/items/{k}.png')
 for k, f in {'padlock': 'junk-padlock', 'rope': 'dog-rope', 'spoon': 'junk-spoon', 'pan': 'junk-saucepan', 'bottle': 'junk-metal-bottle', 'crate': 'junk-red-bin', 'wcan': 'junk-watering-can',
