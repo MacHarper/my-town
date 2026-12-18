@@ -1,0 +1,564 @@
+@@CSS@@
+  /* ---------- School (built by school/build.py; copies the Waste Center's frame, task bar, guide and thanks card) ---------- */
+  body, #loading { background: linear-gradient(160deg, #f4fbfc 0%, #dff0f4 55%, #c8e3ea 100%) !important; }
+  #game { padding: 8px 12px 10px; }
+  header { max-width: none; }
+  .back.backtown { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
+  .frame { flex: none; width: 100%; margin-top: 8px; display: flex; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  .taskbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 2px solid #f3edf8; }
+  .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+  .bldg-logo { width: 54px; height: 54px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 6px;
+    box-shadow: 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
+  /* the task bar logo presses in like a button (Mac, Nov 29, 2026) */
+  .bldg-logo { cursor: pointer; transition: transform .126s, box-shadow .126s; }
+  .bldg-logo:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
+  .bldg-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .bldg-name { margin: 0; font-size: 24px; font-weight: bold; color: #4a3b5c; white-space: nowrap; }
+  .bar-div { flex: 0 0 auto; width: 4px; height: 44px; border-radius: 2px; background: #ece4f4; }
+  .play { position: relative; overflow: hidden; flex: none; width: 100%; max-width: none; aspect-ratio: 2000 / 1116; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: #fffaf5; container-type: inline-size; }
+  #room { width: 100%; height: 100%; display: block; touch-action: none; }
+  .tasks { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; animation: tasksIn .5s .3s ease-out backwards; }
+  @keyframes tasksIn { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; transition: transform .1s, box-shadow .1s; }
+  .task svg { width: 36px; height: 36px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; }
+  .task.cur { height: 58px; padding: 0 20px 0 7px; background: #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
+  .task.cur svg { width: 44px; height: 44px; }
+  .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
+  .task.done svg { background: none; padding: 0; }
+  .task.pop { animation: popSoft .45s cubic-bezier(.3, 1.5, .5, 1); }
+  .task.blink { cursor: pointer; animation: blink 1.1s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .trail { flex: 0 1 34px; min-width: 14px; height: 14px; background: radial-gradient(circle, #ddd0ec 3.5px, transparent 4px) 0 50% / 11px 11px repeat-x; }
+  .trail.done { background-image: radial-gradient(circle, #ffc94d 3.5px, transparent 4px); }
+  @keyframes popSoft { from { transform: scale(.85); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+  @media (max-width: 900px) { .bldg-name { display: none; } }
+  .tasks.tight .task:not(.cur) span { display: none; } .tasks.tight .task:not(.cur) { padding: 0 6px; }   /* five steps don't fit beside the full screen button: only the current one keeps its name */
+  @media (max-width: 760px) { .task:not(.cur) span { display: none; } .task:not(.cur) { padding: 0 6px; } .task.cur { font-size: 16px; } .taskbar { padding: 6px 8px; gap: 8px; } }
+  @media (max-height: 600px) {
+    #game { padding: 6px 8px; } header { display: none; }
+    .taskbar .backtown { flex: 0 0 auto; height: 44px; } .taskbar .backtown .back-words { display: none; }
+    .frame { margin-top: 0; } .taskbar { padding: 5px 10px; }
+    .bldg-logo { width: 42px; height: 42px; border-radius: 13px; } .bar-div { height: 34px; }
+    .task { height: 38px; font-size: 14px; } .task svg { width: 28px; height: 28px; }
+    .task.cur { height: 44px; font-size: 16px; } .task.cur svg { width: 34px; height: 34px; }
+  }
+  /* things you use: a glow that follows the thing's own outline shows when it is your turn to use it, or while you hover it */
+  .thing { outline: none; }
+  .thing .ring { opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .thing.on .ring { opacity: 1; }
+  .thing.pick { cursor: grab; }
+  .thing.pick:hover .ring { opacity: .75; }
+  .thing.on:hover .ring { opacity: 1; }
+  .thing.hint .ring { opacity: 1; animation: blink .8s ease-in-out infinite; }
+  .thing.held, .thing.held .ring { cursor: grabbing; opacity: 1; }
+  .thing.held .ring { opacity: 0 !important; }
+  #room:has(.thing:hover) .thing.on:not(:hover) .ring { opacity: 0; }   /* hovering one thing lights only that thing */
+  .thing.shake > .art { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .gone { opacity: 0 !important; pointer-events: none; transition: opacity .35s; }
+  .arrow.shake { animation: shake .47s; transform-box: fill-box; transform-origin: center; }
+  .fade { transition: opacity .4s; }
+  /* the guide: one short line that says what to do next, at the bottom center like every room (activity-rules.md 1) */
+  .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
+    padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: #2f8ca3; box-shadow: var(--b3d), 0 4px 0 #226b7d; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #226b7d; }
+  .guide.hide .keep-done { pointer-events: none; }
+  .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #226b7d; }
+  .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
+  @media (max-height: 600px) { .guide { bottom: 4px; padding: 2px 10px; font-size: 11px; line-height: 1.3; white-space: nowrap; } .guide * { font-size: inherit; } }   /* phones: below the mats */
+  .guide.nudge { animation: nudge .45s ease-out; }
+  @keyframes nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.12); } }
+  .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .readout.show { opacity: 1; }
+  .burst polygon { transform-box: fill-box; transform-origin: center; animation: burst .8s ease-out forwards; }
+  @keyframes burst { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1); } }
+  #toast { position: fixed; z-index: 60; left: 50%; top: 14px; transform: translate(-50%, -30px); background: #fff; border-radius: 14px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18); padding: 10px 18px;
+    font-size: clamp(13px, 2.6vw, 18px); font-weight: bold; opacity: 0; pointer-events: none; transition: opacity .26s, transform .26s; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* the thanks card: the Vet Clinic's, with the chef (Mac, Nov 26, 2026: every payout looks the same) */
+  .overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding-top: 2%; background: rgba(43, 35, 64, .08); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .panel { background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; transform: scale(.94); transition: transform .25s ease-out; }
+  .overlay.open .panel { transform: none; }
+  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: #2f8ca3; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #226b7d; }
+  .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #226b7d; }
+  #allDone { align-items: safe flex-end; padding-bottom: 28.4%; }   /* its bottom where the Vet Clinic's sits, just above the tallest pet (Mac, Nov 26) */
+  #allDone .done-panel { width: min(94%, 640px); flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
+  .ad-doll { flex: 0 0 auto; height: min(34vh, 250px); border-radius: 22px; background: #f3edf8; padding: 8px 5px 3px; }
+  .ad-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .ad-career { padding: 6px 18px; border-radius: 999px; background: #dcf0f4; color: #226b7d; font-size: clamp(16px, 2.4vw, 21px); font-weight: bold; letter-spacing: .5px; }
+  #adTitle { margin: 0; font-size: clamp(24px, 4vw, 38px); line-height: 1.1; color: #5fae7a; text-shadow: 0 3px 0 rgba(0, 0, 0, .08); }
+  .ad-say { margin: 0; font-size: clamp(14px, 2vw, 18px); line-height: 1.4; color: #2b2340; }
+  .ad-slot { display: grid; place-items: center; margin-top: 4px; }
+  .ad-slot > * { grid-area: 1 / 1; }
+  .ad-money { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 0 30px; border-radius: 16px; background: #e6f4ea; font: bold clamp(24px, 4vw, 36px) Verdana, Geneva, sans-serif; color: #3e6e4b; transition: opacity .3s, transform .3s; }
+  #allDone.paid .ad-money { opacity: 0; transform: scale(.9); pointer-events: none; }
+  .ad-money svg { width: 2.2em; height: 1.25em; animation: paySpin 1.2s ease-in-out infinite; }
+  #adAgain { min-height: 64px; visibility: hidden; opacity: 0; transform: scale(.9); transition: opacity .3s .15s, transform .3s .15s, visibility 0s .45s; }
+  #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
+  .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+  #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
+  .ok.ad-town { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } .ad-doll { height: min(22vh, 160px); } }
+  /* the thanks card is bigger with more white space, over a clear room (Mac, Nov 29, 2026; activity-rules.md 5) */
+  #allDone .done-panel { width: min(94%, 780px); gap: 30px; padding: 34px 42px; }
+  #allDone .ad-doll { height: min(40vh, 310px); padding: 14px 12px 6px; box-sizing: border-box; }
+  #allDone .ad-body { gap: 20px; }
+  #allDone h3 { font-size: clamp(28px, 4.8vw, 46px) !important; }
+  #allDone .ad-career { font-size: clamp(17px, 2.6vw, 23px); padding: 7px 22px; }
+  #allDone .ad-money { min-height: 72px; font-size: clamp(26px, 4.4vw, 40px); }
+  #allDone .ok { min-height: 58px; font-size: 22px; }
+  @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 10px; padding: 18px; } #allDone .ad-doll { height: min(22vh, 170px); } }
+  @keyframes paySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+  .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
+  #allDone { align-items: center; padding: 0; }   /* no pet under it: the card sits in the middle of the room */
+  .bldg-name { font-size: 20px; }
+  @media (max-width: 1250px) { .bldg-name { display: none; } }
+  .bob { animation: bob 1s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-14px); } }
+  .shakeM { animation: shakeM .18s linear infinite; } @keyframes shakeM { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-4px, 2px); } 75% { transform: translate(4px, -2px); } }
+  .popIn { animation: popIn .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center bottom; } @keyframes popIn { from { transform: scale(.2); opacity: 0; } }
+  .ad-money { color: #3e6e4b; }
+  .mat { transition: opacity .3s; } .mat .lit { opacity: 0; transition: opacity .2s; } .mat.open .lit { opacity: 1; }
+
+@@HTML@@
+  <div class="frame" id="frame">
+  <div class="taskbar">
+    <div class="bldg"><span class="bldg-logo" id="bldgLogo"></span><h1 class="bldg-name">School</h1></div>
+    <i class="bar-div"></i>
+    <div class="tasks" id="tasks" aria-label="Things to do"></div>
+  </div>
+  <div class="play" id="play">
+    <svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Inside the School"></svg>
+    <div class="guide hide" id="guide"></div>
+    <div class="overlay" id="allDone" aria-hidden="true">
+      <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
+        <img class="ad-doll" id="adDoll" alt="The scientist">
+        <div class="ad-body">
+          <div class="ad-career">Scientist</div>
+          <h3 id="adTitle">Thanks for your help!</h3>
+          <p class="ad-say" id="adSay"></p>
+          <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
+          <div class="ad-btns"><button class="ok ad-town" id="adTown">Back to town</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div id="toast"></div>
+@@JS@@
+// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab. The Engineering Lab, Music Room and Art Room come later (ideas/school-plan.md).
+// Units are 2000 x 1116. Timing and dragging follow activity-rules.md; the frame, dragging and thanks card are the Waste Center's.
+const MODE = 'science';
+const NS = 'http://www.w3.org/2000/svg';
+const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
+const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
+const SAD = [[330, 0, .15], [262, .12, .2]], GOOD = [[523, 0, .12], [659, .1, .12], [784, .2, .2]], TICK = [[880, 0, .06]];
+const RUB_MIN = 2000;   // a tool step lasts at least 2 s and ends when you let go (activity-rules.md 3)
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = false;
+
+function svgPt(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
+function add(markup, parent) { (parent || room).insertAdjacentHTML('beforeend', markup); return (parent || room).lastElementChild; }
+// a picture standing on (cx, bottom), h tall
+function picBox(key, cx, bottom, h) { const [W, H] = SIZE[key], w = h * W / H; return { x: cx - w / 2, y: bottom - h, w, h }; }
+function pic(key, cx, bottom, h, extra) { const b = picBox(key, cx, bottom, h); return `<image href="${ART[key]}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${extra || ''}/>`; }
+// something you can use: the art, plus a glow that follows its own outline (the same art, grown and turned glow yellow)
+function thing(id, art, cls) {
+  return add(`<g class="thing ${cls || ''}" data-id="${id}"><g class="ring" filter="url(#glowF)">${art}</g><g class="art">${art}</g></g>`, document.getElementById('things'));
+}
+const T = id => room.querySelector(`.thing[data-id="${id}"]`);
+function shakeIt(g) { if (!g) return; g.classList.remove('shake'); void g.getBBox(); g.classList.add('shake'); setTimeout(() => g.classList.remove('shake'), 500); }
+function moveTo(g, dx, dy, ms, scale) {
+  g.style.transition = ms ? `transform ${ms}ms ease-in-out` : 'none';
+  g.style.transformBox = 'view-box';
+  g.style.transform = `translate(${dx}px, ${dy}px)${scale ? ` scale(${scale})` : ''}`;
+  return wait(ms || 0);
+}
+
+// ---------- guide line and toast ----------
+function guide(text, big, onDone) {   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
+  guideEl.classList.add('hide');
+  setTimeout(() => { guideEl.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
+    if (onDone) { const b = document.createElement('button'); b.className = 'keep-done'; b.textContent = 'Done'; b.onclick = () => { b.remove(); quiet(); onDone(); }; guideEl.appendChild(b); } }, guideEl.textContent ? 250 : 0);
+}
+function quiet() { guideEl.classList.add('hide'); }
+function nudge() { guideEl.classList.remove('nudge'); void guideEl.offsetWidth; guideEl.classList.add('nudge'); beep(SAD, 'sine'); }
+let toastTimer;
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), tbReadMs(msg)); }
+
+
+
+// ---------- the things: each is drawn with its bottom middle at 0,0; h is its height ----------
+const png = (k, h) => { const [W, H] = SIZE[k], w = h * W / H; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}"/>`; };
+const tag = (cx, y, text, color, size = 28) => { const w = text.length * size * .72 + 44; return `<g class="tag" pointer-events="none"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${size * 1.75}" rx="${size * .87}" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${y + size * 1.23}" text-anchor="middle" font-size="${size}" font-weight="bold" fill="#fff">${text}</text></g>`; };
+const mix = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+const no = (g, msg) => { shakeIt(g); beep(SAD, 'sine'); showToast(msg); return false; };
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function animate(ms, f) { return new Promise(res => { const t0 = performance.now(); const go = now => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); f(k); k < 1 ? requestAnimationFrame(go) : res(); }; requestAnimationFrame(go); }); }
+function scene(back, vb) {
+  swipeHintOff(); lastSwipe = null; hideReadout();
+  room.setAttribute('viewBox', (vb || [0, 0, 2000, 1116]).join(' '));
+  room.innerHTML = `<defs>
+    <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <!-- the same glow as the salon chair (style-guide.md Highlights): a thin soft #fff6b0 line just outside the outline, and a faint fill -->
+      <feMorphology in="SourceAlpha" operator="dilate" radius="11.6" result="out"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="in"/>
+      <feComposite in="out" in2="in" operator="out" result="ring0"/><feGaussianBlur in="ring0" stdDeviation="1.3" result="ring"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".82"/><feComposite in2="ring" operator="in" result="r"/>
+      <feFlood flood-color="#ffe970" flood-opacity=".25"/><feComposite in2="in" operator="in" result="f"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="r"/></feMerge>
+    </filter>
+    <clipPath id="clipIn"><rect id="clipRect" x="-200" y="-200" width="2400" height="900"/></clipPath>
+  </defs>${back}<g id="behind"></g><g id="inside" clip-path="url(#clipIn)"></g><g id="front"></g><g id="things"></g><g id="fx"></g>`;
+}
+const G = id => document.getElementById(id);
+const photo = k => `<image href="${ART[k]}" x="0" y="0" width="2000" height="1116"/>`;
+let lastSwipe = null;
+room.addEventListener('pointerdown', () => swipeHintOff());
+const held = d => [d.g.at ? d.g.at[0] + d.x - d.x0 : d.x, d.g.at ? d.g.at[1] - d.g.hh / 2 + d.y - d.y0 : d.y];   // the middle of the thing in your hand
+const nameIt = d => { const [x, y] = held(d); readout(x, y - d.g.hh / 2 - 50, ITEM[d.g.key].name); };   // its name rides above it
+function nextStep(f) { setTimeout(() => { step++; drawTasks(true); busy = false; f(); }, 1100); }
+
+// ---------- the swipe hint (Mac, Dec 6, 2026): a finger shows how to flick, so you don't need to read. Shared by Soccer and Basketball ----------
+// swipeHint(parent, x, y, dx, dy, size): a white glove finger presses on (x, y) and flicks by (dx, dy), over and over, with a fading trail.
+// swipeHintOff() takes it away (on the first flick). Copied into each game's game.js by its build (keep the two the same).
+const SWIPE_HAND = 'M-10 62 V9 a10 10 0 0 1 20 0 V44 a9 9 0 0 1 18 0 V48 a9 9 0 0 1 18 0 V54 a8.5 8.5 0 0 1 17 0 V80 C63 100 50 112 30 112 H14 C0 112 -8 106 -16 95 L-37 66 C-44 55 -30 46 -21 54 Z M10 44 V60 M28 48 V62 M46 54 V64';
+let swipeG = null, swipeRaf = 0;
+function swipeHint(parent, x, y, dx, dy, size) {
+  swipeHintOff(); lastSwipe = [x, y, dx, dy]; if (window.tbGuideOff) tbGuideOff();
+  const NSs = 'http://www.w3.org/2000/svg', mk = (t, a, p) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  swipeG = mk('g', { 'pointer-events': 'none' }, parent);
+  const shade = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#3d3354', 'stroke-width': 20 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);   // a soft dark edge, so the swipe shows on light pictures too
+  const trail = mk('line', { x1: x, y1: y, x2: x, y2: y, stroke: '#fff', 'stroke-width': 14 * size, 'stroke-linecap': 'round', opacity: 0 }, swipeG);
+  const ring = mk('circle', { cx: x, cy: y, r: 30 * size, fill: 'none', stroke: '#fff', 'stroke-width': 6 * size, opacity: 0 }, swipeG);
+  const hand = mk('g', {}, swipeG);
+  mk('path', { d: SWIPE_HAND, fill: '#000', opacity: .18, transform: 'translate(6 8)' }, hand);
+  mk('path', { d: SWIPE_HAND, fill: '#fff', stroke: '#3d3354', 'stroke-width': 5, 'stroke-linejoin': 'round' }, hand);
+  const t0 = performance.now(), ease = k => 1 - Math.pow(1 - k, 3);
+  const frame = t => {
+    if (!swipeG) return;
+    const c = ((t - t0) / 1000) % 1.9;   // press .3 s, flick .45 s, fade .35 s, rest
+    const press = Math.min(1, c / .3), go = ease(Math.min(1, Math.max(0, (c - .3) / .45))), fade = Math.max(0, Math.min(1, (c - .75) / .35));
+    const hx = x + dx * go, hy = y + dy * go, a = Math.min(press * 1.5, 1) * (1 - fade);
+    hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${size * (c < .3 ? 1.1 - .1 * press : 1)})`);
+    hand.setAttribute('opacity', a);
+    ring.setAttribute('r', 30 * size * (1 + press * .4)); ring.setAttribute('opacity', c < .3 ? .9 * (1 - press * .6) : 0);
+    [shade, trail].forEach((l, i) => { l.setAttribute('x2', hx); l.setAttribute('y2', hy); l.setAttribute('opacity', c > .3 ? (i ? .75 : .16) * (1 - fade) : 0); });
+    swipeRaf = requestAnimationFrame(frame);
+  };
+  swipeRaf = requestAnimationFrame(frame);
+}
+function swipeHintOff() { if (swipeG) { swipeG.remove(); swipeG = null; cancelAnimationFrame(swipeRaf); } }
+// ---------- Science Lab (Mac, Dec 18, 2026) ----------
+// Each time you help the scientist you do the next lab in the list, then it starts over. To add a lab: give it its steps and its start function.
+const LABS = [
+  { id: 'materials', start: materials, steps: [['touch', 'Touch'], ['press', 'Press'], ['bend', 'Bend'], ['light', 'Light'], ['shine', 'Shine'], ['color', 'Color']],
+    paid: 'Sorted materials in the Science Lab at the School', say: 'Scientists sort materials by what they are like. You looked at how things feel, bend, shine and let light through!' },
+];
+const LAB = LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
+
+// Lab 1: test each thing at the test spot, see what happens, then put it on the mat that tells about it
+const ITEM = {
+  sticks: { name: 'Sticks', h: 170 }, jar: { name: 'Glass jar', h: 190 }, sponge: { name: 'Sponge', h: 120 }, sock: { name: 'Sock', h: 180 }, padlock: { name: 'Lock', h: 160 },
+  rope: { name: 'Rope', h: 190 }, spoon: { name: 'Spoon', h: 190 }, shopbag: { name: 'Plastic bag', h: 190 }, box: { name: 'Box', h: 130 }, pan: { name: 'Metal pan', h: 130 }, bottle: { name: 'Metal bottle', h: 190 },
+  crate: { name: 'Red crate', h: 140 }, cola: { name: 'Red can', h: 140 }, wcan: { name: 'Blue watering can', h: 160 }, thermos: { name: 'Blue bottle', h: 180 }, radio: { name: 'Yellow radio', h: 180 }, lamp: { name: 'Yellow lamp', h: 180 },
+};
+const TEAL = '#2f8ca3', SPOT = { x: 1300, y: 726 };
+const TESTS = {
+  touch: { items: { sticks: 'rough', jar: 'smooth', sponge: 'rough' }, ask: 'Is it rough or smooth?',
+    mats: { rough: ['Rough', 'It has bumps'], smooth: ['Smooth', 'It has no bumps'] }, why: { rough: 'It has bumps. It is rough.', smooth: 'It has no bumps. It is smooth.' } },
+  press: { items: { padlock: 'hard', sponge: 'soft', sock: 'soft' }, ask: 'Is it hard or soft?',
+    mats: { hard: ['Hard', 'It keeps its shape'], soft: ['Soft', 'It squishes'] }, why: { hard: 'It did not squish. It is hard.', soft: 'It squished. It is soft.' } },
+  bend: { items: { rope: 'flexible', spoon: 'stiff', shopbag: 'flexible' }, ask: 'Does it bend?',
+    mats: { flexible: ['Flexible', 'It bends'], stiff: ['Stiff', 'It does not bend'] }, why: { flexible: 'It bends. It is flexible.', stiff: 'It does not bend. It is stiff.' } },
+  light: { items: { jar: 'transparent', shopbag: 'translucent', box: 'opaque' }, ask: 'How much light goes through?',
+    mats: { transparent: ['Transparent', 'Light goes through'], translucent: ['Translucent', 'Some light goes through'], opaque: ['Opaque', 'No light goes through'] },
+    why: { transparent: 'The light goes through. It is transparent.', translucent: 'Only some light goes through. It is translucent.', opaque: 'No light goes through. It is opaque.' } },
+  shine: { items: { bottle: 'reflective', sock: 'dull', pan: 'reflective' }, ask: 'Does light bounce off it?',
+    mats: { reflective: ['Reflective', 'Light bounces off'], dull: ['Not reflective', 'Light does not bounce'] }, why: { reflective: 'Light bounces off. It is reflective.', dull: 'Light does not bounce off. It is not reflective.' } },
+  color: { items: { crate: 'red', wcan: 'blue', radio: 'yellow', thermos: 'blue', lamp: 'yellow', cola: 'red' }, ask: 'Sort the things by color.',
+    mats: { red: ['Red', '', '#d9534a'], blue: ['Blue', '', '#3f86c9'], yellow: ['Yellow', '', '#d99a1e'] }, why: { red: 'This one is red.', blue: 'This one is blue.', yellow: 'This one is yellow.' } },
+};
+let T1 = null, MATS = {}, onSpot = null, left = 0;
+function put(id, k, x, y, s = 1, cls = 'pick') {
+  const g = thing(id, `<g transform="translate(${x} ${y}) scale(${s})">${png(k, ITEM[k].h)}</g>`, cls); g.at = [x, y]; g.key = k; g.hh = ITEM[k].h * s; return g;
+}
+const MY = 788, MH = 192;   // the mats on the table
+function materials() {
+  const kind = STEPS[step][0]; T1 = TESTS[kind]; onSpot = null; MATS = {};
+  scene(photo('table'));
+  const names = Object.keys(T1.mats), w = names.length === 2 ? 620 : 560, gap = 60, x0 = 1000 - (names.length * w + (names.length - 1) * gap) / 2;
+  names.forEach((n, i) => {
+    const [label, sub, c = TEAL] = T1.mats[n], x = x0 + i * (w + gap); MATS[n] = { x, w, n: 0 };
+    MATS[n].g = add(`<g class="mat" data-mat="${n}"><rect x="${x}" y="${MY + 8}" width="${w}" height="${MH}" rx="26" fill="rgba(20,24,30,.28)"/><rect x="${x}" y="${MY}" width="${w}" height="${MH}" rx="26" fill="#fffaf5"/>
+      <rect class="lit" x="${x}" y="${MY}" width="${w}" height="${MH}" rx="26" fill="none" stroke="#ffe970" stroke-width="10"/>
+      <text x="${x + w / 2}" y="${MY + MH - 14}" text-anchor="middle" font-size="25" font-weight="bold" fill="#4a3b5c">${sub}</text></g>`, G('behind'));
+    add(tag(x + w / 2, MY - 26, label, c, 30), G('behind'));
+  });
+  const keys = mix(Object.keys(T1.items)), color = kind === 'color'; left = keys.length;
+  if (!color) {
+    add(`<ellipse cx="${SPOT.x}" cy="${SPOT.y - 6}" rx="170" ry="26" fill="#fffaf5" opacity=".9"/>`, G('behind'));
+    if (kind === 'press') add(`<g id="plate"><g transform="translate(${SPOT.x} 330)">${png('pressplate', 170)}</g></g>`, G('front'));
+    if (kind === 'light' || kind === 'shine') add(`<g id="torch">${pic('flashlight', 1730, 690, 120)}</g>`, G('front'));
+    if (kind === 'light') add(`<g id="card"><rect x="846" y="352" width="210" height="390" rx="18" fill="rgba(20,24,30,.2)"/><rect x="840" y="344" width="210" height="390" rx="18" fill="#fffaf5"/></g>`, G('behind'));
+  }
+  const gapX = color ? 300 : 280;
+  keys.forEach((k, i) => put('m-' + k, k, (color ? 250 : 170) + i * gapX, SPOT.y - 4, 1, 'pick on'));
+  HANDLERS['m-*'] = color ? { move: overMat, drop: sortIt } : { move: d => { nameIt(d); if (d.g.tested) overMat(d); }, drop: d => d.g.tested ? sortIt(d) : testIt(d) };
+  guide(color ? T1.ask : kind === 'touch' ? 'Bring a thing to the white spot to test it.' : { press: 'Press each thing.', bend: 'Bend each thing.', light: 'Shine a light on each thing.', shine: 'See if light bounces off.' }[kind]);
+  const first = T('m-' + keys[0]);
+  if (color) { const m = MATS[T1.items[keys[0]]]; hintFrom(first, m.x + m.w / 2, MY + 90); } else if (kind === 'touch') hintFrom(first, SPOT.x, SPOT.y - 90);
+}
+const hintFrom = (g, x, y) => { const [a, b] = [g.at[0], g.at[1] - g.hh / 2]; swipeHint(G('fx'), a, b, x - a, y - b, 1); };
+const matAt = d => { const [x, y] = held(d); return y < 720 && d.y < 760 ? null : Object.keys(MATS).find(n => x > MATS[n].x - 40 && x < MATS[n].x + MATS[n].w + 40); };
+function overMat(d) { const n = matAt(d); Object.keys(MATS).forEach(k => MATS[k].g.classList.toggle('open', k === n)); if (!d.g.tested) nameIt(d); }
+const matsOff = () => Object.values(MATS).forEach(m => m.g.classList.remove('open'));
+
+// ---------- testing ----------
+function testIt(d) {
+  hideReadout(); const [x, y] = held(d), g = d.g;
+  if (matAt(d) && y > 760) return no(g, 'Test it on the white spot first.');
+  if (Math.abs(x - SPOT.x) > 330 || y < 120) return false;
+  if (onSpot) return no(g, 'Put the other thing on a mat first.');
+  busy = true; quiet(); const k = g.key, kind = STEPS[step][0];
+  (async () => {
+    await moveTo(g, SPOT.x - g.at[0], SPOT.y - g.at[1], 220); g.remove();
+    onSpot = put('m-' + k, k, SPOT.x, SPOT.y, 1, 'pick'); onSpot.tested = true; room.querySelectorAll('.thing.on').forEach(o => o.classList.remove('on')); beep(TICK);
+    await SHOW[kind](k, T1.items[k]);
+    onSpot.classList.add('on'); busy = false; guide(T1.ask);
+    const m = MATS[T1.items[k]]; if (step === 0 && left === Object.keys(T1.items).length) hintFrom(onSpot, m.x + m.w / 2, MY + 90);
+  })();
+  return true;
+}
+const result = s => add(`<g class="result">${s}</g>`, G('behind'));
+const clearResult = () => { room.querySelectorAll('.result').forEach(r => r.remove()); };
+const body = () => onSpot.querySelector('.art'), mid = () => SPOT.y - onSpot.hh / 2;
+const still = () => onSpot.querySelectorAll('.art, .ring').forEach(e => { e.style.transform = ''; });
+const squash = (sx, sy) => onSpot.querySelectorAll('.art, .ring').forEach(e => { e.style.transformBox = 'view-box'; e.style.transformOrigin = `${SPOT.x}px ${SPOT.y}px`; e.style.transform = `scale(${sx}, ${sy})`; });
+// the thing cut into thin strips, each moved down toward the ends, so it bends like a bridge
+function bent(k, by) {
+  const [W, H] = SIZE[k], h = ITEM[k].h, w = h * W / H, n = 48, sw = w / n; let s = '';
+  for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1; s += `<svg x="${SPOT.x - w / 2 + i * sw}" y="${SPOT.y - h - by + by * 1.5 * u * u}" width="${sw + .7}" height="${h}" viewBox="${W / n * i} 0 ${W / n * (1 + .7 / sw)} ${H}" preserveAspectRatio="none"><image href="${ART[k]}" width="${W}" height="${H}"/></svg>`; }
+  return s;
+}
+const LOOK = { sticks: [.45, .5], jar: [.5, .62], sponge: [.55, .3] };   // the part to look at up close
+const beam = (x0, y0, h0, x1, y1, h1, op) => `<polygon points="${x0},${y0 - h0} ${x1},${y1 - h1} ${x1},${y1 + h1} ${x0},${y0 + h0}" fill="#ffe27a" opacity="${op}"/>`;
+const SHOW = {
+  async touch(k, is) {   // a close look: the thing's own picture, much bigger, and a line that goes over its bumps
+    const [W, H] = SIZE[k], w = 900, h = w * H / W, [u, v] = LOOK[k], cx = SPOT.x, cy = 330, R = 178;
+    const pts = []; for (let i = 0; i <= 40; i++) pts.push(`${cx - 130 + i * 6.5},${cy + 62 + (is === 'rough' ? (i % 4 === 1 ? -22 : i % 4 === 3 ? 12 : 0) : 0)}`);
+    const r = result(`<defs><clipPath id="lensC"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy + 8}" r="${R + 14}" fill="rgba(20,24,30,.25)"/><circle cx="${cx}" cy="${cy}" r="${R + 14}" fill="#fffaf5"/>
+      <g clip-path="url(#lensC)"><rect x="${cx - R}" y="${cy - R}" width="${R * 2}" height="${R * 2}" fill="#dff0f4"/><image href="${ART[k]}" x="${cx - w * u}" y="${cy - h * v}" width="${w}" height="${h}"/></g>
+      <polyline id="feel" points="${pts.join(' ')}" fill="none" stroke="#4a3b5c" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/><polyline id="feel2" points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
+    r.style.opacity = 0; r.style.transition = 'opacity .3s'; void r.getBBox(); r.style.opacity = 1;
+    const ls = [G('feel'), G('feel2')], L = ls[0].getTotalLength(); ls.forEach(l => { l.style.strokeDasharray = L; l.style.strokeDashoffset = L; }); await wait(350);
+    await animate(1300, q => ls.forEach(l => { l.style.strokeDashoffset = L * (1 - q); }));
+  },
+  async press(k, is) {
+    const p = G('plate'), down = SPOT.y - onSpot.hh - 330, soft = is === 'soft', give = soft ? onSpot.hh * .45 : 0; p.style.transformBox = 'view-box';
+    const at = y => { p.style.transform = `translate(0, ${y}px)`; };
+    await animate(650, q => at(down * ease(q))); beep(TICK);
+    if (soft) { await animate(700, q => { const e = ease(q); at(down + give * e); squash(1 + .16 * e, 1 - .45 * e); }); await wait(650); await animate(550, q => { const e = 1 - ease(q); at(down + give * e); squash(1 + .16 * e, 1 - .45 * e); }); }
+    else { await animate(700, q => at(down - Math.abs(Math.sin(q * Math.PI * 3)) * 7)); await wait(400); }
+    still(); await animate(500, q => at(down * (1 - ease(q)))); p.style.transform = '';
+  },
+  async bend(k, is) {
+    if (is === 'stiff') { const e = body(); e.style.transformBox = 'view-box'; e.style.transformOrigin = `${SPOT.x}px ${mid()}px`; for (let i = 0; i < 2; i++) await animate(520, q => { e.style.transform = `rotate(${Math.sin(q * Math.PI * 2) * 3}deg)`; }); still(); return; }
+    const b = add('<g></g>', G('front')); body().style.opacity = 0;
+    for (let i = 0; i < 2; i++) await animate(950, q => { b.innerHTML = bent(k, Math.sin(q * Math.PI) * 78); });
+    b.remove(); body().style.opacity = '';
+  },
+  async light(k, is) {
+    const y = 630, fx = 1600, half = onSpot.getBBox ? ITEM[k].h * SIZE[k][0] / SIZE[k][1] / 2 * .7 : 60, r = result('');
+    r.innerHTML = `<g id="b1" opacity="0">${beam(fx, y, 40, SPOT.x + half, y, 62, .75)}</g><g id="b2" opacity="0">${is === 'transparent' ? beam(SPOT.x + half, y, 62, 1050, y, 92, .6) + `<ellipse cx="945" cy="${y}" rx="78" ry="92" fill="#ffd84d"/><ellipse cx="945" cy="${y}" rx="48" ry="60" fill="#fff3b8"/>`
+      : is === 'translucent' ? beam(SPOT.x + half, y, 62, 1050, y, 92, .2) + `<ellipse cx="945" cy="${y}" rx="78" ry="92" fill="#ffd84d" opacity=".3"/>` : `<ellipse cx="945" cy="${y}" rx="72" ry="84" fill="#4a3b5c" opacity=".3"/>`}</g>`;
+    await animate(450, q => G('b1').setAttribute('opacity', q)); await wait(200); await animate(600, q => G('b2').setAttribute('opacity', q)); await wait(500);
+  },
+  async shine(k, is) {
+    const y = 640, r = result(''), sx = SPOT.x + 20;
+    r.innerHTML = `<g id="b1" opacity="0">${beam(1600, y, 40, sx, y, 52, .75)}</g><g id="b2" opacity="0">${is === 'reflective' ? `<polygon points="${sx},${y - 52} ${sx},${y + 30} 1640,150 1500,90" fill="#ffe27a" opacity=".6"/>` : ''}</g>`;
+    await animate(450, q => G('b1').setAttribute('opacity', q)); await wait(200);
+    if (is === 'reflective') { beep([[1319, 0, .1], [1568, .1, .2]]); const s = add(`<g>${[[-34, -60, 26], [26, -20, 18], [-12, 18, 14]].map(([a, b, R]) => `<polygon points="${starPts(SPOT.x + a, y + b, R, R * .3)}" fill="#fff"/>`).join('')}</g>`, G('fx')); s.classList.add('shineStars'); await animate(600, q => G('b2').setAttribute('opacity', q)); }
+    await wait(500);
+  },
+};
+
+// ---------- sorting ----------
+function sortIt(d) {
+  hideReadout(); const g = d.g, n = matAt(d); matsOff(); if (!n) { return false; }
+  const is = T1.items[g.key]; if (n !== is) return no(g, T1.why[is]);
+  const m = MATS[n], per = Object.values(T1.items).filter(v => v === n).length, s = Math.min(.72, 118 / ITEM[g.key].h), sub = T1.mats[n][1];
+  const x = m.x + m.w * (m.n + 1) / (per + 1), y = MY + MH - (sub ? 46 : 26), k = g.key; m.n++;
+  busy = true; g.classList.remove('pick', 'on'); clearResult(); room.querySelectorAll('.shineStars').forEach(e => e.remove()); onSpot = null;
+  (async () => {
+    const a = d.x - d.x0, b = d.y - d.y0, at = g.at; g.style.transition = 'none'; g.querySelector('.ring').remove();
+    await animate(260, q => { const e = ease(q), z = 1 + (s - 1) * e, X = at[0] + a + (x - at[0] - a) * e, Y = at[1] + b + (y - at[1] - b) * e; g.style.transformBox = 'view-box'; g.style.transformOrigin = '0 0'; g.style.transform = `translate(${X - at[0] * z}px, ${Y - at[1] * z}px) scale(${z})`; });
+    beep(GOOD); busy = false;
+    if (--left) { room.querySelectorAll('.thing.pick').forEach(o => o.classList.add('on')); quiet(); return; }
+    busy = true; quiet(); starBurst(1000, 600);
+    if (step + 1 < STEPS.length) nextStep(materials); else setTimeout(() => { step++; drawTasks(); payMe(10, LAB.paid, LAB.say, 'Help the scientist again'); SAVE.set('lab', SAVE.get('lab', 0) + 1); }, 1300);
+  })();
+  return true;
+}
+function unsureHint() {   // the guided hand, when a player seems unsure: the next thing and where it goes
+  if (busy || drag || !T1) return null;
+  const g = onSpot || room.querySelector('.thing.pick.on'); if (!g) return null;
+  const sort = g.tested || STEPS[step][0] === 'color', m = MATS[T1.items[g.key]], [x, y] = sort ? [m.x + m.w / 2, MY + 90] : [SPOT.x, SPOT.y - 90];
+  return { k: g.key + sort, from: tbAt(room, g.at[0], g.at[1] - g.hh / 2), to: tbAt(room, x, y) };
+}
+addEventListener('load', () => tbUnsure('#play', unsureHint));
+
+// ---------- task bar ----------
+const im = (k, w) => { const h = w * SIZE[k][1] / SIZE[k][0]; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
+const ICON = { touch: im('sticks', 42), press: im('pressplate', 42), bend: im('rope', 38), light: im('flashlight', 42), shine: im('bottle', 17),
+  color: '<circle cx="-9" cy="7" r="10" fill="#d9534a"/><circle cx="9" cy="7" r="10" fill="#3f86c9"/><circle cy="-9" r="10" fill="#ffc94d"/>',
+  check: '<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' };
+const icon = k => `<svg viewBox="-24 -24 48 48">${ICON[k]}</svg>`;
+let step = 0, ready = false;   // ready: this step is done and the next one waits for you (its pill blinks)
+function fitTasks() { const t = document.getElementById('tasks'); t.classList.remove('tight'); t.classList.toggle('tight', t.scrollWidth > t.clientWidth || t.lastElementChild.getBoundingClientRect().right > t.getBoundingClientRect().right - 56); }
+window.addEventListener('resize', () => fitTasks());
+function drawTasks(pop) {
+  document.getElementById('tasks').innerHTML = STEPS.map(([k, name], i) => {
+    const done = i < step || (i === step && ready && false), cur = i === step && !ready, next = ready && i === step + 1;
+    const cls = (i < step || (ready && i === step)) ? ' done' : cur ? ' cur' + (pop ? ' pop' : '') : next ? ' cur blink' : '';
+    return (i ? `<i class="trail${i <= step ? ' done' : ''}"></i>` : '') + `<div class="task${cls}" data-i="${i}">${icon(i < step || (ready && i === step) ? 'check' : k)}<span>${name}</span></div>`;
+  }).join('');
+  fitTasks();
+}
+// a step is done: the words go quiet, the next step's pill blinks and its first thing lights up. You start it by using that thing (or tapping the pill).
+let onNext = null;
+function stepDone(prepNext) {
+  ready = true; quiet(); drawTasks();
+  onNext = prepNext || null;
+  if (step + 1 >= STEPS.length) return;
+}
+function startNext() {
+  if (!ready) return false;
+  ready = false; step++; drawTasks(true);
+  const f = onNext; onNext = null; if (f) f();
+  return true;
+}
+document.getElementById('tasks').addEventListener('click', e => {
+  if (e.target.closest('.task.blink')) startNext(); else if (e.target.closest('.task.cur')) nudge();
+});
+
+// ---------- dragging: press on a thing, carry it, let go ----------
+let drag = null;
+const HANDLERS = {};   // id -> { pick(d) -> true to allow, move(d), drop(d) }
+function handlerFor(id) { return HANDLERS[id] || HANDLERS[id.split('-')[0] + '-*']; }
+room.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.thing'); if (!g || busy || drag) return;
+  const id = g.dataset.id, h = handlerFor(id);
+  if (!h) return;
+  if (ready && h.next) startNext();   // using the next step's thing starts that step
+  if (h.tap) { e.preventDefault(); h.tap(g); return; }
+  if (!g.classList.contains('pick') || (h.pick && !h.pick(g))) { shakeIt(g); return; }
+  e.preventDefault(); try { room.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = svgPt(e);
+  drag = { g, id, h, x0: p.x, y0: p.y, x: p.x, y: p.y, base: g.style.transform || '' };
+  g.classList.add('held'); g.parentNode.appendChild(g); g.style.transition = 'none';
+  if (h.grab) h.grab(drag);
+});
+room.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = svgPt(e); drag.x = p.x; drag.y = p.y;
+  drag.g.style.transform = `translate(${p.x - drag.x0}px, ${p.y - drag.y0}px)`;
+  if (drag.h.move) drag.h.move(drag);
+});
+function letGo() {
+  if (!drag) return; const d = drag; drag = null;
+  d.g.classList.remove('held');
+  if (d.h.drop && d.h.drop(d)) return;   // used: the drop handler moves it on
+  goBack(d.g);
+}
+room.addEventListener('pointerup', letGo); room.addEventListener('pointercancel', letGo);
+function goBack(g) { g.style.transition = 'transform .3s ease-out'; g.style.transform = ''; }
+const near = (d, box, pad) => { const p = pad ?? 45, w = box.w ?? box.width, h = box.h ?? box.height; return d.x > box.x - p && d.x < box.x + w + p && d.y > box.y - p && d.y < box.y + h + p; };
+
+
+function starPts(cx, cy, R, r) { let s = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; s += `${(cx + Math.cos(a) * q).toFixed(1)},${(cy + Math.sin(a) * q).toFixed(1)} `; } return s; }
+function starBurst(cx, cy) {
+  let stars = ''; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; stars += `<polygon points="${starPts(cx, cy, 22, 9)}" fill="#ffd34d" style="--bx:${Math.cos(a) * 190}px;--by:${Math.sin(a) * 150}px"/>`; }
+  const g = add(`<g class="burst">${stars}</g>`, document.getElementById('fx')); setTimeout(() => g.remove(), 1000);
+}
+function readout(x, y, text) {   // a little white bubble with a word or number
+  let g = document.getElementById('readout');
+  if (!g) g = add(`<g id="readout" class="readout"><rect rx="26" height="64" fill="rgba(74,59,92,.16)"/><rect rx="26" height="64" fill="#fffaf5"/><text text-anchor="middle" font-size="38" font-weight="bold" fill="#4a3b5c"></text></g>`, document.getElementById('fx'));
+  const w = String(text).length * 24 + 50, [sh, bg] = g.querySelectorAll('rect');
+  sh.setAttribute('x', x - w / 2); sh.setAttribute('y', y - 28); sh.setAttribute('width', w);
+  bg.setAttribute('x', x - w / 2); bg.setAttribute('y', y - 32); bg.setAttribute('width', w);
+  const t = g.querySelector('text'); t.setAttribute('x', x); t.setAttribute('y', y + 13); t.textContent = text;
+  g.classList.add('show');
+}
+const hideReadout = () => { const g = document.getElementById('readout'); if (g) g.classList.remove('show'); };
+
+
+// ---------- Getting paid: the Vet Clinic thanks card, with the scientist ----------
+const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" rx="5" fill="#468a5e"/><rect x="1" y="1" width="62" height="32" rx="5" fill="#8fd1a4"/>' +
+  '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
+  '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
+  '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
+function payMe(amount, words, say, again) {
+  quiet(); busy = true;
+  const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
+  document.getElementById('adDoll').src = ART.scientist;
+  document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
+  m.innerHTML = `${COIN}<span>+$${amount}</span>`;
+  ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
+  beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
+  setTimeout(() => {
+    const to = document.getElementById('tbCard'), c = m.querySelector('svg').getBoundingClientRect();
+    const t = to ? to.getBoundingClientRect() : { left: innerWidth - 80, top: innerHeight - 60, width: 60, height: 40 };
+    for (let i = 0; i < 6; i++) setTimeout(() => {
+      const coin = document.createElement('div'); coin.className = 'pay-coin'; coin.innerHTML = COIN;
+      coin.style.left = (c.left + c.width / 2 + i * 6) + 'px'; coin.style.top = (c.top + c.height / 2) + 'px';
+      document.body.appendChild(coin); void coin.offsetWidth;
+      coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
+      setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
+    }, i * 110);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); }, 6 * 110 + 760);
+  }, 1400);
+}
+document.getElementById('adAgain').addEventListener('click', () => toRoom('schoolScience'));
+document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
+// Back to town (the starter's own button) goes to the town map, like every game (Mac, Dec 16, 2026); the logo goes back to the hallway
+
+
+// ---------- frame: as big as the screen allows (the room keeps its shape) ----------
+const frame = document.getElementById('frame');
+const short = matchMedia('(max-height: 600px)'), backBtn = document.querySelector('header .backtown');
+function placeBack() { if (window.tbTakeBack) tbTakeBack(backBtn); fitFrame(); }   // Back to town sits at the toolbar's far left (Mac, Dec 3, 2026)
+// the frame stops above the toolbar, so the toolbar never covers the room, its directions or its pop-ups (iPad check, Mac, Dec 1, 2026);
+// short screens (a phone on its side) keep the full size
+// the toolbar's doll button stands taller than the bar: when the frame would reach down to it, the (centered) frame
+// stays short or narrow enough to end before it, whichever keeps the room bigger
+function tbW(g, fr, barH, k) {
+  const tb = document.getElementById('tb'), me = document.getElementById('tbMe');
+  if (!tb || !me || !me.offsetWidth) return Infinity;
+  const ts = getComputedStyle(tb), t = tb.getBoundingClientRect(), m = me.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  const meLeft = innerWidth - (parseFloat(ts.right) || 0) - (t.right - m.left), meTop = innerHeight - (parseFloat(ts.bottom) || 0) - (t.bottom - m.top);
+  const free = meTop - 8 - fr.getBoundingClientRect().top - barH;   // room height that still ends above the doll button
+  return Math.max(280, free * k);   // the toolbar is one bar across the bottom (Dec 3, 2026): the frame always ends above it
+}
+function tbRoom(g, refit) {
+  const tb = document.getElementById('tb'); if (!tb) return 0;
+  if (!tb.tbFit) { tb.tbFit = 1; new ResizeObserver(() => refit()).observe(tb); }
+  if (!tb.offsetHeight) return 0;
+  const gb = g.getBoundingClientRect().bottom - parseFloat(getComputedStyle(g).paddingBottom);   // how far the space reaches into the toolbar
+  return Math.max(0, gb - (innerHeight - tb.offsetHeight - (parseFloat(getComputedStyle(tb).bottom) || 0)) + 8);
+}
+function fitFrame() {
+  const g = document.getElementById('game'), cs = getComputedStyle(g), hd = document.querySelector('header');
+  const w = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const top = 0;   // no row above the frame: Back to town is in the toolbar
+  const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame);
+  frame.style.width = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 2000 / 1116), h * 2000 / 1116)) + 'px';
+}
+short.addEventListener('change', placeBack); addEventListener('resize', fitFrame);
+new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));
+document.getElementById('bldgLogo').innerHTML = `<img src="${ART.logo}" alt="School logo">`;
+placeBack(); drawTasks(); LAB.start();
+// the logo goes back to the School's hallway with no welcome pop-up; helping again goes back to the lab
+function toRoom(id) { try { sessionStorage.setItem('myTown.noCard', '1'); } catch (e) {} location.href = '../index.html#' + (id || 'school'); }
+{ const l = document.getElementById('bldgLogo'); l.style.cursor = 'pointer'; l.setAttribute('role', 'link'); l.setAttribute('aria-label', 'Back to the start of the building'); l.addEventListener('click', () => toRoom()); }

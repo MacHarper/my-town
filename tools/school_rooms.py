@@ -1,0 +1,59 @@
+"""The School's rooms (Mac, Dec 18, 2026): the hallway you walk into, the Science Lab, Engineering Lab, Music Room and Art Room, from Mac's pictures in school-art/.
+Writes pictures and glows between the SCHOOL_ROOMS markers in index.html, and school-art/logo.png + items/logo-school.webp (the apple and book sign).
+python3 tools/school_rooms.py   then python3 tools/sharpen_pictures.py   (add preview.png to only look at the outlines)"""
+import base64, io, json, re, sys
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+TOP = 4   # the 2000 x 1125 pictures lose 4 rows at the top and 5 at the bottom, like every room
+def load(f, h): return Image.open(f'school-art/{f}.jpg').convert('RGB').resize((2000, h), Image.LANCZOS)
+ROOMS = {k: load(f, 1125).crop((0, TOP, 2000, TOP + 1116)) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'))}
+ROOMS['ENGINEERING'] = load('engineering', 1000)   # Mac's whole wide picture, 2 to 1
+# outlines traced in the 2000-wide pictures; [room, outline, things in front (the glow hides behind them)]
+SHAPES = {
+  'science': ['HALL', [(97, 681), (103, 681), (144, 683), (144, 673), (380, 669), (380, 678), (458, 675), (461, 676), (461, 918), (457, 919), (369, 910), (362, 909), (157, 941), (157, 943), (105, 970), (97, 971)], []],
+  'music': ['HALL', [(579, 670), (586, 671), (613, 673), (613, 664), (784, 661), (784, 669), (838, 666), (843, 667), (843, 858), (838, 858), (776, 850), (768, 850), (625, 873), (625, 875), (587, 893), (579, 892)], []],
+  'engineering': ['HALL', [(1134, 519), (1139, 519), (1198, 522), (1198, 515), (1395, 506), (1398, 507), (1398, 513), (1434, 505), (1441, 506), (1441, 733), (1435, 733), (1384, 723), (1215, 715), (1140, 719), (1134, 719)],
+                  [[(1380, 764), (1447, 662), (1466, 662), (1466, 674), (1450, 674), (1398, 764)]]],
+  'art': ['HALL', [(1734, 355), (1740, 355), (1776, 367), (1776, 362), (1934, 347), (1938, 350), (1950, 337), (1957, 336), (1957, 568), (1734, 570)],
+          [[(1660, 487), (1681, 485), (2000, 467), (2000, 479), (1681, 496), (1660, 510)], [(1660, 568), (2000, 563), (2000, 620), (1660, 620)]]],
+  'homeroom': ['HALL', [(1688, 698), (1897, 703), (1900, 704), (1900, 1005), (1886, 1003), (1708, 977), (1701, 977), (1688, 973)], []],
+  'scienceDoor': ['SCIENCE', [(86, 288), (103, 288), (130, 308), (130, 159), (136, 158), (313, 263), (313, 384), (430, 404), (430, 780), (314, 816), (277, 814), (157, 893), (157, 903), (104, 976), (86, 975)], []],
+  'labTable': ['SCIENCE', [(776, 655), (1146, 650), (1371, 736), (1371, 748), (734, 768), (734, 754)], []],
+  'engineeringDoor': ['ENGINEERING', [(1307, 464), (1533, 457), (1537, 458), (1537, 680), (1523, 678), (1372, 668), (1307, 664)], [[(1270, 634), (1376, 650), (1376, 660), (1363, 666), (1363, 700), (1270, 700)]]],
+  'artDoor': ['ART', [(1560, 357), (1866, 232), (1877, 233), (1877, 1057), (1867, 1056), (1844, 1042), (1844, 1027), (1592, 885), (1574, 887), (1560, 879)], []],
+}
+def glow(room, pts, front):
+    dy = 0 if room == 'ENGINEERING' else TOP; pts = [(x, y - dy) for x, y in pts]; xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    box = [min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)]; at = lambda q, oy=0: [(x - box[0] + 16, y - oy - box[1] + 16) for x, y in q]
+    m = Image.new('L', (box[2] + 32, box[3] + 32), 0); ImageDraw.Draw(m).polygon(at(pts), fill=255)
+    inner, outer = m.filter(ImageFilter.MaxFilter(7)), m.filter(ImageFilter.MaxFilter(19))
+    ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
+    a = ImageChops.lighter(ring, inner.point(lambda v: 50 if v > 128 else 0))
+    for f in front: ImageDraw.Draw(a).polygon(at(f, dy), fill=0)
+    im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return box, im
+G = {k: glow(*v) for k, v in SHAPES.items()}
+# the logo: the round apple and book sign in the hallway, straightened to a circle
+h = Image.open('school-art/hallway.jpg').convert('RGB'); s = h.width / 2000; K = 4
+# only the cream middle, leveled (the sign is seen at an angle), inside one even ring in the sign's own teal
+sc = 240 * K * .86 / 163; cx, cy = 1293, 290.5
+face = h.transform((240 * K, 240 * K), Image.AFFINE, (s * 143 / 163 / sc, 0, (cx - 120 * K * 143 / 163 / sc) * s, -.095 * s / sc, s / sc, (cy - 120 * K / sc + .095 * 120 * K / sc) * s), Image.BICUBIC).convert('RGBA')
+disc = Image.new('L', face.size, 0); ImageDraw.Draw(disc).ellipse([240 * K * .085] * 2 + [240 * K * .915] * 2, fill=255)
+logo = Image.new('RGBA', face.size, (71, 170, 187, 0)); ring = Image.new('L', face.size, 0); ImageDraw.Draw(ring).ellipse([8, 8, face.width - 9, face.height - 9], fill=255)
+logo.putalpha(ring); logo.paste(face, (0, 0), disc); logo = logo.resize((240, 240), Image.LANCZOS)
+if len(sys.argv) > 1:
+    out = Image.new('RGB', (2000, 2232), 'white')
+    for i, k in enumerate(('HALL', 'SCIENCE', 'ENGINEERING', 'ART')):
+        r = ROOMS[k].convert('RGBA')
+        for n, v in SHAPES.items():
+            if v[0] != k: continue
+            (x, y, _, _), g = G[n]; g = g.copy(); g.putalpha(g.getchannel('A').point(lambda v: min(255, int(v * 1.6)))); r.alpha_composite(g, (max(0, x - 16), max(0, y - 16)))
+        if k == 'HALL': out.paste(r.convert('RGB'), (0, 0))
+        else: r = r.convert('RGB').resize((660, 330 if k == 'ENGINEERING' else 368)); out.paste(r.resize((r.width, r.height)), ((i - 1) * 668, 1130))
+    out.paste(logo, (20, 1560), logo); out.crop((0, 0, 2000, 1820)).save(sys.argv[1]); sys.exit()
+def url(im, fmt, **kw): b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:image/{fmt.lower()};base64,' + base64.b64encode(b.getvalue()).decode()
+logo.save('school-art/logo.png'); logo.save('items/logo-school.webp', quality=92)
+block = '\n'.join(['// SCHOOL_ROOMS start (made by tools/school_rooms.py)'] + [f"const SCHOOL_{k} = '{url(im, 'JPEG', quality=88, optimize=True, progressive=True)}';" for k, im in ROOMS.items()] +
+  [f"const SCHOOL_LOGO = '{url(logo, 'WEBP', quality=92)}';", 'const SCHOOL_GLOW = ' + json.dumps({k: {'box': b, 'shape': url(g, 'WEBP', lossless=True)} for k, (b, g) in G.items()}) + ';', '// SCHOOL_ROOMS end'])
+t = open('index.html').read()
+if '// SCHOOL_ROOMS start' in t: t = re.sub(r'// SCHOOL_ROOMS start.*?// SCHOOL_ROOMS end', lambda m: block, t, flags=re.S)
+else: t = t.replace('const ROOMS = {', block + '\nconst ROOMS = {', 1)
+open('index.html', 'w').write(t); print('school rooms', {k: b for k, (b, g) in G.items()}, len(block) // 1024, 'KB')

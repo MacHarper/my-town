@@ -1,0 +1,28 @@
+"""Rebuild school/school.html from the game starter, the game's code (school/game-parts.txt) and its pictures.
+python3 school/build.py   (run from the My Game folder). The town's school rooms are tools/school_rooms.py."""
+import base64, io, json, os
+from PIL import Image
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+page = open('tools/game-starter.html').read()
+toolbar = open('tools/toolbar.html').read().replace('data-root="ROOT_HERE"', 'data-root="../"')
+loading = open('tools/loading.html').read().replace('Getting ready...', 'Opening the school...')
+for k, v in {'TITLE': 'School', 'BUILDING': 'school', 'BUILDING_NAME': 'School', 'COLOR': '#2f8ca3', 'SAVEKEY': 'school', 'LOADING': loading, 'TOOLBAR': toolbar}.items():
+    page = page.replace('{{%s}}' % k, v)
+parts = open('school/game-parts.txt').read()
+css, rest = parts.split('@@CSS@@')[1].split('@@HTML@@'); html, js = rest.split('@@JS@@')
+page = page.replace('</style>', css + '</style>', 1)
+a = page.index('  <div class="play" id="play">'); b = page.index('</div>', a) + 6; page = page[:a] + html.strip('\n') + page[b:]
+ART, SIZE = {}, {}
+def add(key, f, maxw=640, q=90):
+    im = Image.open(f)
+    if im.mode != 'RGB': im = im.convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())   # things stand right on the table
+    if im.width > maxw: im = im.resize((maxw, round(im.height * maxw / im.width)), Image.LANCZOS)
+    o = io.BytesIO(); im.save(o, 'WEBP', quality=q, method=6); ART[key], SIZE[key] = 'data:image/webp;base64,' + base64.b64encode(o.getvalue()).decode(), im.size
+add('table', 'school/art/lab-table.jpg', 2000, 92); add('logo', 'school-art/logo.png'); add('scientist', 'items/career-scientist.webp')
+# every thing in the lab is one of Mac's pictures
+for k in 'sticks jar sponge sock shopbag box cola pressplate'.split(): add(k, f'waste-center/art/items/{k}.png')
+for k, f in {'padlock': 'junk-padlock', 'rope': 'dog-rope', 'spoon': 'junk-spoon', 'pan': 'junk-saucepan', 'bottle': 'junk-metal-bottle', 'crate': 'junk-red-bin', 'wcan': 'junk-watering-can',
+             'thermos': 'junk-thermos', 'radio': 'junk-radio', 'lamp': 'junk-desk-lamp', 'flashlight': 'made-flashlight'}.items(): add(k, f'items/{f}.webp')
+art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'
+page = page.replace('const ART = {};\n', art, 1).replace('// ---------- The game ----------\n', '// ---------- The game ----------\n' + js.strip('\n') + '\n', 1).replace('<h2>School</h2>', '', 1)
+open('school/school.html', 'w').write(page); print('built school.html', round(len(page) / 1e6, 2), 'MB')
