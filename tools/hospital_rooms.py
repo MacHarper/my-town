@@ -146,9 +146,9 @@ cool = lambda p: p[2] >= p[0] - 12                      # gray, blue and teal ma
 steel = lambda p: max(p) - min(p) < 40 and sum(p) > 420 and p[2] - p[0] < 30  # the steel sink (not the light blue pillow)
 behind = lambda p: steel(p) or (p[0] > 225 and p[1] > 190 and p[2] > 135) or (p[0] > 160 and p[1] < 110 and p[2] < 110)   # sink, cream wall, red trim: not the patient
 HALL = {
-    'or': glow_of('images/hospital-hallway.jpg', [(200, 272), (446, 338), (446, 842), (206, 928)]),
-    'rad': glow_of('images/hospital-hallway.jpg', [(694, 358), (918, 358), (918, 772), (694, 772)]),
-    'exam': glow_of('images/hospital-hallway.jpg', [(1604, 344), (1822, 302), (1818, 966), (1604, 860)]),
+    'or': glow_of('images/hospital-hallway.jpg', [(194, 273), (442, 339), (442, 847), (200, 934)]),
+    'rad': glow_of('images/hospital-hallway.jpg', [(692, 359), (917, 359), (917, 777), (692, 777)]),
+    'exam': glow_of('images/hospital-hallway.jpg', [(1609, 345), (1829, 303), (1825, 972), (1609, 865)]),
 }
 # the sink's glow comes from the sink's own picture: every gray-blue pixel of the basin and cabinet joined to the middle,
 # with holes filled and the edge smoothed, so there are no specks (color tracing of only the steel left gaps; Mac, Dec 5, 2026)
