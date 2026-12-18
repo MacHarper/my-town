@@ -1,12 +1,12 @@
 """The School's rooms (Mac, Dec 18, 2026): the hallway you walk into, the Science Lab, Engineering Lab, Music Room and Art Room, from Mac's pictures in school-art/.
 Writes pictures and glows between the SCHOOL_ROOMS markers in index.html, and school-art/logo.png + items/logo-school.webp (the apple and book sign).
-python3 tools/school_rooms.py   then python3 tools/sharpen_pictures.py (it leaves these alone: they are already 3400 wide)   (add preview.png to only look at the outlines)"""
+python3 tools/school_rooms.py   then python3 tools/sharpen_pictures.py (it leaves these alone: they are already 3740 wide)   (add preview.png to only look at the outlines)"""
 import base64, io, json, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 TOP = 4   # the 2000 x 1125 pictures lose 4 rows at the top and 5 at the bottom, like every room
 def load(f, h): return Image.open(f'school-art/{f}.jpg').convert('RGB').resize((2000, h), Image.LANCZOS)
 ROOMS = {k: load(f, 1125).crop((0, TOP, 2000, TOP + 1116)) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'))}
-ROOMS['ENGINEERING'] = load('engineering', 1000)   # Mac's whole wide picture, 2 to 1
+ROOMS['ENGINEERING'] = load('engineering', 1012)   # Mac's whole wide picture
 # outlines traced in the 2000-wide pictures; [room, outline, things in front (the glow hides behind them)]
 SHAPES = {
   'science': ['HALL', [(97, 681), (103, 681), (144, 683), (144, 673), (380, 669), (380, 678), (458, 675), (461, 676), (461, 918), (457, 919), (369, 910), (362, 909), (157, 941), (157, 943), (105, 970), (97, 971)], []],
@@ -18,7 +18,8 @@ SHAPES = {
   'homeroom': ['HALL', [(1688, 698), (1897, 703), (1900, 704), (1900, 1005), (1886, 1003), (1708, 977), (1701, 977), (1688, 973)], []],
   'scienceDoor': ['SCIENCE', [(86, 288), (103, 288), (130, 308), (130, 159), (136, 158), (313, 263), (313, 384), (430, 404), (430, 780), (314, 816), (277, 814), (157, 893), (157, 903), (104, 976), (86, 975)], []],
   'labTable': ['SCIENCE', [(776, 655), (1146, 650), (1371, 736), (1371, 748), (734, 768), (734, 754)], []],
-  'engineeringDoor': ['ENGINEERING', [(1307, 464), (1533, 457), (1537, 458), (1537, 680), (1523, 678), (1372, 668), (1307, 664)], [[(1270, 634), (1376, 650), (1376, 660), (1363, 666), (1363, 700), (1270, 700)]]],
+  'engineeringDoor': ['ENGINEERING', [(1286, 472), (1537, 464), (1541, 466), (1541, 711), (1525, 711), (1409, 701), (1286, 691)],
+                      [[(1250, 669), (1286, 672), (1361, 680), (1361, 688), (1350, 691), (1350, 730), (1250, 730)]]],   # Mac's flatter lab (Dec 18, 2026); the table stands in front
   'artDoor': ['ART', [(1560, 357), (1866, 232), (1877, 233), (1877, 1057), (1867, 1056), (1844, 1042), (1844, 1027), (1592, 885), (1574, 887), (1560, 879)], []],
 }
 def glow(room, pts, front):
@@ -51,12 +52,12 @@ if len(sys.argv) > 1:
     out.paste(logo, (20, 1560), logo); out.crop((0, 0, 2000, 1820)).save(sys.argv[1]); sys.exit()
 def url(im, fmt, **kw): b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:image/{fmt.lower()};base64,' + base64.b64encode(b.getvalue()).decode()
 logo.save('school-art/logo.png'); logo.save('items/logo-school.webp', quality=92)
-# the pictures the game shows: straight from Mac's originals at 3400 wide, never shrunk first (Mac, Dec 18, 2026: sharper)
+# the pictures the game shows: straight from Mac's originals at 3740 wide, never shrunk first (Mac, Dec 18, 2026: sharper)
 def big(f, h):
     im = Image.open(f'school-art/{f}.jpg').convert('RGB'); k = im.width / 2000
     if h == 1125: im = im.crop((0, round(TOP * k), im.width, round((TOP + 1116) * k))); h = 1116
-    return im.resize((3400, round(h * 1.7)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
-ROOMS = {k: big(f, 1000 if k == 'ENGINEERING' else 1125) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('ENGINEERING', 'engineering'))}
+    return im.resize((3740, round(h * 1.87)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
+ROOMS = {k: big(f, 1012 if k == 'ENGINEERING' else 1125) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('ENGINEERING', 'engineering'))}
 block = '\n'.join(['// SCHOOL_ROOMS start (made by tools/school_rooms.py)'] + [f"const SCHOOL_{k} = '{url(im, 'JPEG', quality=90, optimize=True, progressive=True)}';" for k, im in ROOMS.items()] +
   [f"const SCHOOL_LOGO = '{url(logo, 'WEBP', quality=92)}';", 'const SCHOOL_GLOW = ' + json.dumps({k: {'box': b, 'shape': url(g, 'WEBP', lossless=True)} for k, (b, g) in G.items()}) + ';', '// SCHOOL_ROOMS end'])
 t = open('index.html').read()

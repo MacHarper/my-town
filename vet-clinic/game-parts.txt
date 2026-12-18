@@ -524,14 +524,16 @@ const CRATES = (() => {
   if (two.length < 2 || two[0] === two[1]) two = shuffled(cats).slice(0, 2);
   return { dogs: twoDogs, cats: two };
 })();
+const BIG_DOG = { h: 186, down: 11 };   // a dog over 40 lb fills its crate, its paws just behind the bed's front (Mac, Dec 18, 2026)
 function crateDogH(d) {   // bigger dogs sit taller in the bed (the same size groups as the food chart)
   const k = SIZES[Math.max(0, FOOD.dog.findIndex(r => d.weight <= r.upTo))] || 1;
+  if (k === 1) return BIG_DOG.h;
   return EXTRAS.dogSlots[0].h * k / SIZES[1] * (d.weight <= 20 ? .9 : 1);   // small dogs a little smaller, so they don't look as big as the big dogs
 }
 function extrasSvg() {
   let s = '';
   EXTRAS.dogSlots.forEach((p, i) => { const d = CRATES.dogs[i]; if (!d) return; const h = crateDogH(d), w = h * 443 / 560;
-    s += `<g id="crate-${d.id}" class="extra"><image href="${ART[d.art]}" x="${p.cx - w / 2}" y="${p.bottom - h}" width="${w}" height="${h}"/>
+    s += `<g id="crate-${d.id}" class="extra"><image href="${ART[d.art]}" x="${p.cx - w / 2}" y="${p.bottom + (h === BIG_DOG.h ? BIG_DOG.down : 0) - h}" width="${w}" height="${h}"/>
     <clipPath id="bedFrontClip-${i}"><path d="${p.bedFront}"/></clipPath><image href="${ART.room}" x="0" y="0" width="1984" height="1116" clip-path="url(#bedFrontClip-${i})"/></g>`; });
   EXTRAS.catSlots.forEach((c, i) => { const cat = CRATES.cats[i]; if (!cat) return; const ch = c.w * 400 / 498;
     s += `<g id="crate-${cat.id}" class="extra"><image href="${ART[cat.id + 'Sleep']}" x="${c.cx - c.w / 2}" y="${c.bottom - ch}" width="${c.w}" height="${ch}"/>

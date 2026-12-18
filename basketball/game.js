@@ -9,17 +9,17 @@ const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-// The court picture's own numbers (2000 x 1116): the floor lines meet at the horizon (HOR 655); the rim's middle is at (1000, 386),
-// 62.5 wide each way; the glass is 800 to 1200 across and 200 to 445 down. The ball waits at (1000, 890), above the directions.
-// Sizes in the court: the ball is F away from you and the rim 1.75 times farther, so the ball looks 56 big in your hand and 32 at the rim.
-const SECONDS = 30, POINTS = 3, HOR = 655, F = 1000, Z0 = 1000, ZR = 1750, RB = 56;
-const YC = (905 - HOR) * ZR / F;                    // your eye's height: the floor under the rim is at 905 in the picture
-const Y0 = YC + HOR - 890, YR = YC + (HOR - 386) * ZR / F, RR = 62.5 * ZR / F, RT = 5;   // the ball in your hand, the rim's height and size
-const ZB = ZR + RR + 25, BW = 200 * ZB / F, BTOP = YC + (HOR - 200) * ZB / F, BBOT = YC + (HOR - 445) * ZB / F;   // the backboard
+// The court picture's own numbers (2000 x 1116; Mac's flatter court, Dec 18, 2026): the floor lines meet at the horizon (HOR 558); the rim's middle is at
+// (1000, 350), 51.5 wide each way; the backboard is 859 to 1141 across and 214 to 401 down. The ball waits at (1000, 890), above the directions.
+// Sizes in the court: the ball is F away from you and the rim 2.124 times farther, so the ball looks 56 big in your hand and 26 at the rim (the same ball and rim as before).
+const SECONDS = 30, POINTS = 3, HOR = 558, F = 1000, Z0 = 1000, ZR = 2124, RB = 56;
+const YC = (755 - HOR) * ZR / F;                    // your eye's height: the floor under the rim is at 755 in the picture
+const Y0 = YC + HOR - 890, YR = YC + (HOR - 350) * ZR / F, RR = 51.5 * ZR / F, RT = 5;   // the ball in your hand, the rim's height and size
+const ZB = ZR + RR + 25, BW = 141 * ZB / F, BTOP = YC + (HOR - 214) * ZB / F, BBOT = YC + (HOR - 401) * ZB / F;   // the backboard
 const GRAV = 5000, IDEAL = 2400;                    // gravity, and the flick speed that drops right into the rim
 const scr = (X, Y, z) => ({ x: 1000 + X * F / z, y: HOR - (Y - YC) * F / z, g: HOR + YC * F / z, r: RB * F / z });   // the court -> the picture
-const NET = { x: 925, y: 376, w: 150, h: 129 };     // the net laid over a ball dropping through (basketball/cut_art.py)
-const SB = { x: 428, y: 215, w: 360, k: 360 / 868 };   // the scoreboard on the wall at the left of the hoop
+const NET = { x: 940, y: 350, w: 120, h: 94 };     // the net laid over a ball dropping through (basketball/cut_art.py)
+const SB = { x: 1324, y: 262, w: 408, k: 408 / 868 };   // the scoreboard on the wall at the right of the hoop, where the banner hangs
 
 let balls = [], hand = null, score = 0, made = 0, shots = 0, left = SECONDS, t0 = 0, state = 'hello', drag = null;
 let back, front, shadows, netG, netT = 0, clockG, scoreG, flash;
@@ -36,7 +36,7 @@ function drawRoom() {
   shadows = el('g', {}, room); back = el('g', {}, room);
   netG = el('g', {}, room);   // the front of the rim and the net, over a ball that drops through
   el('image', { href: ART.net, x: NET.x, y: NET.y, width: NET.w, height: NET.h }, netG);
-  el('path', { d: 'M 937.5 386 A 62.5 7.8 0 0 0 1062.5 386', fill: 'none', stroke: '#d66136', 'stroke-width': 4.8, 'stroke-linecap': 'round' }, netG);
+  el('path', { d: 'M 949.5 351 A 50.5 9 0 0 0 1050.5 351', fill: 'none', stroke: '#c25c19', 'stroke-width': 3.6, 'stroke-linecap': 'round' }, netG);
   front = el('g', {}, room);
   flash = el('text', { x: 1000, y: 640, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 110, fill: '#e8742c', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
   showBoard();
@@ -129,7 +129,7 @@ function shoot(vx, vy) {
   setTasks();
   const p = Math.min(1.7, Math.max(.5, Math.hypot(vx, vy) / IDEAL));
   const zT = ZR + (p - 1) * 420;                             // where it comes down through the rim's height
-  const aim = (vx / -vy) * (890 - 386) * .84;                // the flick's line, carried up to the rim (a little help toward the middle; 5% less help, Mac Dec 6, 2026)
+  const aim = (vx / -vy) * (890 - 350) * .646;                // the flick's line, carried up to the rim (a little help toward the middle; 5% less help, Mac Dec 6, 2026; the same help as on the closer court)
   const YA = YR + 330 * Math.min(1.25, p);                   // the top of its arc
   const up = Math.sqrt(2 * GRAV * (YA - Y0)), T = up / GRAV + Math.sqrt(2 * (YA - YR) / GRAV);
   Object.assign(b, { flying: true, vY: up, vz: (zT - Z0) / T, vX: aim * zT / F / T, fade: 1 });

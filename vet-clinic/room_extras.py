@@ -23,9 +23,9 @@ for name, cx, bottom, bw in BOWLS:
 buf = io.BytesIO(); out.convert("RGB").save(buf, "JPEG", quality=90, optimize=True, progressive=True)
 open("images/vet-room-town.jpg", "wb").write(buf.getvalue()); room_url = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
-def small(path, w, h):   # a small, sharp copy for the town (twice the size it is drawn)
-    im = Image.open(path).convert("RGBA").resize((w * 2, h * 2), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, "WEBP", quality=85); return "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
+def small(path, w, h):   # a small, sharp copy for the town (three times the size it is drawn)
+    im = Image.open(path).convert("RGBA").resize((w * 3, h * 3), Image.LANCZOS)
+    b = io.BytesIO(); im.save(b, "WEBP", quality=90); return "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
 
 parts = open("vet-clinic/game-parts.txt").read()
 pets = parts[parts.index("const PETS = {"):parts.index("};", parts.index("const PETS = {"))]
@@ -33,7 +33,9 @@ dogs_txt, cats_txt = pets.split("  cat: [")
 dogs, cats = [], []
 for pid, wt in re.findall(r"id: '(\w+)'.*?weight: (\d+)", dogs_txt, re.S):
     k = next(k for up, k in SIZES if int(wt) <= up); h = round(DOG_SLOTS[0]["h"] * k / .82 * (.9 if int(wt) <= 20 else 1)); w = round(h * 443 / 560)
-    dogs.append(dict(id=pid, h=h, src=small("vet-clinic/art/pets/%s-sit.webp" % pid, w, h)))
+    big = k == 1
+    if big: h, w = 186, 147   # a dog over 40 lb fills its crate (BIG_DOG in game-parts.txt; Mac, Dec 18, 2026)
+    dogs.append(dict(id=pid, h=h, down=11 if big else 0, src=small("vet-clinic/art/pets/%s-sit.webp" % pid, w, h)))
 for pid in re.findall(r"id: '(\w+)'", cats_txt):
     f = "vet-clinic/art/pets/%s-sleep.webp" % pid
     if os.path.exists(f): cats.append(dict(id=pid, src=small(f, 136, 109)))
