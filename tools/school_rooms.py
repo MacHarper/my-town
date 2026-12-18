@@ -1,6 +1,6 @@
 """The School's rooms (Mac, Dec 18, 2026): the hallway you walk into, the Science Lab, Engineering Lab, Music Room and Art Room, from Mac's pictures in school-art/.
 Writes pictures and glows between the SCHOOL_ROOMS markers in index.html, and school-art/logo.png + items/logo-school.webp (the apple and book sign).
-python3 tools/school_rooms.py   then python3 tools/sharpen_pictures.py   (add preview.png to only look at the outlines)"""
+python3 tools/school_rooms.py   then python3 tools/sharpen_pictures.py (it leaves these alone: they are already 3400 wide)   (add preview.png to only look at the outlines)"""
 import base64, io, json, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 TOP = 4   # the 2000 x 1125 pictures lose 4 rows at the top and 5 at the bottom, like every room
@@ -51,7 +51,13 @@ if len(sys.argv) > 1:
     out.paste(logo, (20, 1560), logo); out.crop((0, 0, 2000, 1820)).save(sys.argv[1]); sys.exit()
 def url(im, fmt, **kw): b = io.BytesIO(); im.save(b, fmt, **kw); return f'data:image/{fmt.lower()};base64,' + base64.b64encode(b.getvalue()).decode()
 logo.save('school-art/logo.png'); logo.save('items/logo-school.webp', quality=92)
-block = '\n'.join(['// SCHOOL_ROOMS start (made by tools/school_rooms.py)'] + [f"const SCHOOL_{k} = '{url(im, 'JPEG', quality=88, optimize=True, progressive=True)}';" for k, im in ROOMS.items()] +
+# the pictures the game shows: straight from Mac's originals at 3400 wide, never shrunk first (Mac, Dec 18, 2026: sharper)
+def big(f, h):
+    im = Image.open(f'school-art/{f}.jpg').convert('RGB'); k = im.width / 2000
+    if h == 1125: im = im.crop((0, round(TOP * k), im.width, round((TOP + 1116) * k))); h = 1116
+    return im.resize((3400, round(h * 1.7)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
+ROOMS = {k: big(f, 1000 if k == 'ENGINEERING' else 1125) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('ENGINEERING', 'engineering'))}
+block = '\n'.join(['// SCHOOL_ROOMS start (made by tools/school_rooms.py)'] + [f"const SCHOOL_{k} = '{url(im, 'JPEG', quality=90, optimize=True, progressive=True)}';" for k, im in ROOMS.items()] +
   [f"const SCHOOL_LOGO = '{url(logo, 'WEBP', quality=92)}';", 'const SCHOOL_GLOW = ' + json.dumps({k: {'box': b, 'shape': url(g, 'WEBP', lossless=True)} for k, (b, g) in G.items()}) + ';', '// SCHOOL_ROOMS end'])
 t = open('index.html').read()
 if '// SCHOOL_ROOMS start' in t: t = re.sub(r'// SCHOOL_ROOMS start.*?// SCHOOL_ROOMS end', lambda m: block, t, flags=re.S)
