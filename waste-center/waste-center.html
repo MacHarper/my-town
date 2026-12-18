@@ -193,8 +193,9 @@
 <!-- ===== toolbar (same on every screen; paste right after <body>; follows style-guide.md) ===== -->
 <style>
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
-     (--br). No blurry shine. Change it here, once; tools/buttons_3d.py puts it on new buttons */
-  :root { --b3d: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(40, 20, 60, .12); --br: 10px; }
+     (--br). No blurry shine: --shine is the crisp slanted glare of the buildings' windows, on every colored toolbar button (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */
+  :root { --b3d: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(40, 20, 60, .12); --br: 10px;
+    --shine: linear-gradient(118deg, transparent 0 13%, rgba(255, 255, 255, .24) 13.5% 31%, transparent 31.5% 38%, rgba(255, 255, 255, .16) 38.5% 45%, transparent 45.5%), linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 60%); }
   #tb { position: fixed; right: 12px; bottom: 12px; z-index: 58;   /* above every pop-up's dim, so the toolbar always works (Mac, Nov 29, 2026) */ display: flex; align-items: flex-end; gap: 16px;
     padding: 11px 11px 15px 13px; background: #fff; border-radius: 28px;
     box-shadow: 0 0 0 2px #f3edf8, 0 10px 30px rgba(120, 60, 120, .18); font-family: Verdana, Geneva, sans-serif;
@@ -204,7 +205,7 @@
   html body .ad-btns, html body #tbPlay .tp-btns { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 10px; }
   #tb button { font-family: inherit; border: none; -webkit-tap-highlight-color: transparent; }
   /* every toolbar button is a raised pop-out like Dress Up's trash and All Done: a solid color, a darker pressed edge and a soft shadow */
-  #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: var(--br); background: var(--c); cursor: pointer;
+  #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: var(--br); background: var(--shine), var(--c); cursor: pointer;
     box-shadow: var(--b3d), 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s, filter .21s; }
   #tb .tb-btn:hover { filter: brightness(1.05); }
   #tb .tb-pink { --c: #e0457b; --e: #b8336a; } #tb .tb-blue { --c: #4a9be0; --e: #3479b8; } #tb .tb-yellow { --c: #ffc94d; --e: #d9a531; }
@@ -480,7 +481,7 @@
     box-shadow: 0 -2px 0 #f3edf8, 0 -8px 24px rgba(120, 60, 120, .12); }
   #tb .tb-me { width: 101px; height: 134px; margin-top: -61px; padding: 7px; border-radius: var(--br); }   /* the doll pokes up out of the bar like before, 5% bigger (Mac, Dec 3, 2026) */
   html body #tb > .backtown { position: static; margin: 0 auto 0 0; align-self: flex-end; height: 64px; min-width: 64px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px;
-    padding: 0 18px 0 10px; border-radius: var(--br); background: #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
+    padding: 0 18px 0 10px; border-radius: var(--br); background: var(--shine), #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
     box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; flex: none; }
   html body #tb > .backtown:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #b8336a, 0 3px 8px rgba(74, 59, 92, .12); }
   html body #tb > .backtown[hidden], html.closet.dressing body #tb > .cl-back { display: none; }
