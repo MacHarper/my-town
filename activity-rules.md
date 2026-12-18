@@ -99,7 +99,7 @@ Every building opens the same way, the Vet Clinic way:
 
 - **Task bar and step pills look like the Vet Clinic's** (Mac, Dec 6, 2026). Main tasks in the task bar: the building's logo and name, a divider, then pills joined by dots (`.task` + `.trail`), each with its picture in a white circle; the current one is sunny yellow, bigger and raised; done ones are white with a green check. Steps inside a job's pop-up (the bath's Soap, Rinse, Dry, Brush; the operating room's Heart clip, Mask) use the same pills a little smaller, with their pictures, side by side with no dots. Never plain word pills or a typed check mark.
 
-- **Finishing a career gives you the outfit** (Mac, Dec 17, 2026; a game rule): a career's outfit goes into My Closet for free only when you finish helping with that career, the moment its check appears in Careers: every step of the job (for example, all the operating room steps for the Surgeon), or Okay! on the card for careers with no job (Barista, Host, Waitress). Meeting the person is not enough. No message or animation. Every career is listed in Careers. **Only the outfit and its shoes** (a game rule): a career outfit never comes with a hat, mask or gloves (no Chef Hat, no surgeon cap or mask). The Department Store never shows those outfits. Careers already helped or met count too. Every new career card gets a line in `UNIFORMS` in tools/toolbar.html (its set then leaves the store by itself).
+- **Finishing a career gives you the outfit** (Mac, Dec 17, 2026; a game rule): a career's outfit goes into My Closet for free only when you finish helping with that career, the moment its check appears in Careers: every step of the job (for example, all the operating room steps for the Surgeon), or OK! on the card for careers with no job (Barista, Host, Waitress). Meeting the person is not enough. No message or animation. Every career is listed in Careers. **Only the outfit and its shoes** (a game rule): a career outfit never comes with a hat, mask or gloves (no Chef Hat, no surgeon cap or mask). The Department Store never shows those outfits. Careers already helped or met count too. Every new career card gets a line in `UNIFORMS` in tools/toolbar.html (its set then leaves the store by itself).
 
 ## 10. Things in rooms look real (Mac, Nov 26, 2026)
 Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>` before publishing any game change; it catches the ones a script can see.
@@ -158,12 +158,14 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 
 **What the player sees**
 - A half circle in red, yellow and green with a pointer. It has nine hidden sections and the pointer follows the real score; it is never random. The button's small meter moves too.
-- Nine ratings, each with its own badge: red: Very Bad, Bad, Not Great; yellow: Not Bad, Okay, Good; green: Very Good, Great, Excellent. The word wears its color.
+- Nine ratings, each with its own badge: red: Very Bad, Bad, Not Great; yellow: Not Bad, OK, Good (always written OK, never Okay: Mac, Dec 17, 2026); green: Very Good, Great, Excellent. The word wears its color.
 - **Never show a number**, or how much any food or activity is worth. Players find out by trying things.
 - Five white rounded boxes in a row for foods (the food's picture), five below for activities (a picture of the thing: soccer ball, basketball, paddle, mallet...), newest first; empty boxes until used.
 - In the red or yellow, one short idea for whatever holds the rating back most ("Eat a fruit or vegetable to be healthier!"). It has no label. Nothing in the green.
 
-**The health button's first time** (Mac, Dec 17, 2026): the health button stays out of the toolbar until the player eats something. After the first food's pop-up closes, the button pops in with sparkles, a glow, the yellow arrow and the hand pressing it. Tapping it opens My health with a short tutorial: a sideways arrow at the foods row ("These are the foods you eat."), one at the activities row ("These are the things you do."), then one card on getting healthier, very generally. Saved as `healthOn` and `healthTut`. On a phone, with no room beside the rows, the arrow points up from just under the row.
+**Hospital activities** (Mac, Dec 17, 2026) show the hallway's door signs, redrawn facing you by `tools/hospital_signs.py`: green exam sign (checkup), red operating sign (operation), blue scanner sign (`scan`, when a radiology scan is done).
+
+**The health button's first time** (Mac, Dec 17, 2026): the health button stays out of the toolbar until the player eats something. After the first food's pop-up closes, the button pops in with sparkles, a glow, the yellow arrow and the hand pressing it. Tapping it opens My health with a short tutorial: a sideways arrow at the foods row ("These are the foods you eat."), one at the activities row ("These are the things you do."), then one card on getting healthier, very generally. From the moment it appears until it is tapped, nothing else on the screen can be clicked (Mac, Dec 17, 2026). Saved as `healthOn` and `healthTut`. On a phone, with no room beside the rows, the arrow points up from just under the row.
 
 **What counts:** only the 5 foods and 5 activities shown; anything older no longer matters.
 
@@ -181,7 +183,7 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - The same activity again and again is one activity until something else is done in between (basketball, cooking, basketball is three). Two jobs in the same building are two activities. Anything bought at the Department Store is "Shopping".
 - **Every new job or game** gets a line in `ACTS` (with `fit: 1` if it is exercise) and a picture (`items/act-<id>.webp`). Jobs are found by their money words; a game with no money calls `tbActivity(id)` when a round ends.
 
-**The hidden math:** score = 1 + food (0 to 5.6) + activities (0 to 2.4) + third exercise (0.5), never over 9. The rating is the whole number: 1 Very Bad (1.0 to 1.9), 2 Bad, 3 Not Great, 4 Not Bad, 5 Okay, 6 Good, 7 Very Good, 8 Great, 9 Excellent (exactly 9).
+**The hidden math:** score = 1 + food (0 to 5.6) + activities (0 to 2.4) + third exercise (0.5), never over 9. The rating is the whole number: 1 Very Bad (1.0 to 1.9), 2 Bad, 3 Not Great, 4 Not Bad, 5 OK, 6 Good, 7 Very Good, 8 Great, 9 Excellent (exactly 9).
 - Food: 3 different fruits and vegetables with both kinds 3.8 (0.9 off for each missing, 0.35 off for each repeat, 0.4 off for only one kind); a healthy meal 1.8, an OK meal 0.9. Sweets: dessert 1, muffin 0.5, cake 1.5; the first 1 is free, then they take away.
 - Activities: one exercise 1.2, the same one twice 1.8, two different 2.4.
 - **New players** (fewer than 5 foods): the same math on what they have eaten, mixed with a middle score that fades out with each food. They start at Not Bad.
@@ -192,3 +194,8 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - **Toolbar order:** the tutorial's toolbar cards go in the order of the toolbar buttons, left to right. If the toolbar changes, the tutorial changes with it: index.html sorts the cards by where each card's button sits in `#tb` (a card that isn't about a button, like the Department Store card, rides with the one it follows via `at`). A new toolbar button that needs teaching gets its own card, put in by its button.
 - **Real buttons:** every button the tutorial shows is a copy of the real toolbar button, with its icon and color (never an empty square). Check every tutorial card after any toolbar change.
 - **Don't give away goals:** the Trophies card only shows tapping the button and the screen of trophies not won yet (gray). The Careers card shows a few roomy career cards, not every one squeezed in.
+
+## 15. My money (Mac, Dec 17, 2026; a game rule)
+- The **money button** opens My money, a pop-up like My health (`#tbMon` in `tools/toolbar.html`). It is a simple budget for 2nd and 3rd graders, as one math sentence: Started with + Earned - Spent = Left. It always adds up.
+- **Where I spent it:** Food (cafe and restaurant), Shopping (Department Store), Arcade, Hair, each with its picture, its amount and a bar (its share of everything spent). **My list** is every line of money in and out, newest at the bottom.
+- A new place that takes money goes in `where` in `renderMoney`. Mac may add more here later.

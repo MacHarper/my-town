@@ -3,7 +3,7 @@ python3 community-cafe/tools/cafe_rooms.py"""
 import base64, io, json, re
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
-def glow(draw_shape, box):
+def glow(draw_shape, box, hide=None):
     """the room glow, the same as the salon chair's (style-guide.md Highlights): a thin soft #fff6b0 line about 6 wide,
     just outside the thing's outline, and a faint fill over the thing. Sized like the spot plus 16 on each side."""
     x, y, w, h = box
@@ -12,6 +12,8 @@ def glow(draw_shape, box):
     ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
     fill = inner.point(lambda v: 63 if v > 128 else 0)
     a = ImageChops.lighter(ring, fill)
+    if hide:   # furniture in front: the glow passes behind it (activity-rules.md 10)
+        cut = Image.new('L', m.size, 255); hide(ImageDraw.Draw(cut), 16 - x, 16 - y); a = ImageChops.multiply(a, cut)
     im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a)
     b = io.BytesIO(); im.save(b, 'WEBP', lossless=True); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
@@ -34,7 +36,10 @@ def logo():   # the cafe icon (community-cafe/art/cafe-logo.png: Mac's cup, dark
 
 TABLE = (630, 610, 746, 344)
 out = {
-  'frontDoor': glow(lambda d, ox, oy: d.rounded_rectangle([1520 + ox, 208 + oy, 1945 + ox, 900 + oy], 12, fill=255), (1518, 206, 430, 696)),
+  # the doorway traced along its real frame (slanted top beam, the right post's side face, the floor line between the posts);
+  # the glass case in front of the left post hides the glow there (Mac, Dec 17, 2026)
+  'frontDoor': glow(lambda d, ox, oy: d.polygon([(1515 + ox, 258 + oy), (1934 + ox, 208 + oy), (1948 + ox, 214 + oy), (1948 + ox, 904 + oy), (1515 + ox, 822 + oy)], fill=255),
+                    (1500, 196, 462, 724), hide=lambda d, ox, oy: d.rectangle([1400 + ox, 688 + oy, 1521 + ox, 1100 + oy], fill=0)),
 }
 def small(path, w):   # a small picture for the career card buttons
     im = Image.open(path); im.thumbnail((w, w)); b = io.BytesIO(); im.save(b, 'WEBP', quality=90); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
@@ -48,7 +53,11 @@ block = ('// CAFE_ROOMS start (made by community-cafe/tools/cafe_rooms.py)\n'
          f"const CAFE_KITCHEN = '{jpg('images/cafe-kitchen-room.jpg')}';\n"
          '// CAFE_ROOMS end\n')
 t = open('index.html').read()
-if '// CAFE_ROOMS start' in t:
+if '// CAFE_ROOMS start' in t:   # only the cafe's own lines change: other builders keep their lines in this block too (PC_LOGO, DEPT_GLOW, PC_GLOW)
+    for line in [l for l in block.split('\n') if l.startswith('const CAFE_GLOW')]:   # CAFE_PICS in the game has more pictures than this script makes
+        name = line.split(' =')[0]; t = re.sub(re.escape(name) + r' = .*\n', lambda m: line + '\n', t, count=1)
+    open('index.html', 'w').write(t); print('cafe rooms updated'); raise SystemExit
+if False:
     t = re.sub(r'// CAFE_ROOMS start.*?// CAFE_ROOMS end\n', lambda m: block, t, flags=re.S)
 else:
     t = t.replace('const ROOMS = {', block + 'const ROOMS = {', 1)

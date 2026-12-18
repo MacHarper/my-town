@@ -59,13 +59,35 @@
   #tb .tb-slot svg { width: 22px; height: 22px; opacity: .5; }
   #tb .tb-slot img { width: 84%; height: 84%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
   #tb .tb-slot.new img { animation: tbStamp .693s cubic-bezier(.3, 1.6, .5, 1); }
-  #tb .tb-list { width: 290px; max-width: calc(100vw - 40px); font-size: 15px; }
-  #tb .tb-list h4 { margin: 0 0 10px; font-size: 18px; text-align: center; }
-  #tb .tb-lines { max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-  #tb .tb-line { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 12px; background: #f8f4fc; }
-  #tb .tb-line b { white-space: nowrap; }
-  #tb .tb-line .plus { color: #3e6e4b; } #tb .tb-line .minus { color: #b8336a; }
-  #tb .tb-total { display: flex; justify-content: space-between; margin-top: 10px; padding: 10px 10px 0; border-top: 3px solid #f3edf8; font-size: 18px; font-weight: bold; }
+  /* My money (Mac, Dec 17, 2026): a pop-up like My health */
+  #tbMon { position: fixed; inset: 0; z-index: 57; display: flex; align-items: center; justify-content: center; padding: 16px 16px 120px; box-sizing: border-box;
+    background: rgba(43, 35, 64, .3); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
+  #tbMon.open { opacity: 1; pointer-events: auto; }
+  #tbMon .mo-box { position: relative; width: min(720px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 24px 30px 28px; background: #fff; border-radius: 30px; color: #4a3b5c; text-align: center;
+    box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .25); transform: translateY(30px) scale(.7); transform-origin: 35% 100%; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #tbMon.open .mo-box { transform: none; }
+  #tbMon h3 { margin: 0 0 20px; font-size: 30px; } #tbMon h4 { margin: 0 0 10px; font-size: 17px; text-align: left; }
+  #tbMon .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
+  #tbMon .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
+  #tbMon .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
+  #tbMon .mo-sum { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 24px; }
+  #tbMon .mo-sum div { flex: 1; min-width: 0; padding: 12px 6px; border-radius: 16px; background: #f8f4fc; }
+  #tbMon .mo-sum span { display: block; font-size: 15px; margin-bottom: 4px; white-space: nowrap; } #tbMon .mo-sum b { font-size: 27px; }
+  #tbMon .mo-sum i { font-style: normal; font-size: 28px; font-weight: bold; }
+  #tbMon .mo-sum .in { background: #e6f6ec; } #tbMon .mo-sum .in b { color: #3e6e4b; } #tbMon .mo-sum .out { background: #fdeaf2; } #tbMon .mo-sum .out b { color: #b8336a; }
+  #tbMon .mo-sum .left { background: #5fae7a; color: #fff; }
+  #tbMon .mo-main { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; text-align: left; } #tbMon .mo-main > div { min-width: 0; }
+  #tbMon .mo-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 3px 12px; align-items: center; margin-bottom: 12px; font-size: 16px; }
+  #tbMon .mo-row img { grid-row: 1 / 3; width: 40px; height: 40px; object-fit: contain; }
+  #tbMon .mo-bar { grid-column: 2 / 4; height: 12px; border-radius: 6px; background: #f3edf8; overflow: hidden; } #tbMon .mo-bar i { display: block; height: 100%; border-radius: 6px; background: #e0457b; }
+  #tbMon .tb-lines { max-height: 204px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  #tbMon .tb-line { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 12px; background: #f8f4fc; }
+  #tbMon .tb-line b { white-space: nowrap; } #tbMon .tb-line .plus { color: #3e6e4b; } #tbMon .tb-line .minus { color: #b8336a; }
+  @media (max-width: 600px) { #tbMon { padding: 12px 12px 96px; } #tbMon .mo-box { padding: 18px; } #tbMon h3 { font-size: 24px; margin: 8px 0 26px; } #tbMon .mo-main { grid-template-columns: 1fr; gap: 14px; }
+    #tbMon .mo-sum { gap: 3px; margin-bottom: 16px; } #tbMon .mo-sum div { padding: 9px 2px; border-radius: 12px; } #tbMon .mo-sum span { font-size: 11px; white-space: normal; min-height: 2.4em; display: flex; align-items: center; justify-content: center; } #tbMon .mo-sum b { font-size: 17px; } #tbMon .mo-sum i { font-size: 17px; } }
+  @media (max-height: 500px) and (min-width: 541px) { #tbMon { padding: 8px 12px 84px; } #tbMon .mo-box { padding: 12px 20px; border-radius: 22px; } #tbMon h3 { font-size: 20px; margin-bottom: 10px; } #tbMon .tj-x { right: 12px; top: 8px; width: 38px; height: 38px; }
+    #tbMon .mo-sum { margin-bottom: 12px; } #tbMon .mo-sum div { padding: 6px; } #tbMon .mo-sum span { font-size: 13px; margin: 0; } #tbMon .mo-sum b { font-size: 20px; } #tbMon .mo-row { margin-bottom: 7px; font-size: 14px; } #tbMon .mo-row img { width: 30px; height: 30px; }
+    html:has(#tbMon.open) :is(#tbSetBtn, [aria-label="Full screen"]) { visibility: hidden; } }
   #tb .tb-savebox { width: 260px; max-width: calc(100vw - 40px); display: flex; flex-direction: column; gap: 12px; text-align: center; }
   #tb .tb-savebox h4 { margin: 0; font-size: 18px; }
   #tb .tb-savebox p { margin: 0; font-size: 13px; line-height: 1.4; color: #6b5a80; }
@@ -128,11 +150,9 @@
   #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
   #tbJobs .tj-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 20px; border: none; border-radius: 26px; background: #fff; cursor: pointer;
     font-family: inherit; color: #2b2340; box-shadow: 0 0 0 3px #f3edf8, 0 5px 0 3px #e6dcef, 0 10px 22px rgba(74, 59, 92, .12); transition: transform .126s, box-shadow .126s; }
-  #tbJobs .tj-card:hover { transform: translateY(-3px); }
-  #tbJobs .tj-card:active { transform: translateY(4px); box-shadow: 0 0 0 3px #f3edf8, 0 1px 0 3px #e6dcef; }
-  #tbJobs .tj-card:focus { outline: none; }
+  #tbJobs .tj-card { cursor: default; }   /* a checklist: tapping a career does nothing (Mac, Dec 18, 2026) */
   #tbJobs .tj-doll { width: 100%; height: 230px; object-fit: contain; border-radius: 20px; background: #f3edf8; padding: 18px 18px 8px; box-sizing: border-box; pointer-events: none; }
-  #tbJobs .tj-name { padding: 6px 20px; border-radius: 999px; background: var(--c); color: #fff; font-size: 22px; font-weight: bold; box-shadow: 0 3px 0 var(--e); }
+  #tbJobs .tj-name { padding: 6px 14px; border-radius: 999px; background: var(--c); color: #fff; white-space: nowrap; font-size: 18px; font-weight: bold; box-shadow: 0 3px 0 var(--e); }
   #tbJobs .tj-text { margin: 0; font-size: 17px; line-height: 1.45; text-align: center; }
   #tbJobs .tj-check { position: absolute; right: 12px; top: 12px; width: 46px; height: 46px; }
   @media (max-width: 600px) { #tbJobs { padding-bottom: 96px; } #tbJobs .tj-box { padding: 18px; } #tbJobs h3 { font-size: 24px; } #tbJobs .tj-doll { height: 170px; } }
@@ -248,6 +268,7 @@
     html:has(#tbHealth.open) :is(#tbSetBtn, [aria-label="Full screen"]) { visibility: hidden; } }
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
   #tb .tb-trash .tb-plain { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
+  html.tutoring #tbTrash { display: none; }   /* the trash appears once the opening tutorial is done (Mac, Dec 18, 2026) */
   #tb .tb-trash.over { transform: scale(1.18); filter: brightness(1.15); }
   .tb-hand { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 140; pointer-events: none; }   /* the guided hand, over everything (tbGuide) */
   .tb-tossed { position: fixed; z-index: 140; object-fit: contain; pointer-events: none; transition: transform .6s cubic-bezier(.5, 0, .8, .6), opacity .15s .5s; }
@@ -334,11 +355,6 @@
     <svg id="tbEmpty" viewBox="0 0 48 64"><circle cx="24" cy="17" r="9" fill="#f5d2de"/><path d="M10 58q0-28 14-28t14 28z" fill="#f5d2de"/><polygon points="38,6 39.6,10 44,10.4 40.6,13 41.8,17.4 38,15 34.2,17.4 35.4,13 32,10.4 36.4,10" fill="#ffc94d"/></svg>
   </button>
   <div class="tb-panel tb-bag" id="tbPanel" aria-label="Backpack"></div>
-  <div class="tb-panel tb-list" id="tbMoneyPanel" aria-label="My money">
-    <h4>My money</h4>
-    <div class="tb-lines" id="tbLines"></div>
-    <div class="tb-total"><span>Balance</span><span id="tbTotal">$20</span></div>
-  </div>
 </nav>
 <!-- Settings (Mac, Dec 3, 2026): one gear holds Save, Load and Start over. Its own button just left of the full screen button, same size and colors (Mac, Dec 16, 2026) -->
 <button id="tbSetBtn" aria-label="Settings" title="Settings">
@@ -367,6 +383,16 @@
   <h3 id="tbJobsTitle">Careers</h3>
   <button class="tj-x" id="tbJobsX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="tj-grid" id="tbJobsGrid"></div>
+</div></div>
+<!-- My money (Mac, Dec 17, 2026): a simple budget: what you started with + earned - spent = what is left, where it went, and the list -->
+<div id="tbMon" aria-hidden="true"><div class="mo-box" role="dialog" aria-labelledby="tbMonTitle">
+  <h3 id="tbMonTitle">My money</h3>
+  <button class="tj-x" id="tbMonX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <div class="mo-sum"><div><span>Started with</span><b id="tbMonStart"></b></div><i>+</i><div class="in"><span>Earned</span><b id="tbMonIn"></b></div><i>&minus;</i><div class="out"><span>Spent</span><b id="tbMonOut"></b></div><i>=</i><div class="left"><span>Left</span><b id="tbTotal"></b></div></div>
+  <div class="mo-main">
+    <div><h4>Where I spent it</h4><div id="tbMonWhere"></div></div>
+    <div><h4>My list</h4><div class="tb-lines" id="tbLines"></div></div>
+  </div>
 </div></div>
 <div id="tbHealth" aria-hidden="true"><div class="hl-box" role="dialog" aria-labelledby="tbHealthTitle">
   <h3 id="tbHealthTitle">My health</h3>
@@ -600,6 +626,13 @@
   }
   function renderMoney() {
     $('tbMoney').textContent = '$' + data.money; $('tbTotal').textContent = '$' + data.money;
+    // the budget (Mac, Dec 17, 2026): started with + earned - spent always equals what is left
+    const given = l => /^(Starting|Test) money$/.test(l.w || ''), sum = f => data.ledger.filter(f).reduce((n, l) => n + Math.abs(l.a), 0);
+    const got = sum(l => l.a > 0 && !given(l)), out = sum(l => l.a < 0);
+    $('tbMonStart').textContent = '$' + (data.money - got + out); $('tbMonIn').textContent = '$' + got; $('tbMonOut').textContent = '$' + out;
+    const where = l => { const p = (moneyGroup(l) || {}).p || ''; return /Cafe|Restaurant/.test(p) ? 0 : /Arcade/.test(p) || /crane game/.test(l.w) ? 2 : /Hair/.test(p + l.w) ? 3 : 1; };
+    $('tbMonWhere').innerHTML = [['Food', 'food-apple'], ['Shopping', 'act-shopping'], ['Arcade', 'plush-bear'], ['Hair', 'act-hair']].map(([name, pic], i) => { const n = sum(l => l.a < 0 && where(l) === i);
+      return `<div class="mo-row"><img src="${ROOT}items/${pic}.webp" alt=""><span>${name}</span><b>$${n}</b><div class="mo-bar"><i style="width:${out ? n / out * 100 : 0}%"></i></div></div>`; }).join('');
     // lines in a row from the same place are grouped (Mac, Nov 25, 2026): "Bought 3 items at the Department Store", "Helped 2 animals at the Vet Clinic"
     const rows = [];
     data.ledger.forEach(l => {
@@ -619,6 +652,7 @@
     if (l.a > 0 && (m = /^Helped .+ at (the .+)$/.exec(l.w))) return { k: 'help', p: m[1], u: /Vet Clinic/.test(m[1]) ? 'animals' : 'times', key: 'help|' + m[1] };
     return null;
   }
+  if (!ROOT && data.tutorial !== 'done') document.documentElement.classList.add('tutoring');
   function render() {
     const has = !!data.avatar;   // before your first outfit (the tutorial), the doll in a tee and jeans stands in (Mac, Dec 3, 2026)
     // but while you dress your first outfit in Dress Up, the plain placeholder shows (Mac, Dec 3, 2026)
@@ -748,28 +782,29 @@
     { id: 'doctor', name: 'Doctor', c: '#2f8f86', e: '#22706a', room: 'hospital', done: /checkup at the Hospital/i, text: 'Doctors help people who are sick or hurt get better.' },
     { id: 'surgeon', name: 'Surgeon', c: '#2f8f86', e: '#22706a', room: 'hospitalOR', done: /operation at the Hospital/i, text: 'Surgeons fix hurt parts of the body in the operating room.' },
     { id: 'vet', name: 'Veterinarian', c: '#5fae7a', e: '#468a5e', room: 'vet', done: /Vet Clinic/i, text: 'A vet is a doctor for animals. Vets help pets stay healthy and happy.' },
-    { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /at the Community Cafe/i, text: 'Bakers make bread, muffins and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
+    { id: 'baker', name: 'Baker', c: '#d38161', e: '#ad5f42', room: 'cafeKitchen', done: /^Baked .*at the Community Cafe/i, text: 'Bakers make bread, muffins and treats. Our cafe gives food to families who need it.' },   // the baker works at the cafe, the chef at the restaurant (Mac, Dec 17, 2026)
     { id: 'chef', name: 'Chef', c: '#d6343a', e: '#a6262b', room: 'restaurantKitchen', done: /at the Restaurant/i, text: 'Chefs cook meals for people to enjoy at the restaurant.' },
     { id: 'sanitation', name: 'Sanitation Worker', c: '#468a5e', e: '#356b48', room: 'waste', done: /Waste and Recycling/i, text: 'Sanitation workers pick up our trash and recycling. They help keep our town clean and healthy.' },
     { id: 'barista', name: 'Barista', meet: 1, c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
     { id: 'host', name: 'Host', both: 'Host / Hostess', meet: 1, c: '#d6343a', e: '#a6262b', room: 'restaurantHost', done: /^$a/, text: 'Hosts welcome people to a restaurant. They find each group a table and give them menus.' },
     { id: 'waitress', name: 'Waitress', both: 'Waiter / Waitress', meet: 1, c: '#d6343a', e: '#a6262b', room: 'restaurantWaitress', done: /^$a/, text: 'Waitresses take orders at a restaurant. They bring food to the tables and help people enjoy their meal.' },   // like the barista: meeting them earns the check (Mac, Dec 17, 2026)
   ];
-  window.tbCareers = CAREERS;   // meet: no paid job, Okay! on its card earns the check. both: boy / girl names, shown only on the toolbar's cards (Mac, Dec 17, 2026)
+  window.tbCareers = CAREERS;   // meet: no paid job, OK! on its card earns the check. both: boy / girl names, shown only on the toolbar's cards (Mac, Dec 17, 2026)
   const helped = j => (data.met || []).includes(j.id) || data.ledger.some(l => l.a > 0 && j.done.test(l.w || ''));
   window.tbMet = id => { data.met = data.met || []; if (!data.met.includes(id)) { data.met.push(id); tbSave(); } if (window.tbCareerOutfits) tbCareerOutfits(); };   // a career with no paid job: meeting the person earns the check (the barista; Mac, Dec 16, 2026)
   // A career's outfit is free, and it comes only when you finish helping with that career (its check in Careers): all the steps of the job,
-  // or Okay! on the card for careers with no job (Mac, Dec 17, 2026; a game rule). By the card's room: [name, its set id in the store's CLOTHES list, pieces].
+  // or OK! on the card for careers with no job (Mac, Dec 17, 2026; a game rule). By the card's room: [name, its set id in the store's CLOTHES list, pieces].
   // Only the outfit and its shoes: never a hat, mask or gloves (Mac, Dec 17, 2026; a game rule). Every new career gets a line here.
   const UNIFORMS = {
     hospital: ['Doctor Lab Coat', 'set_labcoat', ['outfit_labcoat', 'shoe_blue_skyblue']], hospitalOR: ['Surgeon Scrubs', 'set_surgeon', ['outfit_surgeon', 'shoe_foam_blue']],
-    vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Baker Outfit', 'set_baker', ['outfit_baker', 'shoe_dress_tanbrown']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_oxford_black']],
+    vet: ['Veterinarian Uniform', 'set_vet', ['outfit_vet', 'shoe_blue_teal']], cafeKitchen: ['Baker Outfit', 'set_baker', ['outfit_baker', 'shoe_dress_tanbrown']], restaurantKitchen: ['Chef Outfit', 'set_chef', ['outfit_chef', 'shoe_black']],
     waste: ['Sanitation Worker Uniform', 'set_sanitation', ['outfit_sanitation', 'shoe_rain_orangenavy']], cafeBarista: ['Barista Outfit', 'set_barista', ['outfit_barista', 'shoe_oxford_darkbrown']],
     restaurantHost: ['Host Outfit', 'set_host', ['outfit_host', 'shoe_dress_black']], restaurantWaitress: ['Waitress Outfit', 'set_waitress', ['outfit_waitress', 'shoe_dress_black']],
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!L.includes(p)) L.push(p); }); };
   window.tbMeetOutfit = () => {};   // meeting a career no longer gives its outfit (Mac, Dec 17, 2026)
   window.tbCareerPieces = [...new Set(Object.values(UNIFORMS).flatMap(u => u[2]))];   // the opening Dress Up hides these: they can't be bought (Mac, Dec 17, 2026)
+  window.tbNotSold = id => tbCareerPieces.includes(id) || tbCareerSets.includes(id);   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
   window.tbCareerSets = Object.values(UNIFORMS).map(u => u[1]);   // the Department Store never shows these: you get them by meeting the career
   window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
   {   // once: outfits given just for meeting a career, before this rule, go back until that career is done (only the outfit pieces; shoes stay)
@@ -780,8 +815,8 @@
   const CHECK_ON = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="25" r="20" fill="#468a5e"/><circle cx="23" cy="22" r="20" fill="#5fae7a"/><path d="M13 22 L20 29 L33 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK_OFF = '<svg class="tj-check" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="#fff" stroke="#ddd0ec" stroke-width="4" stroke-dasharray="7 6"/></svg>';
   function renderJobs() {
-    $('tbJobsGrid').innerHTML = CAREERS.map(j => `<button class="tj-card" data-room="${j.room}" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
-      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></button>`).join('');
+    $('tbJobsGrid').innerHTML = CAREERS.map(j => `<div class="tj-card" role="group" style="--c:${j.c};--e:${j.e}" aria-label="${j.both || j.name}${helped(j) ? ', helped' : ''}">
+      ${helped(j) ? CHECK_ON : CHECK_OFF}<img class="tj-doll" src="${ROOT}items/career-${j.id}.webp" alt=""><span class="tj-name">${j.both || j.name}</span><p class="tj-text">${j.text}</p></div>`).join('');
   }
   function openJobs(open) {
     const el = $('tbJobs'); if (open) renderJobs();
@@ -791,11 +826,7 @@
   $('tbJobsBtn').onclick = e => { e.stopPropagation(); wiggle($('tbJobsBtn')); closePanels(); $('tbSet').classList.remove('open'); openTro(false); const open = !$('tbJobs').classList.contains('open'); openJobs(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
   $('tbJobsX').onclick = () => { openJobs(false); beep([[660, 0, .1], [440, .07, .15]]); };
   $('tbJobs').addEventListener('click', e => {
-    if (!e.target.closest('.tj-box')) { openJobs(false); return; }
-    const c = e.target.closest('.tj-card'); if (!c) return;
-    beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); openJobs(false);
-    const u = new URL(ROOT + 'index.html#' + c.dataset.room, location.href);
-    if (u.pathname === location.pathname) { if (location.hash === u.hash) location.reload(); else location.hash = u.hash; } else location.href = u.href;
+    if (!e.target.closest('.tj-box')) openJobs(false);   // the career dashboard is a checklist: its cards do nothing (Mac, Dec 18, 2026)
   });
 
   // ---- Health (Mac, Dec 16, 2026; the rules and examples are in activity-rules.md 13). Only the last 5 foods and last 5 activities count.
@@ -804,12 +835,12 @@
   const ACTS = {
     soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
-    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'act-cook', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ },
+    cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'act-cook', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
     vet: { name: 'Vet Clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ },
     crane: { name: 'Crane game', pic: 'plush-bear', w: /crane game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
     shopping: { name: 'Shopping', p: 'the Department Store' }, hair: { name: 'Hair Salon', p: 'the Hair Salon' },
   };
-  const RATINGS = ['Very Bad', 'Bad', 'Not Great', 'Not Bad', 'Okay', 'Good', 'Very Good', 'Great', 'Excellent'];
+  const RATINGS = ['Very Bad', 'Bad', 'Not Great', 'Not Bad', 'OK', 'Good', 'Very Good', 'Great', 'Excellent'];
     if (!data.health || !Array.isArray(data.health.foods) || !Array.isArray(data.health.acts)) data.health = { foods: [], acts: [] };   // newest last
   const dietOf = id => item(id).diet, near = n => Math.round(n * 1e6) / 1e6;
   // food: 0 to 5.6. Up to 3 fruits and vegetables (both kinds, all different) make 3.8, a healthy meal 1.8; one dessert is free, then sweets take away.
@@ -888,10 +919,17 @@
     else tbGuideOff();
   }
   addEventListener('resize', () => { if (hlPtr.classList.contains('on')) hlAim(); });
+  // from the moment it appears until it is tapped, only the health button works (Mac, Dec 17, 2026). If something covers the button, nothing is blocked, so no one gets stuck
+  const hlSeen = () => { const r = $('tbHealthBtn').getBoundingClientRect(), q = r.width > 4 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!q && $('tbHealthBtn').contains(q); };
+  ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'keydown'].forEach(ev => addEventListener(ev, e => {
+    if (hlStep !== 0 || (e.target.closest && e.target.closest('#tbHealthBtn')) || (ev === 'keydown' && (e.ctrlKey || e.metaKey || e.key === 'Tab')) || !hlSeen()) return;
+    e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
+    if (ev === 'pointerdown') tbSparkle($('tbHealthBtn'), 8);   // the sparkles say: this one
+  }, { capture: true, passive: false }));
   function healthIntro() {
-    const b = $('tbHealthBtn'); b.classList.remove('tb-off', 'tb-new'); void b.offsetWidth; b.classList.add('tb-new');
+    hlStep = 0; const b = $('tbHealthBtn'); b.classList.remove('tb-off', 'tb-new'); void b.offsetWidth; b.classList.add('tb-new');
     beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
-    setTimeout(() => { tbSparkle(b, 18); hlStep = 0; hlLight(true); }, 450);
+    setTimeout(() => { tbSparkle(b, 18); if (hlStep === 0) hlLight(true); }, 450);
     setTimeout(() => b.classList.remove('tb-new'), 1500);
   }
   window.tbHealthIntro = healthIntro;
@@ -1038,19 +1076,21 @@
   addEventListener('resize', tbTopFit); setInterval(tbTopFit, 700);
 
   // ---- pop-ups: one open at a time ----
-  const PANELS = { tbBag: 'tbPanel', tbCard: 'tbMoneyPanel' };
+  const PANELS = { tbBag: 'tbPanel' };
   function closePanels(except) { Object.values(PANELS).forEach(p => { if (p !== except) $(p).classList.remove('open'); }); }
   Object.entries(PANELS).forEach(([btn, panel]) => {
     $(btn).onclick = e => {
       e.stopPropagation(); wiggle($(btn)); closePanels(panel);
       const open = $(panel).classList.toggle('open');
-      if (open && panel === 'tbMoneyPanel') { const l = $('tbLines'); l.scrollTop = l.scrollHeight; }
-      if (open && panel === 'tbMoneyPanel') {   // centered over the money button, kept on the screen (Mac, Dec 16, 2026)
-        const p = $(panel), c = $('tbCard'), w = p.offsetWidth; p.style.right = 'auto';
-        p.style.left = Math.max(8, Math.min($('tb').offsetWidth - w - 8, c.offsetLeft + c.offsetWidth / 2 - w / 2)) + 'px'; }
       beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]);
     };
   });
+  // My money: a pop-up like My health (Mac, Dec 17, 2026)
+  function openMon(open) { if (open) renderMoney(); $('tbMon').classList.toggle('open', open); $('tbMon').setAttribute('aria-hidden', open ? 'false' : 'true'); if (open) { const l = $('tbLines'); l.scrollTop = l.scrollHeight; } }
+  $('tbCard').onclick = e => { e.stopPropagation(); wiggle($('tbCard')); closePanels(); $('tbSet').classList.remove('open'); openJobs(false); openTro(false); openHealth(false); const open = !$('tbMon').classList.contains('open'); openMon(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
+  $('tbMonX').onclick = () => { openMon(false); beep([[660, 0, .1], [440, .07, .15]]); };
+  $('tbMon').addEventListener('click', e => { if (!e.target.closest('.mo-box')) openMon(false); });
+  document.addEventListener('click', e => { const b = e.target.closest('#tb button, #tbSetBtn'); if (b && b.id !== 'tbCard' && $('tbMon').classList.contains('open')) openMon(false); }, true);
   // Settings pop-up: two tabs, My game (Save, Load) and Start over
   const setTab = t => document.querySelectorAll('#tbSet .ts-tab').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
     document.querySelector(`#tbSet .ts-page[data-page="${b.dataset.tab}"]`).hidden = !on; });
@@ -1509,13 +1549,15 @@ document.addEventListener('click', function (e) {
 <!-- The building button always works (Mac, Dec 16, 2026): when a pop-up's dim covers the task bar, a bright copy of the button sits on top of it. -->
 <style>
   /* the toolbar's own pop-ups open between the task bar and the toolbar, so nothing covers them */
-  html body #tbSet, html body #tbJobs, html body #tbTro, html body #tbHealth { padding-top: var(--tbTop, 14px); padding-bottom: calc(var(--tbH, 108px) + 12px); }
-  html body #tbSet > *, html body #tbHealth > * { max-height: 100%; overflow-y: auto; }
+  html body #tbSet, html body #tbJobs, html body #tbTro, html body #tbHealth, html body #tbMon { padding-top: var(--tbTop, 14px); padding-bottom: calc(var(--tbH, 108px) + 12px); }
+  html body #tbSet > *, html body #tbHealth > *, html body #tbMon > * { max-height: 100%; overflow-y: auto; }
   #tbBldg { position: fixed; z-index: 131; margin: 0; border: none; box-sizing: border-box; display: flex; align-items: center; border-radius: var(--br); background: #fff; cursor: pointer;
     box-shadow: var(--b3d), 0 4px 0 #d9cfe6, 0 8px 18px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; transition: transform .126s, box-shadow .126s; -webkit-tap-highlight-color: transparent; }
   #tbBldg[hidden] { display: none; }
   #tbBldg:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #d9cfe6, 0 3px 8px rgba(74, 59, 92, .12), 0 0 0 2px #f3edf8; }
   #tbBldg * { pointer-events: none; }
+  /* the copy's logo stays blended into the button like the real one: no white box or shadow of its own (Mac, Dec 17, 2026) */
+  #tbBldg .rb-logo, #tbBldg .bldg-logo { box-shadow: none !important; transform: none !important; background: none !important; }
 </style>
 <button id="tbBldg" hidden></button>
 <script>
@@ -1545,7 +1587,7 @@ document.addEventListener('click', function (e) {
   }
   c.addEventListener('click', function (e) {
     e.stopPropagation(); var b = real; if (!b) return;
-    ['tbSet', 'tbJobs', 'tbTro', 'tbHealth', 'tbTroPop', 'tbPanel', 'tbMoneyPanel'].forEach(function (id) { var p = d.getElementById(id); if (p) { p.classList.remove('open'); if (p.hasAttribute('aria-hidden')) p.setAttribute('aria-hidden', 'true'); } });
+    ['tbSet', 'tbJobs', 'tbTro', 'tbHealth', 'tbMon', 'tbTroPop', 'tbPanel'].forEach(function (id) { var p = d.getElementById(id); if (p) { p.classList.remove('open'); if (p.hasAttribute('aria-hidden')) p.setAttribute('aria-hidden', 'true'); } });
     var x = d.querySelector('#tbPlay.open .tp-x'); if (x) x.click();
     var l = b.querySelector('.bldg-logo, .rb-logo'); if (l) l.click();
     setTimeout(check, 30);
