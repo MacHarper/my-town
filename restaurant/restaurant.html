@@ -187,9 +187,9 @@
 <!-- ===== toolbar (same on every screen; paste right after <body>; follows style-guide.md) ===== -->
 <style>
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
-     (--br). No blurry shine: --shine is the crisp slanted glare of the buildings' windows, on every colored toolbar button, kept faint (Mac, Dec 18, 2026: less shiny). Change it here, once; tools/buttons_3d.py puts it on new buttons */
+     (--br). No blurry shine: --shine is the faint light line along the top of the town map's name signs, on every colored toolbar button, which is otherwise flat with a solid darker bottom edge like the signs (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */
   :root { --b3d: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(40, 20, 60, .12); --br: 10px;
-    --shine: linear-gradient(118deg, transparent 0 13%, rgba(255, 255, 255, .1) 13.5% 31%, transparent 31.5% 38%, rgba(255, 255, 255, .06) 38.5% 45%, transparent 45.5%), linear-gradient(rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 60%); }
+    --shine: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)) 50% 3px / calc(100% - 20px) 2.5px no-repeat; }
   #tb { position: fixed; right: 12px; bottom: 12px; z-index: 58;   /* above every pop-up's dim, so the toolbar always works (Mac, Nov 29, 2026) */ display: flex; align-items: flex-end; gap: 16px;
     padding: 11px 11px 15px 13px; background: #fff; border-radius: 28px;
     box-shadow: 0 0 0 2px #f3edf8, 0 10px 30px rgba(120, 60, 120, .18); font-family: Verdana, Geneva, sans-serif;
@@ -200,7 +200,7 @@
   #tb button { font-family: inherit; border: none; -webkit-tap-highlight-color: transparent; }
   /* every toolbar button is a raised pop-out like Dress Up's trash and All Done: a solid color, a darker pressed edge and a soft shadow */
   #tb .tb-btn { --c: #e0457b; --e: #b8336a; position: relative; width: 64px; height: 64px; padding: 7px; border-radius: var(--br); background: var(--shine), var(--c); cursor: pointer;
-    box-shadow: var(--b3d), 0 4px 0 var(--e), 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s, filter .21s; }
+    box-shadow: 0 4px 0 var(--e); transition: transform .126s, box-shadow .126s, filter .21s; }
   #tb .tb-btn:hover { filter: brightness(1.05); }
   #tb .tb-pink { --c: #e0457b; --e: #b8336a; } #tb .tb-blue { --c: #4a9be0; --e: #3479b8; } #tb .tb-yellow { --c: #ffc94d; --e: #d9a531; }
   #tb .tb-green { --c: #5fae7a; --e: #468a5e; } #tb .tb-gray { --c: #5f5a6b; --e: #46424f; }
@@ -208,7 +208,7 @@
   #tb .tb-badge { width: 100%; height: 100%; border-radius: 12px; background: none; filter: drop-shadow(0 2px 1px rgba(74, 59, 92, .28)); display: flex; align-items: center; justify-content: center; padding: 3px; box-sizing: border-box; transition: transform .21s; }
   #tb .tb-badge .tb-ic, #tb .tb-badge svg { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
   #tb .tb-btn:hover .tb-badge, #tb .tb-btn:focus-visible .tb-badge, #tb .tb-btn:hover .tb-plain, #tb .tb-btn:focus-visible .tb-plain { transform: translateY(-3px) rotate(-6deg); }
-  #tb .tb-btn:active, #tb .tb-me:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 var(--e), 0 3px 8px rgba(74, 59, 92, .12); }
+  #tb .tb-btn:active, #tb .tb-me:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--e); }
   #tb .tb-btn.wiggle .tb-badge, #tb .tb-btn.wiggle .tb-plain { animation: tbWiggle .525s; }
   @keyframes tbWiggle { 20% { transform: rotate(-14deg); } 40% { transform: rotate(11deg); } 60% { transform: rotate(-7deg); } 80% { transform: rotate(4deg); } }
   #tb .tb-btn .tb-lock { position: absolute; right: -8px; top: -8px; width: 27px; height: 27px; filter: drop-shadow(0 2px 3px rgba(74, 59, 92, .25)); }
@@ -226,7 +226,7 @@
   /* even spacing (Mac, Nov 26, 2026): a number badge counts as the button's edge, so the gap is measured from the badge */
   #tb .tb-btn:has(.tb-bagcount:not([hidden])) { margin-right: 7px; }
   #tb .tb-me { --e: #f5bcd0; position: relative; width: 96px; height: 128px; margin-top: -58px; padding: 7px; border-radius: var(--br); cursor: pointer;
-    background: linear-gradient(#fff 55%, #ffe8f0); box-shadow: var(--b3d), 0 4px 0 #f5bcd0, 0 8px 18px rgba(74, 59, 92, .15);
+    background: linear-gradient(#fff 55%, #ffe8f0); box-shadow: 0 4px 0 #f5bcd0;
     transition: transform .126s, box-shadow .126s; }
   #tb .tb-me img, #tb .tb-me svg { width: 100%; height: 100%; display: block; object-fit: contain; }
   #tb .tb-me [hidden] { display: none; }
@@ -419,9 +419,9 @@
   #tb #tbHealthBtn.tb-off { display: none; }
   #tb #tbHealthBtn.tb-new { animation: hlPop .7s cubic-bezier(.3, 1.6, .5, 1) both; }
   @keyframes hlPop { 0% { transform: scale(0); } 100% { transform: none; } }
-  #tb #tbHealthBtn.hl-lit { box-shadow: var(--b3d), 0 4px 0 var(--e), 0 0 0 5px #fff1c2, 0 0 22px 9px rgba(255, 201, 77, .85); animation: hlGlow 1.2s ease-in-out infinite; }
+  #tb #tbHealthBtn.hl-lit { box-shadow: 0 4px 0 var(--e), 0 0 0 5px #fff1c2, 0 0 22px 9px rgba(255, 201, 77, .85); animation: hlGlow 1.2s ease-in-out infinite; }
   #tb #tbHealthBtn.tb-new.hl-lit { animation: hlPop .7s cubic-bezier(.3, 1.6, .5, 1) both, hlGlow 1.2s ease-in-out .7s infinite; }
-  @keyframes hlGlow { 50% { box-shadow: var(--b3d), 0 4px 0 var(--e), 0 0 0 7px #fff1c2, 0 0 34px 14px rgba(255, 201, 77, 1); } }
+  @keyframes hlGlow { 50% { box-shadow: 0 4px 0 var(--e), 0 0 0 7px #fff1c2, 0 0 34px 14px rgba(255, 201, 77, 1); } }
   #tbHlPtr { position: fixed; z-index: 121; width: 64px; height: 70px; pointer-events: none; opacity: 0; transition: opacity .3s; }
   #tbHlPtr.on { opacity: 1; animation: hlBob .9s ease-in-out infinite; }
   #tbHlPtr svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 3px 3px rgba(74, 59, 92, .25)); }
@@ -476,8 +476,8 @@
   #tb .tb-me { width: 101px; height: 134px; margin-top: -61px; padding: 7px; border-radius: var(--br); }   /* the doll pokes up out of the bar like before, 5% bigger (Mac, Dec 3, 2026) */
   html body #tb > .backtown { position: static; margin: 0 auto 0 0; align-self: flex-end; height: 64px; min-width: 64px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px;
     padding: 0 18px 0 10px; border-radius: var(--br); background: var(--shine), #e0457b; color: #fff; font: bold 17px Verdana, Geneva, sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer;
-    box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); transition: transform .126s, box-shadow .126s; flex: none; }
-  html body #tb > .backtown:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #b8336a, 0 3px 8px rgba(74, 59, 92, .12); }
+    box-shadow: 0 4px 0 #b8336a; transition: transform .126s, box-shadow .126s; flex: none; }
+  html body #tb > .backtown:active { transform: translateY(4px); box-shadow: 0 1px 0 #b8336a; }
   html body #tb > .backtown[hidden], html.closet.dressing body #tb > .cl-back { display: none; }
   html body #tb > .backtown svg { width: 24px; height: 24px; flex: none; }
   html body #tb > .backtown .back-ic { width: 38px; height: 38px; flex: none; }
