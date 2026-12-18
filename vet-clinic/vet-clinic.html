@@ -116,7 +116,7 @@
   .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
   .readout.show { opacity: 1; }
   /* the guide: one short line that says what to do next */
-  .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border: none; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18); padding: 10px 22px; font-size: clamp(14px, 2.4vw, 22px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  .guide { position: absolute; left: 50%; bottom: clamp(2px, var(--fw, 1200px) * .0131 - 3px, 12px); transform: translateX(-50%); z-index: 3; background: #fffaf5; border: none; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18); padding: clamp(1px, var(--fw, 1200px) * .0121 - 4px, 10px) clamp(10px, var(--fw, 1200px) * .019, 22px); font-size: clamp(12px, var(--fw, 1200px) * .0212, 22px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }   /* sized by the room (--fw, its width), so on a phone the directions never cover the water bowl (Mac, Dec 18, 2026) */
   /* cats: food tools, grooming, the feather wand */
   .cf-tool, .cf-src { cursor: pointer; outline: none; }
   .cf-tool.on .ring, .cf-src.on .ring { opacity: 1; }
@@ -4182,6 +4182,7 @@ function fitFrame() {
   const top = 0;   // no row above the frame: Back to town is in the toolbar
   const h = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - top - document.querySelector('.taskbar').offsetHeight - tbRoom(g, fitFrame);
   frame.style.width = Math.max(280, Math.min(w, tbW(g, frame, document.querySelector('.taskbar').offsetHeight, 1984 / 1116), h * 1984 / 1116)) + 'px';
+  frame.style.setProperty('--fw', frame.style.width);   // the directions' size follows the room's
 }
 addEventListener('resize', fitFrame); placeBack();
 new ResizeObserver(fitFrame).observe(document.querySelector('.taskbar'));   // the task bar grows a little when the tasks come in
