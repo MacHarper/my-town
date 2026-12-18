@@ -8,19 +8,19 @@ from PIL import Image
 import base64, io, json, os, re
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # same numbers as EXTRAS in vet-clinic/game-parts.txt (room picture is 1984 x 1116)
-DOG_SLOTS = [dict(cx=362, bottom=692, h=165, bedFront="M266 684 L314 694 L362 698 L410 694 L457 684 L457 712 L266 712 Z"),   # the blue bed (h: a 11 to 20 lb dog)
-             dict(cx=630, bottom=695, h=165, bedFront="M534 687 L582 697 L630 701 L678 697 L725 687 L725 715 L534 715 Z")]   # the red bed
-CAT_SLOTS = [dict(cx=372, bottom=428, w=140, bedFront="M298 417 Q372 431 446 417 L446 442 L298 442 Z"),
-             dict(cx=628, bottom=430, w=140, bedFront="M556 419 Q628 433 700 419 L700 444 L556 444 Z")]
+DOG_SLOTS = [dict(cx=368, bottom=787, h=132, bedFront="M270 752 L288 752 Q309 757 317 765 Q323 771 325 780 Q340 786 368 787 Q396 787 411 781 Q416 766 430 759 Q444 753 462 751 L462 811 L270 811 Z"),   # the blue bed (h: a 11 to 20 lb dog)
+             dict(cx=633, bottom=787, h=132, bedFront="M530 752 L551 752 Q573 757 581 765 Q587 772 590 781 Q605 787 632 787 Q660 787 675 781 Q680 766 694 759 Q708 753 722 751 L722 811 L530 811 Z")]   # the red bed
+CAT_SLOTS = [dict(cx=379, bottom=535, w=136, bedFront="M306 524 Q378 538 450 524 L450 549 L306 549 Z"),
+             dict(cx=628, bottom=536, w=136, bedFront="M558 525 Q628 539 698 525 L698 549 L558 549 Z")]
 SIZES = [(10, .72), (20, .82), (40, .92), (10 ** 9, 1)]   # the food chart's size groups
-BOWLS = [("bowl-food", 1115, 596, 110), ("bowl-water", 1115, 696, 110)]
+BOWLS = [("bowl-food", 1106, 699, 108), ("bowl-water", 1106, 799, 108)]
 
-room = Image.open("images/vet-room.jpg").convert("RGBA"); out = room.copy()
+room = Image.open("images/vet-room.jpg").convert("RGBA"); out = room.copy(); Z = room.width / 1984   # (the picture is saved bigger than the 1984 numbers)
 for name, cx, bottom, bw in BOWLS:
     b = Image.open("vet-clinic/art/%s.webp" % name).convert("RGBA")
-    bh = round(b.height * bw / b.width); b = b.resize((bw, bh), Image.LANCZOS)
-    out.alpha_composite(b, (cx - bw // 2, bottom - bh))
-buf = io.BytesIO(); out.convert("RGB").save(buf, "JPEG", quality=85, optimize=True)
+    bh = b.height * bw / b.width; b = b.resize((round(bw * Z), round(bh * Z)), Image.LANCZOS)
+    out.alpha_composite(b, (round((cx - bw / 2) * Z), round((bottom - bh) * Z)))
+buf = io.BytesIO(); out.convert("RGB").save(buf, "JPEG", quality=90, optimize=True, progressive=True)
 open("images/vet-room-town.jpg", "wb").write(buf.getvalue()); room_url = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
 def small(path, w, h):   # a small, sharp copy for the town (twice the size it is drawn)
@@ -32,11 +32,11 @@ pets = parts[parts.index("const PETS = {"):parts.index("};", parts.index("const 
 dogs_txt, cats_txt = pets.split("  cat: [")
 dogs, cats = [], []
 for pid, wt in re.findall(r"id: '(\w+)'.*?weight: (\d+)", dogs_txt, re.S):
-    k = next(k for up, k in SIZES if int(wt) <= up); h = round(DOG_SLOTS[0]["h"] * k / .82); w = round(h * 443 / 560)
+    k = next(k for up, k in SIZES if int(wt) <= up); h = round(DOG_SLOTS[0]["h"] * k / .82 * (.9 if int(wt) <= 20 else 1)); w = round(h * 443 / 560)
     dogs.append(dict(id=pid, h=h, src=small("vet-clinic/art/pets/%s-sit.webp" % pid, w, h)))
 for pid in re.findall(r"id: '(\w+)'", cats_txt):
     f = "vet-clinic/art/pets/%s-sleep.webp" % pid
-    if os.path.exists(f): cats.append(dict(id=pid, src=small(f, 140, 112)))
+    if os.path.exists(f): cats.append(dict(id=pid, src=small(f, 136, 109)))
 crates = dict(dogSlots=DOG_SLOTS, catSlots=CAT_SLOTS, dogs=dogs, cats=cats)
 
 page = open("index.html").read()
