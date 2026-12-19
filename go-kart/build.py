@@ -9,7 +9,7 @@ art = {'frontWagon': d('go-kart/art/front-wagon.webp'), 'frontBike': d('go-kart/
        'frontKart': d('go-kart/art/front-kart.webp'), 'frontBumper': d('go-kart/art/front-bumper.webp'),
        'dept': re.search(r"const DEPT_LOGO = '([^']+)'", open('index.html').read()).group(1)}
 art_js = 'const ART = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in art.items()) + '};\n'
-game = open('go-kart/game.js').read()
+game = open('tools/keypad.js').read() + open('go-kart/game.js').read()
 s = open(OUT).read() if os.path.exists(OUT) else ''
 if '// @@GAME@@' not in s:
     s = open('crane-game/crane-game.html').read()

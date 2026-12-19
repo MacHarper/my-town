@@ -135,6 +135,7 @@
   #tbSet .ts-tab.on { background: #fff; color: #4a3b5c; box-shadow: 0 3px 0 #e6dcef; }
   #tbSet .ts-page { display: flex; flex-direction: column; gap: 12px; text-align: center; }
   #tbSet .ts-page[hidden] { display: none; }
+  #tbSet .ts-tab { white-space: nowrap; padding: 0 4px; font-size: 15px; } #tbSet .ts-hand { margin: 0; } #tbSet .ts-hand .ts-tab { min-height: 64px; } #tbSet .ts-hand .ts-tab.on { background: #4a9be0; color: #fff; box-shadow: 0 3px 0 #3479b8; }
   #tbSet .ts-page p { margin: 0; font-size: 14px; line-height: 1.45; color: #6b5a80; }
   #tbSet .tb-big { --c: #5fae7a; --e: #468a5e; min-height: 54px; border: none; border-radius: var(--br); background: var(--shine), var(--c); color: #fff; font: bold 19px Verdana, Geneva, sans-serif; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--b3d), 0 4px 0 var(--e); }
@@ -298,7 +299,7 @@
   html body #tb > .backtown:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #b8336a; }
   html body #tb > .backtown[hidden], html.closet.dressing body #tb > .cl-back { display: none; }
   html body #tb > .backtown svg { width: 24px; height: 24px; flex: none; }
-  html body #tb > .backtown .back-ic { width: 38px; height: 38px; flex: none; }
+  html body #tb > .backtown .back-ic { width: auto; height: 42px; object-fit: contain; flex: none; }   /* its own shape, never squeezed into a square (Mac, Dec 18, 2026) */
   /* pop-up words from the top sit just under the task bar (never over it), with a clear edge so they stand out from it */
   html body #toast, html body #tbToast { top: var(--tbTop, 14px) !important; box-shadow: 0 0 0 3px #f3edf8, 0 8px 22px rgba(74, 59, 92, .28) !important; }
   @media (max-width: 600px) {
@@ -306,7 +307,7 @@
     #tb .tb-me { width: 74px; height: 99px; margin-top: -44px; padding: 5px; }
     html body #tb > .backtown { height: 46px; min-width: 46px; padding: 0 8px; border-radius: var(--br); }
     html body #tb > .backtown .back-words { display: none; }
-    html body #tb > .backtown .back-ic { width: 30px; height: 30px; }
+    html body #tb > .backtown .back-ic { width: auto; max-width: 34px; height: 30px; }
   }
   /* games with a frame: no row above it (Back to town is in the toolbar), and the frame reaches the screen's edges */
   html body #game:has(> #frame) > header { display: none !important; }
@@ -371,6 +372,7 @@
   <button class="tj-x ts-x" id="tbSetX" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M5 5 L17 17 M17 5 L5 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="ts-tabs" role="tablist">
     <button class="ts-tab on" role="tab" data-tab="game" aria-selected="true">My game</button>
+    <button class="ts-tab" role="tab" data-tab="keys" aria-selected="false">Arrow keys</button>
     <button class="ts-tab" role="tab" data-tab="over" aria-selected="false">Start over</button>
   </div>
   <div class="ts-page" data-page="game">
@@ -378,6 +380,12 @@
     <button class="tb-big blue" id="tbLoadFile"><svg viewBox="0 0 26 26"><path d="M13 18 V6 M7 11 L13 5 L19 11 M5 21 H21" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Load</button>
     <p>Save puts a small file on this device. Load opens it again, on any computer or tablet.</p>
     <input type="file" id="tbFile" accept=".json,application/json" hidden>
+  </div>
+  <!-- Which hand (Mac, Dec 18, 2026): where the arrow keys sit on a tablet or phone (tools/keypad.js) -->
+  <div class="ts-page" data-page="keys" hidden>
+    <div class="ts-tabs ts-hand" id="tbHandPick" role="radiogroup" aria-label="Which hand">
+      <button class="ts-tab" role="radio" data-hand="left">Left handed</button><button class="ts-tab" role="radio" data-hand="right">Right handed</button></div>
+    <p>On a tablet or phone, the up arrow goes on this side.</p>
   </div>
   <div class="ts-page" data-page="over" hidden>
     <p>This clears everything: money, backpack, clothes and games. The town starts fresh.</p>
@@ -853,7 +861,7 @@
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
     cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'act-cook', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
     vet: { name: 'Vet Clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ },
-    crane: { name: 'Crane game', pic: 'plush-bear', w: /crane game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
+    crane: { name: 'Crane game', pic: 'plush-bear', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
     shopping: { name: 'Shopping', p: 'the Department Store' }, hair: { name: 'Hair Salon', p: 'the Hair Salon' },
   };
   const RATINGS = ['Very Bad', 'Bad', 'Not Great', 'Not Bad', 'OK', 'Good', 'Very Good', 'Great', 'Excellent'];
@@ -1110,14 +1118,19 @@
   $('tbMon').addEventListener('click', e => { if (!e.target.closest('.mo-box')) openMon(false); });
   document.addEventListener('click', e => { const b = e.target.closest('#tb button, #tbSetBtn'); if (b && b.id !== 'tbCard' && $('tbMon').classList.contains('open')) openMon(false); }, true);
   // Settings pop-up: two tabs, My game (Save, Load) and Start over
-  const setTab = t => document.querySelectorAll('#tbSet .ts-tab').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+  const setTab = t => document.querySelectorAll('#tbSet .ts-tab[data-tab]').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
     document.querySelector(`#tbSet .ts-page[data-page="${b.dataset.tab}"]`).hidden = !on; });
   const openSet = open => { if (open) { closePanels(); openJobs(false); setTab('game'); } $('tbSet').classList.toggle('open', open); $('tbSet').setAttribute('aria-hidden', open ? 'false' : 'true'); };
   $('tbSetBtn').onclick = e => { e.stopPropagation(); wiggle($('tbSetBtn')); const open = !$('tbSet').classList.contains('open'); openSet(open); beep(open ? [[440, 0, .1], [660, .07, .15]] : [[660, 0, .1], [440, .07, .15]]); };
+  // left or right handed (Mac, Dec 18, 2026): right unless you pick left. Games with arrow keys listen for 'tbhand'
+  window.tbHand = () => data.hand === 'left' ? 'left' : 'right';
+  const showHand = () => $('tbHandPick').querySelectorAll('.ts-tab').forEach(b => { const on = b.dataset.hand === tbHand(); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('tbHandPick').addEventListener('click', e => { const b = e.target.closest('.ts-tab'); if (!b) return; data.hand = b.dataset.hand; tbSave(); showHand(); beep([[523, 0, .08]]); dispatchEvent(new Event('tbhand')); });
+  showHand();
   $('tbSetX').onclick = () => { openSet(false); beep([[660, 0, .1], [440, .07, .15]]); };
   $('tbSet').addEventListener('click', e => {
     if (!e.target.closest('.ts-box')) { openSet(false); return; }
-    const t = e.target.closest('.ts-tab'); if (t) { setTab(t.dataset.tab); beep([[523, 0, .08]]); }
+    const t = e.target.closest('.ts-tab[data-tab]'); if (t) { setTab(t.dataset.tab); beep([[523, 0, .08]]); }
   });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.tb-panel') && !Object.keys(PANELS).some(b => e.target.closest('#' + b))) closePanels(); });
 

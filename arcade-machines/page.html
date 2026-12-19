@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arcade</title>
+<!-- Arcade machines (Mac, Dec 18, 2026). Made by arcade-machines/build.py from page.html, game.js, tools/keypad.js and tools/toolbar.html -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b8e4fb; }
+  body { font-family: Verdana, Geneva, sans-serif; -webkit-user-select: none; user-select: none; touch-action: none; }
+  html body #tb { display: none !important; }   /* no toolbar while you play a machine (Mac, Dec 18, 2026) */
+  /* the front of the one machine you tapped, then the zoom into its screen */
+  #cab { position: fixed; inset: 0; overflow: hidden; background: #b8e4fb; transition: transform 1.15s cubic-bezier(.6, 0, .85, .5); will-change: transform; }
+  #cab .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 13vh; background: #1e3764 50% 100% / auto 10vh repeat-x; }
+  #cab img { position: absolute; left: 50%; bottom: 9vh; height: min(86vh, 190vw); transform: translateX(-50%); }
+  #crt { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  #crt.on { opacity: 1; pointer-events: auto; }
+  #screen { position: absolute; overflow: hidden; background: #000; }
+  #screen canvas.view { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+  #screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, .16) 2px 4px); }   /* old screen lines */
+  #crt.on #screen { animation: crtOn .45s .25s ease-out backwards; }
+  @keyframes crtOn { 0% { transform: scale(.02, .006); filter: brightness(6); } 45% { transform: scale(1, .012); filter: brightness(4); } 100% { transform: none; filter: none; } }
+  #menu { position: absolute; left: 0; right: 0; bottom: 7%; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #menu[hidden] { display: none; }
+  /* buttons drawn like an old game: square corners, pixel words */
+  #menu button { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; border: 3px solid #fff; border-radius: 0; background: #14803c; cursor: pointer; }
+  #menu button.out { background: #2a63b8; }
+  #menu button:hover, #menu button:focus-visible { outline: 3px solid #ffe14d; outline-offset: 2px; }
+  #menu button:active { transform: translateY(3px); }
+  #menu canvas { height: 15px; image-rendering: pixelated; }
+  #home { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: 12px; z-index: 3; width: 56px; height: 52px; padding: 6px; border: none; border-radius: var(--br); background: #fff; box-shadow: var(--w3d); cursor: pointer; }
+  #home img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #home:active { transform: translateY(3px); box-shadow: var(--w3dp); }
+  @media (prefers-reduced-motion: reduce) { #cab { transition: none; } #crt.on #screen { animation: none; } }
+</style>
+</head>
+<body>
+{{TOOLBAR}}
+<div id="cab" aria-hidden="true"><div class="floor" id="floor"></div><img id="machine" alt=""></div>
+<div id="crt">
+  <button id="home" aria-label="Back to Arcade"><img src="../items/logo-play-center.webp" alt=""></button>
+  <div id="screen">
+    <canvas class="view" id="view" width="320" height="240" role="img" aria-label="An old arcade game"></canvas>
+    <div id="menu" hidden><button class="ok buy" id="mPlay" aria-label="Play for $5"></button><button class="out" id="mOut" aria-label="Back to Arcade"></button></div>
+  </div>
+</div>
+<script>
+{{ART}}
+{{KEYPAD}}
+{{GAME}}
+</script>
+</body>
+</html>

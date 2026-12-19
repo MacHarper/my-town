@@ -226,3 +226,9 @@ The piano (`school/school.html#piano`) is the model. Guitar, trumpet, drums and 
 - **Pay**: playing the song all the way through (at least 60% of the notes) pays $10. Fewer: a kind "Good try!" and the song starts again, never a loss.
 - **Trophy**: one per instrument, for playing a song on the beat (at least 80% of the notes).
 - **Already own that trophy? The next time they open that instrument the song is a little harder**, and it moves up again after each song played on the beat. Songs go from easy to hard in `SONGS`; the place in the list is saved per instrument (the piano: school save, `piano`).
+
+## 17. Arrow keys and arcade machines (Mac, Dec 18, 2026; a game rule)
+- **Arrow keys on the screen** come from `tools/keypad.js` (arcade machines and go-karts). On a computer they sit together at the bottom right. On a tablet or phone, up and right are at the bottom right and left is at the bottom left. Left handed (Settings, Arrow keys; saved as `hand`): up moves beside the left key. Right handed unless changed. Go-karts have no down key; arcade machines do, and it stays with the up key.
+- **The toolbar is away** while you play an arcade machine or drive a kart.
+- **Arcade machines**: the front of only the machine you tapped, a zoom into its screen, a black screen with pixel words, $5 a game, Back to Arcade. Games there are our own, with their own names and pictures, never copies of famous games. Their names are not shown in the room.
+- **The Back to town icon** keeps its own shape (never squeezed into a square).

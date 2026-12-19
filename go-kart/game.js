@@ -2,7 +2,7 @@
 // The Arcade's door opens onto the track. You drive a ride you bought at the Department Store's Sports sign (wagon, bike,
 // go kart, bumper car). You see the front of your ride as if you sit in it, and the track moves toward you (the ride stays put).
 // Hold the up arrow to drive; let go and it rolls slower and slower, like in neutral. Turn with the left and right arrows (Mac, Dec 4, 2026).
-// The same keys sit under the little map: they light up while pressed and can be pressed on the screen (iPads have no arrow keys).
+// The same keys sit at the bottom right (tools/keypad.js): they light up while pressed and can be pressed on the screen (iPads have no arrow keys).
 // The track (Mac's drawing): a long straight with the checkered finish gate, then up and over a big hump, an S down through a dip
 // and over a small hump, and back down onto the straight. One lap ends at the finish gate.
 const $ = id => document.getElementById(id);
@@ -130,7 +130,8 @@ function drawMap() {
 const WALL = 1.25;   // how far out you can go: the ride's side touches the wall (the wall stands at 1.5 of the road's half width)
 const TOP = SPEED * 1.7;
 let gasT = 0, ride = null, state = 'pick', pos = START, pX = 0, speed = 0, traveled = 0, skyX = 0, lean = 0, shake = 0, lastBump = 0, last = 0;
-const held = { key: 0, ptr: 0, pad: { left: 0, up: 0, right: 0 } }, keys = {};
+const pad = makeKeypad({});   // the arrow keys at the bottom right, or by your thumbs on a tablet or phone (Mac, Dec 18, 2026; tools/keypad.js)
+const held = { key: 0, ptr: 0, pad: pad.held }, keys = {};
 const steer = () => Math.max(-1, Math.min(1, held.key + held.ptr + held.pad.right - held.pad.left));
 const gas = () => !!(keys.arrowup || keys.w || held.pad.up);
 function tick(t) {
@@ -170,7 +171,7 @@ addEventListener('keydown', e => {
   e.preventDefault(); keys[e.key.toLowerCase()] = 1; held.key = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; held.key = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0); });
-addEventListener('blur', () => { for (const k in keys) keys[k] = 0; held.key = held.ptr = 0; for (const k in held.pad) held.pad[k] = 0; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = 0; held.key = held.ptr = 0; });
 // touch: hold the left or right side of the screen
 const side = e => { const r = cv.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
 cv.addEventListener('pointerdown', e => { e.preventDefault(); held.ptr = side(e); cv.setPointerCapture?.(e.pointerId); });
@@ -260,9 +261,7 @@ const HOW_CSS = `
   @keyframes howRoad { 0%, 8% { background-position: 50% 0; } 91%, 100% { background-position: 50% 480px; } }
   @keyframes howTurn { 0%, 34%, 52%, 64%, 82%, 100% { transform: none; } 38%, 48% { transform: translateX(-10%) rotate(-12deg); } 68%, 78% { transform: translateX(10%) rotate(12deg); } }
   @media (prefers-reduced-motion: reduce) { .how .kc, .how .kc i, .how .car, .how .car img { animation-duration: 12s; } }
-  #pad { position: absolute; left: 1.6%; width: 19%; display: flex; justify-content: center; pointer-events: none; }   /* under the little map, no background (Mac, Dec 4, 2026) */
-  #pad .keys { grid-template-rows: repeat(2, var(--k)); pointer-events: auto; }
-  #pad[hidden] { display: none; }
+  html.driving body #tb { display: none !important; }   /* no toolbar while you drive (Mac, Dec 18, 2026) */
 `;
 document.head.insertAdjacentHTML('beforeend', `<style>${HOW_CSS}</style>`);
 const ARROW = rot => `<svg viewBox="0 0 24 24" style="transform:rotate(${rot}deg)"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="#4a3b5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -271,30 +270,11 @@ function showHow(r) {
   const t = $('hello').querySelector('.ad-text');   // just the keys, no driving car (Mac, Dec 6, 2026)
   t.innerHTML = `<div class="how" role="img" aria-label="Hold the up arrow to drive. Use the left and right arrows to turn."><div class="keys">${KEY('up', -90)}${KEY('left', 180)}${KEY('down', 90)}${KEY('right', 0)}</div></div>`;
 }
-// the keys under the map: left, up and right, pressed with the keyboard or right here on the screen
-const pad = document.createElement('div'); pad.id = 'pad'; pad.hidden = true;
-pad.innerHTML = `<div class="keys">${KEY('up', -90, 'button')}${KEY('left', 180, 'button')}${KEY('right', 0, 'button')}</div>`;
-mapCv.insertAdjacentElement('afterend', pad);
-pad.querySelectorAll('.kc').forEach(b => {
-  const k = b.dataset.k, off = () => { held.pad[k] = 0; };
-  b.addEventListener('pointerdown', e => { e.preventDefault(); held.pad[k] = 1; b.setPointerCapture?.(e.pointerId); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, off));
-  b.addEventListener('contextmenu', e => e.preventDefault());
-});
-function padPlace() {   // keep the keys just under the map, sized to it
-  const m = mapCv, w = m.offsetWidth; if (!w) return;
-  pad.style.top = (m.offsetTop + m.offsetHeight + Math.max(10, w * .08)) + 'px';
-  pad.style.setProperty('--k', Math.round(Math.min(78, Math.max(44, w * .27))) + 'px');
-}
-new ResizeObserver(padPlace).observe(mapCv);
-function padShow() {   // pressed keys light up; the up key blinks while you're driving and not pressing it
-  pad.hidden = !ride || state === 'pick';
-  if (pad.hidden) return;
-  const on = { up: gas(), left: steer() < 0, right: steer() > 0 };
-  pad.querySelectorAll('.kc').forEach(b => {
-    const k = b.dataset.k; b.classList.toggle('on', on[k]);
-    b.classList.toggle('blink', k === 'up' && state === 'drive' && !on.up);
-  });
+function padShow() {   // pressed keys light up; the up key blinks while you're driving and not pressing it. The toolbar is away while you drive
+  const on = state === 'drive', html = document.documentElement;
+  if (html.classList.contains('driving') !== (state === 'drive')) { html.classList.toggle('driving', state === 'drive'); if (window.tbTopFit) tbTopFit(); fitFrame(); dispatchEvent(new Event('resize')); }
+  if (pad.el.hidden === on) pad.show(on);
+  if (on) pad.light({ up: gas(), left: steer() < 0, right: steer() > 0 }, { up: state === 'drive' });
 }
 function placeRide() {   // the cut line sits 7% of the screen below the bottom edge
   const im = $('ride'), r = ride, f = $('play'); if (!r || !im.naturalWidth || !f.clientHeight) return;
