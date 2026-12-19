@@ -21,14 +21,19 @@
   #screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, .16) 2px 4px); }   /* old screen lines */
   #crt.on #screen { animation: crtOn .45s .25s ease-out backwards; }
   @keyframes crtOn { 0% { transform: scale(.02, .006); filter: brightness(6); } 45% { transform: scale(1, .012); filter: brightness(4); } 100% { transform: none; filter: none; } }
-  #menu { position: absolute; left: 0; right: 0; bottom: 7%; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #screen:has(#menu:not([hidden])) { overflow: visible; }   /* on a phone the buttons may reach below the small screen, never over its words */
+  #menu { position: absolute; left: 0; right: 0; top: max(58.5%, calc(93% - 138px)); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   #menu[hidden] { display: none; }
-  /* buttons drawn like an old game: square corners, pixel words */
-  #menu button { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; border: 3px solid #fff; border-radius: 0; background: #14803c; cursor: pointer; }
-  #menu button.out { background: #2a63b8; }
-  #menu button:hover, #menu button:focus-visible { outline: 3px solid #ffe14d; outline-offset: 2px; }
-  #menu button:active { transform: translateY(3px); }
-  #menu canvas { height: 15px; image-rendering: pixelated; }
+  /* the same buttons as every other game (Mac, Dec 18, 2026): the green Buy button with the money card, the Arcade's blue with its logo */
+  #menu .ok { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 8px 30px; border: none; border-radius: var(--br); background: var(--shine), #5fae7a; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; white-space: nowrap; box-shadow: var(--b3d), 0 5px 0 #468a5e; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+  #menu .ok:hover { background: var(--shine), #56a170; }
+  #menu .ok:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
+  #menu .ok:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+  #menu .ok.buy { font-size: 24px; }
+  #menu .buy-ic svg, #menu .buy-ic .tb-cardic { width: 48px; height: 32px; display: block; object-fit: contain; }
+  #menu .ok.ad-town { background: var(--shine), #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; }
+  #menu .ok.ad-town:hover { background: var(--shine), #4293d8; }
+  #menu .ok.ad-town:active { box-shadow: var(--b3d), 0 1px 0 #3479b8; }
   #home { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: 12px; z-index: 3; width: 56px; height: 52px; padding: 6px; border: none; border-radius: var(--br); background: #fff; box-shadow: var(--w3d); cursor: pointer; }
   #home img { width: 100%; height: 100%; object-fit: contain; display: block; }
   #home:active { transform: translateY(3px); box-shadow: var(--w3dp); }
@@ -1670,7 +1675,7 @@ document.addEventListener('click', function (e) {
   <button id="home" aria-label="Back to Arcade"><img src="../items/logo-play-center.webp" alt=""></button>
   <div id="screen">
     <canvas class="view" id="view" width="320" height="240" role="img" aria-label="An old arcade game"></canvas>
-    <div id="menu" hidden><button class="ok buy" id="mPlay" aria-label="Play for $5"></button><button class="out" id="mOut" aria-label="Back to Arcade"></button></div>
+    <div id="menu" hidden><button class="ok buy" id="mPlay"><span class="buy-ic"></span>Buy $5</button><button class="ok ad-town" id="mOut"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Arcade</button></div>
   </div>
 </div>
 <script>
@@ -1689,13 +1694,13 @@ function makeKeypad(opt) {
   #keypad[hidden] { display: none; }
   #keypad .kp-side { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: var(--g); grid-auto-columns: var(--k); grid-auto-rows: var(--k); touch-action: none; }
   #keypad .kp-l { left: calc(14px + env(safe-area-inset-left, 0px)); } #keypad .kp-r { right: calc(14px + env(safe-area-inset-right, 0px)); }
-  #keypad .kp { position: relative; width: var(--k); height: var(--k); padding: 0; border: none; border-radius: var(--br); background: var(--shine), #d9d2e4; box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 8px 12px rgba(30, 20, 50, .25);
+  #keypad .kp { position: relative; width: var(--k); height: var(--k); padding: 0; border: none; border-radius: 12px; background: #d9d2e4; box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(30, 20, 50, .25);
     pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .06s, box-shadow .06s; cursor: pointer; }
   #keypad .kp i { position: absolute; inset: 4px 5px 9px; border-radius: 9px; background: linear-gradient(#ffffff, #f2eff6); display: flex; align-items: center; justify-content: center; }
   #keypad .kp svg { width: 50%; pointer-events: none; }
-  #keypad .kp.on { transform: translateY(5px); box-shadow: var(--b3d), 0 1px 0 #a99dbc; } #keypad .kp.on i { background: linear-gradient(#fff6b0, #ffe98a); }
+  #keypad .kp.on { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc; } #keypad .kp.on i { background: linear-gradient(#fff6b0, #ffe98a); }
   #keypad .kp.blink:not(.on) { animation: kpBlink .9s ease-in-out infinite; }
-  @keyframes kpBlink { 50% { box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
+  @keyframes kpBlink { 50% { box-shadow: 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
   @media (prefers-reduced-motion: reduce) { #keypad .kp.blink:not(.on) { animation-duration: 2s; } }`;
   document.head.appendChild(css);
   const held = { up: 0, down: 0, left: 0, right: 0 }, el = document.createElement('div'); el.id = 'keypad'; el.hidden = true; document.body.appendChild(el);
@@ -1758,7 +1763,6 @@ function txt(s, x, y, c = '#fff', k = 1, at = 'left', q = g) {
   s = String(s).toUpperCase(); x = Math.round(at === 'mid' ? x - wide(s, k) / 2 : at === 'right' ? x - wide(s, k) : x); q.fillStyle = c;
   for (const ch of s) { (FONT[ch] || FONT[' ']).split(' ').forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '1') q.fillRect(x + i * k, y + j * k, k, k); }); x += 6 * k; }
 }
-function words(b, s) { const c = document.createElement('canvas'); c.width = wide(s); c.height = 5; txt(s, 0, 0, '#fff', 1, 'left', c.getContext('2d')); b.replaceChildren(c); b.setAttribute('aria-label', s.toLowerCase()); }
 
 // ---------- little pixel pictures: one letter is one dot's color ----------
 const INK = { w: '#ffffff', c: '#3fe0d0', d: '#15897f', y: '#ffd83d', o: '#ff8c2e', r: '#f0435a', p: '#b565f2', q: '#6d2fa8', b: '#4c8dff', n: '#1f4fb0', g: '#59d957', k: '#3a3f52', s: '#a9b4c9', t: '#8a6a50', u: '#5d4636', m: '#ff7ac8' };
@@ -1963,7 +1967,8 @@ function layout(p) {   // the game screen is as big as it can be without the arr
   el.width = s + 'px'; el.height = s * .75 + 'px'; el.left = (w - s) / 2 + 'px'; el.top = (side >= under ? (h - s * .75) / 2 : 72 + Math.max(0, h - p.height - 72 - s * .75) / 2) + 'px';
 }
 const paused = () => document.hidden || $('tbSet').classList.contains('open');
-function menu(m) { mode = m; pad.show(false); for (const k in keys) keys[k] = 0; words($('mPlay'), (m === 'over' ? 'Play again' : 'Play') + ' $5'); words($('mOut'), 'Back to Arcade'); $('menu').hidden = false; }
+{ const ic = document.querySelector('#tbCard .tb-plain'); if (ic) document.querySelector('#mPlay .buy-ic').innerHTML = ic.outerHTML; }   // the money card on the Buy button
+function menu(m) { mode = m; pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
 function over(score) { endScore = score; newBest = score > SAVE.get(game.key, 0); if (newBest) SAVE.set(game.key, score); bits.length = 0; menu('over'); beep(newBest ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]] : [[392, 0, .15], [330, .15, .15], [262, .3, .3]]); }
 $('mPlay').onclick = () => {
   if (window.tbMoney && tbMoney() < 5) { note = 'You need $5 to play'; noteT = 3; beep([[220, 0, .12], [165, .12, .2]]); return; }

@@ -27,7 +27,6 @@ function txt(s, x, y, c = '#fff', k = 1, at = 'left', q = g) {
   s = String(s).toUpperCase(); x = Math.round(at === 'mid' ? x - wide(s, k) / 2 : at === 'right' ? x - wide(s, k) : x); q.fillStyle = c;
   for (const ch of s) { (FONT[ch] || FONT[' ']).split(' ').forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '1') q.fillRect(x + i * k, y + j * k, k, k); }); x += 6 * k; }
 }
-function words(b, s) { const c = document.createElement('canvas'); c.width = wide(s); c.height = 5; txt(s, 0, 0, '#fff', 1, 'left', c.getContext('2d')); b.replaceChildren(c); b.setAttribute('aria-label', s.toLowerCase()); }
 
 // ---------- little pixel pictures: one letter is one dot's color ----------
 const INK = { w: '#ffffff', c: '#3fe0d0', d: '#15897f', y: '#ffd83d', o: '#ff8c2e', r: '#f0435a', p: '#b565f2', q: '#6d2fa8', b: '#4c8dff', n: '#1f4fb0', g: '#59d957', k: '#3a3f52', s: '#a9b4c9', t: '#8a6a50', u: '#5d4636', m: '#ff7ac8' };
@@ -232,7 +231,8 @@ function layout(p) {   // the game screen is as big as it can be without the arr
   el.width = s + 'px'; el.height = s * .75 + 'px'; el.left = (w - s) / 2 + 'px'; el.top = (side >= under ? (h - s * .75) / 2 : 72 + Math.max(0, h - p.height - 72 - s * .75) / 2) + 'px';
 }
 const paused = () => document.hidden || $('tbSet').classList.contains('open');
-function menu(m) { mode = m; pad.show(false); for (const k in keys) keys[k] = 0; words($('mPlay'), (m === 'over' ? 'Play again' : 'Play') + ' $5'); words($('mOut'), 'Back to Arcade'); $('menu').hidden = false; }
+{ const ic = document.querySelector('#tbCard .tb-plain'); if (ic) document.querySelector('#mPlay .buy-ic').innerHTML = ic.outerHTML; }   // the money card on the Buy button
+function menu(m) { mode = m; pad.show(false); for (const k in keys) keys[k] = 0; $('menu').hidden = false; }
 function over(score) { endScore = score; newBest = score > SAVE.get(game.key, 0); if (newBest) SAVE.set(game.key, score); bits.length = 0; menu('over'); beep(newBest ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .3]] : [[392, 0, .15], [330, .15, .15], [262, .3, .3]]); }
 $('mPlay').onclick = () => {
   if (window.tbMoney && tbMoney() < 5) { note = 'You need $5 to play'; noteT = 3; beep([[220, 0, .12], [165, .12, .2]]); return; }
