@@ -197,7 +197,7 @@
   :root { --b3d: 0 0 0 0 transparent; --br: 10px;   /* --b3d only marks a raised button; its look is --shine on top of its color (Mac, Dec 18, 2026: the shine of the toolbar buttons is the rule for every button) */
     --w3d: 0 0 0 1.5px #d5c9e4, 0 4px 0 1.5px #d5c9e4;   /* white top bar buttons (building, gear, full screen): flat, the rim and the solid bottom edge the same color, with --shinew on top (Mac, Dec 18, 2026) */
     --w3dp: 0 0 0 1.5px #d5c9e4, 0 1px 0 1.5px #d5c9e4;   /* pressed */
-    --shinew: linear-gradient(rgba(213, 201, 228, .6), rgba(213, 201, 228, .6)) 50% 3px / calc(100% - 20px) 2.5px no-repeat;   /* the same line on a white button, soft lilac so it shows */
+    --shinew: linear-gradient(#fff, #fff) 50% 3px / calc(100% - 20px) 2.5px no-repeat, linear-gradient(#f5f1fa, #f5f1fa);   /* white buttons: the same lighter line, so the face is a very light lilac and the white line shows; never a line darker than the button (Mac, Dec 18, 2026) */
     --shinepill: linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, .35)) 50% 3px / calc(100% - 42px) 2.5px no-repeat;
     --shine: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)) 50% 3px / calc(100% - 20px) 2.5px no-repeat; }
   #tb { position: fixed; right: 12px; bottom: 12px; z-index: 58;   /* above every pop-up's dim, so the toolbar always works (Mac, Nov 29, 2026) */ display: flex; align-items: flex-end; gap: 16px;
