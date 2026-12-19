@@ -254,8 +254,8 @@
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
      (--br). No blurry shine: --shine is the faint light line along the top of the town map's name signs, on every colored toolbar button, which is otherwise flat with a solid darker bottom edge like the signs (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */
   :root { --b3d: 0 0 0 0 transparent; --br: 10px;   /* --b3d only marks a raised button; its look is --shine on top of its color (Mac, Dec 18, 2026: the shine of the toolbar buttons is the rule for every button) */
-    --w3d: inset 0 -7px 8px -5px rgba(120, 90, 160, .13), 0 0 0 1.5px #d5c9e4, 0 4px 0 1.5px #d5c9e4, 0 10px 16px rgba(74, 59, 92, .16);   /* white top bar buttons: one smooth body, the rim and the bottom edge the same color, no stacked layers (Mac, Dec 18, 2026) */
-    --w3dp: inset 0 -5px 8px -5px rgba(120, 90, 160, .13), 0 0 0 1.5px #d5c9e4, 0 1px 0 1.5px #d5c9e4, 0 3px 7px rgba(74, 59, 92, .14);   /* pressed */
+    --w3d: 0 0 0 1.5px #d5c9e4, 0 4px 0 1.5px #d5c9e4;   /* white top bar buttons (building, gear, full screen): flat, the rim and the solid bottom edge the same color, with --shinew on top (Mac, Dec 18, 2026) */
+    --w3dp: 0 0 0 1.5px #d5c9e4, 0 1px 0 1.5px #d5c9e4;   /* pressed */
     --shinew: linear-gradient(rgba(213, 201, 228, .6), rgba(213, 201, 228, .6)) 50% 3px / calc(100% - 20px) 2.5px no-repeat;   /* the same line on a white button, soft lilac so it shows */
     --shinepill: linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, .35)) 50% 3px / calc(100% - 42px) 2.5px no-repeat;
     --shine: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)) 50% 3px / calc(100% - 20px) 2.5px no-repeat; }
@@ -576,7 +576,7 @@
   }
   @media (max-width: 380px) { #tb .tb-btn { width: 34px; } #tb .tb-me { width: 56px; } }   /* the smallest phones: room for the health button */
   /* the building's logo and its name are one button in the task bar, pressing in together (Mac, Dec 4, 2026) */
-  .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: var(--br); background: #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  .bldg, .rb-btn { display: flex; align-items: center; gap: 4px !important; border-radius: var(--br); background: var(--shinew), #fff; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
     box-shadow: var(--w3d); transition: transform .126s, box-shadow .126s; }
   .bldg:active, .rb-btn:active { transform: translateY(3px); box-shadow: var(--w3dp); }
   .bldg .bldg-logo, .rb-btn .rb-logo { box-shadow: none !important; transform: none !important; background: none !important; }   /* no white box of its own: it poked out past the button's bottom edge (Mac, Dec 16, 2026) */
@@ -1716,12 +1716,12 @@ document.addEventListener('click', function (e) {
      Leaving a page ends full screen in every browser, so the next tap on the new screen puts it back until you turn it off. -->
 <style>
   #fsBtn, #tbSetBtn { position: fixed; top: 14px; right: 14px; z-index: 58; width: 44px; height: 44px; padding: 8px; border: none; border-radius: var(--br); cursor: pointer;
-    background: var(--shinew), #fff; box-shadow: 0 0 0 1.5px #d5c9e4, 0 4px 0 1.5px #d5c9e4; -webkit-tap-highlight-color: transparent;   /* the toolbar buttons' shine: flat, a faint top line, a solid edge (Mac, Dec 18, 2026) */
+    background: var(--shinew), #fff; box-shadow: var(--w3d); -webkit-tap-highlight-color: transparent;   /* the toolbar buttons' shine: flat, a faint top line, a solid edge (Mac, Dec 18, 2026) */
     transition: transform .126s, box-shadow .126s; }
   #fsBtn[hidden] { display: none; }
   #fsBtn svg, #tbSetBtn svg { width: 100%; height: 100%; display: block; pointer-events: none; transition: transform .21s; filter: drop-shadow(0 2px 1px rgba(74, 59, 92, .28)); }
   #fsBtn:hover svg, #fsBtn:focus-visible svg, #tbSetBtn:hover svg, #tbSetBtn:focus-visible svg { transform: scale(1.12); }
-  #fsBtn:active, #tbSetBtn:active { transform: translateY(3px); box-shadow: 0 0 0 1.5px #d5c9e4, 0 1px 0 1.5px #d5c9e4; }
+  #fsBtn:active, #tbSetBtn:active { transform: translateY(3px); box-shadow: var(--w3dp); }
   #tbSetBtn { right: 66px; }
   html.tb-sm #fsBtn, html.tb-sm #tbSetBtn { width: 36px; height: 36px; padding: 6px; }   /* a full task bar: smaller corner buttons, never over the steps (Mac, Dec 16, 2026) */
   #fsBtn .fs-in { display: none; } #fsBtn.on .fs-in { display: block; } #fsBtn.on .fs-out { display: none; }
@@ -1820,7 +1820,7 @@ document.addEventListener('click', function (e) {
   /* the toolbar's own pop-ups open between the task bar and the toolbar, so nothing covers them */
   html body #tbSet, html body #tbJobs, html body #tbTro, html body #tbHealth, html body #tbMon { padding-top: var(--tbTop, 14px); padding-bottom: calc(var(--tbH, 108px) + 12px); }
   html body #tbSet > *, html body #tbHealth > *, html body #tbMon > * { max-height: 100%; overflow-y: auto; }
-  #tbBldg { position: fixed; z-index: 131; margin: 0; border: none; box-sizing: border-box; display: flex; align-items: center; border-radius: var(--br); background: #fff; cursor: pointer;
+  #tbBldg { position: fixed; z-index: 131; margin: 0; border: none; box-sizing: border-box; display: flex; align-items: center; border-radius: var(--br); background: var(--shinew), #fff; cursor: pointer;
     box-shadow: var(--w3d); transition: transform .126s, box-shadow .126s; -webkit-tap-highlight-color: transparent; }
   #tbBldg[hidden] { display: none; }
   #tbBldg:active { transform: translateY(3px); box-shadow: var(--w3dp); }
