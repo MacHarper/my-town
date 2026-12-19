@@ -35,5 +35,12 @@ if 'const UNIFORMS = {' in src:
 for n, l in enumerate(lines, 1):
     if re.search(r"""['"`>](YOU|COMPUTER)['"`<]""", l) and not l.strip().startswith('//'):
         bad.append(f'{n}: YOU or COMPUTER on a scoreboard; the red and blue colors say who is who (section 12)')
+# a building logo is cut to its own shape, so a button never shows a white box behind it (Mac, Dec 18, 2026, section 11)
+import glob, os
+from PIL import Image
+for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'items', 'logo-*.webp'))):
+    a = Image.open(f).convert('RGBA').getchannel('A'); w, h = a.size
+    if max(a.getpixel(c) for c in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))) > 40:
+        bad.append(f'items/{os.path.basename(f)}: the logo has a solid box around it; cut it to its own shape (section 11)')
 print('\n'.join(bad) if bad else 'rules check: ok')
 sys.exit(1 if bad else 0)

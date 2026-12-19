@@ -3,7 +3,7 @@
   body, #loading { background: linear-gradient(160deg, #fdf8f2 0%, #f6eadc 55%, #ecd9c4 100%) !important; }
   #game { padding: 8px 12px 10px; }
   header { max-width: none; }
-  .back.backtown { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
+  .back.backtown { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
   .frame { flex: none; width: 100%; margin-top: 8px; display: flex; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
   .taskbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 2px solid #f3edf8; }
   .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
@@ -21,7 +21,7 @@
   @keyframes tasksIn { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
   .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; transition: transform .1s, box-shadow .1s; }
   .task svg { width: 36px; height: 36px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; }
-  .task.cur { height: 58px; padding: 0 20px 0 7px; background: #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
+  .task.cur { height: 58px; padding: 0 20px 0 7px; background: var(--shinepill), #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
   .task.cur svg { width: 44px; height: 44px; }
   .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
   .task.done svg { background: none; padding: 0; }
@@ -60,7 +60,7 @@
   /* the guide: one short line that says what to do next, at the bottom center like every room (activity-rules.md 1) */
   .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
     padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
-  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: #d38161; box-shadow: var(--b3d), 0 4px 0 #ad5f42; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: var(--shine), #d38161; box-shadow: var(--b3d), 0 4px 0 #ad5f42; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
   .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #ad5f42; }
   .guide.hide .keep-done { pointer-events: none; }
   .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #ad5f42; }
@@ -97,7 +97,7 @@
   .overlay.open { opacity: 1; pointer-events: auto; }
   .panel { background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; transform: scale(.94); transition: transform .25s ease-out; }
   .overlay.open .panel { transform: none; }
-  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: #d38161; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #ad5f42; }
+  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #d38161; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #ad5f42; }
   .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #ad5f42; }
   #allDone { align-items: safe flex-end; padding-bottom: 28.4%; }   /* its bottom where the Vet Clinic's sits, just above the tallest pet (Mac, Nov 26) */
   #allDone .done-panel { width: min(94%, 640px); flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
@@ -115,7 +115,7 @@
   #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
   .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
   #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
-  .ok.ad-town { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
+  .ok.ad-town { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
   @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } .ad-doll { height: min(22vh, 160px); } }
   /* the thanks card is bigger with more white space, over a clear room (Mac, Nov 29, 2026; activity-rules.md 5) */
   #allDone .done-panel { width: min(94%, 780px); gap: 30px; padding: 34px 42px; }

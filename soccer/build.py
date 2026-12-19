@@ -23,7 +23,7 @@ if '// @@GAME@@' not in s:
            ('<h1 class="bldg-name">Arcade</h1>', '<h1 class="bldg-name">Rec Center</h1>'),
            ('<img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Arcade', '<img class="bl-logo" src="../items/logo-rec-center.webp" alt="">Back to Rec Center'),
            ('.ok.ad-town { background: #4a9be0; box-shadow: 0 5px 0 #3479b8;', '.ok.ad-town { background: #3a64b8; box-shadow: 0 5px 0 #284b91;'),
-           ('.ok.ad-town:hover { background: #4293d8; }', '.ok.ad-town:hover { background: #3359a8; }'),
+           ('.ok.ad-town:hover { background: var(--shine), #4293d8; }', '.ok.ad-town:hover { background: var(--shine), #3359a8; }'),
            ('.ok.ad-town:active { box-shadow: var(--b3d), 0 1px 0 #3479b8; }', '.ok.ad-town:active { box-shadow: var(--b3d), 0 1px 0 #284b91; }'),
            ('/* Back to Arcade wears the Arcade\'s logo and color (Mac, Nov 29, 2026) */', '/* Back to Rec Center wears the Rec Center\'s logo and color (Mac, Nov 29, 2026 rule) */'),
            ('#room { touch-action: none; cursor: none; }', '#room { touch-action: none; cursor: grab; }'),

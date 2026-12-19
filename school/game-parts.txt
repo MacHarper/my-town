@@ -3,7 +3,7 @@
   body, #loading { background: linear-gradient(160deg, #f4fbfc 0%, #dff0f4 55%, #c8e3ea 100%) !important; }
   #game { padding: 8px 12px 10px; }
   header { max-width: none; }
-  .back.backtown { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
+  .back.backtown { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a, 0 8px 18px rgba(74, 59, 92, .15); }
   .frame { flex: none; width: 100%; margin-top: 8px; display: flex; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(74, 59, 92, .15), 0 0 0 2px #f3edf8; }
   .taskbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 2px solid #f3edf8; }
   .bldg { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
@@ -21,7 +21,7 @@
   @keyframes tasksIn { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
   .task { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 6px; border-radius: 16px; background: #f3edf8; font-size: 16px; font-weight: bold; color: #6b5a80; transition: transform .1s, box-shadow .1s; }
   .task svg { width: 36px; height: 36px; flex: 0 0 auto; background: #fff; border-radius: 50%; padding: 3px; }
-  .task.cur { height: 58px; padding: 0 20px 0 7px; background: #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
+  .task.cur { height: 58px; padding: 0 20px 0 7px; background: var(--shinepill), #ffc94d; color: #4a3b5c; font-size: 21px; box-shadow: 0 4px 0 #d9a531; cursor: pointer; }
   .task.cur svg { width: 44px; height: 44px; }
   .task.done { background: #fff; color: #9b90a8; box-shadow: 0 0 0 3px #f3edf8 inset; }
   .task.done svg { background: none; padding: 0; }
@@ -61,7 +61,7 @@
   /* the guide: one short line that says what to do next, at the bottom center like every room (activity-rules.md 1) */
   .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
     padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
-  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: #2f8ca3; box-shadow: var(--b3d), 0 4px 0 #226b7d; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: var(--shine), #2f8ca3; box-shadow: var(--b3d), 0 4px 0 #226b7d; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
   .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #226b7d; }
   .guide.hide .keep-done { pointer-events: none; }
   .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #226b7d; }
@@ -81,7 +81,7 @@
   .overlay.open { opacity: 1; pointer-events: auto; }
   .panel { background: #fff; border-radius: 28px; box-shadow: 0 12px 34px rgba(74, 59, 92, .25); display: flex; transform: scale(.94); transition: transform .25s ease-out; }
   .overlay.open .panel { transform: none; }
-  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: #2f8ca3; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #226b7d; }
+  .ok { min-width: 140px; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #2f8ca3; color: #fff; font-size: 20px; font-weight: bold; box-shadow: var(--b3d), 0 4px 0 #226b7d; }
   .ok:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #226b7d; }
   #allDone { align-items: safe flex-end; padding-bottom: 28.4%; }   /* its bottom where the Vet Clinic's sits, just above the tallest pet (Mac, Nov 26) */
   #allDone .done-panel { width: min(94%, 640px); flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
@@ -99,7 +99,7 @@
   #allDone.paid #adAgain { visibility: visible; opacity: 1; transform: none; }
   .ad-btns { display: flex; gap: 10px; justify-content: center; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
   #allDone.paid .ad-btns { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .5s, transform .35s .5s; }
-  .ok.ad-town { background: #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
+  .ok.ad-town { background: var(--shine), #e0457b; box-shadow: var(--b3d), 0 4px 0 #b8336a; }
   @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 8px; padding: 14px; } .ad-doll { height: min(22vh, 160px); } }
   /* the thanks card is bigger with more white space, over a clear room (Mac, Nov 29, 2026; activity-rules.md 5) */
   #allDone .done-panel { width: min(94%, 780px); gap: 30px; padding: 34px 42px; }
@@ -120,6 +120,13 @@
   .popIn { animation: popIn .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center bottom; } @keyframes popIn { from { transform: scale(.2); opacity: 0; } }
   .ad-money { color: #3e6e4b; }
   .mat { transition: opacity .3s; } .mat .lit { opacity: 0; transition: opacity .2s; } .mat.open .lit { opacity: 1; }
+  /* the piano (Mac, Dec 18, 2026) */
+  .pk { cursor: pointer; } .pk .face { transition: transform .08s; } .pk.down .face { transform: translateY(9px); }
+  .pnote { transition: opacity .25s; } .pnote.miss { opacity: .3; }
+  .ppanel { animation: ppanel .5s cubic-bezier(.3, 1.3, .5, 1) backwards; transform-box: view-box; transform-origin: 1000px 510px; } @keyframes ppanel { from { transform: scale(.3); opacity: 0; } }
+  .pbeat circle { transition: fill .08s; } .pbeat.lit .b { fill: #ffc94d; }
+  .pcount { animation: pcount .5s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: center; } @keyframes pcount { from { transform: scale(.4); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ppanel, .pcount { animation: none; } }
 
 @@HTML@@
   <div class="frame" id="frame">
@@ -133,9 +140,9 @@
     <div class="guide hide" id="guide"></div>
     <div class="overlay" id="allDone" aria-hidden="true">
       <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
-        <img class="ad-doll" id="adDoll" alt="The scientist">
+        <img class="ad-doll" id="adDoll" alt="">
         <div class="ad-body">
-          <div class="ad-career">Scientist</div>
+          <div class="ad-career" id="adCareer">Scientist</div>
           <h3 id="adTitle">Thanks for your help!</h3>
           <p class="ad-say" id="adSay"></p>
           <div class="ad-slot"><div class="ad-money" id="adMoney"></div><button class="ok" id="adAgain"></button></div>
@@ -147,9 +154,9 @@
   </div>
   <div id="toast"></div>
 @@JS@@
-// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab. The Engineering Lab, Music Room and Art Room come later (ideas/school-plan.md).
+// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano is the Music Room's piano. The other instruments, the Engineering Lab and the Art Room come later (the plan is in games.md).
 // Units are 2000 x 1116. Timing and dragging follow activity-rules.md; the frame, dragging and thanks card are the Waste Center's.
-const MODE = 'science';
+const MODE = /piano/.test(location.hash) ? 'piano' : 'science';
 const NS = 'http://www.w3.org/2000/svg';
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
 const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
@@ -256,7 +263,8 @@ const LABS = [
   { id: 'materials', start: materials, steps: [['touch', 'Touch'], ['press', 'Press'], ['bend', 'Bend'], ['light', 'Light'], ['shine', 'Shine'], ['color', 'Color']],
     paid: 'Sorted materials in the Science Lab at the School', say: 'Scientists sort materials by what they are like. You looked at how things feel, bend, shine and let light through!' },
 ];
-const LAB = LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
+const PIANO = { start: piano, steps: [['copy', 'Copy'], ['song', 'Song']] };
+const LAB = MODE === 'piano' ? PIANO : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
 
 // Lab 1: test each thing at the test spot, see what happens, then put it on the mat that tells about it
 const ITEM = {
@@ -407,11 +415,174 @@ function unsureHint() {   // the guided hand, when a player seems unsure: the ne
   const sort = g.tested || STEPS[step][0] === 'color', m = MATS[T1.items[g.key]], [x, y] = sort ? [m.x + m.w / 2, MY + 90] : [SPOT.x, SPOT.y - 90];
   return { k: g.key + sort, from: tbAt(room, g.at[0], g.at[1] - g.hh / 2), to: tbAt(room, x, y) };
 }
-addEventListener('load', () => tbUnsure('#play', unsureHint));
+addEventListener('load', () => tbUnsure('#play', MODE === 'piano' ? pianoHint : unsureHint));
+
+// ---------- Music Room: the piano (Mac, Dec 18, 2026) ----------
+// You see the piano up close, then a split pop-up opens: the notes on a staff above, the keys below. Every note has its letter on it.
+// Copy: the notes roll up to the gold line and stop there; the game plays the note, the same key glows, and it waits (as slow as you like) until you press it.
+// Song: the same notes roll by without stopping, to a metronome; press each key as its note crosses the gold line. Played through: $10.
+// On the beat (TROPHY_AT of the notes): the piano trophy, and the next song in the list, a little harder, waits the next time you play (SAVE 'piano' = which song).
+// If the trophy is gone (thrown away), the first song comes back. To add a song: [key, beats] for each note, 4 beats in a measure, C to B; keep it 3 or 4 measures.
+const SONGS = [
+  { name: 'Mary Had a Little Lamb', notes: 'E1 D1 C1 D1 E1 E1 E2 D1 D1 D2 E1 G1 G2', ms: 950 },
+  { name: 'Jingle Bells', notes: 'E1 E1 E2 E1 E1 E2 E1 G1 C1 D1 E4', ms: 900 },
+  { name: 'Twinkle Twinkle Little Star', notes: 'C1 C1 G1 G1 A1 A1 G2 F1 F1 E1 E1 D1 D1 C2', ms: 850 },
+  { name: 'Ode to Joy', notes: 'E1 E1 F1 G1 G1 F1 E1 D1 C1 C1 D1 E1 E1 D1 D2', ms: 800 },
+];
+const TROPHY = 'pn1', TROPHY_AT = .8, PASS_AT = .6, ONBEAT = .34, CLOSE = .6;   // ONBEAT and CLOSE: how far from the line, in beats
+const KEYS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], HZ = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392, A: 440, B: 493.88, 'C#': 277.18, 'D#': 311.13, 'F#': 369.99, 'G#': 415.3, 'A#': 466.16 };
+const PB = { x: 90, y: 24, w: 1820, h: 972, split: 520 };                       // the pop-up, and where the keys' half starts
+const ST = { gap: 56, e4: 414, line: 590, beat: 205, x0: 120, x1: 1880 };       // the staff: space between lines, its bottom line, the gold line, how far one beat is
+const KB = { x: 139, w: 246, top: 544, bottom: 972 }, BLACK = { 'C#': 1 - .035, 'D#': 2 + .01, 'F#': 4 - .03, 'G#': 5 + .015, 'A#': 6 + .05 };   // the keys; where each black one sits, measured in Mac's picture
+const noteY = k => ST.e4 + ST.gap - KEYS.indexOf(k) * ST.gap / 2, keyX = k => KB.x + (KEYS.indexOf(k) + .5) * KB.w;
+let song = null, pos = 0, want = null, gotIt = null, rolling = null, pac = null;
+
+// a soft piano sound: a few tones together that fade like a struck string
+function pianoTone(f, loud = 1) {
+  try {
+    pac = pac || new (window.AudioContext || window.webkitAudioContext)(); if (pac.state === 'suspended') pac.resume();
+    const t = pac.currentTime, out = pac.createGain(); out.gain.value = .3 * loud; out.connect(pac.destination);
+    [[1, .6, 1.6], [2, .22, 1], [3, .1, .7], [4, .05, .45]].forEach(([n, v, l]) => {
+      const o = pac.createOscillator(), g = pac.createGain(); o.type = 'sine'; o.frequency.value = f * n;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + l);
+      o.connect(g).connect(out); o.start(t); o.stop(t + l + .05);
+    });
+  } catch (e) {}
+}
+function beatAt(b) {   // the metronome: a tick, and its number lights up
+  const n = ((b % 4) + 4) % 4; beep([[n ? 1250 : 1800, 0, .05]], 'square');
+  room.querySelectorAll('.pbeat').forEach((g, i) => g.classList.toggle('lit', i === n));
+}
+function piano() {
+  const trophy = (window.tbData && tbData.trophies || []).includes(TROPHY), at = trophy ? Math.max(1, SAVE.get('piano', 1)) : 0, def = SONGS[at % SONGS.length];
+  let b = 0; song = { at, name: def.name, ms: def.ms, notes: def.notes.split(' ').map(s => { const n = { k: s[0], beats: +s.slice(1), at: b }; b += n.beats; return n; }) }; song.len = b;
+  scene(photo('pianoClose')); busy = true;
+  G('behind').insertAdjacentHTML('beforeend', `<rect id="pdim" width="2000" height="1116" fill="rgba(43,35,64,.3)" opacity="0" style="transition:opacity .4s"/>`);
+  guide(`Let's play ${song.name}!`);
+  setTimeout(() => { G('pdim').setAttribute('opacity', 1); pianoPanel(); beep([[523, 0, .1], [784, .1, .2]]); setTimeout(copySong, 900); }, 1800);   // the piano first, then the pop-up
+}
+function pianoPanel() {
+  const { x, y, w, h, split } = PB, line = i => ST.e4 - i * ST.gap;
+  const staff = [0, 1, 2, 3, 4].map(i => `<rect x="${ST.x0}" y="${line(i) - 2}" width="${ST.x1 - ST.x0}" height="4" rx="2" fill="#8d84a0"/>`).join('');
+  const cw = 98, ch = cw * SIZE.clef[1] / SIZE.clef[0], tw = song.name.length * 21 + 60;
+  const beats = [0, 1, 2, 3].map(i => `<g class="pbeat"><circle class="b" cx="${1600 + i * 76}" cy="74" r="32" fill="#f3edf8"/><text x="${1600 + i * 76}" y="87" text-anchor="middle" font-size="36" font-weight="bold" fill="#4a3b5c">${i + 1}</text></g>`).join('');
+  const whites = KEYS.map(k => `<g class="pk" data-k="${k}"><g class="face"><image href="${ART['key-white']}" x="${KB.x + KEYS.indexOf(k) * KB.w + 1}" y="${KB.top - 20}" width="${KB.w - 2}" height="${KB.bottom - KB.top + 20}" preserveAspectRatio="none"/>
+    <text x="${keyX(k)}" y="${KB.bottom - 50}" text-anchor="middle" font-size="66" font-weight="bold" fill="#4a3b5c">${k}</text></g></g>`).join('');
+  const bw = 156 / 202 * KB.w, bh = bw * SIZE['key-black'][1] / SIZE['key-black'][0] * .92;
+  const blacks = Object.keys(BLACK).map(k => `<g class="pk" data-k="${k}"><g class="face"><image href="${ART['key-black']}" x="${KB.x + BLACK[k] * KB.w - bw / 2}" y="${KB.top - 14}" width="${bw}" height="${bh}" preserveAspectRatio="none"/></g></g>`).join('');
+  add(`<g class="ppanel" id="ppanel"><defs>
+      <clipPath id="pclip"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="44"/></clipPath><clipPath id="proll"><rect x="330" y="${y}" width="${ST.x1 - 330}" height="${split - y}"/></clipPath><clipPath id="pkeys"><rect x="${x}" y="${KB.top}" width="${w}" height="${PB.y + PB.h - KB.top}"/></clipPath>
+      <filter id="keyF" x="-20%" y="-10%" width="140%" height="120%" color-interpolation-filters="sRGB"><feFlood flood-color="#ffd84a" flood-opacity=".62"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+      <filter id="okF" color-interpolation-filters="sRGB"><feFlood flood-color="#4f9c69"/><feComposite in2="SourceAlpha" operator="in"/></filter><filter id="laterF" color-interpolation-filters="sRGB"><feFlood flood-color="#4a86c5"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    </defs>
+    <rect x="${x}" y="${y + 10}" width="${w}" height="${h}" rx="44" fill="rgba(43,35,64,.3)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="44" fill="#fff"/>
+    <g clip-path="url(#pclip)"><rect x="${x}" y="${split}" width="${w}" height="${h}" fill="#2b2d33"/><rect x="${x}" y="${split}" width="${w}" height="24" fill="#efc65e"/></g>
+    <rect x="${x + 34}" y="46" width="${tw}" height="56" rx="28" fill="#2f8ca3"/><text x="${x + 34 + tw / 2}" y="85" text-anchor="middle" font-size="32" font-weight="bold" fill="#fff">${song.name}</text>${beats}
+    <rect x="${ST.line - 62}" y="126" width="124" height="384" rx="30" fill="#fff1c2"/>${staff}<rect x="${ST.line - 3}" y="126" width="6" height="384" rx="3" fill="#ffc94d" opacity=".55"/>
+    <image href="${ART.clef}" x="160" y="${line(1) - ch * .655}" width="${cw}" height="${ch}"/>
+    <g clip-path="url(#proll)"><g id="proller">${song.notes.map(noteArt).join('')}${barLines()}</g></g>
+    <g clip-path="url(#pkeys)"><g id="pwhites">${whites}</g><image id="keyGlow" href="${ART['key-white']}" width="${KB.w - 2}" height="${KB.bottom - KB.top + 20}" y="${KB.top - 20}" preserveAspectRatio="none" filter="url(#keyF)" opacity="0" pointer-events="none"/><text id="keyGlowT" y="${KB.bottom - 50}" text-anchor="middle" font-size="66" font-weight="bold" fill="#4a3b5c" pointer-events="none"></text>${blacks}</g>
+  </g>`, G('things'));
+  rollTo(-1);
+}
+function noteArt(n, i) {   // Mac's note, its head on its own line or space, with its letter on it
+  const key = n.beats === 1 ? 'note-quarter' : n.beats === 2 ? 'note-half' : 'note-whole', [W, H] = SIZE[key], head = { 'note-quarter': .292, 'note-half': .232, 'note-whole': 1 }[key], h = ST.gap * 1.12 / head, w = h * W / H;
+  const x = n.at * ST.beat, y = noteY(n.k), hx = key === 'note-whole' ? 0 : w * .03, open = n.beats > 1;
+  const img = f => `<image href="${ART[key]}" x="${x - w / 2}" y="${y + ST.gap * .56 - h}" width="${w}" height="${h}" ${f || ''}/>`;
+  const low = n.k === 'C' ? `<rect x="${x - 62}" y="${y - 2}" width="124" height="4" rx="2" fill="#8d84a0"/>` : '';   // middle C has its own little line
+  return `<g class="pnote" data-i="${i}">${low}${open ? `<ellipse cx="${x - hx}" cy="${y}" rx="${w * .4}" ry="${ST.gap * .42}" fill="#fff"/>` : ''}<g class="halo" opacity="0">${img('filter="url(#glowF)"')}</g><g class="ink">${img()}</g>
+    <text x="${x - hx}" y="${y + 14}" text-anchor="middle" font-size="40" font-weight="bold" fill="${open ? '#241e32' : '#fff'}" ${open ? 'stroke="#fff" stroke-width="9" paint-order="stroke" stroke-linejoin="round"' : ''}>${n.k}</text></g>`;
+}
+function barLines() {
+  let s = ''; const top = ST.e4 - 4 * ST.gap, h = 4 * ST.gap, at = b => b * ST.beat - ST.beat * .5;
+  for (let b = 4; b < song.len; b += 4) s += `<rect x="${at(b) - 2}" y="${top}" width="5" height="${h}" fill="#8d84a0"/>`;
+  return s + `<rect x="${at(song.len) - 14}" y="${top}" width="5" height="${h}" fill="#8d84a0"/><rect x="${at(song.len)}" y="${top}" width="12" height="${h}" fill="#8d84a0"/>`;
+}
+const noteEl = i => room.querySelector(`.pnote[data-i="${i}"]`);
+function rollTo(b) { pos = b; G('proller').setAttribute('transform', `translate(${ST.line - b * ST.beat} 0)`); }
+function showKey(k) {   // this key glows (none: all off)
+  const g = G('keyGlow'), t = G('keyGlowT'); g.setAttribute('opacity', k ? 1 : 0); t.textContent = k || '';
+  if (k) { g.setAttribute('x', KB.x + KEYS.indexOf(k) * KB.w + 1); t.setAttribute('x', keyX(k)); }
+}
+function light(i) {   // the note and its key glow together
+  room.querySelectorAll('.pnote .halo').forEach((h, j) => h.setAttribute('opacity', j === i ? 1 : 0));
+  showKey(i == null ? null : song.notes[i].k);
+}
+function inkNote(i, f) { noteEl(i).querySelector('.ink').setAttribute('filter', `url(#${f})`); }
+const pianoHint = () => want == null ? null : { k: 'n' + want, from: tbAt(room, keyX(song.notes[want].k), KB.bottom - 130) };
+
+// Copy: stop at every note until it is played
+async function copySong() {
+  step = 0; drawTasks(true); busy = false; guide('Press the glowing key.');
+  for (let i = 0; i < song.notes.length; i++) {
+    const n = song.notes[i], prev = song.notes[i - 1]; let hit = false;
+    const played = new Promise(res => { gotIt = () => { hit = true; res(); }; });
+    if (prev) { await wait(130); }   // the glow blinks off first, so the same key twice looks like two
+    want = i; light(i);
+    const from = pos, beats = prev ? prev.beats : 1, t0 = performance.now(), ms = beats * 620; let tick = Math.ceil(from + .01);
+    await new Promise(res => (function go(now) {   // a long note takes its whole count to pass; pressing early is fine too
+      const k = hit ? 1 : Math.min(1, Math.max(0, (now - t0) / ms)); rollTo(from + (n.at - from) * k);
+      while (pos >= tick - .001 && tick <= n.at) { beatAt(tick); tick++; }
+      k < 1 ? requestAnimationFrame(go) : res();
+    })(t0));
+    if (!hit) {
+      pianoTone(HZ[n.k], .45);
+      const help = setTimeout(() => { if (want === i) tbGuide(pianoHint); }, i < 2 ? 500 : 3500);   // the hand shows the first two, then only when you wait
+      await played; clearTimeout(help); tbGuideOff();
+    }
+    want = null; gotIt = null; light(null); inkNote(i, 'okF');
+  }
+  quiet(); starBurst(1000, 320); beep(GOOD); await wait(1300);
+  busy = true; guide('Now play it with the beat!'); ready = true; drawTasks(); await wait(1900);
+  ready = false; playSong();
+}
+// Song: the notes keep rolling; press each key as its note reaches the gold line
+async function playSong() {
+  step = 1; drawTasks(true); light(null); song.notes.forEach((n, i) => { n.hit = null; noteEl(i).classList.remove('miss'); noteEl(i).querySelector('.ink').removeAttribute('filter'); });
+  rollTo(-4); guide('Press each key on the gold line.'); busy = false;
+  let tick = -4, lit = -1; const t0 = performance.now();
+  rolling = true;
+  await new Promise(res => (function go(now) {
+    rollTo((now - t0) / song.ms - 4);
+    while (pos >= tick && tick < song.len) { beatAt(tick); if (tick < 0) countIn(tick + 5); else if (!tick) countIn(0); tick++; }
+    song.notes.forEach((n, i) => { if (!n.hit && pos > n.at + CLOSE) { n.hit = 'miss'; noteEl(i).classList.add('miss'); } });
+    const next = song.notes.findIndex(n => !n.hit), on = next >= 0 && pos > song.notes[next].at - .72 ? next : -1;   // its key glows a little before
+    if (on !== lit) { lit = on; light(on < 0 ? null : on); }
+    pos < song.len ? requestAnimationFrame(go) : res();
+  })(t0));
+  rolling = null; light(null); room.querySelectorAll('.pbeat').forEach(g => g.classList.remove('lit'));
+  const all = song.notes.length, beatN = song.notes.filter(n => n.hit === 'beat').length, played = song.notes.filter(n => n.hit === 'beat' || n.hit === 'near').length;
+  busy = true;
+  if (played < all * PASS_AT) { guide("Good try! Let's play it again."); beep([[523, 0, .12], [587, .12, .2]]); await wait(2400); playSong(); return; }
+  step++; drawTasks(); quiet(); starBurst(1000, 320); beep(GOOD);
+  const won = beatN >= Math.ceil(all * TROPHY_AT), has = (tbData.trophies || []).includes(TROPHY);
+  if (won) SAVE.set('piano', song.at + 1);   // a little harder next time
+  await wait(1200); G('ppanel').style.display = 'none'; G('pdim').setAttribute('opacity', 0);
+  payMe(10, 'Played a song on the piano at the School', `You played ${song.name}! ${beatN} of ${all} notes were on the beat.${won || has ? '' : ` Get ${Math.ceil(all * TROPHY_AT)} on the beat to win a trophy.`}`, 'Play the piano again', 'musician', () => { if (won && window.tbTrophy) tbTrophy(TROPHY); });
+}
+function countIn(n) {   // 1, 2, 3, 4 before the song starts
+  const o = G('pcount'); if (o) o.remove();
+  if (n) add(`<g id="pcount"><g class="pcount"><circle cx="${ST.line}" cy="300" r="86" fill="#ffc94d"/><text x="${ST.line}" y="340" text-anchor="middle" font-size="112" font-weight="bold" fill="#4a3b5c">${n}</text></g></g>`, G('fx'));
+}
+function pressKey(k) {
+  const g = room.querySelector(`.pk[data-k="${k}"]`); if (!g || !song) return;
+  pianoTone(HZ[k]); g.classList.add('down'); clearTimeout(g.up); g.up = setTimeout(() => g.classList.remove('down'), 170);
+  if (want != null) { if (k === song.notes[want].k) gotIt(); else { shakeIt(noteEl(want).querySelector('.ink')); } return; }
+  if (!rolling) return;
+  let best = -1; song.notes.forEach((n, i) => { if (!n.hit && n.k === k && Math.abs(pos - n.at) <= CLOSE && (best < 0 || Math.abs(pos - n.at) < Math.abs(pos - song.notes[best].at))) best = i; });
+  if (best < 0) return;
+  const n = song.notes[best], on = Math.abs(pos - n.at) <= ONBEAT; n.hit = on ? 'beat' : 'near'; inkNote(best, on ? 'okF' : 'laterF');   // green on the beat, blue a little early or late
+  if (on) { const s = add(`<g class="burst"><polygon points="${starPts(ST.line, 150, 26, 11)}" fill="#ffd34d" style="--bx:0px;--by:-40px"/></g>`, G('fx')); setTimeout(() => s.remove(), 900); }
+}
+if (MODE === 'piano') {
+  room.addEventListener('pointerdown', e => { const k = e.target.closest('.pk'); if (k) { e.preventDefault(); pressKey(k.dataset.k); } });
+  addEventListener('keydown', e => { const k = e.key.toUpperCase(); if (!e.repeat && !e.metaKey && !e.ctrlKey && KEYS.includes(k)) pressKey(k); });   // on a computer the letter keys play too
+}
+
 
 // ---------- task bar ----------
 const im = (k, w) => { const h = w * SIZE[k][1] / SIZE[k][0]; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
-const ICON = { touch: im('sticks', 42), press: im('pressplate', 42), bend: im('rope', 38), light: im('flashlight', 42), shine: im('bottle', 17),
+const ICON = { copy: im('note-quarter', 13), song: `<g transform="translate(-9 2)">${im('note-quarter', 12)}</g><g transform="translate(10 -2)">${im('note-half', 11)}</g>`, touch: im('sticks', 42), press: im('pressplate', 42), bend: im('rope', 38), light: im('flashlight', 42), shine: im('bottle', 17),
   color: '<circle cx="-9" cy="7" r="10" fill="#d9534a"/><circle cx="9" cy="7" r="10" fill="#3f86c9"/><circle cy="-9" r="10" fill="#ffc94d"/>',
   check: '<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' };
 const icon = k => `<svg viewBox="-24 -24 48 48">${ICON[k]}</svg>`;
@@ -499,10 +670,10 @@ const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" 
   '<rect x="5" y="5" width="54" height="24" rx="3" fill="none" stroke="#5fae7a" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="10" ry="10" fill="#e6f8ee"/>' +
   '<circle cx="12" cy="17" r="3" fill="#5fae7a"/><circle cx="52" cy="17" r="3" fill="#5fae7a"/>' +
   '<text x="32" y="23.5" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="17" font-weight="bold" fill="#3e6e4b">$</text></svg>';
-function payMe(amount, words, say, again) {
+function payMe(amount, words, say, again, who = 'scientist', after) {
   quiet(); busy = true;
   const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
-  document.getElementById('adDoll').src = ART.scientist;
+  document.getElementById('adDoll').src = ART[who]; document.getElementById('adTitle').textContent = who === 'musician' ? 'Great playing!' : 'Thanks for your help!'; document.getElementById('adCareer').textContent = who[0].toUpperCase() + who.slice(1);
   document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
   m.innerHTML = `${COIN}<span>+$${amount}</span>`;
   ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
@@ -517,10 +688,10 @@ function payMe(amount, words, say, again) {
       coin.style.left = (t.left + t.width / 2) + 'px'; coin.style.top = (t.top + t.height / 2) + 'px'; coin.style.transform = 'scale(.6) rotate(200deg)';
       setTimeout(() => { coin.remove(); beep([[1319 + i * 60, 0, .08]]); }, 760);
     }, i * 110);
-    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); }, 6 * 110 + 760);
+    setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); if (after) setTimeout(after, 350); }, 6 * 110 + 760);
   }, 1400);
 }
-document.getElementById('adAgain').addEventListener('click', () => toRoom('schoolScience'));
+document.getElementById('adAgain').addEventListener('click', () => toRoom(MODE === 'piano' ? 'schoolMusic' : 'schoolScience'));
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
 // Back to town (the starter's own button) goes to the town map, like every game (Mac, Dec 16, 2026); the logo goes back to the hallway
 

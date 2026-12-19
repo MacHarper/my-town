@@ -160,6 +160,9 @@ Every one of these came from Mac. Run `python3 tools/rules_check.py <game file>`
 - **Buttons look like the buildings** (Mac, Dec 15, 2026): crisp and flat, never puffy or clay: solid color, a thin light top edge like the roof trim, a thin darker bottom (`--b3d`) and squarer 10 px corners (`--br`), both set once at the top of `tools/toolbar.html`. After adding a new button run `python3 tools/buttons_3d.py`, then `python3 tools/sync_toolbar.py`.
 - **Arrows don't touch furniture** (Mac, Dec 14, 2026): a room's arrow sits in the open wall with a little space on both sides.
 - **Never draw a picture** (Mac, Dec 15, 2026; a game rule): every item, tool, machine and scene is one of Mac's pictures. List what an activity needs before building it, and ask Mac for anything missing with a ready-to-paste Gemini prompt. Use the whole picture Mac uploads, as it is. Simple effects (water drops, stars, glows, belt lines) are still made by the game.
+- **The shine is the rule for every button** (Mac, Dec 18, 2026): flat color, one faint light line along the top (`var(--shine)`), and a solid darker edge at the bottom, like the name signs on the town map. Every colored button in every game has it, also while the mouse is over it. `python3 tools/buttons_3d.py` then `python3 tools/sync_toolbar.py` puts it on after any new button or build.
+- **White buttons in the top bar** (the building button, the gear, full screen) are one smooth piece (Mac, Dec 18, 2026): white, with a rim and bottom edge in the same soft color (`var(--w3d)`). Never stack a border, an edge and a shadow in different colors; it looks like sheets of paper.
+- **Every building logo picture is cut to its own shape** (Mac, Dec 18, 2026): see-through all around, never a white square. `tools/rules_check.py` checks every `items/logo-*.webp`.
 
 ## 12. Scoreboards (Mac, Dec 6, 2026)
 - **First to N in the middle:** a game that ends when someone reaches a score shows "First to N" (or "First to" over the number when the board is small) in the middle center of the scoreboard, level with the score numbers, in a rounded box. Its colors fit the board (a dark box with white words on a light board, a light box with dark words on a dark board).
@@ -213,3 +216,13 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - The **money button** opens My money, a pop-up like My health (`#tbMon` in `tools/toolbar.html`). It is a simple budget for 2nd and 3rd graders, as one math sentence: Started with + Earned - Spent = Left. It always adds up.
 - **Where I spent it:** Food (cafe and restaurant), Shopping (Department Store), Arcade, Hair, each with its picture, its amount and a bar (its share of everything spent). **My list** is every line of money in and out, newest at the bottom.
 - A new place that takes money goes in `where` in `renderMoney`. Mac may add more here later.
+
+## 16. Music Room instruments (Mac, Dec 18, 2026; a game rule)
+The piano (`school/school.html#piano`) is the model. Guitar, trumpet, drums and violin copy it.
+- Tap the instrument in the Music Room: the screen goes to the instrument up close, then a split pop-up opens. The top half is the music (staff, notes with their letters on them, the four beat numbers); the bottom half is what you play.
+- **Two parts, no "Try" part.** **Copy**: the music rolls to the gold line and stops. The game plays the note, the note and the right key glow together, and it waits as long as the player needs. A wrong key only plays its sound. **Song**: the very same notes, still glowing, rolling by to the metronome after a count of 1, 2, 3, 4.
+- Very guided: the guided hand shows the first notes, and comes back when the player waits.
+- Songs are short: 3 or 4 measures, old tunes that belong to everyone.
+- **Pay**: playing the song all the way through (at least 60% of the notes) pays $10. Fewer: a kind "Good try!" and the song starts again, never a loss.
+- **Trophy**: one per instrument, for playing a song on the beat (at least 80% of the notes).
+- **Already own that trophy? The next time they open that instrument the song is a little harder**, and it moves up again after each song played on the beat. Songs go from easy to hard in `SONGS`; the place in the list is saved per instrument (the piano: school save, `piano`).

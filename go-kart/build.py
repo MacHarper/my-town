@@ -45,11 +45,11 @@ if '// @@GAME@@' not in s:
   .rc-name { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: #fff; border: 3px solid #4a3b5c; border-radius: 999px; padding: 3px 14px; font-size: clamp(12px, 1.7vw, 17px); font-weight: bold; color: #4a3b5c; white-space: nowrap; }
   .pick-note { margin: 0; font-size: clamp(16px, 2.4vw, 20px); color: #3f5573; text-align: center; }
   /* Go to the Department Store wears the store's brick red and its logo (activity-rules.md 11) */
-  .ok.to-dept { background: #c85c50; box-shadow: var(--b3d), 0 5px 0 #a24539; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
-  .ok.to-dept:hover { background: #b75247; } .ok.to-dept:active { box-shadow: var(--b3d), 0 1px 0 #a24539; }
+  .ok.to-dept { background: var(--shine), #c85c50; box-shadow: var(--b3d), 0 5px 0 #a24539; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 26px; }
+  .ok.to-dept:hover { background: var(--shine), #b75247; } .ok.to-dept:active { box-shadow: var(--b3d), 0 1px 0 #a24539; }
   .ok.to-dept .bl-logo { width: 46px; height: 38px; object-fit: contain; flex: none; pointer-events: none; }
   .ok.to-dept[hidden], #guide:empty { display: none; }
-  .ok.back-pick { background: #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; }
+  .ok.back-pick { background: var(--shine), #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; }
   .ok.back-pick:active { box-shadow: var(--b3d), 0 1px 0 #3479b8; }
   @media (max-width: 560px) { .pick-grid { grid-template-columns: repeat(2, 1fr); } .ride-card { aspect-ratio: 1.3; } }
 """
