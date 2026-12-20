@@ -99,6 +99,8 @@
   @keyframes roll { 0% { transform: rotate(0) scale(1); } 45% { transform: rotate(230deg) scale(1.16); } 100% { transform: rotate(360deg) scale(1); } }
   /* the dice's new outfit melts in over the old one, with no bounce or gap (Mac, Dec 18, 2026) */
   #stage.dicing .worn.leaving { animation: dice-out .3s .3s ease-in both; }
+  #stage .wrap.waiting { visibility: hidden; } #stage .wrap.waiting .worn { animation: none; }
+  #stage .worn.swap, #stage .worn.leaving.held { animation: none; }   /* trading clothes: old off and new on in the same moment (Mac, Dec 20, 2026) */
   @keyframes dice-in { from { opacity: 0; } } @keyframes dice-out { to { opacity: 0; } }
   .tool:active { transform: scale(.96); }
 
@@ -3584,32 +3586,53 @@ function wear(id, picked) {   // picked: chosen from the color row, so the toast
   if (p.cat === 'bottom' && isFull(wearing.top)) takeOff('top', true);    // a bottom replaces overalls
   wearing[p.cat] = id;
   const wrap = document.createElement('div');
-  wrap.className = 'wrap'; wrap.dataset.slot = p.cat; wrap.style.zIndex = LAYER[p.cat];
+  wrap.className = 'wrap waiting'; wrap.dataset.slot = p.cat; wrap.style.zIndex = LAYER[p.cat];
   const img = document.createElement('img');
   img.className = 'layer worn' + (stage.classList.contains('dicing') ? ' diced' : ''); img.alt = p.name; img.dataset.slot = p.cat;
   place(img, id);
   img.addEventListener('pointerdown', e => startDrag(e, id, null, img));
   wrap.appendChild(img);
   dollEl.appendChild(wrap);
-  updateHairMask();
+  queueSwap();
   // the name shows only for a new piece, and only its name without the color (Mac, Dec 3, 2026)
   if (!rolling) { sparkles(); sndPut(); lastWorn = id; if (!sameItem || p.career) toast((groupKey(p) && !p.career ? p.group : p.name) + '!'); }   // career shoes say their career: Doctor Style Sneakers (Mac, Dec 18, 2026)
   if (!rolling && BOUGHT_SETS.includes(id)) { rolling = true; SET_EXTRAS[id].forEach(x => wear(x)); rolling = false; }   // the outfit's own hat and shoes
   if (!rolling) keepPants();
   markTray(); updateProgress();
 }
+/* Trading clothes (Mac, Dec 20, 2026): the old piece stays until the new picture is ready to draw, then they trade in the same
+   moment, so old clothes never show under new ones and the doll is never bare in between. With no new piece, the old one fades out. */
+let swapRun = 0;
+function queueSwap() {
+  const run = ++swapRun;
+  queueMicrotask(async () => {
+    if (run !== swapRun) return;
+    const ready = src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); };
+    const pics = [...stage.querySelectorAll('.wrap.waiting img')].map(i => i.decode().catch(() => {}));
+    [handsFor(wearing.top), bottomMask(), shoeMask(), maskFor(SALON ? null : wearing.hat, wearing.hair)].forEach(u => { if (u) pics.push(ready(u)); });
+    await Promise.race([Promise.all(pics), new Promise(r => setTimeout(r, 500))]);
+    if (run !== swapRun) return;   // a newer tap finishes the trade
+    const news = [...stage.querySelectorAll('.wrap.waiting')], olds = [...stage.querySelectorAll('.worn.held')].map(i => i.parentNode);
+    const body = s => s === 'top' || s === 'bottom' ? 'body' : s, was = new Set(olds.map(w => body(w.dataset.was)));
+    updateHairMask();
+    news.forEach(w => { if (was.has(body(w.dataset.slot))) w.firstChild.classList.add('swap'); w.classList.remove('waiting'); });
+    olds.forEach(w => { if (news.length) w.remove(); else { w.firstChild.classList.remove('held'); setTimeout(() => w.remove(), stage.classList.contains('dicing') ? 620 : 336); } });
+  });
+}
 function takeOff(slot, quiet) {
   const old = stage.querySelector('.worn[data-slot="' + slot + '"]:not(.leaving)');
   if (old) {
     old.classList.add('leaving');
     const w = old.parentNode; w.dataset.slot = 'gone';
-    setTimeout(() => w.remove(), stage.classList.contains('dicing') ? 620 : 336);
+    if (w.classList.contains('waiting')) w.remove();   // never showed yet
+    else if (quiet) { old.classList.add('held'); w.dataset.was = slot; }   // stays until its replacement is ready
+    else setTimeout(() => w.remove(), 336);
   }
   const wasId = wearing[slot];
   if (!quiet && wasId) remember();
   if (!quiet && BOUGHT_SETS.includes(wasId)) SET_EXTRAS[wasId].forEach(x => { const s2 = BY_ID[x].cat; if (wearing[s2] === x) takeOff(s2, true); });   // its hat and shoes come off with it
   wearing[slot] = null;
-  updateHairMask();
+  if (quiet) queueSwap(); else updateHairMask();
   if (!quiet) {
     if (underBottom && !wearing.bottom && (slot === 'bottom' || (slot === 'top' && isFull(wasId))) && wasId !== underBottom) {
       const u = underBottom; underBottom = null;
