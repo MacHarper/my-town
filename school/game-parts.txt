@@ -127,6 +127,21 @@
   .pbeat circle { transition: fill .08s; } .pbeat.lit .b { fill: #ffc94d; }
   .pcount { animation: pcount .5s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: center; } @keyframes pcount { from { transform: scale(.4); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .ppanel, .pcount { animation: none; } }
+  /* the Art Room (Mac, Dec 20, 2026): the room picture and the canvas you paint on sit under the things */
+  #artUnder { position: absolute; inset: 0; } #artUnder[hidden] { display: none; } #artBack { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #artCanvas { position: absolute; left: 32.1%; top: 25%; width: 35.8%; height: 48.746%; }
+  #artUnder:not([hidden]) ~ #room { position: relative; }
+  .thing.hole, .thing.pot { pointer-events: none; }
+  .puff { animation: puff .5s ease-out forwards; } @keyframes puff { to { transform: translateY(-40px); opacity: 0; } }
+  .art-pop { align-items: center; padding: 0; } .art-pop .panel { flex-direction: column; align-items: center; gap: 18px; padding: 26px 34px 30px; max-width: 94%; box-sizing: border-box; }
+  .art-pop h3 { margin: 0; font-size: clamp(15px, 3.1cqw, 34px); color: #226b7d; text-align: center; }
+  .art-pop p { margin: 0; font-size: clamp(11px, 1.8cqw, 19px); color: #2b2340; text-align: center; }
+  .pick-row { display: flex; gap: 18px; justify-content: center; }
+  .pick-card { flex: 0 1 270px; min-width: 0; padding: 10px 10px 12px; border: none; border-radius: var(--br); background: #f3edf8; box-shadow: 0 4px 0 #d9cfe6; font: bold clamp(10px, 1.6cqw, 19px) Verdana, Geneva, sans-serif; color: #4a3b5c; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+  .pick-card img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; margin-bottom: 10px; } .pick-card:active { transform: translateY(4px); box-shadow: 0 0 0 #d9cfe6; }
+  #keepPic { width: min(36cqw, 470px); display: block; } .keep-btns { display: flex; gap: 14px; } .ok.keep-no { background: var(--shine), #fff; color: #4a3b5c; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; }
+  .fly-art { position: fixed; z-index: 96; pointer-events: none; transition: transform .85s cubic-bezier(.5, 0, .7, 1); }
+  @media (max-height: 600px) { .art-pop .panel { gap: 8px; padding: 12px 18px 14px; } #keepPic { width: 27cqw; } .art-pop .ok { height: 38px; min-width: 100px; padding: 0 16px; font-size: 15px; } .pick-row { gap: 10px; } .pick-card { flex-basis: 150px; } }
 
 @@HTML@@
   <div class="frame" id="frame">
@@ -136,8 +151,11 @@
     <div class="tasks" id="tasks" aria-label="Things to do"></div>
   </div>
   <div class="play" id="play">
+    <div id="artUnder" hidden><img id="artBack" alt=""><canvas id="artCanvas" width="1000" height="750"></canvas></div>
     <svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Inside the School"></svg>
     <div class="guide hide" id="guide"></div>
+    <div class="overlay art-pop" id="pickArt" aria-hidden="true"><div class="panel" role="dialog" aria-labelledby="pickTitle"><h3 id="pickTitle">Pick a picture to paint.</h3><div class="pick-row" id="pickRow"></div></div></div>
+    <div class="overlay art-pop" id="keepArt" aria-hidden="true"><div class="panel" role="dialog" aria-labelledby="keepTitle"><h3 id="keepTitle">Keep your painting?</h3><img id="keepPic" alt="Your painting in its frame"><p id="keepSay"></p><div class="keep-btns"><button class="ok" id="keepYes">Keep it</button><button class="ok keep-no" id="keepNo">No thanks</button></div></div></div>
     <div class="overlay" id="allDone" aria-hidden="true">
       <div class="panel done-panel" role="dialog" aria-labelledby="adTitle">
         <img class="ad-doll" id="adDoll" alt="">
@@ -154,9 +172,9 @@
   </div>
   <div id="toast"></div>
 @@JS@@
-// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano is the Music Room's piano. The other instruments, the Engineering Lab and the Art Room come later (the plan is in games.md).
+// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano is the Music Room's piano, #art is the Art Room's easel. The other instruments and the Engineering Lab come later (the plan is in games.md).
 // Units are 2000 x 1116. Timing and dragging follow activity-rules.md; the frame, dragging and thanks card are the Waste Center's.
-const MODE = /piano/.test(location.hash) ? 'piano' : 'science';
+const MODE = /piano/.test(location.hash) ? 'piano' : /art/.test(location.hash) ? 'art' : 'science';
 const NS = 'http://www.w3.org/2000/svg';
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
 const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
@@ -264,7 +282,8 @@ const LABS = [
     paid: 'Sorted materials in the Science Lab at the School', say: 'Scientists sort materials by what they are like. You looked at how things feel, bend, shine and let light through!' },
 ];
 const PIANO = { start: piano, steps: [['copy', 'Copy'], ['song', 'Song']] };
-const LAB = MODE === 'piano' ? PIANO : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
+const EASEL = { start: artRoom, steps: [['mixing', 'Mix'], ['paint', 'Paint'], ['clean', 'Clean'], ['framing', 'Frame']] };
+const LAB = MODE === 'piano' ? PIANO : MODE === 'art' ? EASEL : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
 
 // Lab 1: test each thing at the test spot, see what happens, then put it on the mat that tells about it
 const ITEM = {
@@ -415,7 +434,7 @@ function unsureHint() {   // the guided hand, when a player seems unsure: the ne
   const sort = g.tested || STEPS[step][0] === 'color', m = MATS[T1.items[g.key]], [x, y] = sort ? [m.x + m.w / 2, MY + 90] : [SPOT.x, SPOT.y - 90];
   return { k: g.key + sort, from: tbAt(room, g.at[0], g.at[1] - g.hh / 2), to: tbAt(room, x, y) };
 }
-addEventListener('load', () => tbUnsure('#play', MODE === 'piano' ? pianoHint : unsureHint));
+addEventListener('load', () => tbUnsure('#play', MODE === 'piano' ? pianoHint : MODE === 'art' ? artHint : unsureHint));
 
 // ---------- Music Room: the piano (Mac, Dec 18, 2026) ----------
 // You see the piano up close, then a split pop-up opens: the notes on a staff above, the keys below. Every note has its letter on it.
@@ -580,9 +599,250 @@ if (MODE === 'piano') {
 }
 
 
+// ---------- Art Room (Mac, Dec 20, 2026) ----------
+// Pick one of Mac's three paintings. Mix: the brush takes paint from a pot to a place on the palette; a second color in the same place mixes a new one.
+// Paint: any color in any area (it stays inside the lines). Clean: swish the brush in the water, then dry it on the cloth. Frame: the frame snaps onto the painting.
+// Keep it: the painting is saved in myTown.v1 as art.<balloon|flowers|boat> (a small picture) and hangs in its own frame in My Closet; a new one takes the old one's place.
+const PAINT = { red: ['Red', '#e5483f'], yellow: ['Yellow', '#ffc93c'], blue: ['Blue', '#2f7fd0'], white: ['White', '#ffffff'],
+  orange: ['Orange', '#f58a33'], purple: ['Purple', '#8a5bb5'], green: ['Green', '#5bae5a'], pink: ['Pink', '#f59ab0'], sky: ['Light blue', '#a9d8f0'], cream: ['Light yellow', '#ffe79a'] };
+const MIXES = { 'red+yellow': 'orange', 'blue+red': 'purple', 'blue+yellow': 'green', 'red+white': 'pink', 'blue+white': 'sky', 'white+yellow': 'cream' };
+const mixOf = (a, b) => MIXES[[a, b].sort().join('+')];
+const PICS = { balloon: ['Hot air balloon', 9], flowers: ['Flowers', 10], boat: ['Sailboat', 8] };   // name, how many areas (school/art_room.py)
+const CV = { x: 642, y: 279, w: 716, h: 544, W: 1000, H: 750 };   // the canvas on the easel, and the size it is painted at
+const STAND = 1005, POTS = { red: 330, yellow: 502, blue: 674, white: 846 }, CUPX = 1046, CLOTHX = 1252, REST = [1400, 985];   // where things stand on the table
+const PALX = 50, PALY = 322, PALK = 1.374, HOLES = [[256, 720], [192, 788], [196, 877], [279, 919], [372, 894], [440, 829]].map(([x, y]) => [PALX + (x - 124.5) * PALK, PALY + (y - 635) * PALK]), HR = 42;
+const FRAME_W = 884, FRAME_AT = [1690, 520], FRAME_K = .55, MIX_MIN = 3;
+let A = null, brush = null;   // A: this painting. brush: { g, c (its paint), held, x, y (its tip) }
+
+function artRoom() {
+  document.getElementById('artUnder').hidden = false; document.getElementById('artBack').src = ART.easel;
+  scene(''); busy = true;
+  const keep = (window.tbData && tbData.art) || {};
+  document.getElementById('pickRow').innerHTML = Object.keys(PICS).map(k => `<button class="pick-card" data-k="${k}"><img src="${ART['art-' + k]}" alt=""><span>${PICS[k][0]}</span></button>`).join('');
+  const o = document.getElementById('pickArt'); o.classList.add('open'); o.setAttribute('aria-hidden', 'false');
+  o.onclick = e => { const b = e.target.closest('.pick-card'); if (!b) return; o.onclick = null; o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); beep(GOOD); startArt(b.dataset.k); };
+}
+const loadPic = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = src; });
+const board = (w = CV.W, h = CV.H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+async function startArt(name) {
+  const n = PICS[name][1], MW = 200, MH2 = 150, masks = await Promise.all([...Array(n)].map((_, i) => loadPic(ART[`${name}-${i}`]))), lines = await loadPic(ART[name + '-lines']);
+  A = { name, n, masks, col: Array(n).fill(null), layer: [], cutout: [], map: new Uint8Array(MW * MH2).fill(255), MW, MH: MH2, size: Array(n).fill(0), cov: [], made: new Set(), holes: HOLES.map(() => ({ a: null, mix: null })), filling: 0 };
+  const s = board(MW, MH2), sx = s.getContext('2d', { willReadFrequently: true });
+  masks.forEach((m, r) => {
+    const l = board(), c = l.getContext('2d'); c.fillStyle = '#fffdf8'; c.fillRect(0, 0, CV.W, CV.H); c.drawImage(lines, 0, 0); A.layer.push(l); A.cutout.push(board()); cutOut(r);
+    sx.clearRect(0, 0, MW, MH2); sx.drawImage(m, 0, 0, MW, MH2); const d = sx.getImageData(0, 0, MW, MH2).data;
+    for (let i = 0; i < MW * MH2; i++) if (d[i * 4 + 3] > 127) { A.map[i] = r; A.size[r]++; }
+    A.cov.push({ c: null, on: new Uint8Array(MW * MH2), n: 0 });
+  });
+  redraw(); table(); busy = false; guide('Mix 3 new colors.'); mixHint();
+}
+// each area is its own layer cut to its own shape; the shapes add up to the whole picture, so painted areas meet with no gap
+function cutOut(r) { const c = A.cutout[r].getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(A.layer[r], 0, 0); c.globalCompositeOperation = 'destination-in'; c.drawImage(A.masks[r], 0, 0); }
+function redraw() { const c = document.getElementById('artCanvas').getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(A.cutout[0], 0, 0); c.globalCompositeOperation = 'lighter'; for (let r = 1; r < A.n; r++) c.drawImage(A.cutout[r], 0, 0); }
+const areaAt = (x, y) => { const u = Math.floor((x - CV.x) / CV.w * A.MW), v = Math.floor((y - CV.y) / CV.h * A.MH); return u < 0 || v < 0 || u >= A.MW || v >= A.MH ? -1 : A.map[v * A.MW + u] === 255 ? -1 : A.map[v * A.MW + u]; };
+
+const glowing = (id, art, cls, where) => add(`<g class="thing ${cls || ''}" data-id="${id}"><g class="ring" filter="url(#glowF)">${art}</g><g class="art">${art}</g></g>`, G(where || 'front'));
+const shade = (x, w) => add(`<ellipse cx="${x}" cy="${STAND - 4}" rx="${w / 2}" ry="9" fill="#7a3f12" opacity=".28"/>`, G('behind'));
+function table() {
+  // the easel's clip and ledge, from the same picture, stay in front of the painting
+  add(`<clipPath id="easelC"><rect x="937.5" y="258" width="125" height="32" rx="5"/><rect x="752.5" y="814.5" width="495" height="34" rx="5"/></clipPath><g id="easelFront" class="fade"><image href="${ART.easel}" width="2000" height="1116" clip-path="url(#easelC)"/></g>`, G('behind'));
+  add(`<g id="palPanel" class="popIn"><rect x="30" y="306" width="580" height="530" rx="36" fill="rgba(74,59,92,.18)"/><rect x="30" y="298" width="580" height="530" rx="36" fill="#fffaf5"/>${pic('palette', PALX + 270, PALY + 487, 487)}<g id="dabs"></g></g>`, G('behind'));
+  HOLES.forEach(([x, y], i) => glowing('hole' + i, `<circle cx="${x}" cy="${y}" r="${HR}" fill="transparent"/>`, 'hole', 'behind'));
+  room.querySelectorAll('.hole .ring circle').forEach(c => c.setAttribute('fill', '#e0aa70'));
+  Object.keys(POTS).forEach(k => {
+    const x = POTS[k], w = PAINT[k][0].length * 17 + 30; shade(x, 150);
+    glowing('pot-' + k, pic('pot-' + k, x, STAND, 150), 'pot');
+    add(`<g pointer-events="none"><rect x="${x - w / 2}" y="${STAND - 64}" width="${w}" height="40" rx="20" fill="${k === 'white' ? '#fff' : PAINT[k][1]}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${STAND - 36}" text-anchor="middle" font-size="23" font-weight="bold" fill="${k === 'white' || k === 'yellow' ? '#4a3b5c' : '#fff'}">${PAINT[k][0]}</text></g>`, G('front'));
+  });
+  const h = 320, w = h * SIZE.artbrush[0] / SIZE.artbrush[1], im2 = (k, x) => `<image href="${ART[k]}" x="${-w / 2}" y="0" width="${w}" height="${h}" ${x || ''}/>`;
+  add(`<filter id="paintF" color-interpolation-filters="sRGB"><feFlood id="paintC" flood-color="#fff" flood-opacity=".88"/><feComposite in2="SourceAlpha" operator="in"/></filter>`, G('behind'));
+  const g = glowing('brush', im2('artbrush'), 'pick on', 'things'); g.querySelector('.art').insertAdjacentHTML('beforeend', `<g id="wetTip" opacity="0">${im2('bristles', 'filter="url(#paintF)"')}</g>`);
+  brush = { g, c: null, held: false, x: REST[0], y: REST[1], a: -90 }; setBrush(REST[0], REST[1], -90);
+}
+function setBrush(x, y, a) { Object.assign(brush, { x, y, a }); brush.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`); }
+function loadBrush(c) { if (brush.c === c) return; brush.c = c; G('paintC').setAttribute('flood-color', PAINT[c][1]); G('wetTip').setAttribute('opacity', 1); beep(TICK); glows(); }
+const lit = (id, on) => { const t = T(id); if (t) t.classList.toggle('on', !!on); };
+// what glows: the brush while it lies on the table; while you hold it, only the next thing for your first new color, then nothing until the water and the cloth
+function glows() {
+  const h = brush.held, first = step === 0 && !A.made.size, started = A.holes.findIndex(o => o.a && !o.mix), from = started >= 0 ? A.holes[started].a : null;
+  lit('brush', !h && !(step === 2 && A.dry)); Object.keys(POTS).forEach(k => lit('pot-' + k, h && first && (!brush.c || brush.c === from) && k !== from));
+  HOLES.forEach((_, i) => lit('hole' + i, h && first && brush.c && brush.c !== from && i === Math.max(0, started)));
+  lit('cup', (ready && step === 1) || (step === 2 && !A.rinsed)); lit('cloth', step === 2 && A.rinsed && !A.dry);
+}
+
+// ---------- holding the brush ----------
+room.addEventListener('pointerdown', e => {
+  if (!brush || busy || step > 2 || brush.held || !e.target.closest('.thing[data-id="brush"]')) return;
+  e.preventDefault(); try { room.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = svgPt(e); Object.assign(brush, { held: true, px: p.x - 26, py: p.y - 34, speed: 0, still: 0, over: null, area: -1, hist: [], last: performance.now() });
+  brush.g.classList.add('held'); G('things').appendChild(brush.g); glows(); brush.raf = requestAnimationFrame(holdBrush);
+});
+room.addEventListener('pointermove', e => { if (brush && brush.held) { const p = svgPt(e); brush.px = p.x - 26; brush.py = p.y - 34; } });
+function dropBrush() {
+  if (!brush || !brush.held) return;
+  touch(true); brush.held = false; cancelAnimationFrame(brush.raf); brush.g.classList.remove('held'); brush.area = -1; hideReadout();
+  const { x, y, a } = brush; animate(260, k => { if (!brush.held) { const e = ease(k); setBrush(x + (REST[0] - x) * e, y + (REST[1] - y) * e, a + (-90 - a) * e); } });
+  glows(); if (step === 2 && A.dry && !busy) { busy = true; quiet(); beep(GOOD); nextStep(frameIt); } else if (step === 0 && !A.made.size) mixHint();
+}
+room.addEventListener('pointerup', dropBrush); room.addEventListener('pointercancel', dropBrush);
+// what the tip is over: the paint in a pot, a place on the palette, the canvas, the water or the cloth
+function under(x, y) {
+  const k = Object.keys(POTS).find(k => Math.abs(x - POTS[k]) < 78 && y > STAND - 178 && y < STAND - 50); if (k) return 'pot:' + k;
+  const h = HOLES.findIndex(([a, b]) => Math.hypot(x - a, y - b) < HR + 8); if (h >= 0) return 'hole:' + h;
+  if (T('cup') && Math.abs(x - CUPX) < 78 && y > STAND - 190 && y < STAND - 20) return 'cup';
+  if (T('cloth') && Math.abs(x - CLOTHX) < 115 && y > STAND - 165 && y < STAND + 10) return 'cloth';
+  return areaAt(x, y) >= 0 ? 'canvas' : null;
+}
+function holdBrush(now) {
+  if (!brush.held) return;
+  const dt = Math.min(60, now - brush.last); brush.last = now; const ox = brush.x, oy = brush.y, m = Math.hypot(brush.px - ox, brush.py - oy);
+  setBrush(brush.px, brush.py, brush.a + (-35 - brush.a) * Math.min(1, dt / 70));
+  brush.hist.push([now, m]); while (now - brush.hist[0][0] > 60) brush.hist.shift();
+  brush.speed = brush.hist.reduce((s, q) => s + q[1], 0) / .06;   // units a second: things happen where the brush slows down, so crossing a pot or an area on the way does nothing
+  touch(false, dt, ox, oy); brush.raf = requestAnimationFrame(holdBrush);
+}
+function touch(letting, dt = 0, ox = brush.x, oy = brush.y) {
+  if (busy) return; const { x, y } = brush, w = under(x, y), slow = letting || brush.speed < (/^pot/.test(w) ? 900 : 600);
+  if (w !== brush.over) { brush.over = w; brush.still = 0; brush.used = false; }
+  brush.still = slow ? brush.still + dt : 0;
+  const ok = !brush.used && (letting || brush.still > (/^pot/.test(w) ? 20 : 40)), [kind, id] = (w || '').split(':');
+  if (kind !== 'canvas') { brush.area = -1; brush.off = 0; }
+  if (kind === 'pot' && ok && step < 2) { brush.used = true; loadBrush(id); }
+  else if (kind === 'hole' && ok && step < 2) { brush.used = true; dab(+id); }
+  else if (kind === 'canvas' && step < 2) paintAt(x, y, ox, oy, dt, ok);
+  else if (kind === 'cup' && (step === 2 || (ready && step === 1))) rinse(dt, letting);
+  else if (kind === 'cloth' && step === 2) dryIt(dt, letting);
+}
+
+// ---------- mixing ----------
+const pairsLeft = a => ['red', 'yellow', 'blue', 'white'].filter(b => b !== a && !A.made.has(mixOf(a, b)));
+const blob = (i, c, o) => `<ellipse cx="${HOLES[i][0]}" cy="${HOLES[i][1]}" rx="${HR}" ry="${HR - 2}" fill="${c}" ${o || ''}/>`;
+function drawHole(i) { const h = A.holes[i]; let g = G('dab' + i); if (!g) g = add(`<g id="dab${i}"></g>`, G('dabs')); const c = h.mix || h.a, [x, y] = HOLES[i];
+  g.innerHTML = c ? blob(i, PAINT[c][1]) + `<path d="M${x - 24} ${y - 10} Q${x - 16} ${y - 28} ${x + 6} ${y - 27}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="${c === 'white' ? 0 : .45}"/>` : ''; }
+async function dab(i) {
+  const h = A.holes[i], b = brush.c, base = b && POTS[b];
+  if (h.mix) return loadBrush(h.mix);
+  if (!base) { if (h.a) loadBrush(h.a); return; }
+  if (!h.a || (h.a !== b && !pairsLeft(h.a).length)) {
+    if (!pairsLeft(b).length) return no(null, `You mixed every color with ${PAINT[b][0].toLowerCase()}.`);
+    h.a = b; drawHole(i); beep(TICK); return glows();
+  }
+  if (h.a === b) return;
+  const c = mixOf(h.a, b); if (A.made.has(c)) return no(null, `You already made ${PAINT[c][0].toLowerCase()}.`);
+  const a = h.a; h.mix = c; A.made.add(c); const [x, y] = HOLES[i], g = G('dab' + i);   // the two colors swirl round each other and turn into the new one
+  g.innerHTML = blob(i, PAINT[a][1]) + `<g class="swirl"><path d="M${x} ${y - HR} A${HR} ${HR} 0 0 1 ${x} ${y + HR} A${HR / 2} ${HR / 2} 0 0 1 ${x} ${y} A${HR / 2} ${HR / 2} 0 0 0 ${x} ${y - HR} Z" fill="${PAINT[b][1]}"/></g>` + blob(i, PAINT[c][1], 'class="turn" opacity="0"');
+  const s = g.querySelector('.swirl'), t = g.querySelector('.turn'); glows();
+  await animate(1000, k => { s.setAttribute('transform', `rotate(${k * 620} ${x} ${y})`); t.setAttribute('opacity', Math.max(0, k * 1.6 - .6)); });
+  drawHole(i); loadBrush(c); beep(GOOD); readout(x, y - 92, PAINT[c][0]); setTimeout(hideReadout, 1800);
+  if (step === 0 && A.made.size === 1) quiet();
+  if (step === 0 && !ready && A.made.size >= MIX_MIN) { stepDone(startPaint); glows(); }   // keep mixing, or start to paint
+}
+function startPaint() { glows(); guide('Paint your picture any way you like.'); }
+function mixHint() {   // the guided hand for the first new color
+  const i = Math.max(0, A.holes.findIndex(o => o.a && !o.mix)), from = A.holes[i].a;
+  if (!brush.c || brush.c === from) { const k = from === 'yellow' ? 'red' : from ? 'yellow' : 'red'; swipeHint(G('fx'), REST[0] + 160, REST[1], POTS[k] - REST[0] - 160, STAND - 120 - REST[1], 1); }
+  else swipeHint(G('fx'), REST[0] + 160, REST[1], HOLES[i][0] - REST[0] - 160, HOLES[i][1] - REST[1], 1);
+}
+
+// ---------- painting: the paint stays inside the area where you start ----------
+const BR = 46;
+function paintAt(x, y, ox, oy, dt, ok) {
+  if (!brush.c) return;
+  const r = areaAt(x, y);
+  if (brush.area < 0) { if (!ok) return; if (step === 0) { if (!ready) { if (!brush.used) { brush.used = true; showToast('Mix 3 new colors first.'); beep(SAD, 'sine'); } return; } startNext(); } brush.area = r; brush.off = 0; ox = x; oy = y; }
+  else if (r !== brush.area && r >= 0) { brush.off = brush.speed < 600 ? (brush.off || 0) + dt : 0; if (brush.off > (A.cov[brush.area].full === brush.c ? 220 : 650)) { brush.area = r; brush.off = 0; ox = x; oy = y; } }   // staying over another area moves the paint there
+  else brush.off = 0;
+  const a = brush.area, v = A.cov[a], col = PAINT[brush.c][1]; if (v.full === brush.c) return;
+  if (v.c !== brush.c) { v.c = brush.c; v.full = null; v.on.fill(0); v.n = 0; }
+  const px = q => (q - CV.x) / CV.w * CV.W, py = q => (q - CV.y) / CV.h * CV.H, c = A.layer[a].getContext('2d'), R = BR / CV.w * CV.W;
+  c.strokeStyle = col; c.lineWidth = R * 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(px(ox), py(oy)); c.lineTo(px(x) + .01, py(y)); c.stroke(); cutOut(a); redraw();
+  const mr = BR / CV.w * A.MW, n = Math.ceil(Math.hypot(x - ox, y - oy) / 20) + 1;
+  for (let i = 0; i <= n; i++) { const mx = (ox + (x - ox) * i / n - CV.x) / CV.w * A.MW, my = (oy + (y - oy) * i / n - CV.y) / CV.h * A.MH;
+    for (let v2 = Math.max(0, Math.floor(my - mr)); v2 < Math.min(A.MH, my + mr); v2++) for (let u = Math.max(0, Math.floor(mx - mr)); u < Math.min(A.MW, mx + mr); u++) { const q = v2 * A.MW + u; if (!v.on[q] && A.map[q] === a && Math.hypot(u - mx, v2 - my) < mr) { v.on[q] = 1; v.n++; } } }
+  if (v.n >= A.size[a] * .4) fillArea(a, brush.c, px(x), py(y));
+}
+async function fillArea(a, k, x, y) {   // 40% painted: the paint spreads to the area's edges
+  const v = A.cov[a], c = A.layer[a].getContext('2d'); v.full = k; A.col[a] = k; beep([[660, 0, .08], [880, .07, .14]]); A.filling++;
+  await animate(380, q => { if (v.full !== k) return; c.fillStyle = PAINT[k][1]; c.beginPath(); c.arc(x, y, 60 + q * 1250, 0, 7); c.fill(); cutOut(a); redraw(); });
+  A.filling--;
+  if (step === 1 && !ready && A.col.every(Boolean) && !A.filling) {   // all painted: the water and the cloth come out; you can keep painting
+    beep(GOOD); starBurst(1000, 550); [[CUPX, 126], [CLOTHX, 190]].forEach(([x, w]) => shade(x, w));
+    glowing('cup', pic('cup', CUPX, STAND, 160) + `<ellipse id="cupTint" cx="${CUPX}" cy="${STAND - 160 + 160 * .222}" rx="${160 * SIZE.cup[0] / SIZE.cup[1] * .39}" ry="11.5" fill="#fff" opacity="0"/>`, 'popIn'); glowing('cloth', pic('cloth', CLOTHX, STAND, 138), 'popIn');
+    const tint = T('cup').querySelector('.ring #cupTint'); if (tint) tint.remove();
+    stepDone(() => { glows(); guide('Clean your brush.'); }); glows();
+  }
+}
+
+// ---------- cleaning the brush: at least 2 seconds in the water, then 2 on the cloth ----------
+function rinse(dt) {
+  if (ready && step === 1) { if (brush.speed > 600) return; startNext(); A.tint = PAINT[brush.c || 'blue'][1]; G('cupTint').setAttribute('fill', A.tint); A.wet = 0; }
+  if (A.rinsed || brush.speed < 30) return;
+  A.wet += dt; const k = Math.min(1, A.wet / RUB_MIN); G('cupTint').setAttribute('opacity', k * .6); G('wetTip').setAttribute('opacity', 1 - k);
+  if (k === 1) { A.rinsed = true; brush.c = null; beep(GOOD); quiet(); glows(); }
+}
+function dryIt(dt) {
+  if (!A.rinsed) { if (!brush.used) { brush.used = true; showToast('Wash the brush in the water first.'); beep(SAD, 'sine'); } return; }
+  if (brush.speed < 30) return;
+  A.rub = (A.rub || 0) + dt; A.puff = (A.puff || 0) + dt;
+  if (A.puff > 130) { A.puff = 0; const p = add(`<circle cx="${brush.x + Math.random() * 40 - 20}" cy="${brush.y + Math.random() * 20 - 10}" r="${14 + Math.random() * 10}" fill="#bae5ca" class="puff"/>`, G('fx')); setTimeout(() => p.remove(), 520); }
+  if (A.rub >= RUB_MIN && !A.dry) { A.dry = true; glows(); }   // done when you let go
+}
+
+// ---------- the frame ----------
+const FH = () => FRAME_W * SIZE.frame[1] / SIZE.frame[0];
+const framePic = (x, y, k) => `<g class="fr" transform="translate(${x} ${y}) scale(${k})"><image href="${ART.frame}" x="${-FRAME_W / 2}" y="${-FH() / 2}" width="${FRAME_W}" height="${FH()}"/></g>`;
+function frameIt() {
+  ['cup', 'cloth', 'brush'].forEach(k => lit(k, false)); brush.g.classList.remove('pick');
+  const g = thing('frame', framePic(...FRAME_AT, FRAME_K), 'pick on'); let on = false;
+  guide('Put the frame on your painting.'); swipeHint(G('fx'), FRAME_AT[0], FRAME_AT[1] + FH() * FRAME_K / 2 - 20, 1000 - FRAME_AT[0], 0, 1);
+  const snap = d => {
+    const dx = d.x - d.x0, dy = d.y - d.y0; if (on || Math.abs(FRAME_AT[0] + dx - 1000) > 300 || Math.abs(FRAME_AT[1] + dy - 551) > 260) return false;
+    on = true; busy = true; drag = null; quiet(); g.classList.remove('held', 'pick', 'on'); g.querySelector('.ring').remove(); g.style.transition = 'none'; g.style.transform = '';
+    const f = g.querySelector('.fr'), x = FRAME_AT[0] + dx, y = FRAME_AT[1] + dy; G('easelFront').style.opacity = 0;
+    animate(360, q => { const e = ease(q); f.setAttribute('transform', `translate(${x + (1000 - x) * e} ${y + (551 - y) * e}) scale(${FRAME_K + (1 - FRAME_K) * e})`); }).then(() => { beep(GOOD); starBurst(1000, 551); step++; drawTasks(); setTimeout(askKeep, 1500); });
+    return true;
+  };
+  HANDLERS.frame = { move: snap, drop: snap };
+}
+async function framed(art) {   // the painting in its frame, as one picture
+  const c = board(900, Math.round(900 * SIZE.frame[1] / SIZE.frame[0])), x = c.getContext('2d'), f = await loadPic(ART.frame);
+  x.drawImage(art, c.width * .095, c.height * .12, c.width * .81, c.height * .76); x.drawImage(f, 0, 0, c.width, c.height); return c.toDataURL('image/png');
+}
+async function askKeep() {
+  const small = board(560, 420), c = small.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 560, 420); c.imageSmoothingQuality = 'high'; c.drawImage(document.getElementById('artCanvas'), 0, 0, 560, 420);
+  const o = document.getElementById('keepArt'), img = document.getElementById('keepPic'), old = ((window.tbData && tbData.art) || {})[A.name];
+  img.src = await framed(document.getElementById('artCanvas')); document.getElementById('keepSay').textContent = old ? `It takes the place of your old ${PICS[A.name][0].toLowerCase()} painting.` : 'It will hang in My Closet.';
+  o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); beep(GOOD);
+  const shut = () => { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); document.getElementById('keepYes').onclick = document.getElementById('keepNo').onclick = null; };
+  const pay = () => payMe(10, 'Painted a picture in the Art Room at the School', 'Artists mix colors and paint their own ideas. You made new colors and a painting!', 'Paint another picture', 'artist');
+  document.getElementById('keepNo').onclick = () => { shut(); pay(); };
+  document.getElementById('keepYes').onclick = () => {
+    const t = window.tbData; if (t) { (t.art = t.art || {})[A.name] = small.toDataURL('image/jpeg', .9); tbSave(); }
+    const r = img.getBoundingClientRect(), me = document.getElementById('tbMe'), f = img.cloneNode(); shut(); f.removeAttribute('id'); f.className = 'fly-art'; Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' }); document.body.appendChild(f);   // it flies to your doll: My Closet
+    const m = me ? me.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight, width: 0, height: 0 }; void f.offsetWidth;
+    f.style.transform = `translate(${m.left + m.width / 2 - r.left - r.width / 2}px, ${m.top + m.height / 2 - r.top - r.height / 2}px) scale(.08)`; setTimeout(() => { f.remove(); beep([[784, 0, .1], [1047, .08, .2]]); pay(); }, 900);
+  };
+}
+function artHint() {   // the guided hand, when a player seems unsure
+  if (!A || busy || (brush && brush.held) || drag) return null;
+  const at = (x, y) => tbAt(room, x, y), b = at(REST[0] + 160, REST[1]), go = (k, x, y) => ({ k, from: b, to: at(x, y) });
+  if (T('frame')) return step === 3 ? { k: 'frame', from: at(FRAME_AT[0], FRAME_AT[1] + 190), to: at(1000, 560) } : null;
+  if (step === 2) return A.rinsed ? go('dry', CLOTHX, STAND - 80) : go('rinse', CUPX, STAND - 120);
+  if (ready && step === 1) return go('rinse', CUPX, STAND - 120);
+  if (step === 0 && !ready) { const i = A.holes.findIndex(o => o.a && !o.mix), h = i >= 0 ? A.holes[i] : null;
+    if (h && brush.c && POTS[brush.c] && brush.c !== h.a && !A.made.has(mixOf(h.a, brush.c))) return go('h' + i, ...HOLES[i]);
+    if (!h && brush.c && POTS[brush.c] && pairsLeft(brush.c).length) return go('e', ...HOLES[A.holes.findIndex(o => !o.a)]);
+    const k = h ? pairsLeft(h.a)[0] : Object.keys(POTS).find(q => pairsLeft(q).length); return k ? go('p' + k + i, POTS[k], STAND - 120) : null; }
+  if (!brush.c) return go('pot', POTS.red, STAND - 120);
+  const r = A.col.findIndex(v => !v); if (r < 0) return null; let sx = 0, sy = 0, n = 0, best = null, bd = 1e9;
+  A.map.forEach((v, i) => { if (v === r) { sx += i % A.MW; sy += i / A.MW | 0; n++; } }); sx /= n; sy /= n; A.map.forEach((v, i) => { if (v === r) { const d = Math.hypot(i % A.MW - sx, (i / A.MW | 0) - sy); if (d < bd) { bd = d; best = i; } } });
+  return go('a' + r, CV.x + (best % A.MW) / A.MW * CV.w, CV.y + (best / A.MW | 0) / A.MH * CV.h);
+}
+
 // ---------- task bar ----------
 const im = (k, w) => { const h = w * SIZE[k][1] / SIZE[k][0]; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
 const ICON = { copy: im('note-quarter', 13), song: `<g transform="translate(-9 2)">${im('note-quarter', 12)}</g><g transform="translate(10 -2)">${im('note-half', 11)}</g>`, touch: im('sticks', 42), press: im('pressplate', 42), bend: im('rope', 38), light: im('flashlight', 42), shine: im('bottle', 17),
+  mixing: im('pot-red', 38), paint: `<g transform="rotate(40)">${im('artbrush', 7.4)}</g>`, clean: im('cup', 31), framing: im('frame', 40),
   color: '<circle cx="-9" cy="7" r="10" fill="#d9534a"/><circle cx="9" cy="7" r="10" fill="#3f86c9"/><circle cy="-9" r="10" fill="#ffc94d"/>',
   check: '<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' };
 const icon = k => `<svg viewBox="-24 -24 48 48">${ICON[k]}</svg>`;
@@ -673,7 +933,7 @@ const COIN = '<svg viewBox="0 0 64 36"><rect x="1" y="3" width="62" height="32" 
 function payMe(amount, words, say, again, who = 'scientist', after) {
   quiet(); busy = true;
   const ad = document.getElementById('allDone'), m = document.getElementById('adMoney');
-  document.getElementById('adDoll').src = ART[who]; document.getElementById('adTitle').textContent = who === 'musician' ? 'Great playing!' : 'Thanks for your help!'; document.getElementById('adCareer').textContent = who[0].toUpperCase() + who.slice(1);
+  document.getElementById('adDoll').src = ART[who]; document.getElementById('adTitle').textContent = who === 'musician' ? 'Great playing!' : who === 'artist' ? 'Great painting!' : 'Thanks for your help!'; document.getElementById('adCareer').textContent = who[0].toUpperCase() + who.slice(1);
   document.getElementById('adSay').textContent = say; document.getElementById('adAgain').textContent = again;
   m.innerHTML = `${COIN}<span>+$${amount}</span>`;
   ad.classList.remove('paid'); ad.classList.add('open'); ad.setAttribute('aria-hidden', 'false');
@@ -691,7 +951,7 @@ function payMe(amount, words, say, again, who = 'scientist', after) {
     setTimeout(() => { if (window.tbEarn) tbEarn(amount, words); ad.classList.add('paid'); if (after) setTimeout(after, 350); }, 6 * 110 + 760);
   }, 1400);
 }
-document.getElementById('adAgain').addEventListener('click', () => toRoom(MODE === 'piano' ? 'schoolMusic' : 'schoolScience'));
+document.getElementById('adAgain').addEventListener('click', () => toRoom({ piano: 'schoolMusic', art: 'schoolArt' }[MODE] || 'schoolScience'));
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });
 // Back to town (the starter's own button) goes to the town map, like every game (Mac, Dec 16, 2026); the logo goes back to the hallway
 
