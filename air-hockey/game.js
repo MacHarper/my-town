@@ -1,5 +1,7 @@
 // ---------- Air Hockey (Mac, Dec 3, 2026) ----------
-// The air hockey table in the middle of the Arcade. You are red (left), the computer is blue (right).
+// The air hockey table in the middle of the Arcade. The table stands up and down (Mac, Dec 20, 2026): you are red (bottom), the computer is blue (top).
+// The math below still lies on its side, like the table picture: x runs from your goal (0) to the blue goal, y across. Only the drawing,
+// the pointer and the arrow keys are turned (toScreen, toTable, tick).
 // Move your paddle (mouse, finger or arrow keys) to hit the puck into the blue goal. The first to score 3 wins.
 // Pictures are Mac's (play-center-art/air-hockey/, cut by air-hockey/cut_art.py): the table, two paddles and the puck seen from above,
 // and the scoreboard. Nothing is paid; the game saves how many games you played and won (airHockey: played, won).
@@ -39,9 +41,10 @@ function goalSound(mine) {   // the puck drops into the goal slot: a deep clunk 
 const TBL = { w: 1878, h: 1126 }, L = 124, R = 1754, T = 93, B = 1030, CX = 939, CY = 561, CORNER = 100;
 const GOAL = { t: 392, b: 730, depth: 226 };   // the dark slot at each end: from the wall to x 226 (left) or 1652 (right)
 const RP = 44, RM = 66, WIN = 3;                // puck and paddle sizes (radius)
-// where the table and the scoreboard sit in the room (1984 x 1116)
-const TS = .70, TX = 992 - TBL.w * TS / 2, TY = 1110 - TBL.h * TS;
-const SB = { w: 560, x: 992 - 280, y: 6 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
+// where the table and the scoreboard sit in the room (1984 x 1116); the directions go under the table
+const TS = .552, TX = 992 - TBL.h * TS / 2, TY = 4;
+const toScreen = o => ({ x: o.y, y: TBL.w - o.x });   // the table turned so your side is at the bottom
+const SB = { w: 560, x: 58, y: 300 }, SBK = SB.w / 900;   // the scoreboard picture is 900 x 501
 const SB_RED = [207, 276], SB_BLUE = [688, 276], SB_MID = [450, 276];   // the middle of the board, level with the numbers
 
 let shutout = false;
@@ -57,7 +60,7 @@ function drawRoom() {
   el('rect', { x: 0, y: 0, width: 2000, height: 1116, fill: '#fbe6d3' }, all);
   el('rect', { x: 0, y: 1040, width: 2000, height: 76, fill: '#e3a06b' }, all);
   el('rect', { x: 0, y: 1040, width: 2000, height: 6, fill: '#d38f5c' }, all);
-  el('ellipse', { cx: 1000, cy: 1102, rx: 640, ry: 14, fill: '#b87445', opacity: .35 }, all);
+  el('ellipse', { cx: 1000, cy: 1044, rx: 322, ry: 14, fill: '#b87445', opacity: .35 }, all);
   // the scoreboard on the wall: red is you, blue is the computer
   el('image', { href: ART.scoreboard, x: SB.x + 8, y: SB.y, width: SB.w, height: 501 * SBK }, room);
   const num = (p, c) => { const t = el('text', { x: SB.x + 8 + p[0] * SBK, y: SB.y + p[1] * SBK + 36, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: c }, room); t.textContent = '0'; return t; };
@@ -69,12 +72,13 @@ function drawRoom() {
   mid.textContent = 'First to ' + WIN;
   // the table, seen from above
   const tg = el('g', { transform: `translate(${TX + 8} ${TY}) scale(${TS})` }, all);
-  el('image', { href: ART.table, x: 0, y: 0, width: TBL.w, height: TBL.h }, tg);
+  el('image', { href: ART.table, x: 0, y: 0, width: TBL.w, height: TBL.h, transform: `translate(0 ${TBL.w}) rotate(-90)` }, tg);
   const piece = (src, r) => [el('ellipse', { rx: r * .96, ry: r * .9, fill: '#1e2a3a', opacity: .18 }, tg), el('image', { href: src, width: r * 2, height: r * 2 }, tg)];
   [cpuSh, cpuImg] = piece(ART.malletBlue, RM); [puckSh, puckImg] = piece(ART.puck, RP); [meSh, meImg] = piece(ART.malletRed, RM);
-  flash = el('text', { x: 1000, y: 640, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 110, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
+  flash = el('text', { x: 1000, y: 560, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
 }
 function place([sh, img], o, r) {
+  o = toScreen(o);
   img.setAttribute('x', o.x - r); img.setAttribute('y', o.y - r);
   sh.setAttribute('cx', o.x + 7); sh.setAttribute('cy', o.y + 10);   // a soft shadow just under it, so it sits on the ice
 }
@@ -98,7 +102,7 @@ function say(words) { const g = $('guide'); g.classList.add('hide'); clearTimeou
 // ---------- moving your paddle: it follows the mouse or your finger, on your half of the table ----------
 function toTable(e) {
   const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(room.getScreenCTM().inverse());
-  return { x: (q.x - TX) / TS, y: (q.y - TY) / TS };
+  return { x: TBL.w - (q.y - TY) / TS, y: (q.x - TX) / TS };
 }
 room.addEventListener('pointerdown', e => { e.preventDefault(); pointer = toTable(e); try { room.setPointerCapture(e.pointerId); } catch (er) {} });
 room.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) pointer = toTable(e); });
@@ -158,7 +162,7 @@ function tick(t) {
   const dt = Math.min(.033, ((t - last) || 16) / 1000); last = t;
   if (state === 'play' && puck) {
     const n = 4, h = dt / n;
-    let kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+    const kx = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0), ky = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);   // up is toward the blue goal
     const want = pointer ? clampMe(pointer) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
     for (let i = 0; i < n; i++) {
       moveMallet(me, want, (pointer ? 2565 : 760), h);   // a little less jumpy (Mac, Dec 4, 2026); 5% less again (Dec 7)
@@ -242,3 +246,4 @@ $('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep(
 $('adTown').addEventListener('click', () => { location.href = '../index.html#playcenter'; });   // back inside the Arcade
 $('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
 drawRoom();
+Object.assign($('hiPic').style, { aspectRatio: '1', objectFit: 'contain', transform: 'rotate(-90deg)' });   // the start card's table stands up too
