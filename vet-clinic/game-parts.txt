@@ -287,6 +287,8 @@
   .petg image.toy-tap { animation: toyTap .6s ease-in-out 6; transform-box: fill-box; transform-origin: 70% 100%; }
   @keyframes toyTap { 0%, 100% { transform: none; } 45% { transform: translateX(-5px) scale(1.01, .985); } }
   .toy-slide { transition: transform .6s ease-in-out; }
+  /* while a pet plays with a toy: no directions, no glow and no name on the next spot (Mac, Dec 20, 2026) */
+  #play.toying .guide, #play.toying .tgt .ring, #play.toying .tgt .tag, #play.toying .wb .ring, #play.toying .wand .ring { opacity: 0 !important; }
   .toy-given.wiggle { animation: toyWiggle .6s ease-in-out 6; }
   @keyframes toyWiggle { 25% { transform: rotate(-6deg) translateX(-3px); } 75% { transform: rotate(5deg) translateX(3px); } }
   .toy-given.still { animation: none; }
@@ -442,7 +444,7 @@ const PETS = {
     { id: 'milly', name: 'Milly', art: 'millySit', eat: 'millyEat', bath: 'millyBath', done: 'millyDone', weight: 65,
       boy: false, breed: 'Golden Retriever', loves: 'fetching tennis balls', nose: [.082, .809] },
     { id: 'suzy', name: 'Suzy', art: 'suzySit', eat: 'suzyEat', bath: 'suzyBath', done: 'suzyDone', weight: 50,
-      boy: false, breed: 'Poodle', loves: 'getting her curls fluffed', nose: [.18, .79] },
+      crate: 1.05, boy: false, breed: 'Poodle', loves: 'getting her curls fluffed', nose: [.18, .79] },
     { id: 'willow', name: 'Willow', art: 'willowSit', eat: 'willowEat', bath: 'willowBath', done: 'willowDone', weight: 12,
       boy: false, breed: 'Shih Tzu', loves: 'getting her hair tied up in a bow', nose: [.092, .613]  },
     { id: 'roxy', name: 'Roxy', art: 'roxySit', eat: 'roxyEat', bath: 'roxyBath', done: 'roxyDone', weight: 55,
@@ -527,13 +529,13 @@ const CRATES = (() => {
 const BIG_DOG = { h: 186, down: 11 };   // a dog over 40 lb fills its crate, its paws just behind the bed's front (Mac, Dec 18, 2026)
 function crateDogH(d) {   // bigger dogs sit taller in the bed (the same size groups as the food chart)
   const k = SIZES[Math.max(0, FOOD.dog.findIndex(r => d.weight <= r.upTo))] || 1;
-  if (k === 1) return BIG_DOG.h;
+  if (k === 1) return BIG_DOG.h * (d.crate || 1);   // (Suzy's picture is drawn a little smaller, so she gets a touch more; Mac, Dec 20, 2026)
   return EXTRAS.dogSlots[0].h * k / SIZES[1] * (d.weight <= 20 ? .9 : 1);   // small dogs a little smaller, so they don't look as big as the big dogs
 }
 function extrasSvg() {
   let s = '';
   EXTRAS.dogSlots.forEach((p, i) => { const d = CRATES.dogs[i]; if (!d) return; const h = crateDogH(d), w = h * 443 / 560;
-    s += `<g id="crate-${d.id}" class="extra"><image href="${ART[d.art]}" x="${p.cx - w / 2}" y="${p.bottom + (h === BIG_DOG.h ? BIG_DOG.down : 0) - h}" width="${w}" height="${h}"/>
+    s += `<g id="crate-${d.id}" class="extra"><image href="${ART[d.art]}" x="${p.cx - w / 2}" y="${p.bottom + (h >= BIG_DOG.h ? BIG_DOG.down : 0) - h}" width="${w}" height="${h}"/>
     <clipPath id="bedFrontClip-${i}"><path d="${p.bedFront}"/></clipPath><image href="${ART.room}" x="0" y="0" width="1984" height="1116" clip-path="url(#bedFrontClip-${i})"/></g>`; });
   EXTRAS.catSlots.forEach((c, i) => { const cat = CRATES.cats[i]; if (!cat) return; const ch = c.w * 400 / 498;
     s += `<g id="crate-${cat.id}" class="extra"><image href="${ART[cat.id + 'Sleep']}" x="${c.cx - c.w / 2}" y="${c.bottom - ch}" width="${c.w}" height="${ch}"/>
@@ -543,12 +545,12 @@ function extrasSvg() {
   return s;
 }
 const hideExtra = id => { const e = document.getElementById(id); if (e) e.style.opacity = 0; };
-const RUG = { cx: 992, bottom: 975, h: 400 };   // h is a big dog's height; smaller dogs are drawn smaller
+const RUG = { cx: 992, bottom: 975, h: 380 };   // 5% smaller, so there is room for the bowls and toys (Mac, Dec 20, 2026);   // h is a big dog's height; smaller dogs are drawn smaller
 const SIZES = [.72, .82, .92, 1];   // up to 10 lb, 11 to 20, 21 to 40, over 40 (the food chart's groups)
 const CAT_K = .72;   // every cat is drawn the same size
 function sizeK(p) { if (kind === 'cat') return CAT_K; const rules = FOOD[kind] || FOOD.dog; return SIZES[Math.max(0, rules.findIndex(r => p.weight <= r.upTo))] || 1; }
 const rugH = () => RUG.h * sizeK(pet), eatH = () => EAT.h * sizeK(pet), tubH = () => TUB_DOG.h * sizeK(pet);          // where the pet sits on the rug
-const ON_SCALE = { cx: 1308, bottom: 815, k: .57 };     // where it sits on the scale, smaller (it is farther back)
+const ON_SCALE = { cx: 1308, bottom: 815, k: .6 };     // where it sits on the scale, smaller (it is farther back)
 
 const READ_Y = 428;   // the weight's number, over the pet's head on the scale
 
@@ -865,7 +867,7 @@ const CUP_C = [520, 300];                 // the cup turns around its middle whe
 const CUP_S = 1.22, CUP_CS = [520, 205 + (300 - 205) * CUP_S];   // the cup is drawn 1.22 times bigger, grown from its opening (520, 205)
 const MS_BOWL = { x: 40, y: 360, w: 180 };
 const BOWL_OPEN = { cx: .53, cy: .30, rx: .35, ry: .18 };   // the bowl's opening, as parts of the bowl picture
-const EAT = { h: 330, cx: 1010, nose: [.15, .86] };       // the eating picture on the rug, and where its nose is
+const EAT = { h: 313.5, cx: 1010, nose: [.15, .86] };       // the eating picture on the rug, and where its nose is
 const FLOOR_BOWL = 157.5;                                 // bowls on the floor (5% bigger than before)
 let ms = null, fed = false, watered = false;
 
@@ -1129,7 +1131,7 @@ function setPose(p) {
 }
 
 // water: after eating, an empty bowl sits by the pet; drag it to the sink (or tap the sink) and it fills
-const WB = { x: 1180, bottom: RUG.bottom + 6 }, SINK_SPOT = { cx: 1496, bottom: 617, k: .62 };   // in the basin, under the faucet
+const WB = { x: 1150, bottom: RUG.bottom + 6 }, SINK_SPOT = { cx: 1496, bottom: 617, k: .62 };   // in the basin, under the faucet
 const SPOUT_Y = 533;   // where the water leaves the faucet
 const SINK_FRONT = 'M1364 605 L1592 605 L1592 655 L1364 655 Z';   // the sink's front edge, drawn over the bowl
 function waterTime() {
@@ -1371,7 +1373,7 @@ ART.nails = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w
 const TOOL_SIZE = { soap: 0, towel: 0, brush: 0, nails: 0 };   // height / width of each tool picture, filled in below
 ['soap', 'towel', 'brush', 'nails'].forEach(k => { const im = new Image(); im.onload = () => { TOOL_SIZE[k] = im.height / im.width; }; im.src = ART[k]; });
 
-const IN_TUB = { cx: 1732, bottom: 672, k: .5 };   // where the pet sits in the room's tub: inside it, behind the front wall, seen through the step-in opening (Mac, Nov 25, 2026)
+const IN_TUB = { cx: 1732, bottom: 672, k: .526 };   // where the pet sits in the room's tub: inside it, behind the front wall, seen through the step-in opening (Mac, Nov 25, 2026)
 const TUB_FRONT = 'M1580 455 L1590 459 L1612 466 L1622 474 L1651 605 L1662 605 Q1672 608 1674 622 L1676 672 Q1678 683 1692 683 L1766 683 Q1780 683 1783 660 L1788 605 L1950 605 L1950 720 L1580 720 Z';   // the tub's left side and front wall (with its step-in opening), drawn over the pet
 function goToBath() {
   if (busy || !TASKS[task] || !['bubbles', 'brush'].includes(TASKS[task].icon)) return;
@@ -1985,7 +1987,7 @@ stage.addEventListener('pointerup', cfStirEnd);
 stage.addEventListener('pointercancel', cfStirEnd);
 
 // ---------- Play (cats): drag the feather wand to the cat tree, and the cat jumps up after it ----------
-const TREE_BED = { cx: 880, bottom: 570, k: .52 };   // the bed at the top of the cat tree (farther back, so smaller)
+const TREE_BED = { cx: 880, bottom: 570, k: .547 };   // the bed at the top of the cat tree (farther back, so smaller)
 const TREE_FRONT = 'M800 536 L806 541 L820 548 Q826 552 829 560 Q832 567 839 569 Q880 574 921 569 Q928 567 931 560 Q935 551 941 548 L955 541 L962 536 L960 600 L802 600 Z';   // the bed's front edge, drawn over the cat's paws
 const WAND = { x: 430, y: 965 };                     // where the wand's handle lies on the rug
 const FEATHER = [250, -70];                          // the feather, from the handle
@@ -2157,25 +2159,34 @@ function toyCheck(id) {   // says what is wrong, or nothing when this toy can be
 const TOY_W = { 'cat-ball-tower': .62, 'cat-couch-blue': 1.35, 'cat-couch-pink': 1.35,
   'dog-bone': .4, 'dog-rope': .42, 'dog-ring': .32, 'dog-dumbbell': .36, 'dog-hedgehog': .34, 'dog-treat-toy': .22, 'dog-tennis-ball': .2 };   // dog toys at their real sizes next to a dog (Dec 7, 2026)   // couches: big enough for the cat at its own size (Mac, Nov 25, 2026)   // how wide each toy is, as parts of the pet's height (others .3)
 const TOY_REST = { cx: 610, bottom: 1005 };   // where a Cat Couch waits on the floor, left of the rug, clear of the food bowl (a second couch goes on the right)
-// where toys wait after playing: on the light middle of the rug, close to the pet; every toy given stays (up to 6, then the oldest goes).
-// x is how far from the pet's middle (left), bottom is where the toy sits. The first two are the closest; dogs use the mirror image (they play on the right).
-const TOY_SPOTS = [{ dx: -205, bottom: 986 }, { dx: 210, bottom: 986 }, { dx: -300, bottom: 954 }, { dx: 300, bottom: 954 }, { dx: -270, bottom: 912 }, { dx: 270, bottom: 912 }];
-function toySpot(couch) {   // the first free resting spot (the oldest toy makes room when all are taken)
-  const rest = [...document.querySelectorAll('#petLayer .toy-rest:not(.gone)')].filter(t => (t.dataset.couch === '1') === couch);
-  const n = couch ? 2 : TOY_SPOTS.length, used = rest.map(t => +t.dataset.spot);
-  let i = [...Array(n).keys()].find(k => !used.includes(k));
-  if (i === undefined) { const old = rest[0]; i = +old.dataset.spot; old.classList.add('gone'); setTimeout(() => old.remove(), 500); }
-  if (couch) return Object.assign({ i }, i ? { cx: 2 * RUG.cx - TOY_REST.cx, bottom: TOY_REST.bottom } : TOY_REST);
-  const s = TOY_SPOTS[i], k = rugH() / RUG.h;   // a little closer in for smaller pets
-  return { i, cx: RUG.cx + s.dx * (kind === 'dog' ? -1 : 1) * (.55 + .45 * k), bottom: s.bottom };
+// Where toys wait after playing (Mac, Dec 20, 2026): the closest free place on the floor that is clear of where the food bowl, the water bowl,
+// the eating pet and the feather wand go, and of the toys already there. When there is no free place left, the oldest toy goes.
+function toySpot(couch, sz) {
+  const eh = eatH(), ew = eh * 647 / 440, nose = pet.nose || EAT.nose, bx = EAT.cx - ew / 2 + ew * nose[0] - FLOOR_BOWL / 2 - 10, bh = FLOOR_BOWL * 219 / 360;
+  const keepOut = [[Math.min(bx, EAT.cx - ew / 2), RUG.bottom - eh, EAT.cx + ew / 2, 1116], [bx, RUG.bottom - bh - 10, bx + FLOOR_BOWL, 1116],
+    [WB.x, WB.bottom - bh, WB.x + FLOOR_BOWL, 1116]];
+  if (kind === 'cat') keepOut.push([WAND.x - 10, WAND.y - 130, WAND.x + FEATHER[0] + 45, WAND.y + 15]);
+  const rows = couch ? [1005] : [1000, 915], places = [];
+  rows.forEach((bottom, r) => { for (let cx = 300; cx <= 1800; cx += 8) places.push({ cx, bottom, d: Math.abs(cx - RUG.cx) + r * 60 }); });   // on the rug first, then the floor beside it
+  places.sort((a, b) => a.d - b.d);
+  const rest = [...document.querySelectorAll('#petLayer .toy-rest:not(.gone)')];
+  for (;;) {
+    const full = keepOut.concat(rest.map(t => t.dataset.box.split(',').map(Number)));
+    const p = places.find(p => full.every(([x0, y0, x1, y1]) => p.cx + sz.w / 2 + 6 <= x0 || p.cx - sz.w / 2 - 6 >= x1 || p.bottom <= y0 || p.bottom - sz.h >= y1));
+    if (p) return { i: 0, cx: p.cx, bottom: p.bottom };
+    const old = rest.shift(); if (!old) return { i: 0, cx: TOY_REST.cx, bottom: TOY_REST.bottom };
+    old.classList.add('gone'); setTimeout(() => old.remove(), 500);
+  }
 }
 const PAW_TIP = { finley: .1 };   // where the front paw is in the playing picture, as part of its width (most are right at the left edge)
 const isCouch = id => /^cat-couch/.test(id);
 function toySize(id) {
   const im = new Image(); im.src = tbItemPic(id);
   const w = rugH() * (TOY_W[id] || .3), h = w * ((im.naturalHeight / im.naturalWidth) || .8);
-  return { w, h };
+  const a = (TOY_TURN[id] || 0) * Math.PI / 180;   // a turned toy takes up a wider, lower space
+  return a ? { w: w * 1.09, h: w * .64, iw: w, ih: h, turn: TOY_TURN[id] } : { w, h, iw: w, ih: h, turn: 0 };
 }
+const TOY_TURN = { 'dog-bone': 22 };   // lies flatter on the rug than in its store picture (Mac, Dec 20, 2026)
 function toySound(id) {
   if (id === 'cat-bell-ball') return toyBeep([[1568, 0, .12], [2093, .1, .12], [1568, .2, .12], [2093, .3, .12], [1760, .42, .25]], 'sine');   // jingle
   if (id === 'cat-zoom-ball') return toyBeep(Array.from({ length: 9 }, (_, i) => [300 + i * 110, i * .035, .06]), 'sine');   // zoop
@@ -2192,15 +2203,17 @@ function giveToy(id) {
   const ad = document.getElementById('allDone'), endCard = ad.classList.contains('open');
   closeBag(); if (endCard) closeOverlay(ad);
   const g = document.querySelector('.petg'), img = g.querySelector('image'), layer = document.getElementById('petLayer');
-  g.dataset.toy = id;
+  g.dataset.toy = id; busy = true;
+  const playBox = document.getElementById('play'); playBox.classList.add('toying');   // the directions and glows wait until it is done playing
   const keep = ['href', 'x', 'y', 'width', 'height'].map(a => [a, img.getAttribute(a)]);
-  const couch = isCouch(id), sz = toySize(id), cat = kind === 'cat' && ART[pet.play2] && !couch, pb = cat ? play2Box() : null, spot = toySpot(couch);
+  const couch = isCouch(id), sz = toySize(id), cat = kind === 'cat' && ART[pet.play2] && !couch, pb = cat ? play2Box() : null, spot = toySpot(couch, sz);
   // where it plays: cats with a toy, at the front paw; a couch, at the waiting spot; dogs, by their front paws
   const at = cat ? { cx: pb.x + pb.w * (PAW_TIP[pet.id] || .02) + sz.w * .12, bottom: RUG.bottom + 4 }
-    : couch ? spot : { cx: RUG.cx + rugH() * .38, bottom: RUG.bottom };
+    : couch ? spot : { cx: RUG.cx + rugH() * (document.getElementById('waterBowl') ? -.48 : .38), bottom: RUG.bottom };   // on the other side when the water bowl is there
   const ns = 'http://www.w3.org/2000/svg', toy = document.createElementNS(ns, 'g');
   toy.setAttribute('class', 'toy-rest'); toy.dataset.spot = spot.i; toy.dataset.couch = couch ? '1' : '0'; toy.style.pointerEvents = 'none';
-  toy.innerHTML = `<g class="toy-slide"><image class="toy-given${couch ? ' soft' : ''}" href="${tbItemPic(id)}" x="${at.cx - sz.w / 2}" y="${at.bottom - sz.h}" width="${sz.w}" height="${sz.h}"/></g>`;
+  toy.innerHTML = `<g class="toy-slide"><g transform="rotate(${sz.turn} ${at.cx} ${at.bottom - sz.h / 2})"><image class="toy-given${couch ? ' soft' : ''}" href="${tbItemPic(id)}" x="${at.cx - sz.iw / 2}" y="${at.bottom - sz.h / 2 - sz.ih / 2}" width="${sz.iw}" height="${sz.ih}"/></g></g>`;
+  toy.dataset.box = [spot.cx - sz.w / 2, spot.bottom - sz.h, spot.cx + sz.w / 2, spot.bottom].join();
   layer.insertBefore(toy, g);   // on the floor, behind the pet (the paw goes over it)
   const fx = document.createElementNS(ns, 'g'); fx.style.pointerEvents = 'none'; layer.appendChild(fx);
   toyBeep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .26, .3]]);
@@ -2232,6 +2245,7 @@ function giveToy(id) {
     delete g.dataset.toy;
     if (endCard && pet) openOverlay(ad);
   }, couch ? 6200 : 4200);   // a little longer to enjoy it (Mac, Nov 25, 2026)
+  setTimeout(() => { busy = false; playBox.classList.remove('toying'); }, couch ? 6800 : 4800);   // the toy is in its spot: the next step shows again
   setTimeout(() => fx.remove(), couch ? 6600 : 5400);
 }
 const bagPanel = document.getElementById('tbPanel');

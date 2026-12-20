@@ -752,7 +752,6 @@
   const ITEMS = [
     // cat toys (Mac's second sheet, Dec 17, 2026, cut by tools/cut_cat_toys.py)
     { id: 'cat-mouse', name: 'Toy Mouse', kind: 'catToy', price: 3 },
-    { id: 'cat-yarn-ball', name: 'Yarn Ball', kind: 'catToy', price: 3 },
     { id: 'cat-balls', name: 'Ball Pack', kind: 'catToy', price: 4 },
     { id: 'cat-rope-mouse', name: 'Rope Mouse', kind: 'catToy', price: 4 },
     { id: 'cat-feather-wand', name: 'Feather Wand', kind: 'catToy', price: 4 },
@@ -923,7 +922,7 @@
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   const GONE = /^(dog-disc|toy-car-(classic|bat|red|race))$/;   // taken out of town (Mac, Dec 7, 2026): the flying disc and the model cars
-  const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-yarn-ball', 'cat-feather-ball': 'cat-feather-wand' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
+  const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-feather-wand' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
   if (data.backpack.some(id => SWAP[id]) || (data.shelf || []).some(id => SWAP[id])) { data.backpack = data.backpack.map(id => SWAP[id] || id); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => SWAP[id] || id); tbSave(); }
   if (data.backpack.some(id => GONE.test(id)) || (data.shelf || []).some(id => GONE.test(id))) { data.backpack = data.backpack.filter(id => !GONE.test(id)); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => GONE.test(id) ? null : id); tbSave(); }
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Arcade, not in the backpack; old saves move theirs out of the backpack
@@ -3898,7 +3897,7 @@ if (CLOSET) (function () {
     'plant-leafy': 84, 'plant-sunflower': 86, 'plant-daisy': 84, 'plant-tulip': 86, 'plant-succulent': 58,
     'food-salmon': 30, 'food-grillchicken': 30, 'food-tofu': 30, 'food-burrito': 35, 'food-spaghetti': 32, 'food-turkeyburger': 35, 'food-baconburger': 37, 'food-tenders': 30, 'food-pizza': 30, 'food-cheesecake': 34, 'food-chocolatecake': 39, 'food-icecream': 39,   // the Restaurant's plates (Dec 17, 2026)
     'food-cake': 58, 'food-cupcake': 48, 'food-muffin': 37, 'food-roll': 33, 'food-brownie': 29, 'food-cookie': 25,
-    'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-mouse': 34, 'cat-yarn-ball': 36, 'cat-balls': 36, 'cat-rope-mouse': 34, 'cat-feather-wand': 60, 'cat-fish': 36, 'cat-spinner': 50, 'cat-tunnel': 52,
+    'cat-couch-blue': 66, 'cat-couch-pink': 66, 'cat-ball-tower': 56, 'cat-mouse': 34, 'cat-balls': 36, 'cat-rope-mouse': 34, 'cat-feather-wand': 60, 'cat-fish': 36, 'cat-spinner': 50, 'cat-tunnel': 52,
     'dog-bone': 40, 'dog-treat-toy': 42, 'dog-tennis-ball': 34, 'dog-rope': 25, 'dog-hedgehog': 38, 'dog-ring': 26, 'dog-dumbbell': 26 };
   const kindSize = id => 1.15 * (SIZE[id] || (/^trophy-/.test(id) ? 80 : /^plush-/.test(id) ? 70 : /^(game|puzzle)-/.test(id) ? 76 : /^food-/.test(id) ? 42 : /^(cat|dog)-/.test(id) ? 44 : 60));   // all a little bigger so the shelves look full; the tallest just fit
   const data = window.tbData || {};

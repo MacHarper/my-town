@@ -650,7 +650,6 @@
   const ITEMS = [
     // cat toys (Mac's second sheet, Dec 17, 2026, cut by tools/cut_cat_toys.py)
     { id: 'cat-mouse', name: 'Toy Mouse', kind: 'catToy', price: 3 },
-    { id: 'cat-yarn-ball', name: 'Yarn Ball', kind: 'catToy', price: 3 },
     { id: 'cat-balls', name: 'Ball Pack', kind: 'catToy', price: 4 },
     { id: 'cat-rope-mouse', name: 'Rope Mouse', kind: 'catToy', price: 4 },
     { id: 'cat-feather-wand', name: 'Feather Wand', kind: 'catToy', price: 4 },
@@ -821,7 +820,7 @@
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
   const GONE = /^(dog-disc|toy-car-(classic|bat|red|race))$/;   // taken out of town (Mac, Dec 7, 2026): the flying disc and the model cars
-  const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-yarn-ball', 'cat-feather-ball': 'cat-feather-wand' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
+  const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-feather-wand' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
   if (data.backpack.some(id => SWAP[id]) || (data.shelf || []).some(id => SWAP[id])) { data.backpack = data.backpack.map(id => SWAP[id] || id); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => SWAP[id] || id); tbSave(); }
   if (data.backpack.some(id => GONE.test(id)) || (data.shelf || []).some(id => GONE.test(id))) { data.backpack = data.backpack.filter(id => !GONE.test(id)); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => GONE.test(id) ? null : id); tbSave(); }
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Arcade, not in the backpack; old saves move theirs out of the backpack

@@ -35,6 +35,7 @@ for pid, wt in re.findall(r"id: '(\w+)'.*?weight: (\d+)", dogs_txt, re.S):
     k = next(k for up, k in SIZES if int(wt) <= up); h = round(DOG_SLOTS[0]["h"] * k / .82 * (.9 if int(wt) <= 20 else 1)); w = round(h * 443 / 560)
     big = k == 1
     if big: h, w = 186, 147   # a dog over 40 lb fills its crate (BIG_DOG in game-parts.txt; Mac, Dec 18, 2026)
+    if pid == 'suzy': h, w = 195, 154   # a touch bigger (crate: 1.05 in the game; Mac, Dec 20, 2026)
     dogs.append(dict(id=pid, h=h, down=11 if big else 0, src=small("vet-clinic/art/pets/%s-sit.webp" % pid, w, h)))
 for pid in re.findall(r"id: '(\w+)'", cats_txt):
     f = "vet-clinic/art/pets/%s-sleep.webp" % pid
