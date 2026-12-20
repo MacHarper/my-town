@@ -495,6 +495,7 @@
   #tbHealth .hl-ok { border: none; border-radius: var(--br); background: var(--shine), #5fae7a; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; padding: 12px 36px; box-shadow: var(--b3d), 0 5px 0 #468a5e; cursor: pointer; }
   #tbHealth .hl-ok:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
   #tbHealth .hl-row.hl-on { border-radius: 18px; box-shadow: 0 0 0 6px #fff1c2, 0 0 18px 8px rgba(255, 201, 77, .8); }
+  #tbHealth .hl-box.hl-tut .tj-x { visibility: hidden; }   /* no X until the tutorial is finished (Mac, Dec 20, 2026) */
   #tbHealth .hl-box.hl-tut .hl-side { opacity: .15; transition: opacity .3s; }
   @media (prefers-reduced-motion: reduce) { #tb #tbHealthBtn.tb-new, #tb #tbHealthBtn.hl-lit, #tbHlPtr.on, #tbHealth .hl-coach .hl-ar { animation: none; } }
   @media (max-width: 600px) { #tbHealth { padding: 12px 12px 96px; } #tbHealth .hl-box { padding: 18px; } #tbHealth h3 { font-size: 24px; } #tbHealth .hl-main { grid-template-columns: 1fr; gap: 14px; } #tbHealth .hl-side { order: -1; display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -1185,6 +1186,14 @@
     e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
     if (ev === 'pointerdown') tbSparkle($('tbHealthBtn'), 8);   // the sparkles say: this one
   }, { capture: true, passive: false }));
+  // once My health is open, it stays open until the tutorial is finished (Mac, Dec 20, 2026): only the tutorial's own Next and OK work. Scrolling the pop-up still works
+  ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'keydown'].forEach(ev => addEventListener(ev, e => {
+    if (hlStep < 1 || !$('tbHealth').classList.contains('open')) return;
+    const at = e.target.closest ? e.target : document.body;
+    if (at.closest('.hl-next, .hl-ok, #tbWon') || (ev === 'keydown' && (e.ctrlKey || e.metaKey || e.key === 'Tab'))) return;
+    e.stopImmediatePropagation(); if (e.cancelable && !(ev === 'touchstart' && at.closest('.hl-box'))) e.preventDefault();
+    const go = $('tbHealth').querySelector('.hl-next, .hl-ok'); if (ev === 'pointerdown' && go) tbSparkle(go, 8);   // the sparkles say: this one
+  }, { capture: true, passive: false }));
   function healthIntro() {
     hlStep = 0; const b = $('tbHealthBtn'); b.classList.remove('tb-off', 'tb-new'); void b.offsetWidth; b.classList.add('tb-new');
     beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]]);
@@ -1199,9 +1208,10 @@
     { row: 'tbHealthFoods', say: 'These are the foods you eat.' },
     { row: 'tbHealthActs', say: 'These are the things you do.' },
     { say: 'Eat fruits, vegetables and healthy meals, and play sports, to make your health go up!' } ];   // how to get healthier, very generally
+  function hlClear() { const box = $('tbHealth').querySelector('.hl-box'); box.classList.remove('hl-tut'); box.querySelectorAll('.hl-coach').forEach(c => c.remove()); box.querySelectorAll('.hl-on').forEach(r => r.classList.remove('hl-on')); return box; }
   function hlCoach(i) {
-    const box = $('tbHealth').querySelector('.hl-box'); box.querySelectorAll('.hl-coach').forEach(c => c.remove()); box.querySelectorAll('.hl-on').forEach(r => r.classList.remove('hl-on'));
-    if (i >= HL_STEPS.length) { box.classList.remove('hl-tut'); hlStep = -1; data.healthTut = 'done'; tbSave(); return; }
+    const box = hlClear();
+    if (i >= HL_STEPS.length) { hlStep = -1; data.healthTut = 'done'; tbSave(); return; }
     const s = HL_STEPS[i], c = document.createElement('div'); c.className = 'hl-coach'; box.classList.add('hl-tut'); box.appendChild(c);
     if (!s.row) {   // the last card, at the bottom of My health
       c.classList.add('end'); c.innerHTML = `<div class="hl-say"><span>${s.say}</span><button class="hl-ok">OK</button></div>`;
@@ -1220,8 +1230,8 @@
       c.classList.add('down'); c.style.left = '50%'; c.style.transform = 'translateX(-50%)'; c.style.width = 'min(340px, 92%)'; c.style.top = (ry + row.offsetHeight + 4) + 'px';
     }
   }
-  $('tbHealthBtn').addEventListener('click', () => { if (hlStep !== 0) return; hlStep = 1; hlLight(false); setTimeout(() => { if ($('tbHealth').classList.contains('open')) hlCoach(0); }, 420); });
-  new MutationObserver(() => { if (!$('tbHealth').classList.contains('open') && hlStep > 0) hlCoach(HL_STEPS.length); }).observe($('tbHealth'), { attributes: true, attributeFilter: ['class'] });   // closed early: the tutorial is done
+  $('tbHealthBtn').addEventListener('click', () => { if (hlStep !== 0) return; hlStep = 1; hlLight(false); $('tbHealth').querySelector('.hl-box').classList.add('hl-tut'); setTimeout(() => { if ($('tbHealth').classList.contains('open')) hlCoach(0); }, 420); });
+  new MutationObserver(() => { if (!$('tbHealth').classList.contains('open') && hlStep > 0) { hlClear(); hlStep = 0; hlLight(true); } }).observe($('tbHealth'), { attributes: true, attributeFilter: ['class'] });   // closed some other way: the arrow comes back, so the tutorial is always finished
 
   // ---- Trophies (Mac, Dec 6, 2026): a trophy for each goal in a game. Gray until you win it; tap one to see how to win it and go there.
   // Games call tbTrophy(['bb1', ...]) when you reach a goal; a new one pops up with a cheer. Saved in data.trophies.
@@ -1243,8 +1253,9 @@
     { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.' },
     { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.' },
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a song on the beat on the piano at the School.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
+    { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat at the School.' },   // Mac, Dec 20, 2026
     { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 0, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
-    { id: 'ch1', name: 'Checkers Champ', game: 'Checkers', pic: 0, thing: 'game-checkers', at: PLAY, room: 'playcenter', how: 'Win a game of Checkers.' },
+    { id: 'ch1', name: 'Checkers Champ', game: 'Checkers', pic: 1, thing: 'game-checkers', at: PLAY, room: 'playcenter', how: 'Win a game of Checkers.' },
     { id: 'bt1', name: 'Block Tower Champ', game: 'Block Tower', pic: 0, thing: 'game-block-tower', at: PLAY, room: 'playcenter', how: 'Win a game of Block Tower.' },
     { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 0, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 1 lap at the Go-Kart Track.' },
   ];

@@ -64,7 +64,7 @@ PETS = {
             "poses": {"sit": "jax-sit.webp", "eat": "jax-eat.webp", "groom": "jax-groom.webp", "play": "jax-play.webp",
                       "done": "jax-done.webp", "sleep": "jax-sleep.webp", "play2": "jax-play2.webp"},
             "front": ["sit", "groom", "play", "done"]},
-    "finley": {"name": "Finley", "collar": (40, 130, 70), "tag": (244, 187, 76),   # forest green collar (Scottish Fold)
+    "finley": {"name": "Calum", "collar": (40, 130, 70), "tag": (244, 187, 76),   # forest green collar (Scottish Fold)
                "poses": {"sit": "finley-sit.webp", "eat": "finley-eat.webp", "groom": "finley-groom.webp", "play": "finley-play.webp",
                          "done": "finley-done.webp", "sleep": "finley-sleep.webp", "play2": "finley-play2.webp"},
                "front": ["sit", "groom", "play", "done"]},

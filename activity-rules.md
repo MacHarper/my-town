@@ -181,7 +181,7 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 
 **Hospital activities** (Mac, Dec 17, 2026) show the hallway's door signs, redrawn facing you by `tools/hospital_signs.py`: green exam sign (checkup), red operating sign (operation), blue scanner sign (`scan`, when a radiology scan is done).
 
-**The health button's first time** (Mac, Dec 17, 2026): the health button stays out of the toolbar until the player eats something. After the first food's pop-up closes, the button pops in with sparkles, a glow, the yellow arrow and the hand pressing it. Tapping it opens My health with a short tutorial: a sideways arrow at the foods row ("These are the foods you eat."), one at the activities row ("These are the things you do."), then one card on getting healthier, very generally. From the moment it appears until it is tapped, nothing else on the screen can be clicked (Mac, Dec 17, 2026). Saved as `healthOn` and `healthTut`. On a phone, with no room beside the rows, the arrow points up from just under the row.
+**The health button's first time** (Mac, Dec 17, 2026): the health button stays out of the toolbar until the player eats something. After the first food's pop-up closes, the button pops in with sparkles, a glow, the yellow arrow and the hand pressing it. Tapping it opens My health with a short tutorial: a sideways arrow at the foods row ("These are the foods you eat."), one at the activities row ("These are the things you do."), then one card on getting healthier, very generally. From the moment it appears until it is tapped, nothing else on the screen can be clicked (Mac, Dec 17, 2026). My health then stays open, with no X and no clicking out, until the tutorial is finished (Mac, Dec 20, 2026). Saved as `healthOn` and `healthTut`. On a phone, with no room beside the rows, the arrow points up from just under the row.
 
 **What counts:** only the 5 foods and 5 activities shown; anything older no longer matters.
 
@@ -225,7 +225,8 @@ The piano (`school/school.html#piano`) is the model. Guitar, trumpet, drums and 
 - Very guided: the guided hand shows the first notes, and comes back when the player waits.
 - Songs are short: 3 or 4 measures, old tunes that belong to everyone.
 - **Pay**: playing the song all the way through (at least 60% of the notes) pays $10. Fewer: a kind "Good try!" and the song starts again, never a loss.
-- **Trophy**: one per instrument, for playing a song on the beat (at least 80% of the notes).
+- **Trophy**: one per instrument, for playing a song on the beat (at least 80% of the notes). The piano has a second one, Master Pianist, for playing every song in the list on the beat (Mac, Dec 20, 2026).
+- **Play again** opens the instrument again right away, the same as tapping it in the Music Room, not the room (Mac, Dec 20, 2026).
 - **Already own that trophy? The next time they open that instrument the song is a little harder**, and it moves up again after each song played on the beat. Songs go from easy to hard in `SONGS`; the place in the list is saved per instrument (the piano: school save, `piano`).
 
 ## 17. Arrow keys and arcade machines (Mac, Dec 18, 2026; a game rule)
