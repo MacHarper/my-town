@@ -609,7 +609,7 @@ const MIXES = { 'red+yellow': 'orange', 'blue+red': 'purple', 'blue+yellow': 'gr
 const mixOf = (a, b) => MIXES[[a, b].sort().join('+')];
 const PICS = { balloon: ['Hot air balloon', 9], flowers: ['Flowers', 10], boat: ['Sailboat', 8] };   // name, how many areas (school/art_room.py)
 const CV = { x: 642, y: 279, w: 716, h: 544, W: 1000, H: 750 };   // the canvas on the easel, and the size it is painted at
-const STAND = 1005, POTS = { red: 330, yellow: 502, blue: 674, white: 846 }, CUPX = 1046, CLOTHX = 1252, REST = [1400, 985];   // where things stand on the table
+const STAND = 1005, POTS = { red: 330, yellow: 502, blue: 674, white: 846 }, CUPX = 1722, CLOTHX = 1240, REST = [1338, 985];   // where things stand on the table: the water cup at the far side, away from the painting (Mac, Dec 20, 2026)
 const PALX = 50, PALY = 322, PALK = 1.374, HOLES = [[256, 720], [192, 788], [196, 877], [279, 919], [372, 894], [440, 829]].map(([x, y]) => [PALX + (x - 124.5) * PALK, PALY + (y - 635) * PALK]), HR = 42;
 const FRAME_W = 884, FRAME_AT = [1690, 520], FRAME_K = .55, MIX_MIN = 3;
 let A = null, brush = null;   // A: this painting. brush: { g, c (its paint), held, x, y (its tip) }
@@ -660,6 +660,27 @@ function table() {
   brush = { g, c: null, held: false, x: REST[0], y: REST[1], a: -90 }; setBrush(REST[0], REST[1], -90);
 }
 function setBrush(x, y, a) { Object.assign(brush, { x, y, a }); brush.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`); }
+// Into a pot or the water cup the brush really goes in (Mac, Dec 20, 2026): it turns tip down, its tip sinks under the paint or water, and the front of the pot or cup covers it
+const DIPS = { cup: { x: CUPX, y: STAND - 124, w: 26, deep: 62, end: STAND + 2 } };
+Object.keys(POTS).forEach(k => DIPS['pot:' + k] = { x: POTS[k], y: STAND - 110, w: 34, deep: 42, end: STAND - 65 });
+const DIP_A = -168, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function dipFront(w) {   // the pot or cup again, from the top of its paint or water down, in front of the brush
+  let g = G('dipFront'); if (!g) { add('<g id="dipFront" pointer-events="none"></g>', room); g = G('dipFront'); room.insertBefore(g, G('fx')); }
+  if (g.dataset.w === (w || '')) return; g.dataset.w = w || ''; if (!w) { g.innerHTML = ''; return; }
+  const d = DIPS[w], a = T(w.replace(':', '-')).querySelector('.art'); a.id = 'dipArt-' + w.replace(':', '-');
+  g.innerHTML = `<clipPath id="dipC"><rect x="${d.x - 110}" y="${d.y}" width="220" height="${d.end - d.y}"/></clipPath><g clip-path="url(#dipC)"><use href="#${a.id}"/></g>`;
+}
+function placeHeld(dt) {   // where the brush you hold is drawn: at your finger, or down in the pot or cup you are over
+  const w = under(brush.px, brush.py), can = w && DIPS[w] && step < 3;
+  if (brush.dipIn && w !== brush.dipIn) brush.dipIn = null;
+  if (!brush.dipIn && can && brush.speed < 900 && (!brush.k || brush.dipAt === w)) brush.dipIn = brush.dipAt = w;
+  brush.k = clamp((brush.k || 0) + (brush.dipIn ? dt : -dt) / 150, 0, 1);
+  brush.free += (-35 - brush.free) * Math.min(1, dt / 70);
+  const d = DIPS[brush.dipAt], e = ease(brush.k); if (!brush.k || !d) { dipFront(null); return setBrush(brush.px, brush.py, brush.free); }
+  const x = d.x + clamp((brush.px - d.x) * .5, -d.w, d.w), y = d.y + clamp(brush.py - d.y, d.deep * .55, d.deep);
+  dipFront(e > .6 ? brush.dipAt : null);   // it comes in over the rim, then sinks
+  setBrush(brush.px + (x - brush.px) * e, brush.py + (y - brush.py) * e - Math.sin(Math.PI * e) * 50, brush.free + (DIP_A - brush.free) * e);
+}
 function loadBrush(c) { if (brush.c === c) return; brush.c = c; G('paintC').setAttribute('flood-color', PAINT[c][1]); G('wetTip').setAttribute('opacity', 1); beep(TICK); glows(); }
 const lit = (id, on) => { const t = T(id); if (t) t.classList.toggle('on', !!on); };
 // what glows: the brush while it lies on the table; while you hold it, only the next thing for your first new color, then nothing until the water and the cloth
@@ -674,14 +695,14 @@ function glows() {
 room.addEventListener('pointerdown', e => {
   if (!brush || busy || step > 2 || brush.held || !e.target.closest('.thing[data-id="brush"]')) return;
   e.preventDefault(); try { room.setPointerCapture(e.pointerId); } catch (err) {}
-  const p = svgPt(e); Object.assign(brush, { held: true, px: p.x - 26, py: p.y - 34, speed: 0, still: 0, over: null, area: -1, hist: [], last: performance.now() });
+  const p = svgPt(e); Object.assign(brush, { held: true, px: p.x - 26, py: p.y - 34, lx: p.x - 26, ly: p.y - 34, free: brush.a, k: 0, dipIn: null, dipAt: null, speed: 0, still: 0, over: null, area: -1, hist: [], last: performance.now() });
   brush.g.classList.add('held'); G('things').appendChild(brush.g); glows(); brush.raf = requestAnimationFrame(holdBrush);
 });
 room.addEventListener('pointermove', e => { if (brush && brush.held) { const p = svgPt(e); brush.px = p.x - 26; brush.py = p.y - 34; } });
 function dropBrush() {
   if (!brush || !brush.held) return;
   touch(true); brush.held = false; cancelAnimationFrame(brush.raf); brush.g.classList.remove('held'); brush.area = -1; hideReadout();
-  const { x, y, a } = brush; animate(260, k => { if (!brush.held) { const e = ease(k); setBrush(x + (REST[0] - x) * e, y + (REST[1] - y) * e, a + (-90 - a) * e); } });
+  dipFront(null); const { x, y, a } = brush; animate(260, k => { if (!brush.held) { const e = ease(k); setBrush(x + (REST[0] - x) * e, y + (REST[1] - y) * e, a + (-90 - a) * e); } });
   glows(); if (step === 2 && A.dry && !busy) { busy = true; quiet(); beep(GOOD); nextStep(frameIt); } else if (step === 0 && !A.made.size) mixHint();
 }
 room.addEventListener('pointerup', dropBrush); room.addEventListener('pointercancel', dropBrush);
@@ -695,14 +716,13 @@ function under(x, y) {
 }
 function holdBrush(now) {
   if (!brush.held) return;
-  const dt = Math.min(60, now - brush.last); brush.last = now; const ox = brush.x, oy = brush.y, m = Math.hypot(brush.px - ox, brush.py - oy);
-  setBrush(brush.px, brush.py, brush.a + (-35 - brush.a) * Math.min(1, dt / 70));
+  const dt = Math.min(60, now - brush.last); brush.last = now; const ox = brush.lx, oy = brush.ly, m = Math.hypot(brush.px - ox, brush.py - oy); brush.lx = brush.px; brush.ly = brush.py;
   brush.hist.push([now, m]); while (now - brush.hist[0][0] > 60) brush.hist.shift();
   brush.speed = brush.hist.reduce((s, q) => s + q[1], 0) / .06;   // units a second: things happen where the brush slows down, so crossing a pot or an area on the way does nothing
-  touch(false, dt, ox, oy); brush.raf = requestAnimationFrame(holdBrush);
+  placeHeld(dt); touch(false, dt, ox, oy); brush.raf = requestAnimationFrame(holdBrush);
 }
-function touch(letting, dt = 0, ox = brush.x, oy = brush.y) {
-  if (busy) return; const { x, y } = brush, w = under(x, y), slow = letting || brush.speed < (/^pot/.test(w) ? 900 : 600);
+function touch(letting, dt = 0, ox = brush.px, oy = brush.py) {
+  if (busy) return; const x = brush.px, y = brush.py, w = under(x, y), slow = letting || brush.speed < (/^pot/.test(w) ? 900 : 600);
   if (w !== brush.over) { brush.over = w; brush.still = 0; brush.used = false; }
   brush.still = slow ? brush.still + dt : 0;
   const ok = !brush.used && (letting || brush.still > (/^pot/.test(w) ? 20 : 40)), [kind, id] = (w || '').split(':');

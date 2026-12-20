@@ -17,8 +17,11 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
      (1385, 778), (1352, 810), (1305, 820), (1280, 800), (1212, 805), (1185, 795), (1135, 802), (1100, 782), (1093, 700)]]),
   'track': ((1600, 250, 362, 748), [   # the open door to the go-kart track at the right: the doorway and its open glass door (Mac, Dec 1, 2026)
     [(1613, 415), (1708, 420), (1708, 318), (1950, 258), (1960, 268), (1960, 992), (1900, 950), (1780, 868), (1778, 862), (1613, 896)]]),
+  'window': ((686, 373, 579, 262), [   # the big window onto the go-kart track (Mac, Dec 20, 2026)
+    [(686, 373), (1265, 373), (1265, 634), (686, 634)]]),
   'hockey': ((540, 660, 420, 330), 'auto'),   # the air hockey table, traced from the picture itself: its gray and white parts, not the orange floor (Mac, Dec 3, 2026)
 }
+OCCLUDE = {'window': [(1171, 660), (1171, 616), (1176, 610), (1200, 607), (1224, 607), (1231, 613), (1231, 660)]}   # the chair's back stands in front of the window: the glow passes behind it
 def auto_mask(box):   # the thing's own shape: low-color pixels (grays and whites), biggest piece, holes filled
     x, y, w, h = box; room = Image.open('images/play-center-room.jpg').convert('RGB').crop((x, y, x + w, y + h)); px = room.load()
     m = Image.new('L', (w, h), 0); mp = m.load()
@@ -60,10 +63,13 @@ def glow(m):
     ring = ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82))
     a = ImageChops.lighter(ring, inner.point(lambda v: 63 if v > 128 else 0))
     im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return im
+def behind(im, box, poly):   # cut the thing in front out of a finished glow
+    x, y = box[:2]; a = im.getchannel('A'); ImageDraw.Draw(a).polygon([(px - x + 16, py - y + 16) for px, py in poly], fill=0); im.putalpha(a); return im
 def url(im):
     b = io.BytesIO(); im.save(b, 'WEBP', lossless=True); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
 pics = {k: glow(mask(b, p)) for k, (b, p) in SHAPES.items()}
+for k, poly in OCCLUDE.items(): behind(pics[k], SHAPES[k][0], poly)
 if len(sys.argv) > 1:   # preview: both glows (made strong) over the room
     room = Image.open('images/play-center-room.jpg').convert('RGBA')
     for k, (b, p) in SHAPES.items():
