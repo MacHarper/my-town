@@ -722,6 +722,7 @@
     { id: 'dog-hedgehog', name: 'Squeaky Hedgehog', kind: 'dogToy', price: 6 },
     { id: 'game-four-in-a-row', name: '4 in a Row', kind: 'game', price: 20, play: 'four-in-a-row/four-in-a-row.html' },   // play: the game it opens
     { id: 'game-checkers', name: 'Checkers', kind: 'game', price: 20, play: 'checkers/checkers.html' },
+    { id: 'game-block-tower', name: 'Block Tower', kind: 'game', price: 20, play: 'block-tower/block-tower.html' },
     { id: 'puzzle-candy', name: 'Candy Puzzle', kind: 'game', price: 15, play: 'candy-puzzle/candy-puzzle.html' },
     { id: 'puzzle-park', name: 'Park Puzzle', kind: 'game', price: 15, play: 'park-puzzle/park-puzzle.html' },
     // things to ride, sold at the Department Store's Sports sign (Mac, Dec 1, 2026); kept at the Arcade like games and driven on its go-kart track
@@ -1112,7 +1113,7 @@
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
     cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'act-cook', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
     vet: { name: 'Vet Clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
-    crane: { name: 'Crane game', pic: 'plush-bear', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
+    crane: { name: 'Crane game', pic: 'plush-bear', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
     shopping: { name: 'Shopping', p: 'the Department Store' }, hair: { name: 'Hair Salon', p: 'the Hair Salon' },
   };
   const RATINGS = ['Very Bad', 'Bad', 'Not Great', 'Not Bad', 'OK', 'Good', 'Very Good', 'Great', 'Excellent'];
@@ -1261,6 +1262,7 @@
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a song on the beat on the piano at the School.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 0, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
     { id: 'ch1', name: 'Checkers Champ', game: 'Checkers', pic: 0, thing: 'game-checkers', at: PLAY, room: 'playcenter', how: 'Win a game of Checkers.' },
+    { id: 'bt1', name: 'Block Tower Champ', game: 'Block Tower', pic: 0, thing: 'game-block-tower', at: PLAY, room: 'playcenter', how: 'Win a game of Block Tower.' },
     { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 0, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 1 lap at the Go-Kart Track.' },
   ];
   // the standard trophy (a gold cup on a wooden base) for trophies whose picture hasn't come yet
