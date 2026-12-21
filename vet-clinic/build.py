@@ -59,6 +59,9 @@ for c in ["finley"]:   # cats added later: every pose
         ART[c + pose.capitalize()] = (A + "pets/%s-%s.webp" % (c, pose), "image/webp")
 for c in ["luna", "peaches", "felix", "tucker", "finn", "miso", "jax", "finley"]:   # cats: "play 2", crouched playing with a toy (made by play2_art.py)
     ART[c + "Play2"] = (A + "pets/%s-play2.webp" % c, "image/webp")
+for k, n in {"foodBin": "bin", "foodBinSmall": "bin-small", "foodLid": "lid", "foodCan": "can", "spoonTbsp": "spoon-tbsp", "spoonTsp": "spoon-tsp", "kibble": "kibble", "ball": "ball",
+             "loadDry": "load-dry", "loadWet": "load-wet", "pileDry": "pile-dry", "pileWet": "pile-wet", "pileMix": "pile-mix"}.items():   # Mac's pet food pictures (vet-clinic/food_art.py, Dec 21, 2026)
+    ART[k] = (A + "food/%s.webp" % n, "image/webp")
 # every pet pose (sit, bath, done) is measured across its paws, so the game can draw each pose the same size as sitting
 from PIL import Image
 def paws(f):
