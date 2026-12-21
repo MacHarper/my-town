@@ -2764,7 +2764,7 @@ async function askIt() {
   await animate(5200, k => { q('drops').innerHTML = dropsAt(k * 5.2); q('murk').setAttribute('opacity', Math.max(0, k - .3) / .7 * .84); });
   guide(R.say[1]); await animate(1600, k => { q('well').setAttribute('opacity', 1 - k); q('sick').setAttribute('opacity', k); q('drops').innerHTML = dropsAt(5.2 + k * 1.6); });
   await wait(tbReadMs(R.say[1]) * .5);
-  s.innerHTML = `<rect width="2000" height="1116" fill="#f3edf8"/><g class="popIn">${at(1000, 1590, 1, png('engineer', 1500))}</g>`; engineerTag(); beep(GOOD);   // the engineer who solves this problem, alone in the box
+  engineerTag(); beep(GOOD);   // the kind of engineer who solves this problem, under the board; the problem stays in the picture (no doll screen: Mac, Dec 21, 2026)
   busy = false; goOn(`This is a job for an ${R.type.toLowerCase()}.`, 'What should we ask?', questions);
 }
 function questions() {
