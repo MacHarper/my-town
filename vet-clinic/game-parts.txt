@@ -39,6 +39,8 @@
   .trail.done { background-image: radial-gradient(circle, #ffc94d 3.5px, transparent 4px); }
   @media (max-width: 900px) { .bldg-name { display: none; } }
   @media (max-width: 760px) { .task:not(.cur) span { display: none; } .task:not(.cur) { padding: 0 6px; } .task.cur { font-size: 16px; } .taskbar { padding: 6px 8px; gap: 8px; } }
+  /* a small phone on its side: five steps don't fit, so finished ones leave (the same as on narrow phones), and the rest are bigger and never under the corner buttons */
+  @media (max-height: 450px) and (max-width: 800px) { .taskbar .task.done, .taskbar .trail.done { display: none; } }
   /* short screens (a phone on its side): Back sits inside the task bar's left end, and everything is a little smaller */
   @media (max-height: 600px) {
     #game { padding: 6px 8px; }
@@ -103,7 +105,12 @@
   @keyframes clipFall { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--dx), 70px) rotate(160deg); } }
   .snip { animation: snip .6s ease-out forwards; transform-box: fill-box; transform-origin: center; }
   @keyframes snip { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
-  .wand { outline: none; }
+  .wand, .bisc { outline: none; }
+  .bisc.drag { cursor: grab; }
+  .bisc.drag .ring { opacity: 1; }
+  .bisc.held .ring { opacity: 0; }
+  .petg.munch { animation: munch .3s ease-in-out; }   /* a little chew with each bite */
+  @keyframes munch { 0%, 100% { translate: 0 0; } 45% { translate: 0 5px; } }
   .wand.drag { cursor: grab; }
   .wand.drag .ring { opacity: 1; }
   .wand.held .ring { opacity: 0; }
@@ -286,7 +293,7 @@
   @keyframes toyTap { 0%, 100% { transform: none; } 45% { transform: translateX(-5px) scale(1.01, .985); } }
   .toy-slide { transition: transform .6s ease-in-out; }
   /* while a pet plays with a toy: no directions, no glow and no name on the next spot (Mac, Dec 20, 2026) */
-  #play.toying .guide, #play.toying .tgt .ring, #play.toying .tgt .tag, #play.toying .wb .ring, #play.toying .wand .ring { opacity: 0 !important; }
+  #play.toying .guide, #play.toying .tgt .ring, #play.toying .tgt .tag, #play.toying .wb .ring, #play.toying .wand .ring, #play.toying .bisc .ring { opacity: 0 !important; }
   .toy-given.wiggle { animation: toyWiggle .6s ease-in-out 6; }
   @keyframes toyWiggle { 25% { transform: rotate(-6deg) translateX(-3px); } 75% { transform: rotate(5deg) translateX(3px); } }
   .toy-given.still { animation: none; }
@@ -492,7 +499,8 @@ const TASK_LISTS = {
   { name: 'Pick a pet', icon: 'paw',     targets: ['dogs', 'cats'],  guide: 'Pick a pet to care for.' },
   { name: 'Weigh',      icon: 'scale',   targets: ['scale'],         guide: 'Put your pet on the scale.' },
   { name: 'Food',       icon: 'bowl',    targets: ['food'],          guide: 'Time to feed your pet.' },   // water comes after eating
-  { name: 'Bath',       icon: 'bubbles', targets: ['bath'],          guide: 'Time for a bath.' } ],
+  { name: 'Bath',       icon: 'bubbles', targets: ['bath'],          guide: 'Time for a bath.' },
+  { name: 'Treat',      icon: 'treat',   targets: [],                guide: 'Give your pet a biscuit.' } ],   // dogs, after the bath (Mac, Dec 21, 2026)
   // cats are not weighed (they all eat the same size of meal); the Bath spot is called Groom for them
   cat: [
   { name: 'Pick a pet', icon: 'paw',     targets: ['dogs', 'cats'],  guide: 'Pick a pet to care for.' },
@@ -565,6 +573,7 @@ const ICONS = {
   towel: `<rect x="-20" y="-12" width="40" height="26" rx="10" fill="#9fdcbc"/><rect x="-20" y="-12" width="40" height="10" rx="5" fill="#bae5ca"/>`,
   brush: `<rect x="-4" y="-2" width="26" height="9" rx="4.5" fill="#d8a067" transform="rotate(-30)"/><ellipse cx="-9" cy="6" rx="13" ry="9" fill="#c98a5a"/><ellipse cx="-9" cy="3" rx="10" ry="6" fill="#f2d3a8"/>`,
   feather: `<path d="M-16 18 L6 -4" stroke="#d8a067" stroke-width="5" stroke-linecap="round"/><path d="M6 -4 C 0 -18, 10 -24, 20 -22 C 22 -10, 16 -2, 6 -4 Z" fill="#e0457b"/><path d="M8 -6 C 12 -13, 15 -17, 19 -20" stroke="#f7b6cc" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  treat: `<image href="${ART.biscuit}" x="-22" y="-14.4" width="44" height="28.9"/>`,   // Mac's dog biscuit
   clip: `<path d="M-4 0 L20 -10" stroke="#f28fb0" stroke-width="8" stroke-linecap="round"/><path d="M-4 4 L20 14" stroke="#e0457b" stroke-width="8" stroke-linecap="round"/><path d="M-20 -1 Q-24 2 -20 5 L-2 5 L-2 -1 Z" fill="#b7c0ca"/><circle cx="-2" cy="2" r="4.5" fill="#9aa6b2"/>`,
   check: `<circle r="19" fill="#5fae7a"/><path d="M-9 0 L-2 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
@@ -647,7 +656,7 @@ function useTarget(g) {
   if (busy) return;
   const id = g.dataset.t;
   if ((id === 'dogs' || id === 'cats') && pet) {   // a pet is out: tap a crate to pick a different one (only while it sits on the rug)
-    if (drag || wdrag || wd || document.querySelector('.overlay.open')) return;
+    if (drag || wdrag || wd || td || document.querySelector('.overlay.open')) return;
     return openPicker(id === 'dogs' ? 'dog' : 'cat');
   }
   if (g.classList.contains('done')) return;   // already done
@@ -1575,9 +1584,7 @@ function bathDone() {
     // back on the rug, happy
     const img = document.querySelector('.petg image'), rb = poseBox('done', RUG.cx, RUG.bottom, rugH());
     img.setAttribute('href', ART[pet.done]); img.setAttribute('x', rb.x); img.setAttribute('y', rb.y); img.setAttribute('width', rb.w); img.setAttribute('height', rb.h);
-    busy = false; setTask(4);
-    document.getElementById('adTitle').textContent = 'Thanks for your help!';
-    const paid = pet.name; setTimeout(() => payMe(10, `Helped ${paid} at the Vet Clinic`), 700);   // the All Done card says thanks and pays you
+    busy = false; setTask(task + 1); treatTime();   // clean and happy: now a treat
   }, 1600);
 }
 // cats: two glowing front paws to snip with the clippers
@@ -2098,6 +2105,75 @@ function playDone() {
   const paid = pet.name; setTimeout(() => payMe(10, `Helped ${paid} at the Vet Clinic`), 900);   // the All Done card says thanks and pays you
 }
 
+// ---------- Treat (dogs, after the bath; Mac, Dec 21, 2026): drag a biscuit from the pile to the dog's mouth and it eats it, bite by bite ----------
+// Mac's biscuits, cut by vet-clinic/treat_art.py: the pile (392 x 247) without its front biscuit, and that biscuit (198 x 130, at 116, 117 in the pile)
+const BISC = { x: 606, y: 892, k: 166 / 392 };        // the pile on the rug, left of the dog
+const BISC_HOME = [BISC.x + 215 * BISC.k, BISC.y + 182 * BISC.k], BISC_IN = [198 * BISC.k * .96, -198 * BISC.k * .27];   // the way it goes into the mouth: along the biscuit, from the left and a little up (it never covers the name tag)
+const MOUTH = { bella: [.42, .305], ralphie: [.5, .465], zuzu: [.43, .417], spud: [.447, .397], milly: [.4, .317], suzy: [.473, .368], willow: [.487, .418], roxy: [.5, .377], griffin: [.37, .437] };   // where the open mouth is in each dog's happy picture (new dog: add it here)
+let td = null;
+function mouthAt() {
+  const b = poseBox('done', RUG.cx, RUG.bottom, rugH()), m = MOUTH[pet.id] || [.45, .4];
+  return [b.x + b.w * m[0], b.y + b.h * m[1]];
+}
+const biscEnd = () => { const [x, y] = mouthAt(); return [x - BISC_IN[0] / 2 + 8, y - BISC_IN[1] / 2]; };   // the biscuit's middle when its right end is in the mouth
+function treatTime() {
+  const w = 198 * BISC.k, h = 130 * BISC.k, P = 40 * BISC.k;
+  document.getElementById('petLayer').insertAdjacentHTML('beforeend', `<g id="bisc" class="bisc drag" role="button" tabindex="0" aria-label="Dog biscuits, drag one to ${pet.name}">
+    <rect x="${BISC.x - 14}" y="${BISC.y - 14}" width="194" height="133" fill="rgba(255,255,255,0)"/>
+    <image class="ring" href="${ART.biscuitsGlow}" x="${BISC.x - P}" y="${BISC.y - P}" width="${472 * BISC.k}" height="${327 * BISC.k}"/>
+    <image href="${ART.biscuits}" x="${BISC.x}" y="${BISC.y}" width="${392 * BISC.k}" height="${247 * BISC.k}"/>
+    <clipPath id="biscClip"><rect x="0" y="0" width="1984" height="1116"/></clipPath>
+    <g clip-path="url(#biscClip)"><g id="biscMove"><image href="${ART.biscuit}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/></g></g></g>`);
+  biscMove(...BISC_HOME, 0);
+  guide(`Drag a biscuit to ${pet.name}.`);
+}
+function biscMove(x, y, ms_) {
+  const g = document.getElementById('biscMove'); if (!g) return;
+  g.style.transition = ms_ ? `transform ${ms_}ms ease-in-out` : 'none';
+  g.style.transform = `translate(${x}px, ${y}px)`;
+}
+room.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.bisc.drag');
+  if (!g || busy || document.querySelector('.petg').dataset.toy) return;
+  petImg('done', RUG.cx, RUG.bottom, rugH());
+  td = { start: svgPoint(e), g }; g.classList.add('held'); room.setPointerCapture(e.pointerId);
+});
+room.addEventListener('pointermove', e => {
+  if (!td) return;
+  const p = svgPoint(e), x = BISC_HOME[0] + p.x - td.start.x, y = BISC_HOME[1] + p.y - td.start.y, [tx, ty] = biscEnd(), [mx, my] = mouthAt();
+  biscMove(x, y, 0);
+  if (Math.hypot(tx - x, ty - y) < 62 || Math.hypot(mx - p.x, my - p.y) < 55) { td = null; eatTreat(160); }   // at the mouth: it snaps in and the dog eats it
+});
+function biscBack() { if (!td) return; td.g.classList.remove('held'); td = null; biscMove(...BISC_HOME, 400); }   // not at the mouth: back on the pile
+room.addEventListener('pointerup', biscBack);
+room.addEventListener('pointercancel', biscBack);
+function eatTreat(ms_) {
+  const g = document.getElementById('bisc');
+  if (busy || !g || document.querySelector('.petg').dataset.toy) return;
+  busy = true; td = null; g.classList.remove('drag', 'held'); guideEl.classList.add('hide');
+  petImg('done', RUG.cx, RUG.bottom, rugH());
+  const [tx, ty] = biscEnd(), mx = mouthAt()[0], pg = document.querySelector('.petg'), r = document.querySelector('#biscClip rect');
+  biscMove(tx, ty, ms_);
+  const bite = i => {   // each bite, a third of the biscuit goes into the mouth
+    r.setAttribute('width', mx + 9);
+    biscMove(tx + BISC_IN[0] * i / 3, ty + BISC_IN[1] * i / 3, 150);
+    pg.classList.remove('munch'); void pg.getBBox(); pg.classList.add('munch');
+    toyBeep([[210, 0, .05], [160, .05, .06]], 'square');   // crunch
+  };
+  [1, 2, 3].forEach(i => setTimeout(() => bite(i), ms_ + 350 + (i - 1) * 520));
+  setTimeout(() => { const m = document.getElementById('biscMove'); if (m) m.remove(); pg.classList.remove('munch'); }, ms_ + 350 + 1040 + 320);
+  setTimeout(treatDone, ms_ + 350 + 1040 + 450);
+}
+function treatDone() {
+  const fx = document.createElementNS('http://www.w3.org/2000/svg', 'g'); fx.style.pointerEvents = 'none'; room.appendChild(fx);
+  const h = rugH(); fx.innerHTML = heartsAround(RUG.cx, RUG.bottom - h * .55, h * .62, h * .62);
+  const g = document.getElementById('bisc'); if (g) { g.style.transition = 'opacity .5s'; g.style.opacity = 0; setTimeout(() => g.remove(), 550); }
+  setTask(task + 1);
+  document.getElementById('adTitle').textContent = 'Thanks for your help!';
+  const paid = pet.name;
+  setTimeout(() => { fx.remove(); busy = false; payMe(10, `Helped ${paid} at the Vet Clinic`); }, 2400);   // the All Done card says thanks and pays you
+}
+
 // ---------- Toys from the backpack: open the backpack and drag a toy to the pet (or tap it) to give it; it is used up ----------
 const TOY_FOR = { catToy: 'cat', dogToy: 'dog' };
 const toyBeep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
@@ -2134,7 +2210,7 @@ function toyCheck(id) {   // says what is wrong, or nothing when this toy can be
   if (!forKind) return `${pet.name} can't ${['food', 'peel'].includes(it.kind) ? 'eat' : 'play with'} that.`;
   if (forKind !== kind) return `${it.name} is for ${forKind}s. ${pet.name} is a ${kind}!`;
   const g = document.querySelector('.petg');
-  if (busy || drag || wdrag || wd || document.querySelector('.overlay.open:not(#allDone)') || !g || g.dataset.toy) return `Give the toy when ${pet.name} is back on the rug.`;
+  if (busy || drag || wdrag || wd || td || document.querySelector('.overlay.open:not(#allDone)') || !g || g.dataset.toy) return `Give the toy when ${pet.name} is back on the rug.`;
   return '';
 }
 // How each cat plays with each toy (Mac's Pet Store pictures): crouched, a front paw on the toy, the toy on the floor at the paw.
@@ -2148,6 +2224,7 @@ function toySpot(couch, sz) {
   const eh = eatH(), ew = eh * 647 / 440, nose = pet.nose || EAT.nose, bx = EAT.cx - ew / 2 + ew * nose[0] - FLOOR_BOWL / 2 - 10, bh = FLOOR_BOWL * 219 / 360;
   const keepOut = [[Math.min(bx, EAT.cx - ew / 2), RUG.bottom - eh, EAT.cx + ew / 2, 1116], [bx, RUG.bottom - bh - 10, bx + FLOOR_BOWL, 1116],
     [WB.x, WB.bottom - bh, WB.x + FLOOR_BOWL, 1116]];
+  if (kind === 'dog') keepOut.push([BISC.x - 10, BISC.y - 10, BISC.x + 176, 1116]);   // where the biscuits wait
   if (kind === 'cat') keepOut.push([WAND.x - 10, WAND.y - 130, WAND.x + FEATHER[0] + 45, WAND.y + 15]);
   const rows = couch ? [1005] : [1000, 915], places = [];
   rows.forEach((bottom, r) => { for (let cx = 300; cx <= 1800; cx += 8) places.push({ cx, bottom, d: Math.abs(cx - RUG.cx) + r * 60 }); });   // on the rug first, then the floor beside it
@@ -2338,6 +2415,7 @@ function unsureHint() {
   if (t.icon === 'scale') return { k: 'weigh', from: q('.petg image'), to: spot('scale') };
   if (t.icon === 'bubbles' || t.icon === 'brush') return { k: 'bath', from: q('.petg image'), to: spot('bath') };
   if (t.icon === 'bowl') return fed ? { k: 'water', from: q('#waterBowl image'), to: spot('water') } : { k: 'food', from: spot('food') };
+  if (t.icon === 'treat') return { k: 'treat', from: q('#biscMove image'), to: tbAt(room, ...mouthAt()) };
   return t.icon === 'feather' ? { k: 'play', from: q('#wand rect:not(.ring)'), to: spot('tree') } : null;
 }
 addEventListener('load', () => tbUnsure('#play', unsureHint));
@@ -2347,6 +2425,7 @@ room.addEventListener('click', e => { const g = e.target.closest('.tgt'); if (g)
 room.addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const g = e.target.closest('.tgt'), p = e.target.closest('.petg.drag');
+  if (e.target.closest('.bisc.drag')) { e.preventDefault(); return eatTreat(600); }
   if (g || p) { e.preventDefault(); g ? useTarget(g) : ['bubbles', 'brush'].includes(TASKS[task].icon) ? goToBath() : weigh(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && picker.classList.contains('open')) closePicker(); });
@@ -2356,6 +2435,7 @@ document.getElementById('tasks').addEventListener('click', e => {
   if (!e.target.closest('.task.cur') || !t || busy) return;
   if (t.icon === 'scale') return weigh();
   if (t.icon === 'bubbles' || t.icon === 'brush') return goToBath();
+  if (t.icon === 'treat') return eatTreat(600);
   const id = t.icon === 'bowl' && fed && !watered ? 'water' : t.targets[0];
   useTarget(room.querySelector(`[data-t="${id}"]`));
 });

@@ -35,7 +35,7 @@ Use only these. If a new thing needs a color, pick from this list instead of add
 ## Words
 - Easy words for Pre-K to 3rd grade, as few as possible: the checklist and highlights already say what to do.
 - Periods, not exclamation points. Save "!" for celebrations ("Just right!", "Great job!", "All done!").
-- Tasks are actions: Pick a pet, Weigh, Food, Bath (never a result like "16 lb").
+- Tasks are actions: Pick a pet, Weigh, Food, Bath, Treat (never a result like "16 lb").
 - **Three kinds of text look different:**
   - Labels (names of places, like Dogs or Food): small white pill with a dark purple `#4a3b5c` edge, dark purple words (see Formatting standard).
   - Directions (what to do next): a soft cream bubble with no edge, a soft shadow, and plum words.
