@@ -612,7 +612,7 @@ const MIXES = { 'red+yellow': 'orange', 'blue+red': 'purple', 'blue+yellow': 'gr
 const mixOf = (a, b) => MIXES[[a, b].sort().join('+')];
 const PICS = { balloon: ['Hot air balloon', 9], flowers: ['Flowers', 10], boat: ['Sailboat', 8] };   // name, how many areas (school/art_room.py)
 const CV = { x: 642, y: 279, w: 716, h: 544, W: 1000, H: 750 };   // the canvas on the easel, and the size it is painted at
-const STAND = 1005, POTS = { red: 330, yellow: 502, blue: 674, white: 846 }, CUPX = 1722, CLOTHX = 1240, REST = [1338, 985];   // where things stand on the table: the water cup at the far side, away from the painting (Mac, Dec 20, 2026)
+const STAND = 1005, POTS = { red: 330, yellow: 502, blue: 674, white: 846 }, CUPX = 1722, CLOTHX = 1240, POTH = 136, CUPH = 154, CLOTHH = 108, REST = [1338, 985];   // where things stand on the table: the water cup at the far side, away from the painting (Mac, Dec 20, 2026)
 const PALX = 50, PALY = 322, PALK = 1.374, HOLES = [[256, 720], [192, 788], [196, 877], [279, 919], [372, 894], [440, 829]].map(([x, y]) => [PALX + (x - 124.5) * PALK, PALY + (y - 635) * PALK]), HR = 42;
 const FRAME_W = 884, FRAME_AT = [1690, 520], FRAME_K = .55, MIX_MIN = 3;
 let A = null, brush = null;   // A: this painting. brush: { g, c (its paint), held, x, y (its tip) }
@@ -654,7 +654,7 @@ function table() {
   room.querySelectorAll('.hole .ring circle').forEach(c => c.setAttribute('fill', '#e0aa70'));
   Object.keys(POTS).forEach(k => {
     const x = POTS[k], w = PAINT[k][0].length * 17 + 30; shade(x, 150);
-    glowing('pot-' + k, pic('pot-' + k, x, STAND, 150), 'pot');
+    glowing('pot-' + k, pic('pot-' + k, x, STAND, POTH), 'pot');
     add(`<g pointer-events="none"><rect x="${x - w / 2}" y="${STAND - 64}" width="${w}" height="40" rx="20" fill="${k === 'white' ? '#fff' : PAINT[k][1]}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${STAND - 36}" text-anchor="middle" font-size="23" font-weight="bold" fill="${k === 'white' || k === 'yellow' ? '#4a3b5c' : '#fff'}">${PAINT[k][0]}</text></g>`, G('front'));
   });
   const h = 320, w = h * SIZE.artbrush[0] / SIZE.artbrush[1], im2 = (k, x) => `<image href="${ART[k]}" x="${-w / 2}" y="0" width="${w}" height="${h}" ${x || ''}/>`;
@@ -664,8 +664,8 @@ function table() {
 }
 function setBrush(x, y, a) { Object.assign(brush, { x, y, a }); brush.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`); }
 // Into a pot or the water cup the brush really goes in (Mac, Dec 20, 2026): it turns tip down, its tip sinks under the paint or water, and the front of the pot or cup covers it
-const DIPS = { cup: { x: CUPX, y: STAND - 124, w: 26, deep: 62, end: STAND + 2 } };
-Object.keys(POTS).forEach(k => DIPS['pot:' + k] = { x: POTS[k], y: STAND - 110, w: 34, deep: 42, end: STAND - 65 });
+const DIPS = { cup: { x: CUPX, y: STAND - 129, w: 26, deep: 62, end: STAND + 2 } };
+Object.keys(POTS).forEach(k => DIPS['pot:' + k] = { x: POTS[k], y: STAND - 111, w: 34, deep: 42, end: STAND - 65 });
 const DIP_A = -168, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function dipFront(w) {   // the pot or cup again, from the top of its paint or water down, in front of the brush
   let g = G('dipFront'); if (!g) { add('<g id="dipFront" pointer-events="none"></g>', room); g = G('dipFront'); room.insertBefore(g, G('fx')); }
@@ -714,7 +714,7 @@ function under(x, y) {
   const k = Object.keys(POTS).find(k => Math.abs(x - POTS[k]) < 78 && y > STAND - 178 && y < STAND - 50); if (k) return 'pot:' + k;
   const h = HOLES.findIndex(([a, b]) => Math.hypot(x - a, y - b) < HR + 8); if (h >= 0) return 'hole:' + h;
   if (T('cup') && Math.abs(x - CUPX) < 78 && y > STAND - 190 && y < STAND - 20) return 'cup';
-  if (T('cloth') && Math.abs(x - CLOTHX) < 115 && y > STAND - 165 && y < STAND + 10) return 'cloth';
+  if (T('cloth') && Math.abs(x - CLOTHX) < 115 && y > STAND - 135 && y < STAND + 10) return 'cloth';
   return areaAt(x, y) >= 0 ? 'canvas' : null;
 }
 function holdBrush(now) {
@@ -790,7 +790,7 @@ async function fillArea(a, k, x, y) {   // 40% painted: the paint spreads to the
   A.filling--;
   if (step === 1 && !ready && A.col.every(Boolean) && !A.filling) {   // all painted: the water and the cloth come out; you can keep painting
     beep(GOOD); starBurst(1000, 550); [[CUPX, 126], [CLOTHX, 190]].forEach(([x, w]) => shade(x, w));
-    glowing('cup', pic('cup', CUPX, STAND, 160) + `<ellipse id="cupTint" cx="${CUPX}" cy="${STAND - 160 + 160 * .222}" rx="${160 * SIZE.cup[0] / SIZE.cup[1] * .39}" ry="11.5" fill="#fff" opacity="0"/>`, 'popIn'); glowing('cloth', pic('cloth', CLOTHX, STAND, 138), 'popIn');
+    glowing('cup', pic('cup', CUPX, STAND, CUPH) + `<path id="cupTint" transform="translate(${CUPX} ${STAND - CUPH}) scale(${CUPH / 344})" d="M-104 56 Q0 26 104 56 Q0 80 -104 56 Z" fill="#fff" opacity="0"/>`, 'popIn'); glowing('cloth', pic('cloth', CLOTHX, STAND, CLOTHH), 'popIn');
     const tint = T('cup').querySelector('.ring #cupTint'); if (tint) tint.remove();
     stepDone(() => { glows(); guide('Clean your brush.'); }); glows();
   }
@@ -850,7 +850,7 @@ function artHint() {   // the guided hand, when a player seems unsure
   if (!A || busy || (brush && brush.held) || drag) return null;
   const at = (x, y) => tbAt(room, x, y), b = at(REST[0] + 160, REST[1]), go = (k, x, y) => ({ k, from: b, to: at(x, y) });
   if (T('frame')) return step === 3 ? { k: 'frame', from: at(FRAME_AT[0], FRAME_AT[1] + 190), to: at(1000, 560) } : null;
-  if (step === 2) return A.rinsed ? go('dry', CLOTHX, STAND - 80) : go('rinse', CUPX, STAND - 120);
+  if (step === 2) return A.rinsed ? go('dry', CLOTHX, STAND - 60) : go('rinse', CUPX, STAND - 120);
   if (ready && step === 1) return go('rinse', CUPX, STAND - 120);
   if (step === 0 && !ready) { const i = A.holes.findIndex(o => o.a && !o.mix), h = i >= 0 ? A.holes[i] : null;
     if (h && brush.c && POTS[brush.c] && brush.c !== h.a && !A.made.has(mixOf(h.a, brush.c))) return go('h' + i, ...HOLES[i]);

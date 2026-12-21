@@ -1,12 +1,12 @@
 """The Art Room's pictures (Mac, Dec 20, 2026): cuts school-art/art-room/ into school/art/art-room/, items/art-frame.webp and items/act-art.webp.
 python3 school/art_room.py   then python3 school/build.py   (run from the My Game folder)
 Each painting becomes one soft mask per area (they add up to the whole picture, so painted areas meet with no gap) and a faint line picture."""
-import os
+import os, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 A, O = 'school-art/art-room/', 'school/art/art-room/'; os.makedirs(O, exist_ok=True)
-# the easel up close: the same 2000 x 1116 cut as every room
-im = Image.open(A + 'easel-close.jpg').convert('RGB'); k = im.width / 2000
-im.crop((0, round(4 * k), im.width, round(1120 * k))).resize((3400, 1897), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=60, threshold=2)).save(O + 'easel.jpg', quality=93)
+if 'supplies' not in sys.argv:   # the easel up close: the same 2000 x 1116 cut as every room
+    im = Image.open(A + 'easel-close.jpg').convert('RGB'); k = im.width / 2000
+    im.crop((0, round(4 * k), im.width, round(1120 * k))).resize((3400, 1897), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=60, threshold=2)).save(O + 'easel.jpg', quality=93)
 def cut(c, holes=()):   # off its white background; the edge takes the color just inside, so no white rim is left
     t = c.copy()
     for p in [(0, 0), (c.width - 1, 0), (0, c.height - 1), (c.width - 1, c.height - 1), *holes]: ImageDraw.floodfill(t, p, (255, 0, 255), thresh=60)
@@ -19,12 +19,14 @@ def cut(c, holes=()):   # off its white background; the edge takes the color jus
             elif not mp[x, y] and kp[x, y] > 4: op[x, y] = tuple(min(255, round(v * 255 / kp[x, y])) for v in bp[x, y])
     a = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1)); out = out.convert('RGBA'); out.putalpha(a); return out
 trim = lambda i: i.crop(i.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
-S = Image.open(A + 'supplies.jpg').convert('RGB'); k = S.width / 2000
+# supplies-2 (Mac, Dec 21, 2026): the pots, cup and towel seen from lower, like the table; the palette and brush stay from the first sheet
+SHEETS = {f: Image.open(A + f + '.jpg').convert('RGB') for f in ('supplies', 'supplies-2')}
 BOX = {'pot-red': (130, 125, 510, 495), 'pot-yellow': (583, 125, 963, 495), 'pot-blue': (1036, 125, 1416, 495), 'pot-white': (1489, 125, 1869, 495),
-       'palette': (110, 620, 532, 1005), 'artbrush': (715, 555, 833, 1055), 'cup': (1070, 620, 1383, 1005), 'cloth': (1467, 655, 1890, 985)}
+       'palette': (110, 620, 532, 1005), 'artbrush': (715, 555, 833, 1055), 'cup': (1070, 620, 1383, 1005), 'cloth': (1467, 655, 1890, 985)}   # for a sheet 2000 wide
 for n, b in BOX.items():
-    b = [round(v * k) for v in b]; c = S.crop(b); hole = [(round(357 * k) - b[0], round(715 * k) - b[1])] if n == 'palette' else []
+    S = SHEETS['supplies' if n in ('palette', 'artbrush') else 'supplies-2']; k = S.width / 2000; b = [round(v * k) for v in b]; c = S.crop(b); hole = [(round(357 * k) - b[0], round(715 * k) - b[1])] if n == 'palette' else []
     i = trim(cut(c, hole)); i.save(O + n + '.png'); print(n, i.size)
+if 'supplies' in sys.argv: sys.exit()   # python3 school/art_room.py supplies: only these
 # the bristles by themselves: the game colors them with the paint
 br = Image.open(O + 'artbrush.png'); h = br.height; m = Image.new('L', br.size, 0); ImageDraw.Draw(m).rectangle((0, 0, br.width, round(h * .291)), fill=255)
 b = br.copy(); b.putalpha(ImageChops.darker(br.getchannel('A'), m)); b.save(O + 'bristles.png')
