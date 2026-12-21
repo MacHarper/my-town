@@ -142,6 +142,8 @@
   #keepPic { width: min(36cqw, 470px); display: block; } .keep-btns { display: flex; gap: 14px; } .ok.keep-no { background: var(--shine), #fff; color: #4a3b5c; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; }
   .fly-art { position: fixed; z-index: 96; pointer-events: none; transition: transform .85s cubic-bezier(.5, 0, .7, 1); }
   @media (max-height: 600px) { .art-pop .panel { gap: 8px; padding: 12px 18px 14px; } #keepPic { width: 27cqw; } .art-pop .ok { height: 38px; min-width: 100px; padding: 0 16px; font-size: 15px; } .pick-row { gap: 10px; } .pick-card { flex-basis: 150px; } }
+  .dp-halo { animation: dpHalo 1.6s ease-in-out infinite; } @keyframes dpHalo { 50% { opacity: .55; } } .dp-flash { opacity: 0; animation: dpFlash .45s ease-out 2; } @keyframes dpFlash { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }   /* the lit part of the engineering board */
+  @media (prefers-reduced-motion: reduce) { .dp-halo, .dp-flash { animation: none; } }
   .eng-point { animation: engPoint .8s ease-in-out infinite; } .eng-point.back { animation-name: engBack; } @keyframes engPoint { 50% { transform: translateX(-14px); } } @keyframes engBack { 50% { transform: translateX(14px); } }   /* the arrow at the step you are on */
 
 @@HTML@@
@@ -865,7 +867,7 @@ function artHint() {   // the guided hand, when a player seems unsure
 // ---------- Engineering Lab: help the engineer solve a problem in town (Mac's directions, Dec 18, 2026; built Dec 21) ----------
 // Ask: the engineer shows a problem on the board, you see which kind of engineer solves it, then pick the question to ask. Plan: put three picture steps in order.
 // Create: go to the real place and do the three steps, with your plan down the side. Test: back at the board, the same moving picture, now fixed; then Before and After side by side.
-// The design process circle shows the step you are on, except in Create, where your plan takes its place. Problems go in PROBLEMS and take turns (SAVE 'problem').
+// The design process board lights up the step you are on, except in Create, where your plan takes its place. Problems go in PROBLEMS and take turns (SAVE 'problem').
 const PROBLEMS = [
   { id: 'landfill', type: 'Environmental Engineer', badge: 'eng-badge-environment',
     say: ['Chemicals from the landfill get into the water under the ground.', 'The dirty water makes the plants die.'],
@@ -886,22 +888,33 @@ const noHint = () => { swipeHintOff(); R.hint = null; };
 const engUnsure = () => { const h = R && !busy && !drag && R.hint; return h ? { k: h.k, from: tbAt(room, h.x, h.y), to: tbAt(room, h.X, h.Y) } : null; };
 const goOn = (words, button, f) => guide(words, false, f, button);   // waits for you
 
-// the engineering design process: a circle of the four steps, with the one you are on big and yellow and an arrow pointing at it
-const RING = { x: 1808, y: 262, r: 112 };
-function ringArt(cur) {
-  const { x, y, r } = RING, P = STEPS.map((s, i) => { const a = -Math.PI / 2 + i * Math.PI / 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r, a]; });
-  const arcs = P.map(([, , a], i) => { const p = (t, q = r) => `${(x + Math.cos(t) * q).toFixed(1)} ${(y + Math.sin(t) * q).toFixed(1)}`, b = a + 1.0; return `<path d="M${p(a + .56)} A${r} ${r} 0 0 1 ${p(b)}" fill="none" stroke="${i < cur ? '#5fae7a' : '#b9abc9'}" stroke-width="9" stroke-linecap="round"/><path d="M${p(b - .1, r - 15)} L${p(b + .06)} L${p(b - .1, r + 15)}" fill="none" stroke="${i < cur ? '#5fae7a' : '#b9abc9'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
-  const nodes = P.map(([a, b], i) => { const on = i === cur, s = on ? 1.2 : 1; return `<g transform="translate(${a} ${b}) scale(${s})"><circle cy="4" r="45" fill="${on ? '#d9a531' : '#d9cfe6'}"/><circle r="45" fill="${on ? '#ffc94d' : '#fff'}"/>${i < cur ? `<g transform="scale(1.5)">${ICON.check}</g>` : im('eng-icon-' + STEPS[i][0], 54)}</g>`; }).join('');
-  return `<g id="ring" class="popIn"><rect x="${x - 184}" y="${y - 216}" width="368" height="446" rx="40" fill="rgba(74,59,92,.18)"/><rect x="${x - 184}" y="${y - 224}" width="368" height="446" rx="40" fill="#fffaf5"/>${arcs}${nodes}
-    <text x="${x}" y="${y + 13}" text-anchor="middle" font-size="36" font-weight="bold" fill="#4a3b5c">${STEPS[cur][1]}</text></g>`;
+// the engineering design process: a round board like a color memory game (Mac, Dec 21, 2026). The part you are on lights up with its own note, done parts wear a check
+const DP = { x: 1685, y: 372, R: 196, r: 104, g: 22 };
+const DPC = [['#3f9fe6', '#4c7eb9', '#2a76b3', 262], ['#f2705f', '#b76268', '#b84a3c', 330], ['#ffc42e', '#bf944b', '#c98f12', 392], ['#4cbf73', '#549174', '#2f8a4f', 523]];   // each part's color, the same color resting, its edge and its note
+function stepBoard(cur) {
+  const { x, y, R, r, g } = DP, q = v => Math.sqrt(v * v - g * g).toFixed(1), W = `M${-q(R)} ${-g} A${R} ${R} 0 0 1 ${-g} ${-q(R)} L${-g} ${-q(r)} A${r} ${r} 0 0 0 ${-q(r)} ${-g}Z`;
+  const o = G('dp'); if (o) o.remove();
+  const part = (s, i) => { const [c, dim, e] = DPC[i], on = i === cur, m = (R + r) / 2 * Math.SQRT1_2, X = i === 0 || i === 3 ? -m : m, Y = i < 2 ? -m : m, w = (dy, f) => `<path transform="translate(0 ${dy}) rotate(${i * 90})" d="${W}" fill="${f}" stroke="${f}" stroke-width="22" stroke-linejoin="round"/>`;
+    return `<g class="dp-part${on ? ' lit' : ''}">${on ? `<path class="dp-halo" transform="rotate(${i * 90})" d="${W}" fill="none" stroke="#fff3a8" stroke-width="44" stroke-linejoin="round"/>` : ''}${w(7, e)}${w(-3, on ? '#fff' : '#a89bb8')}${w(0, on ? c : dim)}${on ? `<g class="dp-flash">${w(0, 'rgba(255,255,255,.6)')}</g>` : ''}
+      <g transform="translate(${X} ${Y})"><circle r="${on ? 47 : 40}" fill="${on ? '#fff' : '#e6deef'}"/>${i < cur ? `<g transform="scale(1.7)">${ICON.check}</g>` : im('eng-icon-' + s[0], on ? 62 : 52)}</g></g>`; };
+  const L = STEPS.map((s, i) => part(s, i));
+  add(`<g id="dp" transform="translate(${x} ${y})" aria-label="${STEPS[cur][1]}"><circle cy="20" r="234" fill="rgba(74,59,92,.16)"/><circle cy="12" r="230" fill="#43355a"/><circle r="230" fill="#5f4d76"/>${L.filter((_, i) => i !== cur).join('')}${L[cur]}
+    <circle cy="6" r="82" fill="#cfc3de"/><circle r="82" fill="#fffaf5"/><text y="13" text-anchor="middle" font-size="37" font-weight="bold" fill="#4a3b5c">${STEPS[cur][1]}</text></g>`, G('behind'));
 }
-// the lab's whiteboard: a moving picture plays on it like a screen, the engineer stands beside it
-const BD = { x: 512, y: 227, w: 1088, h: 621, s: 1088 / 2000 };
+function lightUp(i) { stepBoard(i); beep([[DPC[i][3], 0, .22], [DPC[i][3], .45, .22]], 'triangle'); }
+// Ask, Plan and Test all sit in one white box over the lab table: the moving picture (or the cards) on the left, the board on the right, nothing else
+const BD = { x: 90, y: 112, w: 1330, h: 742, s: 1330 / 2000 };
+function whiteBox(cur) {
+  scene(engPhoto('table') + '<rect width="2000" height="1116" fill="#fffaf5" opacity=".35"/><rect x="50" y="44" width="1900" height="894" rx="44" fill="rgba(74,59,92,.18)"/><rect x="50" y="36" width="1900" height="894" rx="44" fill="#fffaf5"/>'); quiet();
+  if (cur != null) lightUp(cur);
+}
 function lab(cur, picture) {
-  scene(engPhoto('whiteboard')); quiet();
-  add(`<clipPath id="bdC"><rect x="${BD.x}" y="${BD.y}" width="${BD.w}" height="${BD.h}" rx="10"/></clipPath><g clip-path="url(#bdC)"><rect x="${BD.x}" y="${BD.y}" width="${BD.w}" height="${BD.h}" fill="#fafbf6"/><g transform="translate(${BD.x} ${BD.y + 7}) scale(${BD.s})" id="screen">${picture}</g></g>${pic('engineer', 262, 1190, 900)}${ringArt(cur)}`, G('behind'));
+  whiteBox(cur);
+  add(`<clipPath id="bdC"><rect x="${BD.x}" y="${BD.y}" width="${BD.w}" height="${BD.h}" rx="28"/></clipPath><g id="stage" clip-path="url(#bdC)"><g transform="translate(${BD.x} ${BD.y}) scale(${BD.s})" id="screen">${picture}</g></g>`, G('behind'));
 }
-const onBoard = (x, y) => [BD.x + x * BD.s, BD.y + 7 + y * BD.s];
+// which kind of engineer this is stands under the board
+const engineerTag = () => add(`<g class="popIn">${at(DP.x, 838, 1, png(R.badge, 186))}${tag(DP.x, 846, R.type, '#5fae7a', 23)}</g>`, G('front'));
+const onBoard = (x, y) => [BD.x + x * BD.s, BD.y + y * BD.s];
 
 function engineering() { R = { ...PROBLEMS[SAVE.get('problem', 0) % PROBLEMS.length] }; busy = false; askIt(); }
 
@@ -929,42 +942,38 @@ async function askIt() {
   await animate(5200, k => { q('drops').innerHTML = dropsAt(k * 5.2); q('murk').setAttribute('opacity', Math.max(0, k - .3) / .7 * .84); });
   guide(R.say[1]); await animate(1600, k => { q('well').setAttribute('opacity', 1 - k); q('sick').setAttribute('opacity', k); q('drops').innerHTML = dropsAt(5.2 + k * 1.6); });
   await wait(tbReadMs(R.say[1]) * .5);
-  add(`<g class="popIn">${tag(250, 176, R.type, '#5fae7a', 23)}${at(250, 168, 1, png(R.badge, 140))}</g>`, G('front')); beep(GOOD);   // which kind of engineer solves this problem
+  s.innerHTML = `<rect width="2000" height="1116" fill="#f3edf8"/><g class="popIn">${at(1000, 1590, 1, png('engineer', 1500))}</g>`; engineerTag(); beep(GOOD);   // the engineer who solves this problem, alone in the box
   busy = false; goOn(`This is a job for an ${R.type.toLowerCase()}.`, 'What should we ask?', questions);
 }
 function questions() {
-  G('screen').innerHTML = ''; pointAt(0); setTimeout(() => guide('What should we ask?', true), 300);
+  G('screen').innerHTML = ''; setTimeout(() => guide('What should we ask?', true), 300);
   mix(R.ask).forEach((a, i) => {
-    const w = 500, x = BD.x + 30 + i * (w + 28), y = BD.y + 40, id = 'ask-' + i;
-    const g = thing(id, `<path d="M${x + 40} ${y} H${x + w - 40} Q${x + w} ${y} ${x + w} ${y + 40} V${y + 500} Q${x + w} ${y + 540} ${x + w - 40} ${y + 540} H${x + 110} L${x + 50} ${y + 584} L${x + 62} ${y + 540} H${x + 40} Q${x} ${y + 540} ${x} ${y + 500} V${y + 40} Q${x} ${y} ${x + 40} ${y}Z" fill="#e4f1f4"/><svg x="${x + 34}" y="${y + 30}" width="${w - 68}" height="${(w - 68) * .558}" viewBox="0 0 2000 1116">${a.art()}</svg>${a.text.map((t, j) => `<text x="${x + w / 2}" y="${y + 342 + j * 52}" text-anchor="middle" font-size="33" font-weight="bold" fill="#2b2340">${t}</text>`).join('')}`, 'on');
+    const w = 640, x = BD.x + i * (w + 50), y = BD.y + 20, id = 'ask-' + i;
+    const g = thing(id, `<path d="M${x + 40} ${y} H${x + w - 40} Q${x + w} ${y} ${x + w} ${y + 40} V${y + 610} Q${x + w} ${y + 650} ${x + w - 40} ${y + 650} H${x + 110} L${x + 50} ${y + 696} L${x + 62} ${y + 650} H${x + 40} Q${x} ${y + 650} ${x} ${y + 610} V${y + 40} Q${x} ${y} ${x + 40} ${y}Z" fill="#e4f1f4"/><svg x="${x + 34}" y="${y + 30}" width="${w - 68}" height="${(w - 68) * .558}" viewBox="0 0 2000 1116">${a.art()}</svg>${a.text.map((t, j) => `<text x="${x + w / 2}" y="${y + 452 + j * 62}" text-anchor="middle" font-size="42" font-weight="bold" fill="#2b2340">${t}</text>`).join('')}`, 'on');
     g.style.cursor = 'pointer';
-    HANDLERS[id] = { tap: () => { if (busy) return; if (!a.ok) return no(g, a.no); busy = true; beep(GOOD); g.classList.remove('on'); starBurst(x + w / 2, y + 270); quiet(); wait(1300).then(() => { step = 1; drawTasks(true); planIt(); }); } };
+    HANDLERS[id] = { tap: () => { if (busy) return; if (!a.ok) return no(g, a.no); busy = true; beep(GOOD); g.classList.remove('on'); starBurst(x + w / 2, y + 320); quiet(); wait(1300).then(() => { step = 1; drawTasks(true); planIt(); }); } };
   });
-}
-function pointAt(i) {   // a bobbing arrow beside the circle, pointing at the step
-  const a = -Math.PI / 2 + i * Math.PI / 2, x = i === 1 ? RING.x + RING.r + 20 : RING.x + Math.cos(a) * RING.r - 66, y = i === 1 ? RING.y - 62 : RING.y + Math.sin(a) * RING.r; const o = G('pointer'); if (o) o.remove();
-  add(`<g id="pointer" ${i === 1 ? `transform="rotate(90 ${x} ${y})"` : ''}><path class="eng-point" d="M${x - 62} ${y - 12} H${x - 28} V${y - 30} L${x + 4} ${y} L${x - 28} ${y + 30} V${y + 12} H${x - 62}Z" fill="#ffc94d" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>`, G('fx'));
 }
 
 // ---------- Plan: three picture steps, in order ----------
-const CARD = { w: 440, h: 320 };
+const CARD = { w: 420, h: 310 };
 // one step's card, its middle bottom at 0,0
 const planCard = (i, n) => { const { w, h } = CARD, [t, a] = R.plan[i]; return `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="26" fill="#f3edf8"/><svg x="${-w / 2 + 14}" y="${-h + 14}" width="${w - 28}" height="${(w - 28) * .558}" viewBox="0 0 2000 1116">${a()}</svg><text y="-24" text-anchor="middle" font-size="${t.length > 18 ? 29 : 33}" font-weight="bold" fill="#4a3b5c">${t}</text>${n ? `<g transform="translate(${-w / 2 + 34} ${-h + 34})"><circle r="32" fill="#2f8ca3" stroke="#fff" stroke-width="5"/><text y="13" text-anchor="middle" font-size="36" font-weight="bold" fill="#fff">${n}</text></g>` : ''}`; };
 function planIt() {
-  busy = false; document.getElementById('toast').classList.remove('show'); scene(engPhoto('table')); const X = [310, 790, 1270], Y0 = 466, Y1 = 862; let n = 0;
-  add(`<rect x="50" y="58" width="1510" height="880" rx="44" fill="rgba(74,59,92,.18)"/><rect x="50" y="50" width="1510" height="880" rx="44" fill="#fffaf5"/>${ringArt(1)}${X.map((x, i) => `<g><rect x="${x - CARD.w / 2}" y="${Y0 - CARD.h}" width="${CARD.w}" height="${CARD.h}" rx="26" fill="#fff" stroke="#b9abc9" stroke-width="5" stroke-dasharray="16 14"/><text x="${x}" y="${Y0 - 110}" text-anchor="middle" font-size="130" font-weight="bold" fill="#e2d9ec">${i + 1}</text></g>`).join('')}<path d="M540 306h20M1020 306h20" stroke="#b9abc9" stroke-width="10" stroke-linecap="round"/>`, G('behind'));
-  pointAt(1); guide('Put the steps in order.'); let order = mix([0, 1, 2]); if (order.every((v, i) => v === i)) order = [1, 2, 0];
+  busy = false; document.getElementById('toast').classList.remove('show'); whiteBox(1); engineerTag(); const X = [300, 755, 1210], Y0 = 440, Y1 = 850; let n = 0;
+  add(`<g id="planRow"><g id="slots">${X.map((x, i) => `<g><rect x="${x - CARD.w / 2}" y="${Y0 - CARD.h}" width="${CARD.w}" height="${CARD.h}" rx="26" fill="#fff" stroke="#b9abc9" stroke-width="5" stroke-dasharray="16 14"/><text x="${x}" y="${Y0 - 110}" text-anchor="middle" font-size="130" font-weight="bold" fill="#e2d9ec">${i + 1}</text></g>`).join('')}<path d="M523 285h9M978 285h9" stroke="#b9abc9" stroke-width="10" stroke-linecap="round"/></g></g>`, G('behind'));
+  guide('Put the steps in order.'); let order = mix([0, 1, 2]); if (order.every((v, i) => v === i)) order = [1, 2, 0];
   order.forEach((i, j) => {
     const id = 'plan-' + i, g = part(id, '', X[j], Y1, CARD.h, planCard(i));
     HANDLERS[id] = { drop: d => {
       const [x, y] = held(d), s = X.findIndex(v => Math.abs(v - x) < 230); if (s < 0 || y > Y0 + 60) return false;
       if (s !== i) { no(null, s < n ? 'That step is done.' : i > s ? 'Something else comes first.' : 'This step comes sooner.'); return false; }
-      noHint(); busy = true; snapTo(g, X[i], Y0).then(() => { g.remove(); add(at(X[i], Y0, 1, planCard(i, i + 1)), G('behind')); beep(GOOD); busy = false; if (++n === 3) goOn('This is our plan.', R.go, () => { step = 2; drawTasks(true); R.create(); }); }); return true;
+      noHint(); busy = true; snapTo(g, X[i], Y0).then(() => { g.remove(); add(at(X[i], Y0, 1, planCard(i, i + 1)), G('planRow')); beep(GOOD); busy = false; if (++n === 3) wait(500).then(() => { step = 2; drawTasks(true); lightUp(2); G('slots').remove(); animate(500, k => G('planRow') && G('planRow').setAttribute('transform', `translate(0 ${ease(k) * 198})`)); goOn('This is our plan.', R.go, R.create); }); }); return true;
     } };
   });
   engHint('plan', X[order.indexOf(0)], Y1 - 150, X[0], Y0 - 150);
 }
-// in Create the plan stands down the side, in the circle's place: done steps get a check, the arrow points at the one you are on
+// in Create the plan stands down the side, in the board's place: done steps get a check, the arrow points at the one you are on
 function planSide(cur) {
   const o = G('planSide'); if (o) o.remove(); const s = .62, x = 160, y = i => 262 + i * 222;
   add(`<g id="planSide"><rect x="8" y="38" width="304" height="690" rx="34" fill="rgba(74,59,92,.18)"/><rect x="8" y="30" width="304" height="690" rx="34" fill="#fffaf5"/>${[0, 1, 2].map(i => `${i === cur ? `<rect x="${x - 146}" y="${y(i) - 208}" width="292" height="216" rx="24" fill="#ffc94d"/>` : ''}${at(x, y(i), s, planCard(i, i + 1))}${i < cur ? `<g transform="translate(${x + 112} ${y(i) - 174}) scale(1.3)">${ICON.check}</g>` : ''}`).join('')}
@@ -1014,8 +1023,8 @@ function fillHole() {   // trash goes only where the liner is
 
 // ---------- Test: pour water on the trash, on the same moving picture as the problem ----------
 function waterTest() {
-  busy = false; lab(3, ground({ lined: true, plant: 'well' })); pointAt(3); setTimeout(() => guide('Pour water on the trash.'), 300);
-  add('<ellipse cx="1790" cy="1100" rx="92" ry="9" fill="#4a3b5c" opacity=".2"/>', G('behind')); const REST = [1800, 1102], H = 210, g = part('can', 'eng-can', ...REST, H), drops = G('screen').querySelector('.drops'), W0 = H * SIZE['eng-can'][0] / SIZE['eng-can'][1];
+  busy = false; lab(3, ground({ lined: true, plant: 'well' })); setTimeout(() => guide('Pour water on the trash.'), 300);
+  add('<ellipse id="canSh" cx="1680" cy="884" rx="92" ry="9" fill="#4a3b5c" opacity=".2"/>', G('behind')); const REST = [1690, 886], H = 210, g = part('can', 'eng-can', ...REST, H), drops = G('screen').querySelector('.drops'), W0 = H * SIZE['eng-can'][0] / SIZE['eng-can'][1];
   const [tx, ty] = onBoard(630, 420); let used = 0, last = 0, raf = 0, pour = 0, end = false; add('<g id="rain"></g>', G('fx'));
   const tick = now => {   // held over the trash it tips and pours; the brown drops stop on the liner
     const dt = Math.max(0, Math.min(250, now - last)); last = now; const over = drag && drag.id === 'can' && Math.abs(g.px - tx + 90) < 260 && g.py < ty + 60 && g.py > BD.y - 60;
@@ -1026,9 +1035,10 @@ function waterTest() {
   };
   g.px = REST[0]; g.py = REST[1] - H / 2; engHint('pour', REST[0], REST[1] - 110, tx - 90, ty - 110);
   HANDLERS.can = {
-    grab: () => { last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); },
+    grab: () => { G('canSh').setAttribute('opacity', 0); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); },
     move: d => { [g.px, g.py] = held(d); },
     drop: () => {
+      setTimeout(() => { if (!drag && G('canSh')) G('canSh').setAttribute('opacity', .2); }, 280);
       if (used < RUB_MIN || end) { setTimeout(() => { if (!drag) { cancelAnimationFrame(raf); G('rain').innerHTML = ''; } }, 400); return false; }
       end = true; busy = true; noHint(); g.classList.remove('pick', 'on'); goBack(g); const t0 = used; quiet(); beep(GOOD);
       setTimeout(() => { cancelAnimationFrame(raf); G('rain').innerHTML = ''; drops.innerHTML = pool(1); guide('The liner stops the chemicals. The water stays clean!'); }, 700); wait(4200).then(beforeAfter); return true;
@@ -1036,8 +1046,8 @@ function waterTest() {
   };
 }
 async function beforeAfter() {   // the same picture twice: the problem, and the problem solved
-  scene(engPhoto('whiteboard')); quiet(); const w = 860, h = w * .558, y = 250;
-  add(`<rect x="60" y="98" width="1880" height="800" rx="44" fill="rgba(74,59,92,.18)"/><rect x="60" y="90" width="1880" height="800" rx="44" fill="#fffaf5"/>${[['Before', 110, '#d9534a', ground({ dirty: 1, plant: 'sick' })], ['After', 1030, '#5fae7a', ground({ lined: true, caught: true, plant: 'well' })]].map(([t, x, c, a], i) => `<g id="ba${i}" opacity="0"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 2000 1116">${a}</svg>${tag(x + w / 2, 140, t, c, 44)}</g>`).join('')}`, G('behind'));
+  whiteBox(); const w = 880, h = w * .558, y = 270;
+  add(`${[['Before', 90, '#d9534a', ground({ dirty: 1, plant: 'sick' })], ['After', 1030, '#5fae7a', ground({ lined: true, caught: true, plant: 'well' })]].map(([t, x, c, a], i) => `<g id="ba${i}" opacity="0"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 2000 1116">${a}</svg>${tag(x + w / 2, 150, t, c, 44)}</g>`).join('')}`, G('behind'));
   await animate(500, k => G('ba0').setAttribute('opacity', k)); await wait(900); await animate(500, k => G('ba1').setAttribute('opacity', k)); beep(GOOD); starBurst(1460, 480); await wait(700);
   busy = false; goOn('We solved the problem!', 'Done', () => { SAVE.set('problem', SAVE.get('problem', 0) + 1); payMe(10, R.paid, R.thanks, 'Help with another problem', 'engineer'); document.getElementById('adCareer').textContent = R.type; });
 }

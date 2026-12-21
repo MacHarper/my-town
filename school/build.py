@@ -43,7 +43,7 @@ for k, f in {'padlock': 'junk-padlock', 'rope': 'dog-rope', 'spoon': 'junk-spoon
 EN = os.environ.get('ENG_ART', 'school/art/engineering/')
 if os.path.exists(EN + 'under.jpg'):
     for f in sorted(os.listdir(EN)):
-        if f.endswith(('.png', '.jpg')): raw('eng-' + f[:-4], EN + f, 90)
+        if f.endswith(('.png', '.jpg')) and f != 'whiteboard.jpg': raw('eng-' + f[:-4], EN + f, 90)
     add('engineer', 'items/career-engineer.webp')
     raw('eng-landfill', 'school/art/engineering-landfill.jpg', 90)   # the bulldozer's place at the landfill, like the Waste Center's
     for k in 'dozer bag truck'.split(): add('eng-' + k, f'waste-center/art/items/{k}.png', 900)
