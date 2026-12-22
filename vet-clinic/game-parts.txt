@@ -2390,7 +2390,7 @@ function payMe(amount, words) {   // the All Done card: the vet says thanks, the
     }, 6 * 110 + 760);
   }, 1400);
 }
-document.getElementById('adTown').addEventListener('click', () => document.querySelector('header .backtown').click());
+document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });   // the header's button lives in the toolbar now, so go there directly (Mac, Dec 22, 2026)
 
 // ---------- The guided hand when a player seems unsure (2 taps that get nowhere; activity-rules.md 6) ----------
 function unsureHint() {

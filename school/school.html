@@ -102,6 +102,7 @@
   .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #226b7d; }
   .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
   @media (max-height: 600px) { .guide { bottom: 4px; padding: 2px 10px; font-size: 11px; line-height: 1.3; white-space: nowrap; } .guide * { font-size: inherit; } }   /* phones: below the mats */
+  .boxed .guide { bottom: 2.8%; background: none; box-shadow: none; }
   .guide.nudge { animation: nudge .45s ease-out; }
   @keyframes nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.12); } }
   .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -2048,7 +2049,7 @@ const no = (g, msg) => { shakeIt(g); beep(SAD, 'sine'); showToast(msg); return f
 const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function animate(ms, f) { return new Promise(res => { const t0 = performance.now(); const go = now => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); f(k); k < 1 ? requestAnimationFrame(go) : res(); }; requestAnimationFrame(go); }); }
 function scene(back, vb) {
-  swipeHintOff(); lastSwipe = null; hideReadout();
+  swipeHintOff(); lastSwipe = null; hideReadout(); document.body.classList.remove('boxed');
   room.setAttribute('viewBox', (vb || [0, 0, 2000, 1116]).join(' '));
   room.innerHTML = `<defs>
     <filter id="glowF" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
@@ -2695,15 +2696,15 @@ const PROBLEMS = [
     say: ['Chemicals from the landfill get into the water under the ground.', 'The dirty water makes the plants die.'],
     ask: [{ ok: true, text: ['How can we stop the', 'landfill from making', 'our water dirty?'], art: () => ground({ plant: 'well' }) },
       { text: ['How can we move the', 'landfill away from', 'our plants?'], art: () => `<rect width="2000" height="1116" fill="#dcefd8"/>${at(1000, 900, 1, png('eng-truck', 760))}`, no: 'The landfill is too big to move.' }],
-    plan: [['Dig a hole', () => site('hole') + at(1450, 900, 1, png('eng-dozer', 400))], ['Put in a liner', () => site('liner') + at(1560, 1010, 1, png('eng-roll', 420))], ['Put trash on the liner', () => site('liner') + BAGS.map(b => at(b[0], b[1], b[2] * 1.15, png('eng-bag', 190))).join('')]],
+    plan: [['Dig a hole', () => site('hole') + at(1450, 900, 1, png('eng-dozer', 400))], ['Put in a liner', () => site('liner') + at(1560, 1010, 1, png('eng-roll', 420))], ['Put trash on the liner', () => site('liner') + BAGS.map(b => bagAt(b[0], b[1], b[2] * 1.15, b[3])).join('')]],
     go: 'Go to the landfill', create: digHole, test: waterTest, paid: 'Fixed the landfill in the Engineering Lab at the School', thanks: 'Environmental engineers keep our land and water clean. Your liner works!' },
 ];
 let R = null;   // this problem, and the guided hand's next move (R.hint)
 const engPhoto = k => photo('eng-' + k), site = k => engPhoto(k), at = (x, y, s, art) => `<g transform="translate(${x} ${y}) scale(${s})">${art}</g>`;
 function part(id, key, x, y, h, art) { const g = thing(id, at(x, y, 1, art || png(key, h)), 'pick on'); g.at = [x, y]; g.hh = h; return g; }   // something you carry: its middle bottom at x, y
-async function snapTo(g, x, y, s = 1, ms = 260) {   // slides to its place, already the right size when it lands
+async function snapTo(g, x, y, s = 1, ms = 260, r = 0) {   // slides to its place, already the right size when it lands
   g.classList.remove('pick', 'on', 'held'); g.style.transformBox = 'view-box'; g.style.transformOrigin = '0 0';
-  g.style.transition = `transform ${ms}ms ease-out`; g.style.transform = `translate(${x - s * g.at[0]}px, ${y - s * g.at[1]}px) scale(${s})`; await wait(ms + 20);
+  g.style.transition = `transform ${ms}ms ease-out`; g.style.transform = `translate(${x - s * g.at[0]}px, ${y - s * g.at[1]}px) scale(${s})${r ? ` translate(${g.at[0]}px, ${g.at[1] - g.hh / 2}px) rotate(${r}deg) translate(${-g.at[0]}px, ${g.hh / 2 - g.at[1]}px)` : ''}`; await wait(ms + 20);
 }
 const engHint = (k, x, y, X, Y) => { R.hint = { k, x, y, X, Y }; swipeHint(G('fx'), x, y, X - x, Y - y, 1); };
 const noHint = () => { swipeHintOff(); R.hint = null; };
@@ -2727,7 +2728,7 @@ function lightUp(i) { stepBoard(i); beep([[DPC[i][3], 0, .22], [DPC[i][3], .45, 
 // Ask, Plan and Test all sit in one white box over the lab table: the moving picture (or the cards) on the left, the board on the right, nothing else
 const BD = { x: 90, y: 112, w: 1330, h: 742, s: 1330 / 2000 };
 function whiteBox(cur) {
-  scene(engPhoto('table') + '<rect width="2000" height="1116" fill="#fffaf5" opacity=".35"/><rect x="50" y="44" width="1900" height="894" rx="44" fill="rgba(74,59,92,.18)"/><rect x="50" y="36" width="1900" height="894" rx="44" fill="#fffaf5"/>'); quiet();
+  scene(engPhoto('table') + '<rect width="2000" height="1116" fill="#fffaf5" opacity=".35"/><rect x="50" y="44" width="1900" height="1056" rx="44" fill="rgba(74,59,92,.18)"/><rect x="50" y="36" width="1900" height="1056" rx="44" fill="#fffaf5"/>'); quiet(); document.body.classList.add('boxed');   // the words sit in the white box too (Mac, Dec 22, 2026)
   if (cur != null) lightUp(cur);
 }
 function lab(cur, picture) {
@@ -2742,11 +2743,12 @@ function engineering() { R = { ...PROBLEMS[SAVE.get('problem', 0) % PROBLEMS.len
 
 // ---------- the ground, cut open so you see under it (Mac's two pictures: without and with the liner) ----------
 // PIT: the trash hole; WATER: the top of the water under the ground; PLANT: where the plant grows. Measured on Mac's picture.
-const PIT = { x0: 400, x1: 868, top: 530, floor: 764 }, WATER = 933, PLANT = [1480, 532], PILE = [[480, 0, .95], [632, 0, 1.05], [790, 0, .95], [555, -122, .95], [712, -126, 1]];
+const PIT = { x0: 400, x1: 868, top: 530, floor: 764 }, WATER = 933, PLANT = [1480, 532], PILE = [[556, -34, .95, -12], [716, -38, .95, 16], [496, 4, .95, -13], [782, 4, .95, 10], [640, 6, 1.05, -5]];   // a heap: the back bags first, leaning, half hidden behind the front ones (Mac, Dec 22, 2026)
+const bagAt = (x, y, s, r) => at(x, y, s, `<g transform="rotate(${r} 0 -95)">${png('eng-bag', 190)}</g>`);
 function ground(o) {
   const dirty = o.dirty || 0;
   return `${engPhoto(o.lined ? 'under-liner' : 'under')}<rect class="murk" x="0" y="${WATER}" width="2000" height="${1116 - WATER}" fill="#6b4a1f" opacity="${dirty * .84}"/>
-    ${PILE.map(([x, y, s]) => at(x, PIT.floor + y + (o.lined ? 0 : 14), s, png('eng-bag', 190))).join('')}<g class="drops">${o.caught ? pool(1) : ''}</g>
+    ${PILE.map(([x, y, s, r]) => bagAt(x, PIT.floor + y + (o.lined ? 0 : 28), s, r)).join('')}<g class="drops">${o.caught ? pool(1) : ''}</g>
     <g class="well" opacity="${o.plant === 'sick' ? 0 : 1}">${at(...PLANT, 1, png('eng-plant', 290))}</g><g class="sick" opacity="${o.plant === 'sick' ? 1 : 0}">${at(...PLANT, 1, png('eng-plant-sick', 249))}</g>`;
 }
 // brown drops leave the trash; with no liner they reach the water, with one they stop on it. q: seconds since the start
@@ -2804,11 +2806,11 @@ function planSide(cur) {
 
 // ---------- Create: at the landfill ----------
 // HOLE: where the hole is in Mac's pictures of the landfill; BAGS: where the trash lies in it
-const HOLE = { x0: 205, x1: 1790 }, BAGS = [[690, 975, 1], [900, 995, 1.05], [1120, 995, 1.05], [1330, 975, 1]];
+const HOLE = { x0: 205, x1: 1790 }, BAGS = [[960, 975, .95, -10], [1145, 978, .95, 14], [860, 1006, 1, -20], [1060, 1014, 1.05, 5]];   // back to front, each leaning its own way
 const wipe = (id, key, from) => `<clipPath id="${id}C"><rect id="${id}R" x="${from}" y="0" width="0" height="1116"/></clipPath><g clip-path="url(#${id}C)">${engPhoto(key)}</g>`;
 function digHole() {   // the bulldozer digs as it goes, from the right to the left
   busy = false; scene(engPhoto('landfill')); add(wipe('hole', 'hole', 0) + wipe('liner', 'liner', 0), G('behind')); planSide(0); quiet();
-  const X0 = 1740, X1 = 480, Y = 1010, BACK = 210, g = part('dozer', 'eng-dozer', X0, Y, 330); let off = 0, from = 0, used = 0, last = 0;
+  const X0 = 1740, X1 = -400, Y = 1010, BACK = 210, g = part('dozer', 'eng-dozer', X0, Y, 330); let off = 0, from = 0, used = 0, last = 0;
   engHint('dig', X0, Y - 150, 900, Y - 150);
   HANDLERS.dozer = {
     grab: () => { from = off; last = performance.now(); },
@@ -2837,7 +2839,7 @@ function fillHole() {   // trash goes only where the liner is
     const id = 'trash-' + i, g = part(id, 'eng-bag', x, 790, 200);
     HANDLERS[id] = { drop: d => {
       const [x1, y1] = held(d); if (x1 < HOLE.x0 + 180 || x1 > HOLE.x1 - 180 || y1 < 720) return false;
-      noHint(); const [a, b, s] = BAGS[n++]; busy = true; snapTo(g, a, b, s).then(() => { g.querySelector('.ring').remove(); G('behind').appendChild(g); beep(TICK); busy = false; if (n === 4) { planSide(3); beep(GOOD); starBurst(1120, 760); goOn('Does our plan work?', 'Test it', () => { step = 3; drawTasks(true); R.test(); }); } }); return true;
+      noHint(); const [a, b, s, r] = BAGS[n++]; busy = true; add(`<ellipse cx="${a}" cy="${b - 8}" rx="${84 * s}" ry="13" fill="#1d2733" opacity=".35"/>`, G('behind')); snapTo(g, a, b, s, 260, r).then(() => { g.querySelector('.ring').remove(); G('behind').appendChild(g); beep(TICK); busy = false; if (n === 4) { planSide(3); beep(GOOD); starBurst(1120, 760); goOn('Does our plan work?', 'Test it', () => { step = 3; drawTasks(true); R.test(); }); } }); return true;
     } };
   });
   engHint('trash', X[1], 690, BAGS[1][0], 890);
