@@ -5,7 +5,7 @@ import base64, io, json, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 TOP = 4   # the 2000 x 1125 pictures lose 4 rows at the top and 5 at the bottom, like every room
 def load(f, h): return Image.open(f'school-art/{f}.jpg').convert('RGB').resize((2000, h), Image.LANCZOS)
-ROOMS = {k: load(f, 1125).crop((0, TOP, 2000, TOP + 1116)) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'))}
+ROOMS = {k: load(f, 1125).crop((0, TOP, 2000, TOP + 1116)) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('HOMEROOM', 'homeroom'), ('BOARD', 'homeroom-board'))}
 ROOMS['ENGINEERING'] = load('engineering', 1012)   # Mac's whole wide picture
 # outlines traced in the 2000-wide pictures; [room, outline, things in front (the glow hides behind them)]
 SHAPES = {
@@ -25,6 +25,7 @@ SHAPES = {
             [[(1532, 805), (1543, 803), (1622, 803), (1683, 842), (1683, 858), (1679, 862), (1679, 975), (1532, 975)]]],   # the bench stands in front
   'easel': ['ART', [(800, 594), (805, 567), (813, 565), (823, 571), (818, 585), (840, 586), (851, 512), (859, 510), (869, 515), (861, 586), (871, 590), (870, 595), (881, 596), (881, 570), (890, 565), (900, 571), (900, 597), (918, 597), (925, 603), (908, 737), (955, 979), (949, 983), (935, 979), (907, 838), (889, 837), (880, 1051), (872, 1055), (856, 1049), (861, 965), (750, 939), (735, 1011), (725, 1015), (717, 1010), (754, 818), (724, 811), (725, 801), (736, 801), (767, 593)],
             [[(773, 823), (811, 829), (796, 929), (755, 919)], [(828, 833), (866, 839), (861, 943), (817, 934)]]],   # the left easel (Mac, Dec 20, 2026): the open places between its legs don't glow
+  'board': ['HOMEROOM', [(757, 402), (760, 400), (1298, 400), (1301, 402), (1301, 629), (1308, 631), (1310, 634), (1310, 638), (1307, 641), (750, 641), (747, 638), (747, 632), (757, 628)], []],   # the homeroom's chalkboard and its ledge (Mac, Dec 22, 2026)
   'artDoor': ['ART', [(1560, 357), (1866, 232), (1877, 233), (1877, 1057), (1867, 1056), (1844, 1042), (1844, 1027), (1592, 885), (1574, 887), (1560, 879)], []],
 }
 def glow(room, pts, front):
@@ -63,7 +64,7 @@ def big(f, h):
     im = Image.open(f'school-art/{f}.jpg').convert('RGB'); k = im.width / 2000
     if h == 1125: im = im.crop((0, round(TOP * k), im.width, round((TOP + 1116) * k))); h = 1116
     return im.resize((3740, round(h * 1.87)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
-ROOMS = {k: big(f, 1012 if k == 'ENGINEERING' else 1125) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('ENGINEERING', 'engineering'))}
+ROOMS = {k: big(f, 1012 if k == 'ENGINEERING' else 1125) for k, f in (('HALL', 'hallway'), ('SCIENCE', 'science'), ('MUSIC', 'music'), ('ART', 'art'), ('ENGINEERING', 'engineering'), ('HOMEROOM', 'homeroom'), ('BOARD', 'homeroom-board'))}
 block = '\n'.join(['// SCHOOL_ROOMS start (made by tools/school_rooms.py)'] + [f"const SCHOOL_{k} = '{url(im, 'JPEG', quality=90, optimize=True, progressive=True)}';" for k, im in ROOMS.items()] +
   [f"const SCHOOL_LOGO = '{url(logo, 'WEBP', quality=92)}';", 'const SCHOOL_GLOW = ' + json.dumps({k: {'box': b, 'shape': url(g, 'WEBP', lossless=True)} for k, (b, g) in G.items()}) + ';', '// SCHOOL_ROOMS end'])
 t = open('index.html').read()

@@ -199,7 +199,7 @@ async function drop() {
   await wait(200); setClaw('closed'); beep([[330, 0, .06], [262, .05, .08]]); await wait(350);
   // it takes some skill (Mac, Nov 29, 2026): the claw has to be close to the middle of the toy. A little off and the toy
   // is lifted, then slips out and falls back; farther off and the claw closes on nothing.
-  const off = target ? Math.hypot(target.x - clawX, rowOff * 45) : 99, grip = off <= 20 ? 1 : off <= 40 ? .2 : 0;
+  const ease = row ? 1 : 1.05, off = target ? Math.hypot(target.x - clawX, rowOff * 45) / ease : 99, grip = off <= 20 ? 1 : off <= 40 ? .2 : 0;   // the back row is 5% easier (Mac, Dec 22, 2026)
   if (target && off <= 40) {
     const home = { x: target.x, y: target.y };
     won = target; toys.splice(toys.indexOf(target), 1); heldLayer.appendChild(target.img); drawClaw();
