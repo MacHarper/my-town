@@ -762,7 +762,6 @@
     { id: 'sport-skate-camo', name: 'Camo Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-alien', name: 'Alien Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-tiedye', name: 'Tie-Dye Skateboard', kind: 'sport', price: 8, hold: 'board' },
-    { id: 'sport-boxing-gloves', name: 'Boxing Gloves', kind: 'sport', price: 6, hold: 'hands' },
     // stuffed animals won at the Arcade crane game (Mac, Nov 29, 2026); a try costs $5 (Dec 4)
     // the same toys are sold in the Department Store's Toys section (Mac, Nov 29, 2026); price is the store price
     { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 6 },
@@ -896,7 +895,8 @@
   if (!data.testMoney && data.money < 500) { data.ledger.push({ w: 'Test money', a: 500 - data.money }); data.money = 500; data.testMoney = 1; tbSave(); }   // TEMPORARY: a one-time top-up to 500 for testing (Mac, Dec 3, 2026)
   data.ledger = data.ledger || [];
   data.backpack = (data.backpack || []).slice(0, 6);
-  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race))$/;   // taken out of town (Mac, Dec 7, 2026): the flying disc and the model cars
+  const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026)
+  if (data.outfit && GONE.test(data.outfit.hold || '')) { data.outfit.hold = null; tbSave(); }
   const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-feather-wand' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
   if (data.backpack.some(id => SWAP[id]) || (data.shelf || []).some(id => SWAP[id])) { data.backpack = data.backpack.map(id => SWAP[id] || id); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => SWAP[id] || id); tbSave(); }
   if (data.backpack.some(id => GONE.test(id)) || (data.shelf || []).some(id => GONE.test(id))) { data.backpack = data.backpack.filter(id => !GONE.test(id)); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => GONE.test(id) ? null : id); tbSave(); }
@@ -1280,25 +1280,25 @@
   const VET = { name: 'Vet Clinic', logo: 'logo-vet-clinic', c: '#5fae7a', e: '#468a5e' };
   const SCHOOL = { name: 'School', logo: 'logo-school', c: '#2f8ca3', e: '#226b7d' };
   const TROPHIES = [
-    { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in one basketball game.' },
-    { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in one basketball game.' },
-    { id: 'bb3', name: 'Hoops Master', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 45 points in one basketball game.' },
-    { id: 'sc1', name: 'Soccer Rookie', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score a goal in soccer.' },
-    { id: 'sc2', name: 'Soccer Star', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in one soccer game.' },
-    { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in one soccer game.' },
-    { id: 'tt1', name: 'Ping Pong Champ', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong.' },
-    { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong by 3 points or more.' },
-    { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey.' },
-    { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey 3 to 0.' },
-    { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.' },
-    { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.' },
-    { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
-    { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
-    { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 1, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
-    { id: 'ch1', name: 'Checkers Champ', game: 'Checkers', pic: 1, thing: 'game-checkers', at: PLAY, room: 'playcenter', how: 'Win a game of Checkers.' },
-    { id: 'bt1', name: 'Block Tower Champ', game: 'Block Tower', pic: 1, thing: 'game-block-tower', at: PLAY, room: 'playcenter', how: 'Win a game of Block Tower.' },
-    { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 1, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Finish a go-kart lap.' },
-    { id: 'gk2', name: 'Kart Champion', game: 'Go-Kart', pic: 1, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Finish a go-kart lap in under 20 seconds.' },   // Mac's big kart trophy, Dec 22, 2026
+    { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in one basketball game.', did: 'You scored 15 points in one basketball game.' },
+    { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in one basketball game.', did: 'You scored 30 points in one basketball game.' },
+    { id: 'bb3', name: 'Hoops Master', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 45 points in one basketball game.', did: 'You scored 45 points in one basketball game.' },
+    { id: 'sc1', name: 'Soccer Rookie', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score a goal in soccer.', did: 'You scored a goal in soccer.' },
+    { id: 'sc2', name: 'Soccer Star', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in one soccer game.', did: 'You scored 3 goals in one soccer game.' },
+    { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in one soccer game.', did: 'You scored 4 goals in one soccer game.' },
+    { id: 'tt1', name: 'Ping Pong Champ', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong.', did: 'You won a game of ping pong.' },
+    { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong by 3 points or more.', did: 'You won a game of ping pong by 3 points or more.' },
+    { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey.', did: 'You won a game of air hockey.' },
+    { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey 3 to 0.', did: 'You won a game of air hockey 3 to 0.' },
+    { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.', did: 'You helped a dog at the Vet Clinic.' },
+    { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.', did: 'You helped 10 animals at the Vet Clinic.' },
+    { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
+    { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
+    { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 1, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.', did: 'You won a game of 4 in a Row.' },
+    { id: 'ch1', name: 'Checkers Champ', game: 'Checkers', pic: 1, thing: 'game-checkers', at: PLAY, room: 'playcenter', how: 'Win a game of Checkers.', did: 'You won a game of Checkers.' },
+    { id: 'bt1', name: 'Block Tower Champ', game: 'Block Tower', pic: 1, thing: 'game-block-tower', at: PLAY, room: 'playcenter', how: 'Win a game of Block Tower.', did: 'You won a game of Block Tower.' },
+    { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 1, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Finish a go-kart lap.', did: 'You finished a go-kart lap.' },
+    { id: 'gk2', name: 'Kart Champion', game: 'Go-Kart', pic: 1, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Finish a go-kart lap in under 20 seconds.', did: 'You finished a go-kart lap in under 20 seconds.' },   // Mac's big kart trophy, Dec 22, 2026
   ];
   // the standard trophy (a gold cup on a wooden base) for trophies whose picture hasn't come yet
   const TROPHY_STD = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><ellipse cx="100" cy="226" rx="86" ry="11" fill="#e3d6c8"/><path d="M28 196h144v16q0 12-12 12H40q-12 0-12-12z" fill="#934917"/><rect x="38" y="168" width="124" height="32" rx="7" fill="#b86123"/><rect x="72" y="178" width="56" height="13" rx="3" fill="#e9c48a"/><path d="M64 170q0-16 36-16t36 16z" fill="#e7a91c"/><rect x="88" y="124" width="24" height="34" fill="#e7a91c"/><path d="M52 40H28q-6 40 34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M148 40h24q6 40-34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M48 24h104v34q0 66-52 74q-52-8-52-74z" fill="#f6c445"/><path d="M62 34h12v30q0 34 18 52q-30-10-30-52z" fill="#fde49a" opacity=".8"/><rect x="42" y="18" width="116" height="14" rx="7" fill="#e7a91c"/><polygon points="100,52 108,69 127,71 113,84 117,103 100,93 83,103 87,84 73,71 92,69" fill="#fff3c4"/></svg>`);
@@ -1307,7 +1307,7 @@
   const has = id => data.trophies.includes(id);
   window.tbTrophies = TROPHIES;
   // a trophy you win also goes in your backpack, to put on your closet shelf (Mac, Dec 7, 2026); item id trophy-<id>
-  TROPHIES.forEach(t => ITEMS.push({ id: 'trophy-' + t.id, name: t.name, kind: 'trophy', about: 'A trophy you won: ' + t.how + ' Put it on your closet shelf.' }));
+  TROPHIES.forEach(t => ITEMS.push({ id: 'trophy-' + t.id, name: t.name, kind: 'trophy', about: t.did + ' Put it on your closet shelf.' }));
   window.tbTrophyPic = id => { const t = TROPHIES.find(x => x.id === id); return t ? troPic(t) : null; };
   if (!data.trophyItems) { data.trophies.forEach(id => { if (shelfFree() >= 0 || data.backpack.length < 6) putAway('trophy-' + id); }); data.trophyItems = 1; tbSave(); }   // trophies won before this: onto the shelf (else the backpack)
   function renderTro() {
@@ -1334,8 +1334,8 @@
     $('tbTroPopRow').innerHTML = won ? '' : `<img class="tr-pic tr-gray" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp" alt="">`;
     if (won) $('tbTroPopRow').appendChild(wonBox(t));   // won: only the trophy, in the middle, glittering (Mac, Dec 22, 2026)
     $('tbTroPopName').textContent = t.name;
-    $('tbTroPopHow').textContent = (won ? 'You won it!\n' : '') + t.how;
-    const go = $('tbTroGo'); go.style.setProperty('--c', t.at.c); go.style.setProperty('--e', t.at.e);
+    $('tbTroPopHow').textContent = won ? t.did : t.how;   // won: what you did, in past tense, and no button (Mac, Dec 22, 2026)
+    const go = $('tbTroGo'); go.style.display = won ? 'none' : ''; go.style.setProperty('--c', t.at.c); go.style.setProperty('--e', t.at.e);
     go.innerHTML = `<img class="bl-logo" src="${ROOT}items/${t.at.logo}.webp" alt="">Go to ${t.at.name}`;
     $('tbTroPop').classList.add('open'); $('tbTroPop').setAttribute('aria-hidden', 'false');
     if (won) { beep([[659, .1, .1], [784, .2, .1], [1047, .3, .3]]); if (window.tbSparkle) setTimeout(() => { const p = $('tbTroPopRow').querySelector('.tr-won'); if (p && $('tbTroPop').classList.contains('open')) tbSparkle(p, 22); }, 350); }
@@ -1361,7 +1361,7 @@
   function showWon() {
     const t = wonQ.shift(); if (!t) { $('tbWon').classList.remove('open'); $('tbWon').setAttribute('aria-hidden', 'true'); return; }
     const pic = $('tbWonPic'); pic.src = troPic(t); glitter($('tbWonBox'), troPic(t)); pic.style.animation = 'none'; void pic.offsetWidth; pic.style.animation = '';
-    $('tbWonName').textContent = t.name; $('tbWonHow').textContent = t.how;
+    $('tbWonName').textContent = t.name; $('tbWonHow').textContent = t.did;
     $('tbWon').classList.add('open'); $('tbWon').setAttribute('aria-hidden', 'false');
     beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .4]]); if (window.tbSparkle) tbSparkle(pic, 26);
   }
@@ -2027,7 +2027,8 @@ function goalSound(mine) {   // the puck drops into the goal slot: a deep clunk 
 // the table picture's own numbers (1878 x 1126): the ice inside the walls, and the two goal slots
 const TBL = { w: 1878, h: 1126 }, L = 124, R = 1754, T = 93, B = 1030, CX = 939, CY = 561, CORNER = 100;
 const GOAL = { t: 392, b: 730, depth: 226 };   // the dark slot at each end: from the wall to x 226 (left) or 1652 (right)
-const RP = 44, RM = 66, WIN = 3;                // puck and paddle sizes (radius)
+const RP = 46.2, RM = 69.3, WIN = 3;            // puck and paddle sizes (radius); 5% bigger (Mac, Dec 22, 2026)
+const HITV = 2565;                              // the fastest a paddle counts as moving when it hits the puck (Mac's hit strength, Dec 7, 2026)
 // where the table and the scoreboard sit in the room (1984 x 1116); the directions go under the table
 const TS = .552, TX = 992 - TBL.h * TS / 2, TY = 4;
 const toScreen = o => ({ x: o.y, y: TBL.w - o.x });   // the table turned so your side is at the bottom
@@ -2038,7 +2039,7 @@ let shutout = false;
 let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, warm = 0, pointer = null, keys = {}, last = 0, wallT = 0, clackT = 0;
 // quieter hits (Mac, Dec 6, 2026): every clack is softer, and hits that come quickly one after another (the puck stuck in a corner) are softer still
 function tap(vol, tone, t) { const gap = t - clackT; if (gap < 80) return; clackT = t; clack(vol * .55 * Math.min(1, gap / 500), tone); }
-let puckImg, puckSh, meImg, meSh, cpuImg, cpuSh, numRed, numBlue, flash;
+let puckEl, meEl, cpuEl, numRed, numBlue, flash;
 
 function drawRoom() {
   room.innerHTML = '';
@@ -2060,19 +2061,32 @@ function drawRoom() {
   // the table, seen from above
   const tg = el('g', { transform: `translate(${TX + 8} ${TY}) scale(${TS})` }, all);
   el('image', { href: ART.table, x: 0, y: 0, width: TBL.w, height: TBL.h, transform: `translate(0 ${TBL.w}) rotate(-90)` }, tg);
-  const piece = (src, r) => [el('ellipse', { rx: r * .96, ry: r * .9, fill: '#1e2a3a', opacity: .18 }, tg), el('image', { href: src, width: r * 2, height: r * 2 }, tg)];
-  [cpuSh, cpuImg] = piece(ART.malletBlue, RM); [puckSh, puckImg] = piece(ART.puck, RP); [meSh, meImg] = piece(ART.malletRed, RM);
-  flash = el('text', { x: 1000, y: 560, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
+  // the paddles and puck slide on their own layer above the table (Mac, Dec 22, 2026: no delay), so the room picture is never drawn again while you play
+  const layer = document.createElement('div'); layer.style.cssText = 'position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;';
+  const piece = (src, r) => {
+    const d = document.createElement('div'); d.style.cssText = 'position: absolute; left: 0; top: 0; will-change: transform;';
+    d.innerHTML = '<i style="position: absolute; border-radius: 50%; background: #1e2a3a; opacity: .18;"></i><img alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none;">';
+    d.lastChild.src = src; d.r = r; layer.appendChild(d); return d;
+  };
+  cpuEl = piece(ART.malletBlue, RM); puckEl = piece(ART.puck, RP); meEl = piece(ART.malletRed, RM);
+  room.after(layer);
+  const top = el('svg', { viewBox: '0 0 1984 1116', style: 'position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;' }); layer.after(top);
+  flash = el('text', { x: 1000, y: 560, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, top);
+  new ResizeObserver(sizePieces).observe(room); sizePieces();
 }
-function place([sh, img], o, r) {
-  o = toScreen(o);
-  img.setAttribute('x', o.x - r); img.setAttribute('y', o.y - r);
-  sh.setAttribute('cx', o.x + 7); sh.setAttribute('cy', o.y + 10);   // a soft shadow just under it, so it sits on the ice
+let K = 0;   // screen pixels for one room unit
+function sizePieces() {
+  K = room.clientWidth / 1984;
+  [cpuEl, puckEl, meEl].forEach(d => {
+    const r = d.r * TS * K, s = d.firstChild.style; d.style.width = d.style.height = r * 2 + 'px';
+    s.width = r * 1.92 + 'px'; s.height = r * 1.8 + 'px'; s.left = r * .04 + 7 * TS * K + 'px'; s.top = r * .1 + 10 * TS * K + 'px';   // a soft shadow just under it, so it sits on the ice
+  });
+  if (puck) draw();
 }
+function place(d, o) { const p = toScreen(o); d.style.transform = `translate3d(${(TX + (p.x - d.r) * TS) * K}px, ${(TY + (p.y - d.r) * TS) * K}px, 0)`; }
 function draw() {
-  place([meSh, meImg], me, RM); place([cpuSh, cpuImg], cpu, RM);
-  puckImg.style.display = puckSh.style.display = puck.gone ? 'none' : '';
-  place([puckSh, puckImg], puck, RP);
+  place(meEl, me); place(cpuEl, cpu); place(puckEl, puck);
+  const v = puck.gone ? 'hidden' : ''; if (puckEl.style.visibility !== v) puckEl.style.visibility = v;
 }
 
 // ---------- the task bar: hit the puck, score a goal, get to 3 ----------
@@ -2087,12 +2101,13 @@ let guideT;
 function say(words) { const g = $('guide'); g.classList.add('hide'); clearTimeout(guideT); guideT = setTimeout(() => { g.textContent = words; g.classList.toggle('hide', !words); }, 180); }
 
 // ---------- moving your paddle: it follows the mouse or your finger, on your half of the table ----------
-function toTable(e) {
-  const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(room.getScreenCTM().inverse());
-  return { x: TBL.w - (q.y - TY) / TS, y: (q.x - TX) / TS };
+function toTable(e) {   // e: where the mouse or finger is on the screen; worked out once a frame (tick), not on every tiny move
+  const b = room.getBoundingClientRect(), k = 1984 / b.width;
+  return { x: TBL.w - ((e.y - b.top) * k - TY) / TS, y: ((e.x - b.left) * k - TX) / TS };
 }
-room.addEventListener('pointerdown', e => { e.preventDefault(); pointer = toTable(e); try { room.setPointerCapture(e.pointerId); } catch (er) {} });
-room.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) pointer = toTable(e); });
+const at = e => ({ x: e.clientX, y: e.clientY });
+room.addEventListener('pointerdown', e => { e.preventDefault(); pointer = at(e); try { room.setPointerCapture(e.pointerId); } catch (er) {} });
+room.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) pointer = at(e); });
 addEventListener('keydown', e => { if (/^Arrow/.test(e.key) && state === 'play') { keys[e.key] = 1; e.preventDefault(); pointer = null; } });
 addEventListener('keyup', e => { keys[e.key] = 0; });
 const clampMe = p => ({ x: Math.max(L + RM, Math.min(CX - RM, p.x)), y: Math.max(T + RM, Math.min(B - RM, p.y)) });
@@ -2120,10 +2135,11 @@ function strike(m, mine) {   // a paddle hits the puck: the puck bounces off and
   const dx = puck.x - m.x, dy = puck.y - m.y, d = Math.hypot(dx, dy), min = RM + RP;
   if (d >= min || d === 0) return false;
   const nx = dx / d, ny = dy / d; puck.x = m.x + nx * min; puck.y = m.y + ny * min;
-  const rvx = puck.vx - m.vx, rvy = puck.vy - m.vy, vn = rvx * nx + rvy * ny;
+  const mv = Math.hypot(m.vx, m.vy), c = mv > HITV ? HITV / mv : 1, mvx = m.vx * c, mvy = m.vy * c;   // the paddle keeps up with your hand; hits stay as strong as before
+  const rvx = puck.vx - mvx, rvy = puck.vy - mvy, vn = rvx * nx + rvy * ny;
   if (vn < 0) { puck.vx -= 1.85 * vn * nx; puck.vy -= 1.85 * vn * ny; }
   // a faster swipe hits harder (Mac, Dec 6, 2026): your paddle's speed toward the puck adds a little extra push
-  const push = m.vx * nx + m.vy * ny;
+  const push = mvx * nx + mvy * ny;
   if (mine && vn < 0 && push > 300) { const extra = Math.min(500, (push - 300) * .35); puck.vx += nx * extra; puck.vy += ny * extra; }
   if (mine && puck.vx < 0) { puck.vx *= .3; puck.vy *= .6; }   // hitting it back toward your own goal by accident is soft (Mac, Dec 4, 2026)
   const sp = Math.hypot(puck.vx, puck.vy), MAX = mine ? 2400 : 1867;   // the computer's shots 10% slower (Dec 6), 5% more (Dec 7)
@@ -2146,13 +2162,14 @@ function moveMallet(m, to, maxV, dt) {
 }
 
 function tick(t) {
-  const dt = Math.min(.033, ((t - last) || 16) / 1000); last = t;
+  const dt = Math.min(.05, Math.max(1, (t - last) || 16) / 1000); last = t;
   if (state === 'play' && puck) {
-    const n = 4, h = dt / n;
+    const n = Math.max(4, Math.ceil(dt * 300)), h = dt / n;   // small steps, also when the screen is slow
     const kx = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0), ky = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);   // up is toward the blue goal
-    const want = pointer ? clampMe(pointer) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
+    const want = pointer ? clampMe(toTable(pointer)) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
     for (let i = 0; i < n; i++) {
-      moveMallet(me, want, (pointer ? 2565 : 760), h);   // a little less jumpy (Mac, Dec 4, 2026); 5% less again (Dec 7)
+      // your paddle is right under your mouse or finger by the end of every frame, gliding there evenly (Mac, Dec 22, 2026: no delay)
+      moveMallet(me, want, pointer ? Math.min(12000, Math.hypot(want.x - me.x, want.y - me.y) / (h * (n - i))) : 760, h);
       if (warm) keepOff(me);   // the first 2 s: move your paddle around, but it can't touch the puck yet
       const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 613, h);   // computer 10% slower again, 10% easier (Mac, Dec 4); 10% easier again (Dec 6); 5% easier (Dec 7)
       if (freeze || warm) continue;
@@ -2162,6 +2179,7 @@ function tick(t) {
       if (walls(puck, RP, .88) && t - wallT > 150) { wallT = t; tap(loud(sp) * .7, 1300, t); }
       let s = strike(me, true); if (s) { tap(loud(s), 2100, t); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
       s = strike(cpu); if (s) tap(loud(s), 1900, t);
+      walls(puck, RP, .88); keepOff(me, 0); keepOff(cpu, 0);   // a puck squeezed against the wall stays on the ice; the paddle stops at its edge
       // in a goal slot: a goal
       const inMouth = puck.y > GOAL.t && puck.y < GOAL.b;
       if (inMouth && puck.x < GOAL.depth - RP * .2) { goal(1); break; }
@@ -2219,9 +2237,9 @@ function newGame() {
   if (numRed) { numRed.textContent = numBlue.textContent = '0'; }
   $('tasks').dataset.s = ''; setTasks();
 }
-function keepOff(m) {   // push your paddle back so it stops at the puck's edge
-  const dx = m.x - puck.x, dy = m.y - puck.y, d = Math.hypot(dx, dy) || 1, min = RM + RP + 6;
-  if (d < min) { m.x = puck.x + dx / d * min; m.y = puck.y + dy / d * min; m.vx = m.vy = 0; }
+function keepOff(m, gap = 6) {   // push your paddle back so it stops at the puck's edge
+  const dx = m.x - puck.x, dy = m.y - puck.y, d = Math.hypot(dx, dy) || 1, min = RM + RP + gap;
+  if (d < min) { m.x = puck.x + dx / d * min; m.y = puck.y + dy / d * min; if (gap) m.vx = m.vy = 0; }
 }
 let startN = 0;
 async function start() {   // 2 s to try your paddle before the puck can be hit (Mac, Dec 4, 2026)

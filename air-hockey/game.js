@@ -40,7 +40,8 @@ function goalSound(mine) {   // the puck drops into the goal slot: a deep clunk 
 // the table picture's own numbers (1878 x 1126): the ice inside the walls, and the two goal slots
 const TBL = { w: 1878, h: 1126 }, L = 124, R = 1754, T = 93, B = 1030, CX = 939, CY = 561, CORNER = 100;
 const GOAL = { t: 392, b: 730, depth: 226 };   // the dark slot at each end: from the wall to x 226 (left) or 1652 (right)
-const RP = 44, RM = 66, WIN = 3;                // puck and paddle sizes (radius)
+const RP = 46.2, RM = 69.3, WIN = 3;            // puck and paddle sizes (radius); 5% bigger (Mac, Dec 22, 2026)
+const HITV = 2565;                              // the fastest a paddle counts as moving when it hits the puck (Mac's hit strength, Dec 7, 2026)
 // where the table and the scoreboard sit in the room (1984 x 1116); the directions go under the table
 const TS = .552, TX = 992 - TBL.h * TS / 2, TY = 4;
 const toScreen = o => ({ x: o.y, y: TBL.w - o.x });   // the table turned so your side is at the bottom
@@ -51,7 +52,7 @@ let shutout = false;
 let puck, me, cpu, score, state = 'hello', hit = false, freeze = 0, warm = 0, pointer = null, keys = {}, last = 0, wallT = 0, clackT = 0;
 // quieter hits (Mac, Dec 6, 2026): every clack is softer, and hits that come quickly one after another (the puck stuck in a corner) are softer still
 function tap(vol, tone, t) { const gap = t - clackT; if (gap < 80) return; clackT = t; clack(vol * .55 * Math.min(1, gap / 500), tone); }
-let puckImg, puckSh, meImg, meSh, cpuImg, cpuSh, numRed, numBlue, flash;
+let puckEl, meEl, cpuEl, numRed, numBlue, flash;
 
 function drawRoom() {
   room.innerHTML = '';
@@ -73,19 +74,32 @@ function drawRoom() {
   // the table, seen from above
   const tg = el('g', { transform: `translate(${TX + 8} ${TY}) scale(${TS})` }, all);
   el('image', { href: ART.table, x: 0, y: 0, width: TBL.w, height: TBL.h, transform: `translate(0 ${TBL.w}) rotate(-90)` }, tg);
-  const piece = (src, r) => [el('ellipse', { rx: r * .96, ry: r * .9, fill: '#1e2a3a', opacity: .18 }, tg), el('image', { href: src, width: r * 2, height: r * 2 }, tg)];
-  [cpuSh, cpuImg] = piece(ART.malletBlue, RM); [puckSh, puckImg] = piece(ART.puck, RP); [meSh, meImg] = piece(ART.malletRed, RM);
-  flash = el('text', { x: 1000, y: 560, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
+  // the paddles and puck slide on their own layer above the table (Mac, Dec 22, 2026: no delay), so the room picture is never drawn again while you play
+  const layer = document.createElement('div'); layer.style.cssText = 'position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;';
+  const piece = (src, r) => {
+    const d = document.createElement('div'); d.style.cssText = 'position: absolute; left: 0; top: 0; will-change: transform;';
+    d.innerHTML = '<i style="position: absolute; border-radius: 50%; background: #1e2a3a; opacity: .18;"></i><img alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none;">';
+    d.lastChild.src = src; d.r = r; layer.appendChild(d); return d;
+  };
+  cpuEl = piece(ART.malletBlue, RM); puckEl = piece(ART.puck, RP); meEl = piece(ART.malletRed, RM);
+  room.after(layer);
+  const top = el('svg', { viewBox: '0 0 1984 1116', style: 'position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;' }); layer.after(top);
+  flash = el('text', { x: 1000, y: 560, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 100, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, top);
+  new ResizeObserver(sizePieces).observe(room); sizePieces();
 }
-function place([sh, img], o, r) {
-  o = toScreen(o);
-  img.setAttribute('x', o.x - r); img.setAttribute('y', o.y - r);
-  sh.setAttribute('cx', o.x + 7); sh.setAttribute('cy', o.y + 10);   // a soft shadow just under it, so it sits on the ice
+let K = 0;   // screen pixels for one room unit
+function sizePieces() {
+  K = room.clientWidth / 1984;
+  [cpuEl, puckEl, meEl].forEach(d => {
+    const r = d.r * TS * K, s = d.firstChild.style; d.style.width = d.style.height = r * 2 + 'px';
+    s.width = r * 1.92 + 'px'; s.height = r * 1.8 + 'px'; s.left = r * .04 + 7 * TS * K + 'px'; s.top = r * .1 + 10 * TS * K + 'px';   // a soft shadow just under it, so it sits on the ice
+  });
+  if (puck) draw();
 }
+function place(d, o) { const p = toScreen(o); d.style.transform = `translate3d(${(TX + (p.x - d.r) * TS) * K}px, ${(TY + (p.y - d.r) * TS) * K}px, 0)`; }
 function draw() {
-  place([meSh, meImg], me, RM); place([cpuSh, cpuImg], cpu, RM);
-  puckImg.style.display = puckSh.style.display = puck.gone ? 'none' : '';
-  place([puckSh, puckImg], puck, RP);
+  place(meEl, me); place(cpuEl, cpu); place(puckEl, puck);
+  const v = puck.gone ? 'hidden' : ''; if (puckEl.style.visibility !== v) puckEl.style.visibility = v;
 }
 
 // ---------- the task bar: hit the puck, score a goal, get to 3 ----------
@@ -100,12 +114,13 @@ let guideT;
 function say(words) { const g = $('guide'); g.classList.add('hide'); clearTimeout(guideT); guideT = setTimeout(() => { g.textContent = words; g.classList.toggle('hide', !words); }, 180); }
 
 // ---------- moving your paddle: it follows the mouse or your finger, on your half of the table ----------
-function toTable(e) {
-  const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(room.getScreenCTM().inverse());
-  return { x: TBL.w - (q.y - TY) / TS, y: (q.x - TX) / TS };
+function toTable(e) {   // e: where the mouse or finger is on the screen; worked out once a frame (tick), not on every tiny move
+  const b = room.getBoundingClientRect(), k = 1984 / b.width;
+  return { x: TBL.w - ((e.y - b.top) * k - TY) / TS, y: ((e.x - b.left) * k - TX) / TS };
 }
-room.addEventListener('pointerdown', e => { e.preventDefault(); pointer = toTable(e); try { room.setPointerCapture(e.pointerId); } catch (er) {} });
-room.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) pointer = toTable(e); });
+const at = e => ({ x: e.clientX, y: e.clientY });
+room.addEventListener('pointerdown', e => { e.preventDefault(); pointer = at(e); try { room.setPointerCapture(e.pointerId); } catch (er) {} });
+room.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) pointer = at(e); });
 addEventListener('keydown', e => { if (/^Arrow/.test(e.key) && state === 'play') { keys[e.key] = 1; e.preventDefault(); pointer = null; } });
 addEventListener('keyup', e => { keys[e.key] = 0; });
 const clampMe = p => ({ x: Math.max(L + RM, Math.min(CX - RM, p.x)), y: Math.max(T + RM, Math.min(B - RM, p.y)) });
@@ -133,10 +148,11 @@ function strike(m, mine) {   // a paddle hits the puck: the puck bounces off and
   const dx = puck.x - m.x, dy = puck.y - m.y, d = Math.hypot(dx, dy), min = RM + RP;
   if (d >= min || d === 0) return false;
   const nx = dx / d, ny = dy / d; puck.x = m.x + nx * min; puck.y = m.y + ny * min;
-  const rvx = puck.vx - m.vx, rvy = puck.vy - m.vy, vn = rvx * nx + rvy * ny;
+  const mv = Math.hypot(m.vx, m.vy), c = mv > HITV ? HITV / mv : 1, mvx = m.vx * c, mvy = m.vy * c;   // the paddle keeps up with your hand; hits stay as strong as before
+  const rvx = puck.vx - mvx, rvy = puck.vy - mvy, vn = rvx * nx + rvy * ny;
   if (vn < 0) { puck.vx -= 1.85 * vn * nx; puck.vy -= 1.85 * vn * ny; }
   // a faster swipe hits harder (Mac, Dec 6, 2026): your paddle's speed toward the puck adds a little extra push
-  const push = m.vx * nx + m.vy * ny;
+  const push = mvx * nx + mvy * ny;
   if (mine && vn < 0 && push > 300) { const extra = Math.min(500, (push - 300) * .35); puck.vx += nx * extra; puck.vy += ny * extra; }
   if (mine && puck.vx < 0) { puck.vx *= .3; puck.vy *= .6; }   // hitting it back toward your own goal by accident is soft (Mac, Dec 4, 2026)
   const sp = Math.hypot(puck.vx, puck.vy), MAX = mine ? 2400 : 1867;   // the computer's shots 10% slower (Dec 6), 5% more (Dec 7)
@@ -159,13 +175,14 @@ function moveMallet(m, to, maxV, dt) {
 }
 
 function tick(t) {
-  const dt = Math.min(.033, ((t - last) || 16) / 1000); last = t;
+  const dt = Math.min(.05, Math.max(1, (t - last) || 16) / 1000); last = t;
   if (state === 'play' && puck) {
-    const n = 4, h = dt / n;
+    const n = Math.max(4, Math.ceil(dt * 300)), h = dt / n;   // small steps, also when the screen is slow
     const kx = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0), ky = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);   // up is toward the blue goal
-    const want = pointer ? clampMe(pointer) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
+    const want = pointer ? clampMe(toTable(pointer)) : clampMe({ x: me.x + kx * 60, y: me.y + ky * 60 });
     for (let i = 0; i < n; i++) {
-      moveMallet(me, want, (pointer ? 2565 : 760), h);   // a little less jumpy (Mac, Dec 4, 2026); 5% less again (Dec 7)
+      // your paddle is right under your mouse or finger by the end of every frame, gliding there evenly (Mac, Dec 22, 2026: no delay)
+      moveMallet(me, want, pointer ? Math.min(12000, Math.hypot(want.x - me.x, want.y - me.y) / (h * (n - i))) : 760, h);
       if (warm) keepOff(me);   // the first 2 s: move your paddle around, but it can't touch the puck yet
       const ct = cpuTarget(); moveMallet(cpu, { x: Math.max(CX + RM, Math.min(R - RM, ct.x)), y: Math.max(T + RM, Math.min(B - RM, ct.y)) }, 613, h);   // computer 10% slower again, 10% easier (Mac, Dec 4); 10% easier again (Dec 6); 5% easier (Dec 7)
       if (freeze || warm) continue;
@@ -175,6 +192,7 @@ function tick(t) {
       if (walls(puck, RP, .88) && t - wallT > 150) { wallT = t; tap(loud(sp) * .7, 1300, t); }
       let s = strike(me, true); if (s) { tap(loud(s), 2100, t); if (!hit) { hit = true; setTasks(); say('Hit it into the blue goal.'); } }
       s = strike(cpu); if (s) tap(loud(s), 1900, t);
+      walls(puck, RP, .88); keepOff(me, 0); keepOff(cpu, 0);   // a puck squeezed against the wall stays on the ice; the paddle stops at its edge
       // in a goal slot: a goal
       const inMouth = puck.y > GOAL.t && puck.y < GOAL.b;
       if (inMouth && puck.x < GOAL.depth - RP * .2) { goal(1); break; }
@@ -232,9 +250,9 @@ function newGame() {
   if (numRed) { numRed.textContent = numBlue.textContent = '0'; }
   $('tasks').dataset.s = ''; setTasks();
 }
-function keepOff(m) {   // push your paddle back so it stops at the puck's edge
-  const dx = m.x - puck.x, dy = m.y - puck.y, d = Math.hypot(dx, dy) || 1, min = RM + RP + 6;
-  if (d < min) { m.x = puck.x + dx / d * min; m.y = puck.y + dy / d * min; m.vx = m.vy = 0; }
+function keepOff(m, gap = 6) {   // push your paddle back so it stops at the puck's edge
+  const dx = m.x - puck.x, dy = m.y - puck.y, d = Math.hypot(dx, dy) || 1, min = RM + RP + gap;
+  if (d < min) { m.x = puck.x + dx / d * min; m.y = puck.y + dy / d * min; if (gap) m.vx = m.vy = 0; }
 }
 let startN = 0;
 async function start() {   // 2 s to try your paddle before the puck can be hit (Mac, Dec 4, 2026)
