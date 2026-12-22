@@ -8,13 +8,13 @@ function makeKeypad(opt) {
   #keypad[hidden] { display: none; }
   #keypad .kp-side { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: var(--g); grid-auto-columns: var(--k); grid-auto-rows: var(--k); touch-action: none; }
   #keypad .kp-l { left: calc(14px + env(safe-area-inset-left, 0px)); } #keypad .kp-r { right: calc(14px + env(safe-area-inset-right, 0px)); }
-  #keypad .kp { position: relative; width: var(--k); height: var(--k); padding: 0; border: none; border-radius: 12px; background: #d9d2e4; box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(30, 20, 50, .25);
+  #keypad .kp { position: relative; width: var(--k); height: var(--k); padding: 0; border: none; border-radius: var(--br); background: var(--shine), #d9d2e4; box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 8px 12px rgba(30, 20, 50, .25);
     pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .06s, box-shadow .06s; cursor: pointer; }
   #keypad .kp i { position: absolute; inset: 4px 5px 9px; border-radius: 9px; background: linear-gradient(#ffffff, #f2eff6); display: flex; align-items: center; justify-content: center; }
   #keypad .kp svg { width: 50%; pointer-events: none; }
-  #keypad .kp.on { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc; } #keypad .kp.on i { background: linear-gradient(#fff6b0, #ffe98a); }
+  #keypad .kp.on { transform: translateY(5px); box-shadow: var(--b3d), 0 1px 0 #a99dbc; } #keypad .kp.on i { background: linear-gradient(#fff6b0, #ffe98a); }
   #keypad .kp.blink:not(.on) { animation: kpBlink .9s ease-in-out infinite; }
-  @keyframes kpBlink { 50% { box-shadow: 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
+  @keyframes kpBlink { 50% { box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
   @media (prefers-reduced-motion: reduce) { #keypad .kp.blink:not(.on) { animation-duration: 2s; } }`;
   document.head.appendChild(css);
   const held = { up: 0, down: 0, left: 0, right: 0 }, el = document.createElement('div'); el.id = 'keypad'; el.hidden = true; document.body.appendChild(el);

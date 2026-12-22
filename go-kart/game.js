@@ -231,16 +231,16 @@ function choose(r) {   // you sit in your ride before the gate; a pop-up says ho
 // how to drive, with no words (Mac, Dec 4, 2026): the four arrow keys of a keyboard. The up key presses in and the road rolls by under the ride,
 // then the left key turns it left and the right key turns it right, with the up key still held.
 const HOW_CSS = `
-  .kc { position: relative; width: var(--k, 60px); aspect-ratio: 1; border-radius: 12px; background: #d9d2e4; box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(74, 59, 92, .2);
+  .kc { position: relative; width: var(--k, 60px); aspect-ratio: 1; border-radius: var(--br); background: var(--shine), #d9d2e4; box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 8px 12px rgba(74, 59, 92, .2);
     border: none; padding: 0; transition: transform .06s, box-shadow .06s; touch-action: none; -webkit-user-select: none; user-select: none; }
   .kc i { position: absolute; inset: 4px 5px 9px; border-radius: 9px; background: linear-gradient(#ffffff, #f2eff6); box-shadow: inset 0 -2px 0 rgba(74, 59, 92, .08);
     display: flex; align-items: center; justify-content: center; transition: background .06s; }   /* the key's top, a little lighter than its sides, like a computer key */
   .kc svg { width: 50%; pointer-events: none; }
-  .kc.on { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); }
+  .kc.on { transform: translateY(5px); box-shadow: var(--b3d), 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); }
   .kc.on i { background: linear-gradient(#fff6b0, #ffe98a); }
   .kc.blink { animation: kcBlink .9s ease-in-out infinite; }
   .kc.blink i { animation: kcBlinkTop .9s ease-in-out infinite; }
-  @keyframes kcBlink { 0%, 100% { box-shadow: 0 6px 0 #a99dbc, 0 8px 12px rgba(74, 59, 92, .2); } 50% { box-shadow: 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
+  @keyframes kcBlink { 0%, 100% { box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 8px 12px rgba(74, 59, 92, .2); } 50% { box-shadow: var(--b3d), 0 6px 0 #a99dbc, 0 0 0 6px #ffe970, 0 0 18px 8px rgba(255, 233, 138, .9); } }
   @keyframes kcBlinkTop { 0%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 50% { background: linear-gradient(#fff6b0, #ffe98a); } }
   .keys { display: grid; grid-template-columns: repeat(3, var(--k)); grid-template-rows: repeat(2, var(--k)); gap: calc(var(--k) * .14); }
   .keys .k-up { grid-column: 2; grid-row: 1; } .keys .k-left { grid-column: 1; grid-row: 2; } .keys .k-down { grid-column: 2; grid-row: 2; } .keys .k-right { grid-column: 3; grid-row: 2; }
@@ -249,11 +249,11 @@ const HOW_CSS = `
   .how .k-up { animation-name: howUp; } .how .k-up i { animation-name: howUpTop; }
   .how .k-left { animation-name: howL; } .how .k-left i { animation-name: howLTop; }
   .how .k-right { animation-name: howR; } .how .k-right i { animation-name: howRTop; }
-  @keyframes howUp { 0%, 7%, 92%, 100% { transform: none; } 8%, 91% { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
+  @keyframes howUp { 0%, 7%, 92%, 100% { transform: none; } 8%, 91% { transform: translateY(5px); box-shadow: var(--b3d), 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
   @keyframes howUpTop { 0%, 7%, 92%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 8%, 91% { background: linear-gradient(#fff6b0, #ffe98a); } }
-  @keyframes howL { 0%, 33%, 52%, 100% { transform: none; } 34%, 51% { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
+  @keyframes howL { 0%, 33%, 52%, 100% { transform: none; } 34%, 51% { transform: translateY(5px); box-shadow: var(--b3d), 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
   @keyframes howLTop { 0%, 33%, 52%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 34%, 51% { background: linear-gradient(#fff6b0, #ffe98a); } }
-  @keyframes howR { 0%, 63%, 82%, 100% { transform: none; } 64%, 81% { transform: translateY(5px); box-shadow: 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
+  @keyframes howR { 0%, 63%, 82%, 100% { transform: none; } 64%, 81% { transform: translateY(5px); box-shadow: var(--b3d), 0 1px 0 #a99dbc, 0 2px 4px rgba(74, 59, 92, .2); } }
   @keyframes howRTop { 0%, 63%, 82%, 100% { background: linear-gradient(#ffffff, #f2eff6); } 64%, 81% { background: linear-gradient(#fff6b0, #ffe98a); } }
   .how .car { width: clamp(150px, 22vw, 210px); height: clamp(96px, 14vw, 132px); display: flex; align-items: flex-end; justify-content: center; border-radius: 18px; overflow: hidden;
     background: #5b5e6c repeating-linear-gradient(#f6f6f6 0 16px, transparent 16px 40px) 50% 0 / 6px 40px repeat-y; animation: howRoad 6s linear infinite; }   /* a bit of road whose middle line rolls by while the up key is held */
@@ -287,7 +287,7 @@ function finish() {   // over the finish line: the ride slows to a stop, then th
   if (window.tbActivity) tbActivity('gokart');   // the health meter (Mac, Dec 16, 2026)
   beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]]);
   SAVE.set('laps', SAVE.get('laps', 0) + 1);
-  setTimeout(() => window.tbTrophy && tbTrophy(['gk1']), 2600);   // trophy for a lap (Mac, Dec 6, 2026)
+  setTimeout(() => window.tbTrophy && tbTrophy(['gk1', SAVE.get('laps', 0) >= 5 && 'gk2'].filter(Boolean)), 2600);   // trophy for a lap (Mac, Dec 6, 2026)
   setTimeout(() => {
     card($('allDone'), ride, 'You did a lap!', `You drove the ${ride.name.toLowerCase()} all the way around the track.`,
       `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Arcade</button>`);
