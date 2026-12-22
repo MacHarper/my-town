@@ -29,6 +29,10 @@ def raw(key, f, q=92):
     im = Image.open(f); ART[key], SIZE[key] = webp(im, q), im.size
 raw('pianoClose', 'school/art/piano/piano-close.jpg', 90); add('musician', 'items/career-musician.webp')
 for k in 'key-white key-black note-quarter note-half note-whole clef'.split(): raw(k, f'school/art/piano/{k}.png')
+# the guitar and the drums: cut by school/guitar_drums_art.py
+raw('guitarClose', 'school/art/guitar/guitar-close.jpg', 88); raw('drumsClose', 'school/art/drums/drums-close.jpg', 88); raw('drumsKit', 'school/art/drums/drums-kit.jpg', 90)
+for i in range(7): raw(f'neck-{i}', f'school/art/guitar/neck-{i}.png', 90)
+for k in 'B S F T1 T2 H C1 C2'.split(): raw('drum-' + k, f'school/art/drums/drum-{k}.png', 92)
 # the Art Room: cut by school/art_room.py
 AR = 'school/art/art-room/'; raw('easel', AR + 'easel.jpg', 90); add('artist', 'items/career-artist.webp'); raw('frame', AR + 'frame.png', 92)
 for k in 'pot-red pot-yellow pot-blue pot-white palette artbrush bristles cup cloth'.split(): raw(k, f'{AR}{k}.png')

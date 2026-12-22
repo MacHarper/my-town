@@ -133,6 +133,11 @@
   .mat { transition: opacity .3s; } .mat .lit { opacity: 0; transition: opacity .2s; } .mat.open .lit { opacity: 1; }
   /* the piano (Mac, Dec 18, 2026) */
   .pk { cursor: pointer; } .pk .face { transition: transform .08s; } .pk.down .face { transform: translateY(9px); }
+  .pnote .halo[opacity="0"], .pk .gl[opacity="0"], #keyGlow[opacity="0"] { display: none; }   /* a glow that is off is not drawn, so the music rolls smoothly */
+  .pk.neck .face, .pk.drum .face { transition: none; } .pk.neck.down .face, .pk.drum.down .face { transform: none; }
+  .pk.neck.down .face { animation: pluck .17s linear; } @keyframes pluck { 25% { transform: translateY(3px); } 75% { transform: translateY(-3px); } }
+  .pk.drum .face { transform-box: fill-box; transform-origin: center; } .pk.drum.down .face { animation: drumhit .17s ease-out; } @keyframes drumhit { 40% { transform: scale(.95); } }
+  .pk.drum.cym.down .face { animation: cymhit .17s ease-in-out; } @keyframes cymhit { 30% { transform: rotate(3deg); } 70% { transform: rotate(-3deg); } }
   .pnote { transition: opacity .25s; } .pnote.miss { opacity: .3; }
   .ppanel { animation: ppanel .5s cubic-bezier(.3, 1.3, .5, 1) backwards; transform-box: view-box; transform-origin: 1000px 510px; } @keyframes ppanel { from { transform: scale(.3); opacity: 0; } }
   .pbeat circle { transition: fill .08s; } .pbeat.lit .b { fill: #ffc94d; }
@@ -186,10 +191,11 @@
   </div>
   <div id="toast"></div>
 @@JS@@
-// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano is the Music Room's piano, #art is the Art Room's easel, #engineering is the Engineering Lab. The other instruments come later (the plan is in games.md).
+// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano, #guitar and #drums are the Music Room's, #art is the Art Room's easel, #engineering is the Engineering Lab. The other instruments come later (the plan is in games.md).
 // Units are 2000 x 1116. Timing and dragging follow activity-rules.md; the frame, dragging and thanks card are the Waste Center's.
-const MODE = /piano/.test(location.hash) ? 'piano' : /art/.test(location.hash) ? 'art' : /engineering/.test(location.hash) && ART['eng-under'] ? 'engineering' : 'science';
+const MODE = /piano/.test(location.hash) ? 'piano' : /guitar/.test(location.hash) ? 'guitar' : /drums/.test(location.hash) ? 'drums' : /art/.test(location.hash) ? 'art' : /engineering/.test(location.hash) && ART['eng-under'] ? 'engineering' : 'science';
 const NS = 'http://www.w3.org/2000/svg';
+const MUSIC = ['piano', 'guitar', 'drums'].includes(MODE);   // the Music Room's instruments all play the same way
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
 const beep = (n, t) => { if (window.tbBeep) tbBeep(n, t); };
 const SAD = [[330, 0, .15], [262, .12, .2]], GOOD = [[523, 0, .12], [659, .1, .12], [784, .2, .2]], TICK = [[880, 0, .06]];
@@ -307,7 +313,7 @@ const LABS = [
 const PIANO = { start: piano, steps: [['copy', 'Copy'], ['song', 'Song']] };
 const EASEL = { start: artRoom, steps: [['mixing', 'Mix'], ['paint', 'Paint'], ['clean', 'Clean'], ['framing', 'Frame']] };
 const ENGINEER = { start: engineering, steps: [['ask', 'Ask'], ['plan', 'Plan'], ['create', 'Create'], ['test', 'Test']] };
-const LAB = MODE === 'piano' ? PIANO : MODE === 'art' ? EASEL : MODE === 'engineering' ? ENGINEER : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
+const LAB = MUSIC ? PIANO : MODE === 'art' ? EASEL : MODE === 'engineering' ? ENGINEER : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
 
 // Lab 1: test each thing at the test spot, see what happens, then put it on the mat that tells about it
 const ITEM = {
@@ -458,7 +464,7 @@ function unsureHint() {   // the guided hand, when a player seems unsure: the ne
   const sort = g.tested || STEPS[step][0] === 'color', m = MATS[T1.items[g.key]], [x, y] = sort ? [m.x + m.w / 2, MY + 90] : [SPOT.x, SPOT.y - 90];
   return { k: g.key + sort, from: tbAt(room, g.at[0], g.at[1] - g.hh / 2), to: tbAt(room, x, y) };
 }
-addEventListener('load', () => tbUnsure('#play', MODE === 'piano' ? pianoHint : MODE === 'art' ? artHint : MODE === 'engineering' ? engUnsure : unsureHint));
+addEventListener('load', () => tbUnsure('#play', MUSIC ? pianoHint : MODE === 'art' ? artHint : MODE === 'engineering' ? engUnsure : unsureHint));
 
 // ---------- Music Room: the piano (Mac, Dec 18, 2026) ----------
 // You see the piano up close, then a split pop-up opens: the notes on a staff above, the keys below. Every note has its letter on it.
@@ -472,12 +478,46 @@ const SONGS = [
   { name: 'Twinkle Twinkle Little Star', notes: 'C1 C1 G1 G1 A1 A1 G2 F1 F1 E1 E1 D1 D1 C2', ms: 850 },
   { name: 'Ode to Joy', notes: 'E1 E1 F1 G1 G1 F1 E1 D1 C1 C1 D1 E1 E1 D1 D2', ms: 800 },
 ];
-const TROPHY = 'pn1', MASTER = 'pn2', TROPHY_AT = .8, PASS_AT = .6, ONBEAT = .34, CLOSE = .6;   // ONBEAT and CLOSE: how far from the line, in beats
+// The guitar (Mac, Dec 22, 2026): the same as the piano, on the 7 boxes of its neck. The drums: tap them on Mac's picture; the notes sit where drum notes go on a staff, with the drum's own letter.
+const GUITAR_SONGS = [
+  { name: 'Hot Cross Buns', notes: 'E1 D1 C2 E1 D1 C2 C1 C1 D1 D1 E1 D1 C2', ms: 950 },
+  { name: 'Are You Sleeping?', notes: 'C1 D1 E1 C1 C1 D1 E1 C1 E1 F1 G2 E1 F1 G2', ms: 900 },
+  { name: 'London Bridge', notes: 'G1 A1 G1 F1 E1 F1 G2 D1 E1 F2 E1 F1 G2', ms: 850 },
+  { name: 'Old MacDonald', notes: 'G1 G1 G1 D1 E1 E1 D2 B1 B1 A1 A1 G4', ms: 800 },
+];
+const DRUM_SONGS = [
+  { name: 'Marching Beat', notes: 'B1 S1 B1 S1 B1 S1 B1 S1 B1 B1 S2', ms: 950 },
+  { name: 'Rock Beat', notes: 'B1 H1 S1 H1 B1 H1 S1 H1 B1 B1 C2', ms: 900 },
+  { name: 'Drum Parade', notes: 'S1 S1 T1 T1 F1 F1 B2 S1 T1 F1 B1 C4', ms: 850 },
+  { name: 'Big Finish', notes: 'B1 H1 S1 H1 B1 H1 S1 C1 S1 T1 F1 B1 S1 B1 C2', ms: 800 },
+];
+// each instrument: its songs, close-up and words. No trophy yet for the guitar and drums (waiting for Mac's pictures): until then the next song opens after one played on the beat
+const INST = {
+  piano: { songs: SONGS, close: 'pianoClose', trophy: 'pn1', master: 'pn2', on: 'the piano', copy: 'Press the glowing key.', song: 'Press each key on the gold line.' },
+  guitar: { songs: GUITAR_SONGS, close: 'guitarClose', on: 'the guitar', copy: 'Press the glowing spot.', song: 'Press each spot on the gold line.' },
+  drums: { songs: DRUM_SONGS, close: 'drumsClose', on: 'the drums', copy: 'Tap the glowing drum.', song: 'Tap each drum on the gold line.' },
+}, I = INST[MODE] || INST.piano;
+// the drums on Mac's picture (its own 1066 x 928 places): k = the letter, at = where the letter goes, tag = its name's place, tap = [x, y, w, h] around the whole drum
+const DRUM = [
+  { p: 'B', k: 'B', name: 'Bass drum', box: [440, 500], at: [632, 612], tag: [604, 544], tap: [470, 500, 246, 385] },
+  { p: 'S', k: 'S', name: 'Snare', box: [244, 482], at: [381, 552], tag: [381, 665], tap: [246, 482, 268, 232] },
+  { p: 'F', k: 'F', name: 'Floor drum', box: [732, 452], at: [869, 522], tag: [869, 690], tap: [730, 452, 276, 345] },
+  { p: 'T1', k: 'T', name: 'Tom', box: [354, 270], at: [445, 312], tag: [445, 408], tap: [350, 270, 188, 198] },
+  { p: 'T2', k: 'T', name: 'Tom', box: [594, 264], at: [690, 310], tag: [690, 408], tap: [590, 264, 200, 206] },
+  { p: 'H', k: 'H', name: 'Hi-hat', box: [36, 352], at: [98, 412], tag: [160, 484], tap: [30, 345, 256, 125], cym: 1 },
+  { p: 'C1', k: 'C', name: 'Cymbal', box: [150, 122], at: [214, 184], tag: [294, 262], tap: [150, 116, 290, 130], cym: 1 },
+  { p: 'C2', k: 'C', name: 'Cymbal', box: [694, 104], at: [932, 172], tag: [848, 278], tap: [690, 100, 316, 160], cym: 1 },
+];
+const KIT = { x: 793.5, y: 24, k: 972 / 928 }, kit = ([x, y]) => [KIT.x + x * KIT.k, KIT.y + y * KIT.k];
+const TROPHY_AT = .8, PASS_AT = .6, ONBEAT = .34, CLOSE = .6;   // ONBEAT and CLOSE: how far from the line, in beats
 const KEYS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], HZ = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392, A: 440, B: 493.88, 'C#': 277.18, 'D#': 311.13, 'F#': 369.99, 'G#': 415.3, 'A#': 466.16 };
 const PB = { x: 90, y: 24, w: 1820, h: 972, split: 520 };                       // the pop-up, and where the keys' half starts
-const ST = { gap: 56, e4: 414, line: 590, beat: 205, x0: 120, x1: 1880 };       // the staff: space between lines, its bottom line, the gold line, how far one beat is
+const ST = { gap: 56, e4: 414, line: 590, beat: 205, x0: 120, x1: 1880, roll: 330, bandUp: 288, bandH: 384, beats: [1600, 74], count: 300, star: 150 };       // the staff: space between lines, its bottom line, the gold line, how far one beat is
 const KB = { x: 139, w: 246, top: 544, bottom: 972 }, BLACK = { 'C#': 1 - .035, 'D#': 2 + .01, 'F#': 4 - .03, 'G#': 5 + .015, 'A#': 6 + .05 };   // the keys; where each black one sits, measured in Mac's picture
-const noteY = k => ST.e4 + ST.gap - KEYS.indexOf(k) * ST.gap / 2, keyX = k => KB.x + (KEYS.indexOf(k) + .5) * KB.w;
+if (MODE === 'guitar') Object.assign(KB, { x: 90, w: 260 });   // the 7 boxes fill the whole pop-up
+if (MODE === 'drums') Object.assign(ST, { e4: 712, line: 335, beat: 160, x0: 120, x1: 768, roll: 214, bandUp: 336, bandH: 440, beats: [327, 166], count: 600, star: 350 });   // the whole drum picture is on the right, the music on the left
+const DRUM_UP = { B: 1, F: 3, S: 5, T: 7, H: 9, C: 10 };   // how many half steps up from the bottom line
+const noteY = k => MODE === 'drums' ? ST.e4 - DRUM_UP[k] * ST.gap / 2 : ST.e4 + ST.gap - KEYS.indexOf(k) * ST.gap / 2, keyX = k => KB.x + (KEYS.indexOf(k) + .5) * KB.w;
 let song = null, pos = 0, want = null, gotIt = null, rolling = null, pac = null;
 
 // a soft piano sound: a few tones together that fade like a struck string
@@ -492,46 +532,88 @@ function pianoTone(f, loud = 1) {
     });
   } catch (e) {}
 }
+// a plucked string: a tiny burst of noise that goes around and around and softens, like a real string shaking
+const PLUCK = {};
+function guitarTone(f, loud = 1) {
+  try {
+    pac = pac || new (window.AudioContext || window.webkitAudioContext)(); if (pac.state === 'suspended') pac.resume();
+    f /= 2;   // a guitar sounds lower than its written notes
+    const sr = pac.sampleRate, key = Math.round(f);
+    if (!PLUCK[key]) {
+      const n = Math.floor(sr * 1.8), b = PLUCK[key] = pac.createBuffer(1, n, sr), d = b.getChannelData(0), N = Math.round(sr / f - .5);
+      let last = 0; for (let i = 0; i < N; i++) d[i] = last = last * .5 + (Math.random() * 2 - 1) * .5;
+      for (let i = N; i < n; i++) d[i] = .997 * .5 * (d[i - N] + (i > N ? d[i - N - 1] : 0));
+      let top = 0; for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(d[i]));
+      for (let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / (sr * .3)) / top;
+    }
+    const s = pac.createBufferSource(), g = pac.createGain(); s.buffer = PLUCK[key]; g.gain.value = .42 * loud; s.connect(g).connect(pac.destination); s.start();
+  } catch (e) {}
+}
+// drum sounds: a falling thump for the drums, a hiss for the cymbals, both for the snare. [from Hz, to Hz, seconds, thump, hiss from Hz, hiss seconds, hiss]
+const HIT = { B: [150, 48, .32, .9], S: [230, 160, .12, .4, 1500, .18, .45], T: [230, 130, .3, .7], F: [140, 75, .42, .8], H: [0, 0, 0, 0, 7500, .09, .35], C: [0, 0, 0, 0, 4200, 1.3, .32] };
+let hiss = null;
+function drumTone(k, loud = 1) {
+  try {
+    pac = pac || new (window.AudioContext || window.webkitAudioContext)(); if (pac.state === 'suspended') pac.resume();
+    const t = pac.currentTime, [a, b, l, v, hf, hl, hv] = HIT[k];
+    if (v) { const o = pac.createOscillator(), g = pac.createGain(); o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + l * .6); g.gain.setValueAtTime(v * loud * .7, t); g.gain.exponentialRampToValueAtTime(.0001, t + l); o.connect(g).connect(pac.destination); o.start(t); o.stop(t + l + .05); }
+    if (hv) {
+      if (!hiss) { hiss = pac.createBuffer(1, pac.sampleRate * 1.5, pac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const s = pac.createBufferSource(), q = pac.createBiquadFilter(), g = pac.createGain(); s.buffer = hiss; q.type = 'highpass'; q.frequency.value = hf;
+      g.gain.setValueAtTime(hv * loud * .7, t); g.gain.exponentialRampToValueAtTime(.0001, t + hl); s.connect(q).connect(g).connect(pac.destination); s.start(t); s.stop(t + hl + .05);
+    }
+  } catch (e) {}
+}
+const playTone = (k, loud) => MODE === 'drums' ? drumTone(k, loud) : MODE === 'guitar' ? guitarTone(HZ[k], loud) : pianoTone(HZ[k], loud);
 function beatAt(b) {   // the metronome: a tick, and its number lights up
   const n = ((b % 4) + 4) % 4; beep([[n ? 1250 : 1800, 0, .05]], 'square');
   room.querySelectorAll('.pbeat').forEach((g, i) => g.classList.toggle('lit', i === n));
 }
 function piano() {
-  const trophy = (window.tbData && tbData.trophies || []).includes(TROPHY), at = trophy ? Math.max(1, SAVE.get('piano', 1)) : 0, def = SONGS[at % SONGS.length];
+  const trophy = (window.tbData && tbData.trophies || []).includes(I.trophy), at = !I.trophy ? SAVE.get(MODE, 0) : trophy ? Math.max(1, SAVE.get(MODE, 1)) : 0, def = I.songs[at % I.songs.length];
   let b = 0; song = { at, name: def.name, ms: def.ms, notes: def.notes.split(' ').map(s => { const n = { k: s[0], beats: +s.slice(1), at: b }; b += n.beats; return n; }) }; song.len = b;
-  scene(photo('pianoClose')); busy = true;
+  scene(photo(I.close)); busy = true;
   G('behind').insertAdjacentHTML('beforeend', `<rect id="pdim" width="2000" height="1116" fill="rgba(43,35,64,.3)" opacity="0" style="transition:opacity .4s"/>`);
   guide(`Let's play ${song.name}!`);
-  setTimeout(() => { G('pdim').setAttribute('opacity', 1); pianoPanel(); beep([[523, 0, .1], [784, .1, .2]]); setTimeout(copySong, 900); }, 1800);   // the piano first, then the pop-up
+  setTimeout(() => { G('pdim').setAttribute('opacity', 1); pianoPanel(); beep([[523, 0, .1], [784, .1, .2]]); setTimeout(copySong, 900); }, 1800);   // the instrument first, then the pop-up
 }
 function pianoPanel() {
   const { x, y, w, h, split } = PB, line = i => ST.e4 - i * ST.gap;
   const staff = [0, 1, 2, 3, 4].map(i => `<rect x="${ST.x0}" y="${line(i) - 2}" width="${ST.x1 - ST.x0}" height="4" rx="2" fill="#8d84a0"/>`).join('');
   const cw = 98, ch = cw * SIZE.clef[1] / SIZE.clef[0], tw = song.name.length * 21 + 60;
-  const beats = [0, 1, 2, 3].map(i => `<g class="pbeat"><circle class="b" cx="${1600 + i * 76}" cy="74" r="32" fill="#f3edf8"/><text x="${1600 + i * 76}" y="87" text-anchor="middle" font-size="36" font-weight="bold" fill="#4a3b5c">${i + 1}</text></g>`).join('');
+  const beats = [0, 1, 2, 3].map(i => `<g class="pbeat"><circle class="b" cx="${ST.beats[0] + i * 76}" cy="${ST.beats[1]}" r="32" fill="#f3edf8"/><text x="${ST.beats[0] + i * 76}" y="${ST.beats[1] + 13}" text-anchor="middle" font-size="36" font-weight="bold" fill="#4a3b5c">${i + 1}</text></g>`).join('');
   const whites = KEYS.map(k => `<g class="pk" data-k="${k}"><g class="face"><image href="${ART['key-white']}" x="${KB.x + KEYS.indexOf(k) * KB.w + 1}" y="${KB.top - 20}" width="${KB.w - 2}" height="${KB.bottom - KB.top + 20}" preserveAspectRatio="none"/>
     <text x="${keyX(k)}" y="${KB.bottom - 50}" text-anchor="middle" font-size="66" font-weight="bold" fill="#4a3b5c">${k}</text></g></g>`).join('');
   const bw = 156 / 202 * KB.w, bh = bw * SIZE['key-black'][1] / SIZE['key-black'][0] * .92;
   const blacks = Object.keys(BLACK).map(k => `<g class="pk" data-k="${k}"><g class="face"><image href="${ART['key-black']}" x="${KB.x + BLACK[k] * KB.w - bw / 2}" y="${KB.top - 14}" width="${bw}" height="${bh}" preserveAspectRatio="none"/></g></g>`).join('');
+  // the part you play: the piano's keys, the guitar's neck (7 boxes) or the drums
+  const gl = (href, box, f) => `<image class="gl" href="${href}" ${box} preserveAspectRatio="none" filter="url(#${f})" opacity="0" pointer-events="none"/>`;
+  const neck = () => KEYS.map((k, i) => { const x = KB.x + i * KB.w, box = `x="${x}" y="${KB.top}" width="${KB.w}" height="${y + h - KB.top}"`, a = ART['neck-' + i];
+    return `<g class="pk neck" data-k="${k}"><g class="face"><image href="${a}" ${box} preserveAspectRatio="none"/>${gl(a, box, 'keyF')}</g><circle cx="${keyX(k)}" cy="${KB.bottom - 66}" r="46" fill="#fff8e6"/><text x="${keyX(k)}" y="${KB.bottom - 43}" text-anchor="middle" font-size="62" font-weight="bold" fill="#4a3b5c">${k}</text></g>`; }).join('');
+  const drums = () => `<image href="${ART.drumsKit}" x="${KIT.x}" y="${KIT.y}" width="${1066 * KIT.k}" height="${972}"/>` + DRUM.map(d => {
+    const a = 'drum-' + d.p, [X, Y] = kit(d.box), box = `x="${X}" y="${Y}" width="${SIZE[a][0] / 2 * KIT.k}" height="${SIZE[a][1] / 2 * KIT.k}"`, [tx, ty] = kit(d.at), [nx, ny] = kit(d.tag), [zx, zy] = kit(d.tap), nw = d.name.length * 15 + 30;
+    return `<g class="pk drum${d.cym ? ' cym' : ''}" data-k="${d.k}"><rect x="${zx}" y="${zy}" width="${d.tap[2] * KIT.k}" height="${d.tap[3] * KIT.k}" rx="60" fill="transparent"/><g class="face">${gl(ART[a], box, 'glowF')}<image href="${ART[a]}" ${box}/>${gl(ART[a], box, 'keyF')}</g>
+      <text x="${tx}" y="${ty + 20}" text-anchor="middle" font-size="56" font-weight="bold" fill="#4a3b5c" pointer-events="none">${d.k}</text>
+      <rect x="${nx - nw / 2}" y="${ny - 20}" width="${nw}" height="40" rx="20" fill="#fff" stroke="#4a3b5c" stroke-width="3"/><text x="${nx}" y="${ny + 8}" text-anchor="middle" font-size="23" font-weight="bold" fill="#4a3b5c">${d.name}</text></g>`; }).join('');
   add(`<g class="ppanel" id="ppanel"><defs>
-      <clipPath id="pclip"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="44"/></clipPath><clipPath id="proll"><rect x="330" y="${y}" width="${ST.x1 - 330}" height="${split - y}"/></clipPath><clipPath id="pkeys"><rect x="${x}" y="${KB.top}" width="${w}" height="${PB.y + PB.h - KB.top}"/></clipPath>
+      <clipPath id="pclip"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="44"/></clipPath><clipPath id="proll"><rect x="${ST.roll}" y="${y}" width="${ST.x1 - ST.roll}" height="${MODE === 'drums' ? h : split - y}"/></clipPath><clipPath id="pkeys"><rect x="${x}" y="${KB.top}" width="${w}" height="${PB.y + PB.h - KB.top}"/></clipPath>
       <filter id="keyF" x="-20%" y="-10%" width="140%" height="120%" color-interpolation-filters="sRGB"><feFlood flood-color="#ffd84a" flood-opacity=".62"/><feComposite in2="SourceAlpha" operator="in"/></filter>
       <filter id="okF" color-interpolation-filters="sRGB"><feFlood flood-color="#4f9c69"/><feComposite in2="SourceAlpha" operator="in"/></filter><filter id="laterF" color-interpolation-filters="sRGB"><feFlood flood-color="#4a86c5"/><feComposite in2="SourceAlpha" operator="in"/></filter>
     </defs>
     <rect x="${x}" y="${y + 10}" width="${w}" height="${h}" rx="44" fill="rgba(43,35,64,.3)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="44" fill="#fff"/>
-    <g clip-path="url(#pclip)"><rect x="${x}" y="${split}" width="${w}" height="${h}" fill="#2b2d33"/><rect x="${x}" y="${split}" width="${w}" height="24" fill="#efc65e"/></g>
+    <g clip-path="url(#pclip)">${MODE === 'drums' ? drums() : `<rect x="${x}" y="${split}" width="${w}" height="${h}" fill="#2b2d33"/><rect x="${x}" y="${split}" width="${w}" height="24" fill="#efc65e"/>${MODE === 'guitar' ? neck() : ''}`}</g>
     <rect x="${x + 34}" y="46" width="${tw}" height="56" rx="28" fill="#2f8ca3"/><text x="${x + 34 + tw / 2}" y="85" text-anchor="middle" font-size="32" font-weight="bold" fill="#fff">${song.name}</text>${beats}
-    <rect x="${ST.line - 62}" y="126" width="124" height="384" rx="30" fill="#fff1c2"/>${staff}<rect x="${ST.line - 3}" y="126" width="6" height="384" rx="3" fill="#ffc94d" opacity=".55"/>
-    <image href="${ART.clef}" x="160" y="${line(1) - ch * .655}" width="${cw}" height="${ch}"/>
+    <rect x="${ST.line - 62}" y="${ST.e4 - ST.bandUp}" width="124" height="${ST.bandH}" rx="30" fill="#fff1c2"/>${staff}<rect x="${ST.line - 3}" y="${ST.e4 - ST.bandUp}" width="6" height="${ST.bandH}" rx="3" fill="#ffc94d" opacity=".55"/>
+    ${MODE === 'drums' ? [0, 26].map(i => `<rect x="${146 + i}" y="${line(3)}" width="14" height="${ST.gap * 2}" rx="3" fill="#241e32"/>`).join('') : `<image href="${ART.clef}" x="160" y="${line(1) - ch * .655}" width="${cw}" height="${ch}"/>`}
     <g clip-path="url(#proll)"><g id="proller">${song.notes.map(noteArt).join('')}${barLines()}</g></g>
-    <g clip-path="url(#pkeys)"><g id="pwhites">${whites}</g><image id="keyGlow" href="${ART['key-white']}" width="${KB.w - 2}" height="${KB.bottom - KB.top + 20}" y="${KB.top - 20}" preserveAspectRatio="none" filter="url(#keyF)" opacity="0" pointer-events="none"/><text id="keyGlowT" y="${KB.bottom - 50}" text-anchor="middle" font-size="66" font-weight="bold" fill="#4a3b5c" pointer-events="none"></text>${blacks}</g>
+    ${MODE !== 'piano' ? '' : `<g clip-path="url(#pkeys)"><g id="pwhites">${whites}</g><image id="keyGlow" href="${ART['key-white']}" width="${KB.w - 2}" height="${KB.bottom - KB.top + 20}" y="${KB.top - 20}" preserveAspectRatio="none" filter="url(#keyF)" opacity="0" pointer-events="none"/><text id="keyGlowT" y="${KB.bottom - 50}" text-anchor="middle" font-size="66" font-weight="bold" fill="#4a3b5c" pointer-events="none"></text>${blacks}</g>`}
   </g>`, G('things'));
   rollTo(-1);
 }
 function noteArt(n, i) {   // Mac's note, its head on its own line or space, with its letter on it
   const key = n.beats === 1 ? 'note-quarter' : n.beats === 2 ? 'note-half' : 'note-whole', [W, H] = SIZE[key], head = { 'note-quarter': .292, 'note-half': .232, 'note-whole': 1 }[key], h = ST.gap * 1.12 / head, w = h * W / H;
-  const x = n.at * ST.beat, y = noteY(n.k), hx = key === 'note-whole' ? 0 : w * .03, open = n.beats > 1;
-  const img = f => `<image href="${ART[key]}" x="${x - w / 2}" y="${y + ST.gap * .56 - h}" width="${w}" height="${h}" ${f || ''}/>`;
+  const down = MODE === 'drums' && DRUM_UP[n.k] >= 5 && n.beats < 4, x = n.at * ST.beat, y = noteY(n.k), hx = key === 'note-whole' ? 0 : w * (down ? -.03 : .03), open = n.beats > 1;   // high drum notes have their stem down
+  const img = f => `<image href="${ART[key]}" x="${x - w / 2}" y="${y + ST.gap * .56 - h}" width="${w}" height="${h}" ${f || ''} ${down ? `transform="rotate(180 ${x} ${y})"` : ''}/>`;
   const low = n.k === 'C' ? `<rect x="${x - 62}" y="${y - 2}" width="124" height="4" rx="2" fill="#8d84a0"/>` : '';   // middle C has its own little line
   return `<g class="pnote" data-i="${i}">${low}${open ? `<ellipse cx="${x - hx}" cy="${y}" rx="${w * .4}" ry="${ST.gap * .42}" fill="#fff"/>` : ''}<g class="halo" opacity="0">${img('filter="url(#glowF)"')}</g><g class="ink">${img()}</g>
     <text x="${x - hx}" y="${y + 14}" text-anchor="middle" font-size="40" font-weight="bold" fill="${open ? '#241e32' : '#fff'}" ${open ? 'stroke="#fff" stroke-width="9" paint-order="stroke" stroke-linejoin="round"' : ''}>${n.k}</text></g>`;
@@ -544,6 +626,7 @@ function barLines() {
 const noteEl = i => room.querySelector(`.pnote[data-i="${i}"]`);
 function rollTo(b) { pos = b; G('proller').setAttribute('transform', `translate(${ST.line - b * ST.beat} 0)`); }
 function showKey(k) {   // this key glows (none: all off)
+  if (MODE !== 'piano') { room.querySelectorAll('.pk .gl').forEach(g => g.setAttribute('opacity', g.closest('.pk').dataset.k === k ? 1 : 0)); return; }
   const g = G('keyGlow'), t = G('keyGlowT'); g.setAttribute('opacity', k ? 1 : 0); t.textContent = k || '';
   if (k) { g.setAttribute('x', KB.x + KEYS.indexOf(k) * KB.w + 1); t.setAttribute('x', keyX(k)); }
 }
@@ -552,11 +635,12 @@ function light(i) {   // the note and its key glow together
   showKey(i == null ? null : song.notes[i].k);
 }
 function inkNote(i, f) { noteEl(i).querySelector('.ink').setAttribute('filter', `url(#${f})`); }
-const pianoHint = () => want == null ? null : { k: 'n' + want, from: tbAt(room, keyX(song.notes[want].k), KB.bottom - 130) };
+const keySpot = k => MODE === 'drums' ? kit(DRUM.find(d => d.k === k).at) : [keyX(k), KB.bottom - 130];   // where the hand points
+const pianoHint = () => want == null ? null : { k: 'n' + want, from: tbAt(room, ...keySpot(song.notes[want].k)) };
 
 // Copy: stop at every note until it is played
 async function copySong() {
-  step = 0; drawTasks(true); busy = false; guide('Press the glowing key.');
+  step = 0; drawTasks(true); busy = false; guide(I.copy);
   for (let i = 0; i < song.notes.length; i++) {
     const n = song.notes[i], prev = song.notes[i - 1]; let hit = false;
     const played = new Promise(res => { gotIt = () => { hit = true; res(); }; });
@@ -569,7 +653,7 @@ async function copySong() {
       k < 1 ? requestAnimationFrame(go) : res();
     })(t0));
     if (!hit) {
-      pianoTone(HZ[n.k], .45);
+      playTone(n.k, .45);
       const help = setTimeout(() => { if (want === i) tbGuide(pianoHint); }, i < 2 ? 500 : 3500);   // the hand shows the first two, then only when you wait
       await played; clearTimeout(help); tbGuideOff();
     }
@@ -582,7 +666,7 @@ async function copySong() {
 // Song: the notes keep rolling; press each key as its note reaches the gold line
 async function playSong() {
   step = 1; drawTasks(true); light(null); song.notes.forEach((n, i) => { n.hit = null; noteEl(i).classList.remove('miss'); noteEl(i).querySelector('.ink').removeAttribute('filter'); });
-  rollTo(-4); guide('Press each key on the gold line.'); busy = false;
+  rollTo(-4); guide(I.song); busy = false;
   let tick = -4, lit = -1; const t0 = performance.now();
   rolling = true;
   await new Promise(res => (function go(now) {
@@ -598,29 +682,29 @@ async function playSong() {
   busy = true;
   if (played < all * PASS_AT) { guide("Good try! Let's play it again."); beep([[523, 0, .12], [587, .12, .2]]); await wait(2400); playSong(); return; }
   step++; drawTasks(); quiet(); starBurst(1000, 320); beep(GOOD);
-  const won = beatN >= Math.ceil(all * TROPHY_AT), got = tbData.trophies || [], has = got.includes(TROPHY);
-  const master = won && song.at >= SONGS.length - 1, left = SONGS.length - 1 - song.at;   // each song waits for the one before, so the last song on the beat means all of them (Mac, Dec 20, 2026)
-  if (won) SAVE.set('piano', song.at + 1);   // a little harder next time
+  const won = beatN >= Math.ceil(all * TROPHY_AT), got = tbData.trophies || [], has = got.includes(I.trophy);
+  const master = won && I.master && song.at >= I.songs.length - 1, left = I.songs.length - 1 - song.at;   // each song waits for the one before, so the last song on the beat means all of them (Mac, Dec 20, 2026)
+  if (won) SAVE.set(MODE, song.at + 1);   // a little harder next time
   await wait(1200); G('ppanel').style.display = 'none'; G('pdim').setAttribute('opacity', 0);
-  payMe(10, 'Played a song on the piano at the School', `You played ${song.name}! ${beatN} of ${all} notes were on the beat.${won || has ? '' : ` Get ${Math.ceil(all * TROPHY_AT)} on the beat to win a trophy.`}${won && left > 0 && !got.includes(MASTER) ? ` Play ${left} more song${left > 1 ? 's' : ''} on the beat to win the Master Pianist trophy.` : ''}`, 'Play the piano again', 'musician', () => { if (won && window.tbTrophy) tbTrophy(master ? [TROPHY, MASTER] : TROPHY); });
+  payMe(10, `Played a song on ${I.on} at the School`, `You played ${song.name}! ${beatN} of ${all} notes were on the beat.${won || has ? '' : ` Get ${Math.ceil(all * TROPHY_AT)} on the beat to ${I.trophy ? 'win a trophy' : 'play a new song'}.`}${won && I.master && left > 0 && !got.includes(I.master) ? ` Play ${left} more song${left > 1 ? 's' : ''} on the beat to win the Master Pianist trophy.` : ''}`, `Play ${I.on} again`, 'musician', () => { if (won && I.trophy && window.tbTrophy) tbTrophy(master ? [I.trophy, I.master] : I.trophy); });
 }
 function countIn(n) {   // 1, 2, 3, 4 before the song starts
   const o = G('pcount'); if (o) o.remove();
-  if (n) add(`<g id="pcount"><g class="pcount"><circle cx="${ST.line}" cy="300" r="86" fill="#ffc94d"/><text x="${ST.line}" y="340" text-anchor="middle" font-size="112" font-weight="bold" fill="#4a3b5c">${n}</text></g></g>`, G('fx'));
+  if (n) add(`<g id="pcount"><g class="pcount"><circle cx="${ST.line}" cy="${ST.count}" r="86" fill="#ffc94d"/><text x="${ST.line}" y="${ST.count + 40}" text-anchor="middle" font-size="112" font-weight="bold" fill="#4a3b5c">${n}</text></g></g>`, G('fx'));
 }
-function pressKey(k) {
-  const g = room.querySelector(`.pk[data-k="${k}"]`); if (!g || !song) return;
-  pianoTone(HZ[k]); g.classList.add('down'); clearTimeout(g.up); g.up = setTimeout(() => g.classList.remove('down'), 170);
+function pressKey(k, el) {
+  const g = el || room.querySelector(`.pk[data-k="${k}"]`); if (!g || !song) return;
+  playTone(k); g.classList.add('down'); clearTimeout(g.up); g.up = setTimeout(() => g.classList.remove('down'), 170);
   if (want != null) { if (k === song.notes[want].k) gotIt(); else { shakeIt(noteEl(want).querySelector('.ink')); } return; }
   if (!rolling) return;
   let best = -1; song.notes.forEach((n, i) => { if (!n.hit && n.k === k && Math.abs(pos - n.at) <= CLOSE && (best < 0 || Math.abs(pos - n.at) < Math.abs(pos - song.notes[best].at))) best = i; });
   if (best < 0) return;
   const n = song.notes[best], on = Math.abs(pos - n.at) <= ONBEAT; n.hit = on ? 'beat' : 'near'; inkNote(best, on ? 'okF' : 'laterF');   // green on the beat, blue a little early or late
-  if (on) { const s = add(`<g class="burst"><polygon points="${starPts(ST.line, 150, 26, 11)}" fill="#ffd34d" style="--bx:0px;--by:-40px"/></g>`, G('fx')); setTimeout(() => s.remove(), 900); }
+  if (on) { const s = add(`<g class="burst"><polygon points="${starPts(ST.line, ST.star, 26, 11)}" fill="#ffd34d" style="--bx:0px;--by:-40px"/></g>`, G('fx')); setTimeout(() => s.remove(), 900); }
 }
-if (MODE === 'piano') {
-  room.addEventListener('pointerdown', e => { const k = e.target.closest('.pk'); if (k) { e.preventDefault(); pressKey(k.dataset.k); } });
-  addEventListener('keydown', e => { const k = e.key.toUpperCase(); if (!e.repeat && !e.metaKey && !e.ctrlKey && KEYS.includes(k)) pressKey(k); });   // on a computer the letter keys play too
+if (MUSIC) {
+  room.addEventListener('pointerdown', e => { const k = e.target.closest('.pk'); if (k) { e.preventDefault(); pressKey(k.dataset.k, k); } });
+  addEventListener('keydown', e => { const k = e.key.toUpperCase(); if (!e.repeat && !e.metaKey && !e.ctrlKey && (MODE === 'drums' ? DRUM_UP[k] : KEYS.includes(k))) pressKey(k); });   // on a computer the letter keys play too
 }
 
 
@@ -1216,8 +1300,8 @@ function payMe(amount, words, say, again, who = 'scientist', after) {
   }, 1400);
 }
 document.getElementById('adAgain').addEventListener('click', () => {
-  if (MODE !== 'piano') return toRoom({ art: 'schoolArt', engineering: 'schoolEngineering' }[MODE] || 'schoolScience');
-  const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true');   // the piano opens again, just like tapping it in the Music Room (Mac, Dec 20, 2026)
+  if (!MUSIC) return toRoom({ art: 'schoolArt', engineering: 'schoolEngineering' }[MODE] || 'schoolScience');
+  const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true');   // the instrument opens again, just like tapping it in the Music Room (Mac, Dec 20, 2026)
   step = 0; ready = false; drawTasks(); piano();
 });
 document.getElementById('adTown').addEventListener('click', () => { location.href = '../index.html#town'; });

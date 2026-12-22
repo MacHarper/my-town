@@ -28,7 +28,29 @@ SHAPES = {
   'board': ['HOMEROOM', [(757, 402), (760, 400), (1298, 400), (1301, 402), (1301, 629), (1308, 631), (1310, 634), (1310, 638), (1307, 641), (750, 641), (747, 638), (747, 632), (757, 628)], []],   # the homeroom's chalkboard and its ledge (Mac, Dec 22, 2026)
   'artDoor': ['ART', [(1560, 357), (1866, 232), (1877, 233), (1877, 1057), (1867, 1056), (1844, 1042), (1844, 1027), (1592, 885), (1574, 887), (1560, 879)], []],
 }
+# the guitar and the drum set (Mac, Dec 22, 2026): too many thin parts to trace by hand, so they are picked out by their colors in Mac's own big picture
+def picked(box, keep, seeds=()):   # box and seeds in the 2720-wide picture; seeds: drum skins, filled in out to their rims
+    im = Image.open('school-art/music.jpg').convert('RGB').crop(box); m = Image.new('L', im.size); p, q = im.load(), m.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if keep(*p[x, y], x + box[0], y + box[1]): q[x, y] = 255
+    m = m.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(7))
+    for x, y in seeds:
+        before = m.histogram()[255]; ImageDraw.floodfill(m, (x - box[0], y - box[1]), 255); assert m.histogram()[255] - before < 45000, ('leaks', x, y)
+    s = 2000 / 2720; at = (round(box[0] * s), round(box[1] * s)); m = m.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS).point(lambda v: 255 if v > 127 else 0)
+    b = m.getbbox(); return [at[0] + b[0], at[1] + b[1] - TOP, b[2] - b[0], b[3] - b[1]], m.crop(b)
+def wood(r, g, b, x, y): return max(r, g, b) < 150 or (y > 700 and (max(r, g, b) - min(r, g, b)) / max(r, g, b) > .42)
+def kitpart(r, g, b, x, y):
+    if x > 755 and y < 905: return False   # the window
+    hi, lo = max(r, g, b), min(r, g, b); s = (hi - lo) / hi if hi else 0
+    return hi < 95 or (r > 110 and g < r * .33) or (s < .13 and 100 < hi < 215) or (s > .45 and r > 150 and g > r * .68 and b < 140)
+SHAPES['guitar'] = ['MUSIC', lambda: picked((1200, 632, 1332, 916), wood), []]
+SHAPES['drums'] = ['MUSIC', lambda: picked((206, 838, 806, 1262), kitpart, [(604, 1130), (502, 1016), (618, 1002), (364, 1006), (422, 1006), (676, 993)]), []]
 def glow(room, pts, front):
+    if callable(pts):
+        box, core = pts(); m = Image.new('L', (box[2] + 32, box[3] + 32), 0); m.paste(core, (16, 16)); inner, outer = m.filter(ImageFilter.MaxFilter(7)), m.filter(ImageFilter.MaxFilter(17))
+        a = ImageChops.lighter(ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82)), inner.point(lambda v: 50 if v > 128 else 0))
+        im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return box, im
     dy = 0 if room == 'ENGINEERING' else TOP; pts = [(x, y - dy) for x, y in pts]; xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     box = [min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)]; at = lambda q, oy=0: [(x - box[0] + 16, y - oy - box[1] + 16) for x, y in q]
     m = Image.new('L', (box[2] + 32, box[3] + 32), 0); ImageDraw.Draw(m).polygon(at(pts), fill=255)
