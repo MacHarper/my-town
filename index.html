@@ -165,8 +165,12 @@
   .rad-bottom { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
   .rad-bottom .xr-say { flex: 1; margin: 0; }
   .rad-next { flex: 0 0 auto; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: var(--b3d), 0 4px 0 #22706a; cursor: pointer; }
-  .rad-next[hidden] { display: none; }
+  .rad-next[hidden], .rad-read[hidden] { display: none; }
+  .rad-next.rad-read { background: var(--shine), #fff; color: #4a3b5c; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; white-space: nowrap; }   /* Read to me, like the Engineering Lab's (Mac, Dec 22, 2026) */
+  @media (max-width: 700px), (max-height: 500px) { #rad .rad-bottom { gap: 8px; } #rad .rad-next { height: 44px; padding: 0 12px; font-size: 14px; } }
+  @media (max-height: 500px) { #rad .rad-bottom { padding-right: 74px; } }   /* phones: Next stays clear of the doll button */
   .rad-next:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #22706a; }
+  .rad-next.rad-read:active { box-shadow: var(--b3d), 0 1px 0 #d9cfe6; }
   .rad-lab { opacity: 0; animation: radIn .4s ease-out forwards; }
   @keyframes radIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .rad-lab { animation: none; opacity: 1; } }
@@ -2437,7 +2441,7 @@ document.addEventListener('click', function (e) {
     <div id="xray" hidden role="dialog" aria-label="X-ray"><div class="xr-card"><div class="xr-top"><h3>X-ray</h3></div>
       <svg id="xrStage" viewBox="-220 0 1020 430" xmlns="http://www.w3.org/2000/svg"></svg><p class="xr-say"></p></div></div>
     <div id="rad" hidden role="dialog" aria-label="Radiology"><div class="xr-card"><div class="xr-top"><h3 id="radTitle">MRI</h3></div>
-      <svg id="radStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="radSay"></p><button class="rad-next" id="radNext">Next</button></div></div></div>
+      <svg id="radStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><button class="rad-next rad-read" id="radRead">Read to me</button><p class="xr-say" id="radSay"></p><button class="rad-next" id="radNext">Next</button></div></div></div>
     <div id="orPop" hidden role="dialog" aria-label="Operating room"><div class="xr-card"><div class="xr-top"><h3 id="orpTitle">Get ready</h3><div id="orpSteps"></div></div>
       <svg id="orpStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="orpSay"></p></div></div></div>
   </div>
@@ -4032,13 +4036,27 @@ function radOpen(id) {
   document.getElementById('rad').hidden = false; document.getElementById('radTitle').textContent = RAD[id].title;
   radStep();
 }
-function radClose() { rad = null; document.getElementById('rad').hidden = true; }
+// Read to me: the device's own voice reads the words on the pop-up, a little slowly, the same as the Engineering Lab (Mac, Dec 22, 2026)
+const radHush = () => { if (window.speechSynthesis) speechSynthesis.cancel(); };
+function radReadAloud() {
+  if (!rad) return; radHush();
+  const R = RAD[rad.id], line = document.getElementById('radSay').textContent;
+  const words = rad.step === 0 ? [line, 'Its parts are: ' + R.labels.map(L => L.t.toLowerCase().replace('x-ray', 'X-ray')).join(', ') + '.']
+    : rad.step === 2 ? [`${rad.id === 'mri' ? 'MRI' : 'CT'} means ${R.long}.`, ...R.facts, 'In this picture you can see: ' + RAD_PIC[R.part].marks.map(L => L.t.toLowerCase()).join(', ') + '.', line] : [line];
+  const voices = speechSynthesis.getVoices().filter(o => /^en[-_]US/i.test(o.lang)), voice = voices.find(o => /Samantha|Google US English|Aria|Jenny/.test(o.name)) || voices.find(o => o.default) || null;
+  words.forEach(w => { const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .85; u.voice = voice; speechSynthesis.speak(u); });   // one sentence at a time, so a long card never cuts off
+}
+document.getElementById('radRead').hidden = !window.speechSynthesis;
+document.getElementById('radRead').addEventListener('click', radReadAloud);
+addEventListener('pagehide', radHush);
+function radClose() { radHush(); rad = null; document.getElementById('rad').hidden = true; }
 function radMap(M) {   // the machine picture fits the left side of the pop-up; room point -> pop-up point
   const [bx, by, bw, bh] = M.box, vx = bx - 20, vy = by - 20, vw = bw + 40, vh = bh + 40, s = Math.min(560 / vw, 480 / vh), ox = 20 + (560 - vw * s) / 2, oy = 20 + (480 - vh * s) / 2;
   return { vb: [vx, vy, vw, vh], s, ox, oy, at: (x, y) => [ox + (x - vx) * s, oy + (y - vy) * s] };
 }
 const radPill = (t, x, y, c = '#4a3b5c', fill = '#fff', fs = 24) => { const w = hospMeasure(t, fs) + 36; return `<rect x="${x - w / 2}" y="${y - 22}" width="${w}" height="44" rx="22" fill="${fill}" stroke="${c}" stroke-width="3.5"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="${c}">${t}</text>`; };
 function radStep() {
+  radHush();
   const R = RAD[rad.id], P = RAD_PIC[R.part], st = document.getElementById('radStage'), say = document.getElementById('radSay'), next = document.getElementById('radNext');
   const m = radMap(R.M), [sx, sy, sw, sh] = RAD_SCREEN;
   const machine = `<rect x="20" y="20" width="560" height="480" rx="22" fill="#fdf1e6"/><svg x="${m.ox}" y="${m.oy}" width="${m.vb[2] * m.s}" height="${m.vb[3] * m.s}" viewBox="${m.vb.join(' ')}"><image href="${HOSP_RAD}" x="0" y="0" width="2000" height="1116" preserveAspectRatio="none"/></svg>`;
@@ -4094,7 +4112,7 @@ function radUp() {
   if (!rad || !rad.held) return; rad.held = false; document.getElementById('radGlow').style.opacity = '';
   const full = Object.values(rad.rows).filter(v => v >= 1).length;
   if (full < radRowsTotal() * .9) {   // not done until you can see the whole picture (no extra time needed once it all shows, Mac Dec 6, 2026): the words say to keep going, and bounce
-    const say = document.getElementById('radSay'); say.textContent = 'Keep sliding until you see the whole ' + RAD[rad.id].part + '.';
+    radHush(); const say = document.getElementById('radSay'); say.textContent = 'Keep sliding until you see the whole ' + RAD[rad.id].part + '.';
     say.classList.remove('nudge'); void say.offsetWidth; say.classList.add('nudge'); return;
   }
   rad.done = true; if (window.tbActivity) tbActivity('scan'); beep([[523, 0, .15], [659, .1, .15], [784, .2, .25]]);
