@@ -62,6 +62,9 @@
   .guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; background: #fffaf5; border-radius: 18px; box-shadow: 0 6px 16px rgba(74, 59, 92, .18);
     padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
   .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: var(--shine), #2f8ca3; box-shadow: var(--b3d), 0 4px 0 #226b7d; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
+  .art-done { position: absolute; left: 84.5%; top: 47%; z-index: 3; min-height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #2f8ca3; box-shadow: var(--b3d), 0 5px 0 #226b7d; color: #fff; font: bold 22px Verdana, Geneva, sans-serif; cursor: pointer; transform: translate(-50%, -50%); transition: transform .1s, box-shadow .1s; }
+  .art-done:active { transform: translate(-50%, calc(-50% + 4px)); box-shadow: var(--b3d), 0 1px 0 #226b7d; }
+  @media (max-width: 600px), (max-height: 500px) { .art-done { min-height: 40px; padding: 0 14px; font-size: 15px; } }
   .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #226b7d; }
   .guide.hide button { pointer-events: none; }
   .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #226b7d; }
@@ -656,12 +659,17 @@ async function startArt(name) {
     for (let i = 0; i < MW * MH2; i++) if (d[i * 4 + 3] > 127) { A.map[i] = r; A.size[r]++; }
     A.cov.push({ c: null, on: new Uint8Array(MW * MH2), n: 0 });
   });
+  // small areas (the flowers' centers) are easier to paint (Mac, Dec 22, 2026): the brush counts as on them a little outside their edge. A.map stays the real shape
+  A.hit = A.map.slice(); const GROW = 5;
+  A.map.forEach((r, i) => { if (r === 255 || !isSmall(r)) return; const x = i % MW, y = i / MW | 0;
+    for (let v = Math.max(0, y - GROW); v <= Math.min(MH2 - 1, y + GROW); v++) for (let u = Math.max(0, x - GROW); u <= Math.min(MW - 1, x + GROW); u++) if (Math.hypot(u - x, v - y) <= GROW) A.hit[v * MW + u] = r; });
   redraw(); table(); busy = false; guide('Mix 3 new colors.'); mixHint();
 }
 // each area is its own layer cut to its own shape; the shapes add up to the whole picture, so painted areas meet with no gap
 function cutOut(r) { const c = A.cutout[r].getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(A.layer[r], 0, 0); c.globalCompositeOperation = 'destination-in'; c.drawImage(A.masks[r], 0, 0); }
 function redraw() { const c = document.getElementById('artCanvas').getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(A.cutout[0], 0, 0); c.globalCompositeOperation = 'lighter'; for (let r = 1; r < A.n; r++) c.drawImage(A.cutout[r], 0, 0); }
-const areaAt = (x, y) => { const u = Math.floor((x - CV.x) / CV.w * A.MW), v = Math.floor((y - CV.y) / CV.h * A.MH); return u < 0 || v < 0 || u >= A.MW || v >= A.MH ? -1 : A.map[v * A.MW + u] === 255 ? -1 : A.map[v * A.MW + u]; };
+const areaAt = (x, y) => { const u = Math.floor((x - CV.x) / CV.w * A.MW), v = Math.floor((y - CV.y) / CV.h * A.MH); return u < 0 || v < 0 || u >= A.MW || v >= A.MH ? -1 : A.hit[v * A.MW + u] === 255 ? -1 : A.hit[v * A.MW + u]; };
+const isSmall = r => A.size[r] < 450;
 
 const glowing = (id, art, cls, where) => add(`<g class="thing ${cls || ''}" data-id="${id}"><g class="ring" filter="url(#glowF)">${art}</g><g class="art">${art}</g></g>`, G(where || 'front'));
 const shade = (x, w) => add(`<ellipse cx="${x}" cy="${STAND - 4}" rx="${w / 2}" ry="9" fill="#7a3f12" opacity=".28"/>`, G('behind'));
@@ -780,6 +788,28 @@ async function dab(i) {
   if (step === 0 && !ready && A.made.size >= MIX_MIN) { stepDone(startPaint); glows(); }   // keep mixing, or start to paint
 }
 function startPaint() { glows(); guide('Paint your picture any way you like.'); }
+// a Done button as soon as something is painted: your art can stay as it is (Mac, Dec 22, 2026)
+function offerDone() { if (A.offered || ready || step !== 1) return; A.offered = true; quiet();   // at the right of the easel, never over the paint pots or the brush
+  const b = document.createElement('button'); b.className = 'art-done'; b.id = 'artDone'; b.textContent = 'Done'; b.onclick = paintDone; guideEl.parentNode.appendChild(b); }
+function paintDone() {   // the water and the cloth come out; you can keep painting until you clean the brush
+  if (ready || step !== 1) return;
+  const b = document.getElementById('artDone'); if (b) b.remove();
+  beep(GOOD); starBurst(1000, 550); [[CUPX, 126], [CLOTHX, 190]].forEach(([x, w]) => shade(x, w));
+  glowing('cup', pic('cup', CUPX, STAND, CUPH) + `<path id="cupTint" transform="translate(${CUPX} ${STAND - CUPH}) scale(${CUPH / 344})" d="M-104 56 Q0 26 104 56 Q0 80 -104 56 Z" fill="#fff" opacity="0"/>`, 'popIn'); glowing('cloth', pic('cloth', CLOTHX, STAND, CLOTHH), 'popIn');
+  const tint = T('cup').querySelector('.ring #cupTint'); if (tint) tint.remove();
+  stepDone(() => { glows(); guide('Clean your brush.'); }); glows();
+}
+// Going to a small area crosses the bigger one around it. If that one was already painted another color, it gets its old paint back when the brush settles on the small area
+function startArea(r) {
+  const v = A.cov[r]; brush.area = r; brush.off = 0;
+  brush.was = !isSmall(r) && v.full && v.full !== brush.c ? { r, at: performance.now(), pic: board(), v: { ...v, on: v.on.slice() } } : null;
+  if (brush.was) brush.was.pic.getContext('2d').drawImage(A.layer[r], 0, 0);
+}
+function unsmear(r) {
+  const w = brush.was; brush.was = null; if (!w || !isSmall(r) || performance.now() - w.at > 1200) return;
+  const c = A.layer[w.r].getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(w.pic, 0, 0); c.globalCompositeOperation = 'source-over';
+  A.cov[w.r] = w.v; A.col[w.r] = w.v.full; cutOut(w.r); redraw();
+}
 function mixHint() {   // the guided hand for the first new color
   const i = Math.max(0, A.holes.findIndex(o => o.a && !o.mix)), from = A.holes[i].a;
   if (!brush.c || brush.c === from) { const k = from === 'yellow' ? 'red' : from ? 'yellow' : 'red'; swipeHint(G('fx'), REST[0] + 160, REST[1], POTS[k] - REST[0] - 160, STAND - 120 - REST[1], 1); }
@@ -791,28 +821,24 @@ const BR = 46;
 function paintAt(x, y, ox, oy, dt, ok) {
   if (!brush.c) return;
   const r = areaAt(x, y);
-  if (brush.area < 0) { if (!ok) return; if (step === 0) { if (!ready) { if (!brush.used) { brush.used = true; showToast('Mix 3 new colors first.'); beep(SAD, 'sine'); } return; } startNext(); } brush.area = r; brush.off = 0; ox = x; oy = y; }
-  else if (r !== brush.area && r >= 0) { brush.off = brush.speed < 600 ? (brush.off || 0) + dt : 0; if (brush.off > (A.cov[brush.area].full === brush.c ? 220 : 650)) { brush.area = r; brush.off = 0; ox = x; oy = y; } }   // staying over another area moves the paint there
+  if (brush.area < 0) { if (!ok) return; if (step === 0) { if (!ready) { if (!brush.used) { brush.used = true; showToast('Mix 3 new colors first.'); beep(SAD, 'sine'); } return; } startNext(); } startArea(r); ox = x; oy = y; }
+  else if (r !== brush.area && r >= 0) { brush.off = brush.speed < 600 ? (brush.off || 0) + dt : 0; if (brush.off > (isSmall(r) ? 130 : isSmall(brush.area) ? 450 : A.cov[brush.area].full === brush.c ? 220 : 650)) { unsmear(r); startArea(r); ox = x; oy = y; } }   // staying over another area moves the paint there
   else brush.off = 0;
   const a = brush.area, v = A.cov[a], col = PAINT[brush.c][1]; if (v.full === brush.c) return;
+  offerDone();
   if (v.c !== brush.c) { v.c = brush.c; v.full = null; v.on.fill(0); v.n = 0; }
   const px = q => (q - CV.x) / CV.w * CV.W, py = q => (q - CV.y) / CV.h * CV.H, c = A.layer[a].getContext('2d'), R = BR / CV.w * CV.W;
   c.strokeStyle = col; c.lineWidth = R * 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(px(ox), py(oy)); c.lineTo(px(x) + .01, py(y)); c.stroke(); cutOut(a); redraw();
   const mr = BR / CV.w * A.MW, n = Math.ceil(Math.hypot(x - ox, y - oy) / 20) + 1;
   for (let i = 0; i <= n; i++) { const mx = (ox + (x - ox) * i / n - CV.x) / CV.w * A.MW, my = (oy + (y - oy) * i / n - CV.y) / CV.h * A.MH;
     for (let v2 = Math.max(0, Math.floor(my - mr)); v2 < Math.min(A.MH, my + mr); v2++) for (let u = Math.max(0, Math.floor(mx - mr)); u < Math.min(A.MW, mx + mr); u++) { const q = v2 * A.MW + u; if (!v.on[q] && A.map[q] === a && Math.hypot(u - mx, v2 - my) < mr) { v.on[q] = 1; v.n++; } } }
-  if (v.n >= A.size[a] * .4) fillArea(a, brush.c, px(x), py(y));
+  if (v.n >= A.size[a] * (isSmall(a) ? .08 : .4)) fillArea(a, brush.c, px(x), py(y));
 }
 async function fillArea(a, k, x, y) {   // 40% painted: the paint spreads to the area's edges
   const v = A.cov[a], c = A.layer[a].getContext('2d'); v.full = k; A.col[a] = k; beep([[660, 0, .08], [880, .07, .14]]); A.filling++;
-  await animate(380, q => { if (v.full !== k) return; c.fillStyle = PAINT[k][1]; c.beginPath(); c.arc(x, y, 60 + q * 1250, 0, 7); c.fill(); cutOut(a); redraw(); });
+  await animate(380, q => { if (v.full !== k || A.cov[a] !== v) return; c.fillStyle = PAINT[k][1]; c.beginPath(); c.arc(x, y, 60 + q * 1250, 0, 7); c.fill(); cutOut(a); redraw(); });
   A.filling--;
-  if (step === 1 && !ready && A.col.every(Boolean) && !A.filling) {   // all painted: the water and the cloth come out; you can keep painting
-    beep(GOOD); starBurst(1000, 550); [[CUPX, 126], [CLOTHX, 190]].forEach(([x, w]) => shade(x, w));
-    glowing('cup', pic('cup', CUPX, STAND, CUPH) + `<path id="cupTint" transform="translate(${CUPX} ${STAND - CUPH}) scale(${CUPH / 344})" d="M-104 56 Q0 26 104 56 Q0 80 -104 56 Z" fill="#fff" opacity="0"/>`, 'popIn'); glowing('cloth', pic('cloth', CLOTHX, STAND, CLOTHH), 'popIn');
-    const tint = T('cup').querySelector('.ring #cupTint'); if (tint) tint.remove();
-    stepDone(() => { glows(); guide('Clean your brush.'); }); glows();
-  }
+  if (step === 1 && !ready && A.col.every(Boolean) && !A.filling) paintDone();   // all painted
 }
 
 // ---------- cleaning the brush: at least 2 seconds in the water, then 2 on the cloth ----------
@@ -877,7 +903,7 @@ function artHint() {   // the guided hand, when a player seems unsure
     const k = h ? pairsLeft(h.a)[0] : Object.keys(POTS).find(q => pairsLeft(q).length); return k ? go('p' + k + i, POTS[k], STAND - 120) : null; }
   if (!brush.c) return go('pot', POTS.red, STAND - 120);
   const r = A.col.findIndex(v => !v); if (r < 0) return null; let sx = 0, sy = 0, n = 0, best = null, bd = 1e9;
-  A.map.forEach((v, i) => { if (v === r) { sx += i % A.MW; sy += i / A.MW | 0; n++; } }); sx /= n; sy /= n; A.map.forEach((v, i) => { if (v === r) { const d = Math.hypot(i % A.MW - sx, (i / A.MW | 0) - sy); if (d < bd) { bd = d; best = i; } } });
+  A.hit.forEach((v, i) => { if (v === r) { sx += i % A.MW; sy += i / A.MW | 0; n++; } }); sx /= n; sy /= n; A.hit.forEach((v, i) => { if (v === r) { const d = Math.hypot(i % A.MW - sx, (i / A.MW | 0) - sy); if (d < bd) { bd = d; best = i; } } });
   return go('a' + r, CV.x + (best % A.MW) / A.MW * CV.w, CV.y + (best / A.MW | 0) / A.MH * CV.h);
 }
 

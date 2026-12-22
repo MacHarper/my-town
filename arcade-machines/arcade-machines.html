@@ -194,6 +194,7 @@
   #tbJobs.open .tj-box { transform: none; }
   #tbJobs h3 { margin: 0 0 20px; text-align: center; font-size: 30px; color: #4a3b5c; }
   #tbJobs .tj-x, #tbTro .tj-x, #tbTroPop .tj-x { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; border: none; border-radius: var(--br); background: var(--shine), #5f5a6b; box-shadow: var(--b3d), 0 4px 0 #46424f; cursor: pointer; }
+  .tj-x { z-index: 5; }   /* the X is always on top: a pop-up's title or picture never covers it (Mac, Dec 22, 2026) */
   #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
   #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
@@ -677,8 +678,11 @@
   ];
   window.tbItems = ITEMS;
   const PEEL = 'banana-peel';
-  window.tbItemPic = id => (/^trophy-/.test(id) && window.tbTrophyPic && tbTrophyPic(id.slice(7))) || ROOT + 'items/' + id + '.webp';   // trophies use their trophy picture
-  const item = id => ITEMS.find(i => i.id === id) || { id, name: id };
+  // paintings hanging in My Closet: id art-<flowers|balloon|boat>, kept in data.art (Mac, Dec 22, 2026); tbFramed: each one in its frame, made by My Closet
+  const ARTS = { flowers: 'Flowers painting', balloon: 'Hot air balloon painting', boat: 'Sailboat painting' }, artKey = id => /^art-/.test(id || '') && ARTS[id.slice(4)] ? id.slice(4) : null;
+  window.tbFramed = {};
+  window.tbItemPic = id => (artKey(id) && (tbFramed[artKey(id)] || (data.art || {})[artKey(id)])) || (/^trophy-/.test(id) && window.tbTrophyPic && tbTrophyPic(id.slice(7))) || ROOT + 'items/' + id + '.webp';   // trophies use their trophy picture
+  const item = id => ITEMS.find(i => i.id === id) || { id, name: artKey(id) ? ARTS[artKey(id)] : id };
 
   // ---- money: start with $20; every change is a line in the list ----
   if (typeof data.money !== 'number') { data.money = 500; data.ledger = [{ w: 'Starting money', a: 500 }]; tbSave(); }   // TEMPORARY: 500 for testing (Mac, Dec 3, 2026); was 20
@@ -1355,8 +1359,8 @@
   // ---- Trash (Mac, Dec 15, 2026): drag a thing onto the trash button (a tap only shows how). A pop-up asks first: OK throws it away, the X keeps it.
   // Then it is gone for good, with no money back, as if you never had it: the stores sell it again, a trophy turns gray and can be won again.
   // Never clothes or hair (they are not things in the backpack), and food asks to be eaten instead. Things on the closet shelf go into the backpack first;
-  // games are dragged from the Arcade's game cards and vehicles from My Closet (tbCarry). ----
-  const binThings = () => [...data.backpack, ...data.games];
+  // games are dragged from the Arcade's game cards, vehicles and paintings from My Closet (tbCarry). ----
+  const binThings = () => [...data.backpack, ...data.games, ...Object.keys(data.art || {}).map(k => 'art-' + k)];
   window.tbAskTrash = (id, x, y) => {   // x, y: where you let go of it
     const it = item(id); if (!binThings().includes(id)) return;
     if (id === PEEL) { closePanels(); return toss(id, x === undefined ? null : { left: x - 48, top: y - 48, width: 96, height: 96 }); }   // a banana peel goes straight in, no pop-up (Mac, Dec 16, 2026)
@@ -1376,6 +1380,7 @@
     if (shelfAt >= 0) data.shelf[shelfAt] = null;
     else { const k = data.backpack.indexOf(id); if (k >= 0) data.backpack.splice(k, 1); }
     data.games = data.games.filter(x => x !== id);
+    if (artKey(id) && data.art) delete data.art[artKey(id)];
     if (/^trophy-/.test(id)) {   // back to gray until you win it again
       const t = id.slice(7); data.trophies = data.trophies.filter(x => x !== t);
       if (t === 'vt2') data.petHeroFrom = data.ledger.filter(l => l.a > 0 && /Vet Clinic/.test(l.p || l.w)).length;   // Pet Hero: 10 more animals

@@ -53,6 +53,7 @@ if '// @@GAME@@' not in s:
   .ok.back-pick { background: var(--shine), #4a9be0; box-shadow: var(--b3d), 0 5px 0 #3479b8; }
   .ok.back-pick:active { box-shadow: var(--b3d), 0 1px 0 #3479b8; }
   @media (max-width: 560px) { .pick-grid { grid-template-columns: repeat(2, 1fr); } .ride-card { aspect-ratio: 1.3; } }
+  .pick-panel { max-height: 96%; overflow-y: auto; box-sizing: border-box; } .pick-panel > * { flex: none; }   /* phones: the card scrolls, so every button can be reached (Mac, Dec 22, 2026) */
 """
     i = s.index('</style>\n</head>'); s = s[:i] + css + s[i:]
     i = s.index('// @@GAME@@\n'); j = s.index('// ---------- the frame:')

@@ -14,7 +14,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const WIN = 5, HALF = .7625, LEN = 2.74, NETD = LEN / 2, NETH = .19, Z0 = 3.35, CAM = 1.2, F = 3946, CX = 910, CY = 220;
 const S = .8, OX = 1000 - CX * S, OY = 1116 - 1010 * S;   // the table picture (from y 990 of Mac's picture) drawn 0.8 as big, at the bottom
 const FASTEST = .55;   // the shortest time (slow-motion seconds) a ball takes to cross the table in a rally
-const PD = -.25, CD = LEN + .2, BR = .028, G = 9.8, SLOW = .45;   // your paddle's plane, the computer's plane, the ball's size, gravity, slow motion
+const PD = -.25, CD = LEN + .2, BR = .028, G = 9.8, SLOW = .4725;   // your paddle's plane, the computer's plane, the ball's size, gravity, slow motion
 const scr = (X, Y, D) => { const z = Z0 + D, k = F / z; return { x: OX + (CX + X * k) * S, y: OY + (CY + (CAM - Y) * k - 990) * S, k: k * S }; };
 const NETBOX = { x: OX + 150 * S, y: OY + 65 * S, w: 1515 * S, h: 215 * S };   // the net laid over a ball behind it
 const BOARD = { x: 34, y: 30, w: 380 };
@@ -173,8 +173,9 @@ function step(dt) {
     else point('me');
   }
 }
+// 5% harder (Mac, Dec 22, 2026): the whole game runs 5% faster (SLOW) and the computer misses 5% less often
 function newCpuMiss() {   // how the computer plays the next ball: a short wait before it moves, a little off sometimes
-  cpu.wait = .18 + Math.random() * .12; cpu.err = Math.random() < .25 ? (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .08) : (Math.random() - .5) * .06;
+  cpu.wait = .18 + Math.random() * .12; cpu.err = Math.random() < .2375 ? (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .08) : (Math.random() - .5) * .06;
 }
 async function point(who) {
   state = 'point';
