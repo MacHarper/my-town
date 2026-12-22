@@ -63,13 +63,20 @@
     padding: 10px 22px; font-size: clamp(14px, 2.2cqw, 24px); font-weight: bold; color: #4a3b5c; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
   .guide .keep-done { margin-left: 14px; min-height: 46px; padding: 0 22px; border: none; border-radius: var(--br); background: var(--shine), #2f8ca3; box-shadow: var(--b3d), 0 4px 0 #226b7d; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; cursor: pointer; pointer-events: auto; vertical-align: middle; transition: transform .1s, box-shadow .1s; }
   .guide .keep-done:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #226b7d; }
-  .guide.hide .keep-done { pointer-events: none; }
+  .guide.hide button { pointer-events: none; }
   .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #226b7d; }
   .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
   @media (max-height: 600px) { .guide { bottom: 4px; padding: 2px 10px; font-size: 11px; line-height: 1.3; white-space: nowrap; } .guide * { font-size: inherit; } }   /* phones: below the mats */
-  .boxed .guide { bottom: 2.8%; background: none; box-shadow: none; }
+  /* in the Engineering Lab's white box: the words in the middle of the white space under the picture (--mid), Read to me on their left, Next on their right (Mac, Dec 22, 2026) */
+  .boxed .guide { --gy: -50%; top: calc(var(--mid, 973) / 1116 * 100%); bottom: auto; transform: translate(-50%, -50%); width: 90%; padding: 0; background: none; box-shadow: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2cqw; white-space: normal; text-align: center; line-height: 1.35; }
+  .boxed .guide .say { grid-column: 2; grid-row: 1; max-width: 46cqw; text-wrap: balance; }
+  .boxed .guide button { margin: 0; white-space: nowrap; font-size: clamp(11px, 1.8cqw, 20px); }
+  .boxed .guide .read-me { grid-column: 1; grid-row: 1; justify-self: start; } .boxed .guide .keep-done:not(.read-me) { grid-column: 3; grid-row: 1; justify-self: end; }
+  @media (max-height: 600px) { .boxed .guide { width: 92%; grid-template-columns: auto 1fr auto; gap: 6px; font-size: 10px; line-height: 1.2; } .boxed .guide .say { max-width: none; } .boxed .guide button { min-height: 30px; padding: 0 8px; font-size: 10px; white-space: normal; max-width: 92px; } }   /* phones */
+  .guide .read-me { margin: 0 14px 0 0; background: var(--shine), #fff; color: #4a3b5c; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; }
+  .guide .read-me:active { box-shadow: var(--b3d), 0 1px 0 #d9cfe6; }
   .guide.nudge { animation: nudge .45s ease-out; }
-  @keyframes nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.12); } }
+  @keyframes nudge { 0%, 100% { transform: translate(-50%, var(--gy, 0)) scale(1); } 40% { transform: translate(-50%, var(--gy, 0)) scale(1.12); } }
   .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
   .readout.show { opacity: 1; }
   .burst polygon { transform-box: fill-box; transform-origin: center; animation: burst .8s ease-out forwards; }
@@ -207,12 +214,21 @@ function moveTo(g, dx, dy, ms, scale) {
 }
 
 // ---------- guide line and toast ----------
-function guide(text, big, onDone, label) {   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
+// Read to me: the device's own voice reads the words, a little slowly (Mac, Dec 22, 2026)
+const hush = () => { if (window.speechSynthesis) speechSynthesis.cancel(); };
+function readAloud(text) {
+  hush(); const u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().filter(o => /^en[-_]US/i.test(o.lang)); u.lang = 'en-US'; u.rate = .85;
+  u.voice = v.find(o => /Samantha|Google US English|Aria|Jenny/.test(o.name)) || v.find(o => o.default) || null; speechSynthesis.speak(u);
+}
+addEventListener('pagehide', hush);
+function guide(text, big, onDone, label, aloud) {   // aloud: what Read to me says, when it is more than the words on the line
+  hush();   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
   guideEl.classList.add('hide');
-  setTimeout(() => { guideEl.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
+  setTimeout(() => { guideEl.innerHTML = '<span class="say"></span>'; guideEl.firstChild.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
+    if (MODE === 'engineering' && window.speechSynthesis) { const b = document.createElement('button'); b.className = 'keep-done read-me'; b.textContent = 'Read to me'; b.onclick = () => readAloud(aloud || text); guideEl.prepend(b); }
     if (onDone) { const b = document.createElement('button'); b.className = 'keep-done'; b.textContent = label || 'Done'; b.onclick = () => { b.remove(); quiet(); onDone(); }; guideEl.appendChild(b); } }, guideEl.textContent ? 250 : 0);
 }
-function quiet() { guideEl.classList.add('hide'); }
+function quiet() { hush(); guideEl.classList.add('hide'); }
 function nudge() { guideEl.classList.remove('nudge'); void guideEl.offsetWidth; guideEl.classList.add('nudge'); beep(SAD, 'sine'); }
 let toastTimer;
 function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), tbReadMs(msg)); }
@@ -888,6 +904,7 @@ const engHint = (k, x, y, X, Y) => { R.hint = { k, x, y, X, Y }; swipeHint(G('fx
 const noHint = () => { swipeHintOff(); R.hint = null; };
 const engUnsure = () => { const h = R && !busy && !drag && R.hint; return h ? { k: h.k, from: tbAt(room, h.x, h.y), to: tbAt(room, h.X, h.Y) } : null; };
 const goOn = (words, button, f) => guide(words, false, f, button);   // waits for you
+const nextTap = words => new Promise(res => goOn(words, 'Next', res));   // new words come only after Next, so there is time to read (Mac, Dec 22, 2026)
 
 // the engineering design process: a round board like a color memory game (Mac, Dec 21, 2026). The part you are on lights up with its own note, done parts wear a check
 const DP = { x: 1685, y: 372, R: 196, r: 104, g: 22 };
@@ -905,7 +922,8 @@ function stepBoard(cur) {
 function lightUp(i) { stepBoard(i); beep([[DPC[i][3], 0, .22], [DPC[i][3], .45, .22]], 'triangle'); }
 // Ask, Plan and Test all sit in one white box over the lab table: the moving picture (or the cards) on the left, the board on the right, nothing else
 const BD = { x: 90, y: 112, w: 1330, h: 742, s: 1330 / 2000 };
-function whiteBox(cur) {
+function whiteBox(cur, mid = 973) {   // mid: the middle of the white space under the picture
+  guideEl.style.setProperty('--mid', mid);
   scene(engPhoto('table') + '<rect width="2000" height="1116" fill="#fffaf5" opacity=".35"/><rect x="50" y="44" width="1900" height="1056" rx="44" fill="rgba(74,59,92,.18)"/><rect x="50" y="36" width="1900" height="1056" rx="44" fill="#fffaf5"/>'); quiet(); document.body.classList.add('boxed');   // the words sit in the white box too (Mac, Dec 22, 2026)
   if (cur != null) lightUp(cur);
 }
@@ -940,16 +958,19 @@ const pool = k => { const h = 44 * Math.max(0, Math.min(1, k)), y = PIT.floor - 
 // ---------- Ask ----------
 async function askIt() {
   busy = true; lab(0, ground({ plant: 'well' })); const s = G('screen'), q = c => s.querySelector('.' + c);
-  await wait(900); guide(R.say[0]);
-  await animate(5200, k => { q('drops').innerHTML = dropsAt(k * 5.2); q('murk').setAttribute('opacity', Math.max(0, k - .3) / .7 * .84); });
-  guide(R.say[1]); await animate(1600, k => { q('well').setAttribute('opacity', 1 - k); q('sick').setAttribute('opacity', k); q('drops').innerHTML = dropsAt(5.2 + k * 1.6); });
-  await wait(tbReadMs(R.say[1]) * .5);
+  await wait(900); const t0 = performance.now(); let sick = 0;   // the picture keeps moving while you read
+  const flow = now => {
+    if (!s.isConnected || !q('drops')) return; const t = Math.max(0, now - t0) / 1000, k = sick ? Math.min(1, Math.max(0, now - sick) / 1600) : 0;
+    q('drops').innerHTML = dropsAt(t); q('murk').setAttribute('opacity', Math.max(k, Math.min(1, Math.max(0, t - 1.56) / 3.64)) * .84);
+    q('well').setAttribute('opacity', 1 - k); q('sick').setAttribute('opacity', k); requestAnimationFrame(flow);
+  };
+  requestAnimationFrame(flow); await nextTap(R.say[0]); sick = performance.now(); await nextTap(R.say[1]);
   engineerTag(); beep(GOOD);   // the kind of engineer who solves this problem, under the board; the problem stays in the picture (no doll screen: Mac, Dec 21, 2026)
   busy = false; goOn(`This is a job for an ${R.type.toLowerCase()}.`, 'What should we ask?', questions);
 }
 function questions() {
-  G('screen').innerHTML = ''; setTimeout(() => guide('What should we ask?', true), 300);
-  mix(R.ask).forEach((a, i) => {
+  G('screen').innerHTML = ''; const asks = mix(R.ask); setTimeout(() => guide('What should we ask?', true, null, '', ['What should we ask?', ...asks.map(a => a.text.join(' '))].join(' ')), 300);
+  asks.forEach((a, i) => {
     const w = 640, x = BD.x + i * (w + 50), y = BD.y + 20, id = 'ask-' + i;
     const g = thing(id, `<path d="M${x + 40} ${y} H${x + w - 40} Q${x + w} ${y} ${x + w} ${y + 40} V${y + 610} Q${x + w} ${y + 650} ${x + w - 40} ${y + 650} H${x + 110} L${x + 50} ${y + 696} L${x + 62} ${y + 650} H${x + 40} Q${x} ${y + 650} ${x} ${y + 610} V${y + 40} Q${x} ${y} ${x + 40} ${y}Z" fill="#e4f1f4"/><svg x="${x + 34}" y="${y + 30}" width="${w - 68}" height="${(w - 68) * .558}" viewBox="0 0 2000 1116">${a.art()}</svg>${a.text.map((t, j) => `<text x="${x + w / 2}" y="${y + 452 + j * 62}" text-anchor="middle" font-size="42" font-weight="bold" fill="#2b2340">${t}</text>`).join('')}`, 'on');
     g.style.cursor = 'pointer';
@@ -964,7 +985,8 @@ const planCard = (i, n) => { const { w, h } = CARD, [t, a] = R.plan[i]; return `
 function planIt() {
   busy = false; document.getElementById('toast').classList.remove('show'); whiteBox(1); engineerTag(); const X = [300, 755, 1210], Y0 = 440, Y1 = 850; let n = 0;
   add(`<g id="planRow"><g id="slots">${X.map((x, i) => `<g><rect x="${x - CARD.w / 2}" y="${Y0 - CARD.h}" width="${CARD.w}" height="${CARD.h}" rx="26" fill="#fff" stroke="#b9abc9" stroke-width="5" stroke-dasharray="16 14"/><text x="${x}" y="${Y0 - 110}" text-anchor="middle" font-size="130" font-weight="bold" fill="#e2d9ec">${i + 1}</text></g>`).join('')}<path d="M523 285h9M978 285h9" stroke="#b9abc9" stroke-width="10" stroke-linecap="round"/></g></g>`, G('behind'));
-  guide('Put the steps in order.'); let order = mix([0, 1, 2]); if (order.every((v, i) => v === i)) order = [1, 2, 0];
+  let order = mix([0, 1, 2]); if (order.every((v, i) => v === i)) order = [1, 2, 0];
+  guide('Put the steps in order.', false, null, '', ['Put the steps in order', ...order.map(i => R.plan[i][0])].join('. ') + '.');
   order.forEach((i, j) => {
     const id = 'plan-' + i, g = part(id, '', X[j], Y1, CARD.h, planCard(i));
     HANDLERS[id] = { drop: d => {
@@ -1043,12 +1065,12 @@ function waterTest() {
       setTimeout(() => { if (!drag && G('canSh')) G('canSh').setAttribute('opacity', .2); }, 280);
       if (used < RUB_MIN || end) { setTimeout(() => { if (!drag) { cancelAnimationFrame(raf); G('rain').innerHTML = ''; } }, 400); return false; }
       end = true; busy = true; noHint(); g.classList.remove('pick', 'on'); goBack(g); const t0 = used; quiet(); beep(GOOD);
-      setTimeout(() => { cancelAnimationFrame(raf); G('rain').innerHTML = ''; drops.innerHTML = pool(1); guide('The liner stops the chemicals. The water stays clean!'); }, 700); wait(4200).then(beforeAfter); return true;
+      setTimeout(() => { cancelAnimationFrame(raf); G('rain').innerHTML = ''; drops.innerHTML = pool(1); nextTap('The liner stops the chemicals. The water stays clean!').then(beforeAfter); }, 700); return true;
     },
   };
 }
 async function beforeAfter() {   // the same picture twice: the problem, and the problem solved
-  whiteBox(); const w = 880, h = w * .558, y = 270;
+  whiteBox(null, 926); const w = 880, h = w * .558, y = 270;
   add(`${[['Before', 90, '#d9534a', ground({ dirty: 1, plant: 'sick' })], ['After', 1030, '#5fae7a', ground({ lined: true, caught: true, plant: 'well' })]].map(([t, x, c, a], i) => `<g id="ba${i}" opacity="0"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 2000 1116">${a}</svg>${tag(x + w / 2, 150, t, c, 44)}</g>`).join('')}`, G('behind'));
   await animate(500, k => G('ba0').setAttribute('opacity', k)); await wait(900); await animate(500, k => G('ba1').setAttribute('opacity', k)); beep(GOOD); starBurst(1460, 480); await wait(700);
   busy = false; goOn('We solved the problem!', 'Done', () => { SAVE.set('problem', SAVE.get('problem', 0) + 1); payMe(10, R.paid, R.thanks, 'Help with another problem', 'engineer'); document.getElementById('adCareer').textContent = R.type; });
