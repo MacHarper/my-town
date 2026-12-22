@@ -7,6 +7,7 @@ OUT = 'go-kart/go-kart.html'
 d = lambda f: 'data:image/webp;base64,' + base64.b64encode(open(f, 'rb').read()).decode()
 art = {'frontWagon': d('go-kart/art/front-wagon.webp'), 'frontBike': d('go-kart/art/front-bike.webp'),
        'frontKart': d('go-kart/art/front-kart.webp'), 'frontBumper': d('go-kart/art/front-bumper.webp'),
+       **{k: d(f'go-kart/art/s-{k}.webp') for k in ('tree', 'bush', 'cone', 'light', 'flag', 'treeline')},   # the scenery (go-kart/cut_scenery.py)
        'dept': re.search(r"const DEPT_LOGO = '([^']+)'", open('index.html').read()).group(1)}
 art_js = 'const ART = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in art.items()) + '};\n'
 game = open('tools/keypad.js').read() + open('go-kart/game.js').read()
