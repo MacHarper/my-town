@@ -234,3 +234,7 @@ The piano (`school/school.html#piano`) is the model. Guitar, trumpet, drums and 
 - **The toolbar is away** while you play an arcade machine or drive a kart.
 - **Arcade machines**: the front of only the machine you tapped, a zoom into its screen, a black screen with pixel words, $5 a game, Back to Arcade. The buttons are the same as in every other game (Mac, Dec 18, 2026): the green Buy button with the money card and the Arcade's blue Back to Arcade with its logo, never pixel buttons. Games there are our own, with their own names and pictures, never copies of famous games. Their names are not shown in the room.
 - **The Back to town icon** keeps its own shape (never squeezed into a square).
+
+## 18. Trophies (Mac, Dec 22, 2026; a game rule)
+- **Every trophy base is the same brown**: the Hockey Champ base (front `#934917`, shaded side `#813b14`, top and rim `#b86123`). Only the color matches; each base keeps its own shape, and the trophy on top is never recolored.
+- Every new trophy: after cutting its picture, add its line to `BASES` in `tools/trophy_bases.py` and run it with the trophy's id. Say these colors in the Gemini prompt too.
