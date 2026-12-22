@@ -5,9 +5,10 @@ Claude's rules for keeping every screen of My Town looking like one game. Set No
 **How activities work** (dragging tools, how much rubbing finishes a step, timing, pacing, Thanks and money cards, sounds): see [activity-rules.md](activity-rules.md). The Vet Clinic is the standard for every building (Mac, Nov 25, 2026).
 
 ## The look in one line
-Soft children's illustration with flat, bright colors (soft, not faded), rounded shapes, no outer outlines, and depth from soft shadows a little darker than the color they sit on. Everything is matte, with no shine, glow or 3D look.
+Soft children's illustration with flat, bright colors (soft, not faded), rounded shapes, no outer outlines, and depth from soft shadows a little darker than the color they sit on. Pictures are matte, with no shine, glow or 3D look (buttons have their own thin light line: see Buttons).
 
-## Shapes and icons (drawn in code)
+## Shapes and icons (small button icons and effects only)
+Items, tools, machines and scenes are always Mac's own pictures, never drawn (activity-rules.md section 10).
 - Filled shapes only. No outline around the outside of anything: the edge is just the color meeting the background.
 - Two tones per part: the main color, plus one soft shadow shape about 12% darker on the lower or inner side. One small lighter spot at most, for a highlight.
 - Inside detail lines (seams, doors, pockets) are the part's color about 20% darker, thin, with rounded ends. Never black, gray or brown unless that is the part's color.
@@ -77,7 +78,7 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 
 ## Buttons (raised pop-outs)
 - Crisp and flat like the town buildings (Mac, Dec 15, 2026), never puffy or clay: solid color, a thin light top edge like the roof trim, a thin darker bottom (`--b3d`) and slightly rounded 10 px corners (`--br`), no border line. Both are set once in tools/toolbar.html. Every button in every game uses this style (Dress Up's trash and All Done are the model).
-- Raised: a solid bottom edge `0 4px 0` in the darker shade, plus a soft drop shadow `0 8px 18px rgba(74, 59, 92, .15)`.
+- Raised: a solid bottom edge in the darker shade (`--b3d`) and one faint light line along the top (`--shine`; Mac, Dec 18, 2026; activity-rules.md section 11). Buttons in pop-ups also have a soft drop shadow `0 8px 18px rgba(74, 59, 92, .15)`; toolbar, top bar and town map buttons have no blurry shadow.
 - Press: moves down 3 to 4 px and the edge shrinks to 1 px.
 - Hover or focus: the icon lifts 2 to 3 px and tilts a little.
 - At least 44 px tall and wide (48 or more for main buttons). Icons first; a word under an icon is fine for tabs.
