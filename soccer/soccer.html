@@ -1523,7 +1523,7 @@
   document.body.appendChild(play);
   { const hb = play.querySelector('.tp-health'); hb.innerHTML = $('tbHealthBtn').querySelector('svg').outerHTML + '<span>Check your health</span>';
     hb.onclick = () => { closePlay(); setTimeout(() => $('tbHealthBtn').click(), 120); }; }
-  const closePlay = () => { if (hlIntroDue) { hlIntroDue = false; setTimeout(healthIntro, 450); } play.classList.remove('open'); play.setAttribute('aria-hidden', 'true'); setTimeout(() => { if (!play.classList.contains('open')) resetEat(); }, 250); };
+  const closePlay = () => { if (hlIntroDue) { hlIntroDue = false; if (window.leaveShop) leaveShop();   /* the arrow at the health button must show */ setTimeout(healthIntro, 450); } play.classList.remove('open'); play.setAttribute('aria-hidden', 'true'); setTimeout(() => { if (!play.classList.contains('open')) resetEat(); }, 250); };
   window.tbAskPlay = (id, bought) => {   // bought: just bought at the store
     const it = item(id); if (!it.play) return false;
     closePanels();
@@ -1542,6 +1542,19 @@
     play.classList.add('open'); play.setAttribute('aria-hidden', 'false');
     beep([[587, 0, .08], [784, .07, .12]]);
     return true;
+  };
+  // food you just bought (Mac, Dec 22, 2026): eat it now, or put it in your backpack. It is in neither until you pick, so a full backpack can still eat.
+  window.tbAskEat = (id, saved) => {   // saved(img): it went into the backpack (the store flies the picture there)
+    const it = item(id), tx = play.querySelector('.tp-text'), go = play.querySelector('.tp-go'), save = play.querySelector('.tp-save'); closePanels(); resetEat();
+    play.querySelector('img').src = tbItemPic(id); play.querySelector('#tpName').textContent = `You got ${/s$|^Spaghetti|^Grilled|Salad$|Stir-Fry$|Pizza$|Cream$|Cheesecake$|Cake$/.test(it.name) ? '' : 'a '}${it.name}!`;
+    tx.textContent = 'Do you want to eat it now or put it in your backpack?'; tx.hidden = false; play.querySelector('.tp-x').hidden = true;
+    go.classList.remove('to-pc'); go.textContent = 'Eat it'; go.onclick = () => { save.hidden = true; eatTreat(id); };
+    save.textContent = 'Put in backpack'; save.hidden = false;
+    save.onclick = () => {
+      if (!tbAddItem(id)) { wiggle(save); beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast('Your backpack is full.'); return; }
+      if (saved) saved(play.querySelector('img')); closePlay(); beep([[659, 0, .1], [880, .08, .1], [1175, .16, .25]]);
+    };
+    play.classList.add('open'); play.setAttribute('aria-hidden', 'false');
   };
   // ---- other things in the backpack: tap one and a pop-up says what it is and where to use it (Mac, Nov 26, 2026) ----
   const USE = {
