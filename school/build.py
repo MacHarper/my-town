@@ -39,17 +39,17 @@ for k in 'pot-red pot-yellow pot-blue pot-white palette artbrush bristles cup cl
 for k, n in {'balloon': 9, 'flowers': 10, 'boat': 8}.items():
     raw('art-' + k, f'{AR}{k}.jpg', 90)
     for i in [*range(n), 'lines']: ART[f'{k}-{i}'] = 'data:image/png;base64,' + base64.b64encode(open(f'{AR}{k}-{i}.png', 'rb').read()).decode()
-# every thing in the lab is one of Mac's pictures
-for k in 'sticks jar sponge sock shopbag box cola pressplate'.split(): add(k, f'waste-center/art/items/{k}.png')
-for k, f in {'padlock': 'junk-padlock', 'rope': 'dog-rope', 'spoon': 'junk-spoon', 'pan': 'junk-saucepan', 'bottle': 'junk-metal-bottle', 'crate': 'junk-red-bin', 'wcan': 'junk-watering-can',
-             'thermos': 'junk-thermos', 'radio': 'junk-radio', 'lamp': 'junk-desk-lamp', 'flashlight': 'made-flashlight'}.items(): add(k, f'items/{f}.webp')
+# the Science Lab: cut by school/science_art.py from Mac's sheets (Dec 22, 2026); not trimmed, so the four umbrellas and three mirrors line up
+SC = 'school/art/science/'
+for f in sorted(os.listdir(SC)):
+    if f.endswith('.png'): raw(f[:-4], SC + f, 90)
+for k in 'sanitation engineer teacher doctor waitress'.split(): add(k, f'items/career-{k}.webp')
 # the Engineering Lab's problems: they go in once all of Mac's pictures are in (school-art/engineering-lab-plan.md). ENG_ART and OUT: a test build with stand-ins, never the real file
 EN = os.environ.get('ENG_ART', 'school/art/engineering/')
 if os.path.exists(EN + 'under.jpg'):
     for f in sorted(os.listdir(EN)):
         if f.endswith(('.png', '.jpg')) and f != 'whiteboard.jpg': raw('eng-' + f[:-4], EN + f, 90)
-    add('engineer', 'items/career-engineer.webp')
-    raw('eng-landfill', 'school/art/engineering-landfill.jpg', 90)   # the bulldozer's place at the landfill, like the Waste Center's
+        raw('eng-landfill', 'school/art/engineering-landfill.jpg', 90)   # the bulldozer's place at the landfill, like the Waste Center's
     for k in 'dozer bag truck'.split(): add('eng-' + k, f'waste-center/art/items/{k}.png', 900)
     add('eng-can', 'items/junk-watering-can.webp')
 art = 'const ART = {\n' + ''.join(f"  '{k}': '{v}',\n" for k, v in ART.items()) + '};\nconst SIZE = ' + json.dumps(SIZE) + ';\n'

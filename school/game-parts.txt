@@ -161,6 +161,9 @@
   .dp-halo { animation: dpHalo 1.6s ease-in-out infinite; } @keyframes dpHalo { 50% { opacity: .55; } } .dp-flash { opacity: 0; animation: dpFlash .45s ease-out 2; } @keyframes dpFlash { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }   /* the lit part of the engineering board */
   @media (prefers-reduced-motion: reduce) { .dp-halo, .dp-flash { animation: none; } }
   .eng-point { animation: engPoint .8s ease-in-out infinite; } .eng-point.back { animation-name: engBack; } @keyframes engPoint { 50% { transform: translateX(-14px); } } @keyframes engBack { 50% { transform: translateX(14px); } }   /* the arrow at the step you are on */
+  /* the Science Lab (Mac, Dec 22, 2026): the thing somebody needs is a gray shape until it is made of something */
+  #labUnder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; will-change: transform; } #room.overPhoto { position: relative; will-change: transform; }
+  .ghost image { filter: url(#gray); } #stage { transform-box: view-box; transform-origin: 670px 930px; } #stage.popMade { animation: popMade .5s cubic-bezier(.3, 1.5, .5, 1); } @keyframes popMade { from { transform: scale(.9); } } @media (prefers-reduced-motion: reduce) { #stage.popMade { animation: none; } }
 
 @@HTML@@
   <div class="frame" id="frame">
@@ -271,7 +274,6 @@ const photo = k => `<image href="${ART[k]}" x="0" y="0" width="2000" height="111
 let lastSwipe = null;
 room.addEventListener('pointerdown', () => swipeHintOff());
 const held = d => [d.g.at ? d.g.at[0] + d.x - d.x0 : d.x, d.g.at ? d.g.at[1] - d.g.hh / 2 + d.y - d.y0 : d.y];   // the middle of the thing in your hand
-const nameIt = d => { const [x, y] = held(d); readout(x, y - d.g.hh / 2 - 50, ITEM[d.g.key].name); };   // its name rides above it
 function nextStep(f) { setTimeout(() => { step++; drawTasks(true); busy = false; f(); }, 1100); }
 
 // ---------- the swipe hint (Mac, Dec 6, 2026): a finger shows how to flick, so you don't need to read. Shared by Soccer and Basketball ----------
@@ -307,162 +309,192 @@ function swipeHintOff() { if (swipeG) { swipeG.remove(); swipeG = null; cancelAn
 // ---------- Science Lab (Mac, Dec 18, 2026) ----------
 // Each time you help the scientist you do the next lab in the list, then it starts over. To add a lab: give it its steps and its start function.
 const LABS = [
-  { id: 'materials', start: materials, steps: [['touch', 'Touch'], ['press', 'Press'], ['bend', 'Bend'], ['light', 'Light'], ['shine', 'Shine'], ['color', 'Color']],
-    paid: 'Sorted materials in the Science Lab at the School', say: 'Scientists sort materials by what they are like. You looked at how things feel, bend, shine and let light through!' },
+  { id: 'materials', start: makeRound, steps: [['umbrella', 'Umbrella'], ['window', 'Window'], ['pillow', 'Pillow'], ['jumprope', 'Jump rope'], ['mirror', 'Mirror']],
+    paid: 'Tested materials in the Science Lab at the School', say: 'Scientists test materials to find out what they can do. You found the best one for every job!' },
 ];
 const PIANO = { start: piano, steps: [['copy', 'Copy'], ['song', 'Song']] };
 const EASEL = { start: artRoom, steps: [['mixing', 'Mix'], ['paint', 'Paint'], ['clean', 'Clean'], ['framing', 'Frame']] };
 const ENGINEER = { start: engineering, steps: [['ask', 'Ask'], ['plan', 'Plan'], ['create', 'Create'], ['test', 'Test']] };
 const LAB = MUSIC ? PIANO : MODE === 'art' ? EASEL : MODE === 'engineering' ? ENGINEER : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
 
-// Lab 1: test each thing at the test spot, see what happens, then put it on the mat that tells about it
-const ITEM = {
-  sticks: { name: 'Sticks', h: 170 }, jar: { name: 'Glass jar', h: 190 }, sponge: { name: 'Sponge', h: 120 }, sock: { name: 'Sock', h: 180 }, padlock: { name: 'Lock', h: 160 },
-  rope: { name: 'Rope', h: 190 }, spoon: { name: 'Spoon', h: 190 }, shopbag: { name: 'Plastic bag', h: 190 }, box: { name: 'Box', h: 130 }, pan: { name: 'Metal pan', h: 130 }, bottle: { name: 'Metal bottle', h: 190 },
-  crate: { name: 'Red crate', h: 140 }, cola: { name: 'Red can', h: 140 }, wcan: { name: 'Blue watering can', h: 160 }, thermos: { name: 'Blue bottle', h: 180 }, radio: { name: 'Yellow radio', h: 180 }, lamp: { name: 'Yellow lamp', h: 180 },
+// Lab 1: What should it be made of? (Mac, Dec 22, 2026; pictures cut by school/science_art.py.) Someone in town needs a thing, shown as a gray shape.
+// Drag one of three materials onto it and it is made of that. Then you test it yourself: pour, shine, press or swing (at least 2 seconds, it ends when you let go).
+// A wrong pick shows why it fails, then you pick again. At the end everything you made is being used.
+const TEAL = '#2f8ca3', PANEL = { x: 80, y: 36, w: 1180, h: 938 }, FLOOR = 930, MID = 670;
+const MATERIAL = { paper: ['Paper', 'm-paper', '#c79a2e'], sponge: ['Sponge', 'm-sponge', '#d9791e'], plastic: ['Plastic', 'm-plastic', '#2f86c4'], wood: ['Wood', 'm-wood', '#96562a'], frosted: ['Frosted glass', 'win-frosted', '#6f8fce'],
+  clear: ['Clear glass', 'win-clear', '#3f97cf'], rock: ['Rock', 'm-rock', '#6b7075'], metal: ['Metal', 'm-metal', '#76858f'], cotton: ['Cotton', 'm-cotton', '#d4718a'], rope: ['Rope', 'm-rope', '#b0752f'], yarn: ['Yarn', 'm-yarn', '#7d4fa8'] };
+const bit = (k, x, y, w, h, o) => `<image href="${ART[k]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" ${o || ''}/>`;
+const doll = (who, cx, h, bottom = FLOOR, cls = '') => `<g class="${cls}">${pic(who, cx, bottom, h)}</g>`;
+const Q = (root, c) => root.querySelector('.' + c), show = (e, v) => { if (e) e.setAttribute('opacity', v); };
+const clip = (v, a, b) => Math.max(a, Math.min(b, v));
+const beam = (x0, y0, h0, x1, y1, h1) => `${x0},${y0 - h0} ${x1},${y1 - h1} ${x1},${y1 + h1} ${x0},${y0 + h0}`;
+const UM = { h: 580, y: 250, top: 305, half: 282, drop: 201 }, umb = (k, cls, o) => bit('umb-' + k, MID - 293.5, UM.y, 587, UM.h, `class="${cls}" ${o || ''}`);   // the hand holds the umbrella's handle
+const WN = { x: 290, y: 90, w: 760, h: 730, ox: 412, oy: 171, s: 519 };   // the window's frame, and its opening
+const PL = { x: 730, w: 560, h: 386, dip: 96 };
+const RP = { x0: MID - 463.5, w: 927, y: 835, k: 927 / 1812, H: 340 };   // the rope's handles are at the hands of the two people turning it
+const MR = { x: 720, w: 492, h: 780, y: 163, cy: 492, rx: 180, ry: 266 };
+const ROUNDS = {
+  umbrella: {
+    ask: 'What would make a good umbrella?', from: ['paper', 'sponge', 'plastic'], right: 'plastic', test: 'Pour water on the umbrella.', tool: ['t-can', 'Watering can', '#0f8576', 300],
+    say: { paper: 'The paper got soggy. It is not waterproof.', sponge: 'The sponge drips. It is not waterproof.', plastic: 'The water rolls off. Plastic is waterproof!' },
+    build: m => `<g class="pud"></g>${m ? umb(m, 'u1') + (m === 'paper' ? umb('soggy', 'u2', 'opacity="0"') : '') : `<g class="ghost">${umb('plastic', '')}</g>`}${doll('sanitation', 586, 430)}<g class="rain"></g>`,
+    hold(x, y) { const on = Math.abs(x - 120 - MID) < 370 && y < 620; return on ? { x: clip(x, MID - 180, MID + 420), y: Math.min(y, 165), a: -40, on } : { x, y, a: 0, on }; },
+    tick(root, m, p, dt, t) {
+      const rain = Q(root, 'rain'), R = L.rain = L.rain || [], surf = x => UM.top + UM.drop * ((x - MID) / UM.half) ** 2;
+      const put = (x, y, vy, st) => { if (R.length > 70) return; const e = add(bit('t-drop', -11, -30, 22, 32), rain); R.push({ e, x, y, vy, st, hit: UM.top + 10 }); };
+      if (t && t.on) for (L.due = (L.due || 0) + dt; L.due > 42; L.due -= 42) { put(t.x - 120 + rnd([-34, -20, -6, 8, 22]) + Math.random() * 10, t.y + 60, 120, 'fall');
+        if (m !== 'plastic' && p > .35 && Math.random() < .55) put(MID - 210 + Math.random() * 330, 600, 40, 'drip'); }
+      for (const d of [...R]) {
+        if (d.st === 'slide') { d.x += d.dir * dt * .5; d.y = surf(d.x) - 2; if (Math.abs(d.x - MID) > UM.half + 6) { d.st = 'off'; d.vy = 60; } }
+        else { d.vy += dt * 1.5; d.y += d.vy * dt / 1000; }
+        const over = Math.abs(d.x - MID) < UM.half; let end = d.y > FLOOR - 6;
+        if (d.st === 'fall' && over && d.y > surf(d.x)) { if (m === 'plastic') { d.st = 'slide'; d.dir = d.x < MID ? -1 : 1; } else end = true; }
+        if (d.st === 'drip' && Math.abs(d.x - 586) < 80 && d.y > 540 + Math.random() * 200) end = true;
+        d.e.setAttribute('transform', `translate(${d.x.toFixed(1)} ${d.y.toFixed(1)})`); if (end) { d.e.remove(); R.splice(R.indexOf(d), 1); }
+      }
+      if (m === 'paper') { const k = clip((p - .3) / .3, 0, 1); show(Q(root, 'u2'), k); show(Q(root, 'u1'), 1 - clip((k - .5) * 2, 0, 1)); }
+      const g = Q(root, 'pud'); if (!g.firstChild) g.innerHTML = (m === 'plastic' ? [MID - 345, MID + 345] : [586]).map(x => `<g data-x="${x}">${bit('t-puddle', -1, -.6, 2, 1)}</g>`).join('');
+      [...g.children].forEach(e => { const w = (m === 'plastic' ? 105 : 190) * clip((p - .15) / .85, 0.01, 1); e.setAttribute('transform', `translate(${e.dataset.x} ${FLOOR + 2}) scale(${w} ${w * .32})`); });
+    },
+  },
+  window: {
+    ask: 'What would make a good window?', from: ['wood', 'frosted', 'clear'], right: 'clear', test: 'Shine the light on the window.', tool: ['t-flashlight', 'Flashlight', '#d9661a', 380],
+    say: { wood: 'No light gets through wood. It is opaque.', frosted: 'Only some light gets through. It is translucent.', clear: 'Light goes right through. It is transparent!' },
+    build(m, end) {
+      const { x, y, w, h, ox, oy, s } = WN, all = `x="${ox - 6}" y="${oy - 6}" width="${s + 12}" height="${s + 12}"`;
+      return `${end ? '' : doll('teacher', 190, 400)}<defs><clipPath id="winC"><rect ${all} rx="26"/></clipPath><mask id="winM"><rect ${all} fill="#fff"/><circle class="hole" r="0" fill="${m === 'frosted' ? '#777' : '#000'}" filter="url(#soft)"/></mask></defs>
+        ${m ? `<g clip-path="url(#winC)"><rect ${all} fill="#bfe3f3"/><g ${m === 'frosted' ? 'filter="url(#fog)"' : ''}>${pic('t-flower', MID, oy + s + 4, 430)}</g>${end ? '' : `<rect ${all} fill="#1d2947" opacity=".9" mask="url(#winM)"/>`}
+          ${bit('win-' + m, ox - 9, oy - 9, s + 18, s + 18, `opacity="${{ wood: 1, frosted: .5, clear: .3 }[m]}"`)}<circle class="glow" r="0" fill="#ffe27a" opacity="${{ wood: .5, frosted: .4, clear: .16 }[m]}" filter="url(#soft)"/></g>`
+          : `<rect ${all} rx="26" fill="#dfe5ea"/>`}${bit('win-frame', x, y, w, h)}<polygon class="ray" fill="#ffe27a" opacity="0"/>`;
+    },
+    hold(x, y) { const sx = x - 480, on = sx > WN.ox - 90 && sx < WN.ox + WN.s + 90 && y > WN.oy - 90 && y < WN.oy + WN.s + 90; return { x, y, a: 0, on, sx: clip(sx, WN.ox + 60, WN.ox + WN.s - 60), sy: clip(y, WN.oy + 60, WN.oy + WN.s - 60) }; },
+    tick(root, m, p, dt, t) { spotlight(root, t, 170); },
+  },
+  pillow: {
+    ask: 'What would make a good pillow?', from: ['rock', 'metal', 'cotton'], right: 'cotton', test: 'Press down on the pillow.', tool: ['t-press', 'Press', '#1f6fc4', 230],
+    say: { rock: 'Rock is hard. It does not squish.', metal: 'Metal is hard. It does not squish.', cotton: 'Cotton is soft. It squishes!' },
+    build: (m, end) => `${end ? '' : doll('doctor', 210, 420)}<g class="${m ? '' : 'ghost'}">${m === 'cotton' ? pic('pil-squished', PL.x, FLOOR, 366, 'class="p2" opacity="0"') : ''}${bit('pil-' + (m || 'cotton'), PL.x - PL.w / 2, FLOOR - PL.h, PL.w, PL.h, 'class="p1"')}</g>`,
+    hold(x, y) {   // the press lines up over the pillow by itself; how far down it goes is up to your hand and the pillow
+      const top = FLOOR - PL.h + 14, ph = 134, on = Math.abs(x - PL.x) < 330 && y > 200; if (!on) return { x, y, a: 0, on, d: 0 };
+      const soft = L.mat === 'cotton', d = clip(y + ph - top, 0, soft ? PL.dip : 0), push = !soft && y + ph > top; return { x: PL.x + (push ? Math.sin(performance.now() / 28) * 3 : 0), y: Math.min(y, top - ph + d), a: 0, on: push || d > 30, d };
+    },
+    tick(root, m, p, dt, t) { if (m !== 'cotton') return; const k = t ? t.d / PL.dip : 0, a = Q(root, 'p1'); L.sq = (L.sq || 0) + (k - (L.sq || 0)) * Math.min(1, dt / 70);
+      const h = PL.h * (1 - .1 * L.sq); a.setAttribute('height', h); a.setAttribute('y', FLOOR - h); show(Q(root, 'p2'), L.sq > .3 ? 1 : 0); show(a, 1 - clip((L.sq - .3) / .35, 0, 1)); },
+  },
+  jumprope: {
+    ask: 'What would make a good jump rope?', from: ['wood', 'metal', 'rope'], right: 'rope', test: 'Swing the jump rope.',
+    say: { wood: 'Wood is stiff. It does not bend.', metal: 'This metal is stiff. It does not bend.', rope: 'Rope is flexible. It bends!' },
+    build(m) {
+      const k = m || 'rope', H = (k === 'rope' ? 480 : 160) * RP.k, cy = 80 * RP.k, a = 281 * RP.k, W = RP.w, art = bit('jump-' + k, 0, -cy, W, H);
+      const cut = (i, x, w) => `<svg x="${x}" y="-60" width="${w}" height="400" viewBox="${x} -60 ${w} 400">${art}</svg>`, ends = cut(0, 0, a) + cut(1, W - a, a), line = cut(2, a - 1, W - 2 * a + 2);
+      const at = `transform="translate(${RP.x0} ${RP.y})"`, half = cls => `<g ${at} class="${cls}"><g class="rp">${line}</g></g>`;
+      return `${doll('engineer', 165, RP.H)}${doll('scientist', 1175, RP.H)}${m ? half('rb') : ''}${doll('musician', MID, RP.H, FLOOR, 'hop')}${m ? half('rf') : ''}<g ${at} class="${m ? 'ends' : 'ghost'}">${ends}${m ? '' : `<g transform="scale(1 .5)">${line}</g>`}</g>`;
+    },
+    tick(root, m, p, dt) {
+      const s = L.swing = L.swing || { f: 0, v: 0 }; if (L.end) s.v = .0062; else s.v *= Math.pow(.997, dt);
+      if (!L.end && s.v < .0012 && !L.pull) { const r = s.f % (2 * Math.PI); if (r > .05 && r < 2 * Math.PI - .05 && m === 'rope') s.v = .0024; else if (s.v < .0004) { s.v = 0; s.f = 0; } }
+      s.f += s.v * dt; const c = Math.cos(s.f), lively = clip(s.v / .003, 0, 1), hop = Q(root, 'hop');
+      if (m === 'rope') {
+        const y = c > 0 ? c * .53 : c * 1.42, front = Math.sin(s.f) <= 0; root.querySelectorAll('.rp').forEach(e => e.setAttribute('transform', `scale(1 ${Math.abs(y) < .07 ? .07 * Math.sign(y || 1) : y.toFixed(3)})`));
+        show(Q(root, 'rf'), front ? 1 : 0); show(Q(root, 'rb'), front ? 0 : 1); hop.setAttribute('transform', `translate(0 ${(-72 * Math.max(0, c) ** 1.5 * lively).toFixed(1)})`);
+      } else {   // a stiff stick can't go around: it only knocks into the jumper
+        const up = Math.abs(Math.sin(s.f)) * 46 * lively, T = `translate(${RP.x0} ${(RP.y - up).toFixed(1)})`; ['rf', 'ends'].forEach(k => Q(root, k).setAttribute('transform', T)); show(Q(root, 'rb'), 0);
+        hop.setAttribute('transform', `rotate(${(Math.sin(s.f * 2) * 4 * lively).toFixed(2)} ${MID} ${FLOOR})`);
+      }
+    },
+  },
+  mirror: {
+    ask: 'What would make a good mirror?', from: ['wood', 'yarn', 'metal'], right: 'metal', test: 'Shine the light on the mirror.', tool: ['t-flashlight', 'Flashlight', '#d9661a', 380],
+    say: { wood: 'Wood is dull. Light does not bounce off.', yarn: 'Yarn is dull. Light does not bounce off.', metal: 'Metal is reflective. Light bounces off!' },
+    build: (m, end) => `${end ? '' : doll('waitress', 230, 430)}<defs><clipPath id="mirC"><ellipse cx="${MR.x}" cy="${MR.cy}" rx="${MR.rx}" ry="${MR.ry}"/></clipPath></defs><g class="${m ? '' : 'ghost'}">${bit('mir-' + (m || 'metal'), MR.x - MR.w / 2, MR.y, MR.w, MR.h)}</g>
+      ${m ? `<g clip-path="url(#mirC)"><g class="me" opacity="${end ? .6 : 0}">${m === 'metal' ? pic(end ? 'scientist' : 'waitress', MR.x, MR.cy + 330, 560) : ''}</g><circle class="glow" r="0" fill="#ffe27a" opacity="${m === 'metal' ? .75 : .32}" filter="url(#soft)"/></g>` : ''}<polygon class="ray" fill="#ffe27a" opacity="0"/><g class="back" opacity="0"></g>`,
+    hold(x, y) { const sx = x - 480, on = Math.abs(sx - MR.x) < MR.rx + 90 && Math.abs(y - MR.cy) < MR.ry + 60; return { x, y, a: 0, on, sx: clip(sx, MR.x - 90, MR.x + 90), sy: clip(y, MR.cy - 160, MR.cy + 160) }; },
+    tick(root, m, p, dt, t) {
+      spotlight(root, t, 95); if (m !== 'metal') return; const b = Q(root, 'back'); show(Q(root, 'me'), .6 * clip(p * 1.6, 0, 1)); show(b, t && t.on ? 1 : 0);
+      if (t && t.on) b.innerHTML = `<polygon points="${t.sx - 60},${t.sy - 50} ${t.sx + 60},${t.sy + 20} 1258,${t.sy - 170} 1258,${t.sy - 400}" clip-path="url(#panelC)" fill="#ffe27a" opacity=".55"/>${[[-40, -50, 30], [34, -14, 20], [-14, 34, 16]].map(([a, c, r]) => `<polygon points="${starPts(t.sx + a, t.sy + c, r, r * .3)}" fill="#fff"/>`).join('')}`;
+    },
+  },
 };
-const TEAL = '#2f8ca3', SPOT = { x: 1300, y: 726 };
-const TESTS = {
-  touch: { items: { sticks: 'rough', jar: 'smooth', sponge: 'rough' }, ask: 'Is it rough or smooth?',
-    mats: { rough: ['Rough', 'It has bumps'], smooth: ['Smooth', 'It has no bumps'] }, why: { rough: 'It has bumps. It is rough.', smooth: 'It has no bumps. It is smooth.' } },
-  press: { items: { padlock: 'hard', sponge: 'soft', sock: 'soft' }, ask: 'Is it hard or soft?',
-    mats: { hard: ['Hard', 'It keeps its shape'], soft: ['Soft', 'It squishes'] }, why: { hard: 'It did not squish. It is hard.', soft: 'It squished. It is soft.' } },
-  bend: { items: { rope: 'flexible', spoon: 'stiff', shopbag: 'flexible' }, ask: 'Does it bend?',
-    mats: { flexible: ['Flexible', 'It bends'], stiff: ['Stiff', 'It does not bend'] }, why: { flexible: 'It bends. It is flexible.', stiff: 'It does not bend. It is stiff.' } },
-  light: { items: { jar: 'transparent', shopbag: 'translucent', box: 'opaque' }, ask: 'How much light goes through?',
-    mats: { transparent: ['Transparent', 'Light goes through'], translucent: ['Translucent', 'Some light goes through'], opaque: ['Opaque', 'No light goes through'] },
-    why: { transparent: 'The light goes through. It is transparent.', translucent: 'Only some light goes through. It is translucent.', opaque: 'No light goes through. It is opaque.' } },
-  shine: { items: { bottle: 'reflective', sock: 'dull', pan: 'reflective' }, ask: 'Does light bounce off it?',
-    mats: { reflective: ['Reflective', 'Light bounces off'], dull: ['Not reflective', 'Light does not bounce'] }, why: { reflective: 'Light bounces off. It is reflective.', dull: 'Light does not bounce off. It is not reflective.' } },
-  color: { items: { crate: 'red', wcan: 'blue', radio: 'yellow', thermos: 'blue', lamp: 'yellow', cola: 'red' }, ask: 'Sort the things by color.',
-    mats: { red: ['Red', '', '#d9534a'], blue: ['Blue', '', '#3f86c9'], yellow: ['Yellow', '', '#d99a1e'] }, why: { red: 'This one is red.', blue: 'This one is blue.', yellow: 'This one is yellow.' } },
-};
-let T1 = null, MATS = {}, onSpot = null, left = 0;
-function put(id, k, x, y, s = 1, cls = 'pick') {
-  const g = thing(id, `<g transform="translate(${x} ${y}) scale(${s})">${png(k, ITEM[k].h)}</g>`, cls); g.at = [x, y]; g.key = k; g.hh = ITEM[k].h * s; return g;
+function spotlight(root, t, r) {   // the flashlight's light: from its front end to the place it shines on
+  const on = t && t.on; ['hole', 'glow'].forEach(c => { const e = Q(root, c); if (!e) return; e.setAttribute('r', on ? r : 0); if (on) { e.setAttribute('cx', t.sx); e.setAttribute('cy', t.sy); } });
+  const y = Q(root, 'ray'); y.setAttribute('opacity', on ? .38 : 0); if (on) y.setAttribute('points', beam(t.x - 178, t.y, 62, t.sx + r * .75, t.sy, r * .62));
 }
-const MY = 788, MH = 192;   // the mats on the table
-function materials() {
-  const kind = STEPS[step][0]; T1 = TESTS[kind]; onSpot = null; MATS = {};
-  scene(photo('table'));
-  const names = Object.keys(T1.mats), w = names.length === 2 ? 620 : 560, gap = 60, x0 = 1000 - (names.length * w + (names.length - 1) * gap) / 2;
-  names.forEach((n, i) => {
-    const [label, sub, c = TEAL] = T1.mats[n], x = x0 + i * (w + gap); MATS[n] = { x, w, n: 0 };
-    MATS[n].g = add(`<g class="mat" data-mat="${n}"><rect x="${x}" y="${MY + 8}" width="${w}" height="${MH}" rx="26" fill="rgba(20,24,30,.28)"/><rect x="${x}" y="${MY}" width="${w}" height="${MH}" rx="26" fill="#fffaf5"/>
-      <rect class="lit" x="${x}" y="${MY}" width="${w}" height="${MH}" rx="26" fill="none" stroke="#ffe970" stroke-width="10"/>
-      <text x="${x + w / 2}" y="${MY + MH - 14}" text-anchor="middle" font-size="25" font-weight="bold" fill="#4a3b5c">${sub}</text></g>`, G('behind'));
-    add(tag(x + w / 2, MY - 26, label, c, 30), G('behind'));
-  });
-  const keys = mix(Object.keys(T1.items)), color = kind === 'color'; left = keys.length;
-  if (!color) {
-    add(`<ellipse cx="${SPOT.x}" cy="${SPOT.y - 6}" rx="170" ry="26" fill="#fffaf5" opacity=".9"/>`, G('behind'));
-    if (kind === 'press') add(`<g id="plate"><g transform="translate(${SPOT.x} 330)">${png('pressplate', 170)}</g></g>`, G('front'));
-    if (kind === 'light' || kind === 'shine') add(`<g id="torch">${pic('flashlight', 1730, 690, 120)}</g>`, G('front'));
-    if (kind === 'light') add(`<g id="card"><rect x="846" y="352" width="210" height="390" rx="18" fill="rgba(20,24,30,.2)"/><rect x="840" y="344" width="210" height="390" rx="18" fill="#fffaf5"/></g>`, G('behind'));
+let L = null;   // this round: { r, mat, p (how much it was tested, 1 = 2 seconds), tried, stage, tool, at (where the tool is) }
+function makeRound(tried = []) {
+  const r = ROUNDS[STEPS[step][0]]; L = { r, tried, p: 0 }; testRoom(PANEL); L.stage.innerHTML = r.build(null);
+  const left = r.from.filter(m => !tried.includes(m)), order = L.tried.length ? L.r.order : r.order = mix(r.from), spots = [[1445, 760], [1790, 760], [1618, 1002]];
+  order.forEach((m, i) => { if (!left.includes(m)) return; const [name, k, c] = MATERIAL[m], [W, H] = SIZE[k], h = Math.min(190, 236 * H / W), [x, y] = spots[i];
+    add(`<g data-m="${m}">${tag(x, y + 8, name, c, 24)}</g>`, G('front')); const g = thing('mat-' + m, `<g transform="translate(${x} ${y})">${png(k, h)}</g>`, 'pick on'); g.at = [x, y]; g.hh = h; g.m = m; });
+  HANDLERS['mat-*'] = { drop: makeIt }; busy = false; guide(r.ask);
+  if (!step && !tried.length) labHint(T('mat-' + order[0]));
+}
+function testRoom(P) {
+  if (!G('labUnder')) { const i = new Image(); i.id = 'labUnder'; i.alt = ''; i.src = ART.table; room.before(i); room.classList.add('overPhoto'); }   // the photo sits behind on its own, so moving things stay smooth
+  scene('');
+  add(`<g><defs><filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter><filter id="fog" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="gray" color-interpolation-filters="sRGB"><feFlood flood-color="#d3dbe2"/><feComposite in2="SourceAlpha" operator="in"/></filter><clipPath id="panelC"><rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" rx="34"/></clipPath></defs>
+    <rect x="${P.x}" y="${P.y + 9}" width="${P.w}" height="${P.h}" rx="34" fill="rgba(20,24,30,.28)"/><rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" rx="34" fill="#fffaf5"/><rect x="${P.x}" y="${FLOOR - 34}" width="${P.w}" height="${P.y + P.h - FLOOR + 34}" fill="#dfeef2" clip-path="url(#panelC)"/></g>`, G('behind'));
+  L.stage = add('<g id="stage"></g>', G('behind'));
+}
+const labTo = () => [MID, 560], labHint = g => { const [x, y] = [g.at[0], g.at[1] - g.hh / 2], [X, Y] = labTo(); swipeHint(G('fx'), x, y, X - x, Y - y, 1); };
+function makeIt(d) {   // the material goes into the gray shape, and the thing is made of it
+  const [x, y] = held(d), P = PANEL, g = d.g; if (x > P.x + P.w + 40 || y > P.y + P.h + 40) return false;
+  busy = true; quiet(); const mine = L, m = g.m, [ax, ay] = g.at, a = d.x - d.x0, b = d.y - d.y0; g.classList.remove('pick', 'on'); G('front').innerHTML = '';
+  room.querySelectorAll('.thing').forEach(o => { if (o !== g) o.classList.add('gone'); });
+  (async () => {
+    const X = MID - ax, Y = 600 - ay; g.style.transformBox = 'view-box'; g.style.transformOrigin = '0 0';
+    await animate(380, q => { const e = ease(q), z = 1 - .7 * e, px = ax + a + (X - a) * e, py = ay + b + (Y - b) * e; g.style.transform = `translate(${px - ax * z}px, ${py - ay * z}px) scale(${z})`; });
+    G('things').innerHTML = ''; L.mat = m; L.stage.innerHTML = mine.r.build(m); L.stage.classList.add('popMade'); beep(GOOD); starBurst(MID, 480); await wait(650); L.stage.classList.remove('popMade'); testStart();
+  })();
+  return true;
+}
+function testStart() {
+  const r = L.r; busy = false; guide(r.test); L.t = null;
+  if (r.tool) {
+    const [k, name, c, w] = r.tool, h = w * SIZE[k][1] / SIZE[k][0]; L.home = { x: 1610, y: 850 - h / 2, a: 0 }; L.hh = h; add(tag(1610, 864, name, c, 24), G('front'));
+    L.tool = thing('tool', `<g class="pose">${bit(k, -w / 2, -h / 2, w, h)}</g>`, 'pick on'); pose(L.home);
+    HANDLERS.tool = { grab: d => { L.off = [L.home.x - d.x0, L.home.y - d.y0]; holdTool(d); }, move: holdTool, drop: toolDown };
+  } else {   // the rope itself is what you hold
+    L.tool = thing('swing', `<rect x="${RP.x0}" y="${RP.y - 70}" width="${RP.w}" height="${FLOOR - RP.y + 90}" fill="rgba(255,255,255,0)"/><g transform="translate(${RP.x0} ${RP.y})" class="hs">${L.mat === 'rope' ? '' : bit('jump-' + L.mat, 0, -80 * RP.k, RP.w, 160 * RP.k)}</g>`, 'pick on');
+    if (L.mat !== 'rope') L.tool.querySelector('.art .hs').setAttribute('opacity', 0); else { const g = Q(L.stage, 'rf').cloneNode(true); g.querySelector('.rp').setAttribute('transform', 'scale(1 .53)'); L.tool.querySelector('.ring').appendChild(g); }
+    HANDLERS.swing = { grab: () => { L.pull = true; L.last = null; }, move(d) { d.g.style.transform = ''; const l = L.last || [d.x, d.y], n = Math.hypot(d.x - l[0], d.y - l[1]); L.last = [d.x, d.y]; if (L.swing) L.swing.v = Math.min(.0075, L.swing.v + n * .00003); }, drop(d) { L.pull = false; d.g.style.transform = ''; return tested(); } };
   }
-  const gapX = color ? 300 : 280;
-  keys.forEach((k, i) => put('m-' + k, k, (color ? 250 : 170) + i * gapX, SPOT.y - 4, 1, 'pick on'));
-  HANDLERS['m-*'] = color ? { move: overMat, drop: sortIt } : { move: d => { nameIt(d); if (d.g.tested) overMat(d); }, drop: d => d.g.tested ? sortIt(d) : testIt(d) };
-  guide(color ? T1.ask : kind === 'touch' ? 'Bring a thing to the white spot to test it.' : { press: 'Press each thing.', bend: 'Bend each thing.', light: 'Shine a light on each thing.', shine: 'See if light bounces off.' }[kind]);
-  const first = T('m-' + keys[0]);
-  if (color) { const m = MATS[T1.items[keys[0]]]; hintFrom(first, m.x + m.w / 2, MY + 90); } else if (kind === 'touch') hintFrom(first, SPOT.x, SPOT.y - 90);
+  if (!step || !r.tool) { const h = labMove(); swipeHint(G('fx'), h[0], h[1], h[2] - h[0], h[3] - h[1], 1); }
+  const mine = L; let was = performance.now();
+  const go = now => { if (L !== mine || !L.stage.isConnected) return; const real = Math.min(250, now - was), dt = Math.min(50, real); was = now; const t = L.t;
+    if (r.tool ? t && t.on : L.pull && L.swing && L.swing.v > .0012) L.p = Math.min(1, L.p + real / RUB_MIN);
+    if (t && r.hold && L.hand) pose(L.t = r.hold(...L.hand)); r.tick(L.stage, L.mat, L.p, dt, L.t); requestAnimationFrame(go); };
+  requestAnimationFrame(go);
 }
-const hintFrom = (g, x, y) => { const [a, b] = [g.at[0], g.at[1] - g.hh / 2]; swipeHint(G('fx'), a, b, x - a, y - b, 1); };
-const matAt = d => { const [x, y] = held(d); return y < 720 && d.y < 760 ? null : Object.keys(MATS).find(n => x > MATS[n].x - 40 && x < MATS[n].x + MATS[n].w + 40); };
-function overMat(d) { const n = matAt(d); Object.keys(MATS).forEach(k => MATS[k].g.classList.toggle('open', k === n)); if (!d.g.tested) nameIt(d); }
-const matsOff = () => Object.values(MATS).forEach(m => m.g.classList.remove('open'));
-
-// ---------- testing ----------
-function testIt(d) {
-  hideReadout(); const [x, y] = held(d), g = d.g;
-  if (matAt(d) && y > 760) return no(g, 'Test it on the white spot first.');
-  if (Math.abs(x - SPOT.x) > 330 || y < 120) return false;
-  if (onSpot) return no(g, 'Put the other thing on a mat first.');
-  busy = true; quiet(); const k = g.key, kind = STEPS[step][0];
-  (async () => {
-    await moveTo(g, SPOT.x - g.at[0], SPOT.y - g.at[1], 220); g.remove();
-    onSpot = put('m-' + k, k, SPOT.x, SPOT.y, 1, 'pick'); onSpot.tested = true; room.querySelectorAll('.thing.on').forEach(o => o.classList.remove('on')); beep(TICK);
-    await SHOW[kind](k, T1.items[k]);
-    onSpot.classList.add('on'); busy = false; guide(T1.ask);
-    const m = MATS[T1.items[k]]; if (step === 0 && left === Object.keys(T1.items).length) hintFrom(onSpot, m.x + m.w / 2, MY + 90);
-  })();
+const pose = t => { L.at = t; L.tool.querySelectorAll('.pose').forEach(e => e.setAttribute('transform', `translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.a})`)); };
+function holdTool(d) { d.g.style.transform = ''; L.hand = [d.x + L.off[0], d.y + L.off[1]]; pose(L.t = L.r.hold(...L.hand)); }
+function toolDown(d) {
+  d.g.style.transform = ''; const from = L.at, to = L.home, mine = L; L.t = L.hand = null; if (tested()) return true;
+  animate(280, q => { if (L !== mine || (drag && drag.g === d.g)) return; const e = ease(q); pose({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, a: from.a * (1 - e) }); }); return true;
+}
+function tested() {   // let go after at least 2 seconds: what did you find out?
+  if (L.p < 1) return false; const r = L.r, good = L.mat === r.right, mine = L; busy = true; quiet(); L.tool.classList.remove('on', 'pick'); L.tool.classList.add('gone'); G('front').innerHTML = '';
+  setTimeout(() => { if (L !== mine) return;
+    if (good) { beep(GOOD); starBurst(MID, 480); goOn(r.say[L.mat], 'Next', () => { step++; drawTasks(true); step < STEPS.length ? makeRound() : labEnd(); }); }
+    else { beep(SAD, 'sine'); goOn(r.say[L.mat], 'Pick again', () => makeRound([...mine.tried, mine.mat])); } }, 500);
   return true;
 }
-const result = s => add(`<g class="result">${s}</g>`, G('behind'));
-const clearResult = () => { room.querySelectorAll('.result').forEach(r => r.remove()); };
-const body = () => onSpot.querySelector('.art'), mid = () => SPOT.y - onSpot.hh / 2;
-const still = () => onSpot.querySelectorAll('.art, .ring').forEach(e => { e.style.transform = ''; });
-const squash = (sx, sy) => onSpot.querySelectorAll('.art, .ring').forEach(e => { e.style.transformBox = 'view-box'; e.style.transformOrigin = `${SPOT.x}px ${SPOT.y}px`; e.style.transform = `scale(${sx}, ${sy})`; });
-// the thing cut into thin strips, each moved down toward the ends, so it bends like a bridge
-function bent(k, by) {
-  const [W, H] = SIZE[k], h = ITEM[k].h, w = h * W / H, n = 48, sw = w / n; let s = '';
-  for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1; s += `<svg x="${SPOT.x - w / 2 + i * sw}" y="${SPOT.y - h - by + by * 1.5 * u * u}" width="${sw + .7}" height="${h}" viewBox="${W / n * i} 0 ${W / n * (1 + .7 / sw)} ${H}" preserveAspectRatio="none"><image href="${ART[k]}" width="${W}" height="${H}"/></svg>`; }
-  return s;
+function labEnd() {   // everything you made, being used
+  L = { p: 1, end: true }; const mine = L; testRoom({ x: 50, y: 36, w: 1900, h: 938 });
+  const at = (k, X, s, up = 0, c = MID) => add(`<g transform="translate(${X - c * s} ${FLOOR - up - FLOOR * s}) scale(${s})">${ROUNDS[k].build(ROUNDS[k].right, true)}</g>`, L.stage);
+  at('umbrella', 292, .8); at('window', 730, .6, 330); at('pillow', 730, .6, 0, PL.x); const rope = at('jumprope', 1318, .68); at('mirror', 1822, .46, 0, MR.x);
+  busy = true; starBurst(1000, 400); beep(GOOD); let was = performance.now();
+  const go = now => { if (L !== mine) return; const dt = Math.min(50, now - was); was = now; ROUNDS.jumprope.tick(rope, 'rope', 1, dt); requestAnimationFrame(go); }; requestAnimationFrame(go);
+  goOn('Look at everything you made!', 'Done', () => { payMe(10, LAB.paid, LAB.say, 'Help the scientist again'); SAVE.set('lab', SAVE.get('lab', 0) + 1); });
 }
-const LOOK = { sticks: [.45, .5], jar: [.5, .62], sponge: [.55, .3] };   // the part to look at up close
-const beam = (x0, y0, h0, x1, y1, h1, op) => `<polygon points="${x0},${y0 - h0} ${x1},${y1 - h1} ${x1},${y1 + h1} ${x0},${y0 + h0}" fill="#ffe27a" opacity="${op}"/>`;
-const SHOW = {
-  async touch(k, is) {   // a close look: the thing's own picture, much bigger, and a line that goes over its bumps
-    const [W, H] = SIZE[k], w = 900, h = w * H / W, [u, v] = LOOK[k], cx = SPOT.x, cy = 330, R = 178;
-    const pts = []; for (let i = 0; i <= 40; i++) pts.push(`${cx - 130 + i * 6.5},${cy + 62 + (is === 'rough' ? (i % 4 === 1 ? -22 : i % 4 === 3 ? 12 : 0) : 0)}`);
-    const r = result(`<defs><clipPath id="lensC"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy + 8}" r="${R + 14}" fill="rgba(20,24,30,.25)"/><circle cx="${cx}" cy="${cy}" r="${R + 14}" fill="#fffaf5"/>
-      <g clip-path="url(#lensC)"><rect x="${cx - R}" y="${cy - R}" width="${R * 2}" height="${R * 2}" fill="#dff0f4"/><image href="${ART[k]}" x="${cx - w * u}" y="${cy - h * v}" width="${w}" height="${h}"/></g>
-      <polyline id="feel" points="${pts.join(' ')}" fill="none" stroke="#4a3b5c" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/><polyline id="feel2" points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
-    r.style.opacity = 0; r.style.transition = 'opacity .3s'; void r.getBBox(); r.style.opacity = 1;
-    const ls = [G('feel'), G('feel2')], L = ls[0].getTotalLength(); ls.forEach(l => { l.style.strokeDasharray = L; l.style.strokeDashoffset = L; }); await wait(350);
-    await animate(1300, q => ls.forEach(l => { l.style.strokeDashoffset = L * (1 - q); }));
-  },
-  async press(k, is) {
-    const p = G('plate'), down = SPOT.y - onSpot.hh - 330, soft = is === 'soft', give = soft ? onSpot.hh * .45 : 0; p.style.transformBox = 'view-box';
-    const at = y => { p.style.transform = `translate(0, ${y}px)`; };
-    await animate(650, q => at(down * ease(q))); beep(TICK);
-    if (soft) { await animate(700, q => { const e = ease(q); at(down + give * e); squash(1 + .16 * e, 1 - .45 * e); }); await wait(650); await animate(550, q => { const e = 1 - ease(q); at(down + give * e); squash(1 + .16 * e, 1 - .45 * e); }); }
-    else { await animate(700, q => at(down - Math.abs(Math.sin(q * Math.PI * 3)) * 7)); await wait(400); }
-    still(); await animate(500, q => at(down * (1 - ease(q)))); p.style.transform = '';
-  },
-  async bend(k, is) {
-    if (is === 'stiff') { const e = body(); e.style.transformBox = 'view-box'; e.style.transformOrigin = `${SPOT.x}px ${mid()}px`; for (let i = 0; i < 2; i++) await animate(520, q => { e.style.transform = `rotate(${Math.sin(q * Math.PI * 2) * 3}deg)`; }); still(); return; }
-    const b = add('<g></g>', G('front')); body().style.opacity = 0;
-    for (let i = 0; i < 2; i++) await animate(950, q => { b.innerHTML = bent(k, Math.sin(q * Math.PI) * 78); });
-    b.remove(); body().style.opacity = '';
-  },
-  async light(k, is) {
-    const y = 630, fx = 1600, half = onSpot.getBBox ? ITEM[k].h * SIZE[k][0] / SIZE[k][1] / 2 * .7 : 60, r = result('');
-    r.innerHTML = `<g id="b1" opacity="0">${beam(fx, y, 40, SPOT.x + half, y, 62, .75)}</g><g id="b2" opacity="0">${is === 'transparent' ? beam(SPOT.x + half, y, 62, 1050, y, 92, .6) + `<ellipse cx="945" cy="${y}" rx="78" ry="92" fill="#ffd84d"/><ellipse cx="945" cy="${y}" rx="48" ry="60" fill="#fff3b8"/>`
-      : is === 'translucent' ? beam(SPOT.x + half, y, 62, 1050, y, 92, .2) + `<ellipse cx="945" cy="${y}" rx="78" ry="92" fill="#ffd84d" opacity=".3"/>` : `<ellipse cx="945" cy="${y}" rx="72" ry="84" fill="#4a3b5c" opacity=".3"/>`}</g>`;
-    await animate(450, q => G('b1').setAttribute('opacity', q)); await wait(200); await animate(600, q => G('b2').setAttribute('opacity', q)); await wait(500);
-  },
-  async shine(k, is) {
-    const y = 640, r = result(''), sx = SPOT.x + 20;
-    r.innerHTML = `<g id="b1" opacity="0">${beam(1600, y, 40, sx, y, 52, .75)}</g><g id="b2" opacity="0">${is === 'reflective' ? `<polygon points="${sx},${y - 52} ${sx},${y + 30} 1640,150 1500,90" fill="#ffe27a" opacity=".6"/>` : ''}</g>`;
-    await animate(450, q => G('b1').setAttribute('opacity', q)); await wait(200);
-    if (is === 'reflective') { beep([[1319, 0, .1], [1568, .1, .2]]); const s = add(`<g>${[[-34, -60, 26], [26, -20, 18], [-12, 18, 14]].map(([a, b, R]) => `<polygon points="${starPts(SPOT.x + a, y + b, R, R * .3)}" fill="#fff"/>`).join('')}</g>`, G('fx')); s.classList.add('shineStars'); await animate(600, q => G('b2').setAttribute('opacity', q)); }
-    await wait(500);
-  },
-};
-
-// ---------- sorting ----------
-function sortIt(d) {
-  hideReadout(); const g = d.g, n = matAt(d); matsOff(); if (!n) { return false; }
-  const is = T1.items[g.key]; if (n !== is) return no(g, T1.why[is]);
-  const m = MATS[n], per = Object.values(T1.items).filter(v => v === n).length, s = Math.min(.72, 118 / ITEM[g.key].h), sub = T1.mats[n][1];
-  const x = m.x + m.w * (m.n + 1) / (per + 1), y = MY + MH - (sub ? 46 : 26), k = g.key; m.n++;
-  busy = true; g.classList.remove('pick', 'on'); clearResult(); room.querySelectorAll('.shineStars').forEach(e => e.remove()); onSpot = null;
-  (async () => {
-    const a = d.x - d.x0, b = d.y - d.y0, at = g.at; g.style.transition = 'none'; g.querySelector('.ring').remove();
-    await animate(260, q => { const e = ease(q), z = 1 + (s - 1) * e, X = at[0] + a + (x - at[0] - a) * e, Y = at[1] + b + (y - at[1] - b) * e; g.style.transformBox = 'view-box'; g.style.transformOrigin = '0 0'; g.style.transform = `translate(${X - at[0] * z}px, ${Y - at[1] * z}px) scale(${z})`; });
-    beep(GOOD); busy = false;
-    if (--left) { room.querySelectorAll('.thing.pick').forEach(o => o.classList.add('on')); quiet(); return; }
-    busy = true; quiet(); starBurst(1000, 600);
-    if (step + 1 < STEPS.length) nextStep(materials); else setTimeout(() => { step++; drawTasks(); payMe(10, LAB.paid, LAB.say, 'Help the scientist again'); SAVE.set('lab', SAVE.get('lab', 0) + 1); }, 1300);
-  })();
-  return true;
+function labMove() {   // where the hand presses, and where it goes
+  const n = STEPS[step][0], h = L.home; if (n === 'jumprope') return [MID, RP.y + 40, MID, RP.y - 330];
+  return n === 'umbrella' ? [h.x, h.y, MID + 130, 165] : n === 'pillow' ? [h.x, h.y - 60, PL.x, FLOOR - PL.h - 60] : [h.x, h.y, (n === 'window' ? MID : MR.x) + 480, 440];
 }
 function unsureHint() {   // the guided hand, when a player seems unsure: the next thing and where it goes
-  if (busy || drag || !T1) return null;
-  const g = onSpot || room.querySelector('.thing.pick.on'); if (!g) return null;
-  const sort = g.tested || STEPS[step][0] === 'color', m = MATS[T1.items[g.key]], [x, y] = sort ? [m.x + m.w / 2, MY + 90] : [SPOT.x, SPOT.y - 90];
-  return { k: g.key + sort, from: tbAt(room, g.at[0], g.at[1] - g.hh / 2), to: tbAt(room, x, y) };
+  if (busy || drag || !L || L.end) return null;
+  if (L.tool) { const h = labMove(); return { k: 'tool' + step + L.mat, from: tbAt(room, h[0], h[1]), to: tbAt(room, h[2], h[3]) }; }
+  const g = room.querySelector('.thing.pick.on'); return g && { k: g.dataset.id, from: tbAt(room, g.at[0], g.at[1] - g.hh / 2), to: tbAt(room, ...labTo()) };
 }
 addEventListener('load', () => tbUnsure('#play', MUSIC ? pianoHint : MODE === 'art' ? artHint : MODE === 'engineering' ? engUnsure : unsureHint));
 
@@ -1188,7 +1220,7 @@ async function beforeAfter() {   // the same picture twice: the problem, and the
 
 // ---------- task bar ----------
 const im = (k, w) => { const h = w * SIZE[k][1] / SIZE[k][0]; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
-const ICON = { copy: im('note-quarter', 13), song: `<g transform="translate(-9 2)">${im('note-quarter', 12)}</g><g transform="translate(10 -2)">${im('note-half', 11)}</g>`, touch: im('sticks', 42), press: im('pressplate', 42), bend: im('rope', 38), light: im('flashlight', 42), shine: im('bottle', 17),
+const ICON = { copy: im('note-quarter', 13), song: `<g transform="translate(-9 2)">${im('note-quarter', 12)}</g><g transform="translate(10 -2)">${im('note-half', 11)}</g>`, umbrella: im('umb-plastic', 38), window: im('win-frame', 36), pillow: im('pil-cotton', 40), jumprope: im('m-rope', 38), mirror: im('mir-metal', 25),
   mixing: im('pot-red', 38), paint: `<g transform="rotate(40)">${im('artbrush', 7.4)}</g>`, clean: im('cup', 31), framing: im('frame', 40),
   color: '<circle cx="-9" cy="7" r="10" fill="#d9534a"/><circle cx="9" cy="7" r="10" fill="#3f86c9"/><circle cy="-9" r="10" fill="#ffc94d"/>',
   check: '<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' };
