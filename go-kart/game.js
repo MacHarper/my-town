@@ -10,11 +10,12 @@ const beep = (n, t) => window.tbBeep && tbBeep(n, t);
 // each ride: its front picture's width (part of the screen) and where the picture was cut from Mac's sheet (part of its height, from
 // go-kart/cut_vehicles.py). Everything below the cut sits under the screen's bottom edge, with room to spare, so the cut edges never show,
 // even while the ride leans in a turn (Mac, Dec 3, 2026)
+// 5% smaller (Mac, Dec 22, 2026): more room to steer around the cones without touching the grass
 const RIDES = [
-  { id: 'vehicle-wagon', name: 'Wagon', w: .36, cut: 1 },
-  { id: 'vehicle-bike', name: 'Bike', w: .5, cut: .8 },
-  { id: 'vehicle-kart', name: 'Go Kart', w: .6, cut: .667 },
-  { id: 'vehicle-bumper', name: 'Bumper Car', w: .55, cut: .812 },
+  { id: 'vehicle-wagon', name: 'Wagon', w: .342, cut: 1 },
+  { id: 'vehicle-bike', name: 'Bike', w: .475, cut: .8 },
+  { id: 'vehicle-kart', name: 'Go Kart', w: .57, cut: .667 },
+  { id: 'vehicle-bumper', name: 'Bumper Car', w: .5225, cut: .812 },
 ];
 const FRONT = { 'vehicle-wagon': ART.frontWagon, 'vehicle-bike': ART.frontBike, 'vehicle-kart': ART.frontKart, 'vehicle-bumper': ART.frontBumper };
 const pic = id => (window.tbItemPic ? tbItemPic(id) : '../items/' + id + '.webp');
@@ -180,7 +181,7 @@ function drawMap() {
 const WALL = 1.25;   // how far out you can go: the ride's side touches the wall (the wall stands at 1.5 of the road's half width)
 const TOP = SPEED * 1.7;
 let gasT = 0, ride = null, state = 'pick', pos = START, pX = 0, speed = 0, traveled = 0, skyX = 0, lean = 0, shake = 0, lastBump = 0, last = 0, boostT = 0, time = 0, timing = false;
-const GRASS = .9, NOSE = 1150;   // past .9 two wheels are on the grass; NOSE: how far ahead your front wheels touch the road
+const GRASS = .92, NOSE = 1150;   // past .92 (.9 before the rides got 5% smaller) two wheels are on the grass; NOSE: how far ahead your front wheels touch the road
 const pad = makeKeypad({});   // the arrow keys at the bottom right, or by your thumbs on a tablet or phone (Mac, Dec 18, 2026; tools/keypad.js)
 const held = { key: 0, ptr: 0, pad: pad.held }, keys = {};
 const steer = () => Math.max(-1, Math.min(1, held.key + held.ptr + held.pad.right - held.pad.left));
@@ -361,7 +362,7 @@ function finish() {   // over the finish line: the ride slows to a stop, then th
   if (window.tbActivity) tbActivity('gokart');   // the health meter (Mac, Dec 16, 2026)
   beep([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .3]]);
   SAVE.set('laps', SAVE.get('laps', 0) + 1);
-  setTimeout(() => window.tbTrophy && tbTrophy(['gk1', SAVE.get('laps', 0) >= 5 && 'gk2'].filter(Boolean)), 2600);   // trophy for a lap (Mac, Dec 6, 2026)
+  setTimeout(() => window.tbTrophy && tbTrophy(['gk1', SAVE.get('best', 99) < 20 && 'gk2'].filter(Boolean)), 2600);   // trophies: a lap (Mac, Dec 6, 2026), a lap in under 20 seconds (Mac, Dec 22, 2026; it was 5 laps)
   setTimeout(() => {
     card($('allDone'), ride, newBest && !first ? 'New best time!' : 'You did a lap!', '',
       `<button class="ok" id="adAgain">Drive again</button><button class="ok ad-town" id="adTown"><img class="bl-logo" src="../items/logo-play-center.webp" alt="">Back to Arcade</button>`);

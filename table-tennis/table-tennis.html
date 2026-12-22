@@ -452,6 +452,26 @@
   #tbWon h3 { margin: 0 0 6px; font-size: 32px; color: #8a6bc9; }
   .tb-fly { position: fixed; z-index: 130; pointer-events: none; object-fit: contain; transition: transform .7s cubic-bezier(.5, -.3, .7, 1), opacity .2s .6s; }   /* a won trophy flying into the backpack */
   #tbWon .tr-pic { height: 200px; animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) backwards .1s; }
+  /* a trophy you won (Mac, Dec 22, 2026; activity-rules.md 18): alone in the middle, gold light turning behind it, a shine across it and stars twinkling around it */
+  #tbTroPop h3, #tbWon h3, #tbWon .tp-name, #tbTroPop .tp-how, #tbWon .tp-how { position: relative; z-index: 1; text-wrap: balance; white-space: pre-line; }   /* words stay in front of the light */
+  .tr-won { position: relative; width: 250px; max-width: 100%; height: 230px; margin: 6px auto 14px; pointer-events: none; }
+  #tbTroPop .tr-won .tr-pic, #tbWon .tr-won .tr-pic { position: absolute; inset: 0; width: 100%; height: 100%; flex: none; }
+  #tbTroPop.open .tr-won .tr-pic { animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) backwards .1s; }
+  .tr-won .tw-rays, .tr-won .tw-glow { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px 0 0 -165px; border-radius: 50%; }
+  .tr-won .tw-rays { background: repeating-conic-gradient(rgba(255, 201, 77, .5) 0 12deg, rgba(255, 201, 77, 0) 12deg 30deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 96%); mask-image: radial-gradient(closest-side, #000 30%, transparent 96%); animation: twTurn 24s linear infinite; }
+  .tr-won .tw-glow { background: radial-gradient(closest-side, rgba(255, 233, 138, .95), rgba(255, 233, 138, 0)); animation: twGlow 2.4s ease-in-out infinite; }
+  .tr-won .tw-shine { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--pic) center / contain no-repeat; mask: var(--pic) center / contain no-repeat; }
+  .tr-won .tw-shine::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent); transform: translateX(-160%) rotate(18deg); animation: twShine 3.2s ease-in-out .8s infinite; }
+  .tr-won i { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: var(--k); transform: scale(0);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: twStar var(--t) ease-in-out var(--d) infinite; }
+  @keyframes twTurn { to { transform: rotate(360deg); } }
+  @keyframes twGlow { 50% { transform: scale(1.12); opacity: .7; } }
+  @keyframes twShine { 45%, 100% { transform: translateX(420%) rotate(18deg); } }
+  @keyframes twStar { 0%, 60%, 100% { transform: scale(0) rotate(0); } 30% { transform: scale(1) rotate(45deg); } }
+  #tbTroPop:not(.open) .tr-won *, #tbTroPop:not(.open) .tr-won *::after, #tbWon:not(.open) .tr-won *, #tbWon:not(.open) .tr-won *::after { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .tr-won *, .tr-won *::after { animation: none !important; } .tr-won i { transform: scale(.8); } }
+  @media (max-height: 520px) { .tr-won { height: 150px; } .tr-won .tw-rays, .tr-won .tw-glow { width: 220px; height: 220px; margin: -110px 0 0 -110px; } }
   @keyframes trPop { from { transform: scale(.2) rotate(-12deg); opacity: 0; } }
   @media (max-width: 600px) { #tbTro { padding-bottom: 96px; } #tbTro .tr-box { padding: 18px; } #tbTro h3 { font-size: 24px; } #tbTro .tr-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; } #tbTro .tr-pic { height: 100px; } #tbTroPop .tp-row .tr-pic { height: 120px; } #tbTroPop .tp-thing { height: 110px; } }
   /* Health (Mac, Dec 16, 2026; activity-rules.md 13): the meter, your last 5 foods and activities, and your rating. The score itself is never shown */
@@ -680,7 +700,7 @@
 </div></div>
 <div id="tbWon" aria-hidden="true"><div class="tp-box" role="dialog">
   <h3>New trophy!</h3>
-  <img class="tr-pic" id="tbWonPic" alt="">
+  <div class="tr-won" id="tbWonBox"><img class="tr-pic" id="tbWonPic" alt=""></div>
   <p class="tp-name" id="tbWonName"></p>
   <p class="tp-how" id="tbWonHow"></p>
   <button class="tp-ok" id="tbWonOk">Yay!</button>
@@ -1253,25 +1273,25 @@
   const VET = { name: 'Vet Clinic', logo: 'logo-vet-clinic', c: '#5fae7a', e: '#468a5e' };
   const SCHOOL = { name: 'School', logo: 'logo-school', c: '#2f8ca3', e: '#226b7d' };
   const TROPHIES = [
-    { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in Basketball.' },
-    { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in Basketball.' },
-    { id: 'bb3', name: 'Hoops Master', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 45 points in Basketball.' },
-    { id: 'sc1', name: 'Soccer Rookie', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 1 goal in Soccer.' },
-    { id: 'sc2', name: 'Soccer Star', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in Soccer.' },
-    { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in Soccer.' },
-    { id: 'tt1', name: 'Ping Pong Champ', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong.' },
-    { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Beat the computer at ping pong by 3 points or more.' },
-    { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Beat the computer at air hockey.' },
-    { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Get ahead 3 to 0 at air hockey, then win.' },
+    { id: 'bb1', name: 'Hoops Rookie', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 15 points in one basketball game.' },
+    { id: 'bb2', name: 'Hoops Star', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 30 points in one basketball game.' },
+    { id: 'bb3', name: 'Hoops Master', game: 'Basketball', pic: 1, thing: 'trophy-thing-basketball', at: REC, room: 'recCourts', how: 'Score 45 points in one basketball game.' },
+    { id: 'sc1', name: 'Soccer Rookie', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score a goal in soccer.' },
+    { id: 'sc2', name: 'Soccer Star', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 3 goals in one soccer game.' },
+    { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in one soccer game.' },
+    { id: 'tt1', name: 'Ping Pong Champ', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong.' },
+    { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong by 3 points or more.' },
+    { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey.' },
+    { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey 3 to 0.' },
     { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.' },
     { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.' },
-    { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a song on the beat on the piano at the School.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
-    { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat at the School.' },   // Mac, Dec 20, 2026
+    { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
+    { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
     { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 1, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.' },
     { id: 'ch1', name: 'Checkers Champ', game: 'Checkers', pic: 1, thing: 'game-checkers', at: PLAY, room: 'playcenter', how: 'Win a game of Checkers.' },
     { id: 'bt1', name: 'Block Tower Champ', game: 'Block Tower', pic: 1, thing: 'game-block-tower', at: PLAY, room: 'playcenter', how: 'Win a game of Block Tower.' },
-    { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 1, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 1 lap at the Go-Kart Track.' },
-    { id: 'gk2', name: 'Kart Champion', game: 'Go-Kart', pic: 1, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Drive 5 laps at the Go-Kart Track.' },   // Mac's big kart trophy, Dec 22, 2026
+    { id: 'gk1', name: 'Kart Driver', game: 'Go-Kart', pic: 1, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Finish a go-kart lap.' },
+    { id: 'gk2', name: 'Kart Champion', game: 'Go-Kart', pic: 1, thing: 'vehicle-kart', at: PLAY, room: 'playcenter', how: 'Finish a go-kart lap in under 20 seconds.' },   // Mac's big kart trophy, Dec 22, 2026
   ];
   // the standard trophy (a gold cup on a wooden base) for trophies whose picture hasn't come yet
   const TROPHY_STD = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><ellipse cx="100" cy="226" rx="86" ry="11" fill="#e3d6c8"/><path d="M28 196h144v16q0 12-12 12H40q-12 0-12-12z" fill="#934917"/><rect x="38" y="168" width="124" height="32" rx="7" fill="#b86123"/><rect x="72" y="178" width="56" height="13" rx="3" fill="#e9c48a"/><path d="M64 170q0-16 36-16t36 16z" fill="#e7a91c"/><rect x="88" y="124" width="24" height="34" fill="#e7a91c"/><path d="M52 40H28q-6 40 34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M148 40h24q6 40-34 56" fill="none" stroke="#e7a91c" stroke-width="11" stroke-linecap="round"/><path d="M48 24h104v34q0 66-52 74q-52-8-52-74z" fill="#f6c445"/><path d="M62 34h12v30q0 34 18 52q-30-10-30-52z" fill="#fde49a" opacity=".8"/><rect x="42" y="18" width="116" height="14" rx="7" fill="#e7a91c"/><polygon points="100,52 108,69 127,71 113,84 117,103 100,93 83,103 87,84 73,71 92,69" fill="#fff3c4"/></svg>`);
@@ -1292,15 +1312,26 @@
     const el = $('tbTro'); if (open) renderTro();
     el.classList.toggle('open', open); el.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
+  // the glitter for a trophy you won: [left %, top %, size, start, seconds]
+  const STARS = [[8, 22, 30, 0, 2.6], [92, 16, 36, .5, 3], [2, 62, 22, 1.1, 2.4], [98, 58, 28, 1.6, 2.8], [24, 4, 20, 1.9, 2.5], [74, 2, 24, .9, 2.7], [14, 88, 26, .3, 2.9], [88, 86, 22, 2.1, 2.6], [36, 34, 18, 1.4, 2.3], [64, 26, 22, .2, 2.5], [56, 58, 16, 2.3, 2.7], [42, 78, 18, .8, 2.4]];
+  function glitter(box, src) {   // light behind the picture, a shine and stars in front of it
+    box.querySelectorAll('.tw').forEach(x => x.remove());
+    box.insertAdjacentHTML('afterbegin', '<span class="tw tw-glow"></span><span class="tw tw-rays"></span>');
+    box.insertAdjacentHTML('beforeend', '<span class="tw tw-shine"></span>' + STARS.map(([x, y, s, d, t], n) => `<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--t:${t}s;--k:${['#ffc94d', '#fff', '#ffe08a'][x > 20 && x < 80 && y > 20 ? 1 : n % 2 * 2]}"></i>`).join(''));
+    box.querySelector('.tw-shine').style.setProperty('--pic', `url("${new URL(src, location.href).href}")`);
+  }
+  function wonBox(t) { const b = document.createElement('div'); b.className = 'tr-won'; b.innerHTML = `<img class="tr-pic" src="${troPic(t)}" alt="">`; glitter(b, troPic(t)); return b; }
   let troAt = null;
   function openTroPop(t) {   // the trophy next to the thing you play to win it, how to win it, and a button to go there
     troAt = t; const won = has(t.id);
-    $('tbTroPopRow').innerHTML = `<img class="tr-pic${won ? '' : ' tr-gray'}" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp" alt="">`;
+    $('tbTroPopRow').innerHTML = won ? '' : `<img class="tr-pic tr-gray" src="${troPic(t)}" alt=""><svg class="tp-arrow" viewBox="0 0 34 34"><path d="M24 7 L12 17 L24 27" fill="none" stroke="#c9bcd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="tp-thing" src="${ROOT}items/${t.thing}.webp" alt="">`;
+    if (won) $('tbTroPopRow').appendChild(wonBox(t));   // won: only the trophy, in the middle, glittering (Mac, Dec 22, 2026)
     $('tbTroPopName').textContent = t.name;
-    $('tbTroPopHow').textContent = (won ? 'You won this one! ' : '') + t.how;
+    $('tbTroPopHow').textContent = (won ? 'You won it!\n' : '') + t.how;
     const go = $('tbTroGo'); go.style.setProperty('--c', t.at.c); go.style.setProperty('--e', t.at.e);
     go.innerHTML = `<img class="bl-logo" src="${ROOT}items/${t.at.logo}.webp" alt="">Go to ${t.at.name}`;
     $('tbTroPop').classList.add('open'); $('tbTroPop').setAttribute('aria-hidden', 'false');
+    if (won) { beep([[659, .1, .1], [784, .2, .1], [1047, .3, .3]]); if (window.tbSparkle) setTimeout(() => { const p = $('tbTroPopRow').querySelector('.tr-won'); if (p && $('tbTroPop').classList.contains('open')) tbSparkle(p, 22); }, 350); }
   }
   const closeTroPop = () => { $('tbTroPop').classList.remove('open'); $('tbTroPop').setAttribute('aria-hidden', 'true'); };
   window.tbOpenTrophies = () => openTro(true);
@@ -1322,7 +1353,7 @@
   let wonQ = [];
   function showWon() {
     const t = wonQ.shift(); if (!t) { $('tbWon').classList.remove('open'); $('tbWon').setAttribute('aria-hidden', 'true'); return; }
-    const pic = $('tbWonPic'); pic.src = troPic(t); pic.style.animation = 'none'; void pic.offsetWidth; pic.style.animation = '';
+    const pic = $('tbWonPic'); pic.src = troPic(t); glitter($('tbWonBox'), troPic(t)); pic.style.animation = 'none'; void pic.offsetWidth; pic.style.animation = '';
     $('tbWonName').textContent = t.name; $('tbWonHow').textContent = t.how;
     $('tbWon').classList.add('open'); $('tbWon').setAttribute('aria-hidden', 'false');
     beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .4]]); if (window.tbSparkle) tbSparkle(pic, 26);
