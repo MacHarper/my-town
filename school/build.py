@@ -44,6 +44,10 @@ SC = 'school/art/science/'
 for f in sorted(os.listdir(SC)):
     if f.endswith('.png'): raw(f[:-4], SC + f, 90)
 for k in 'sanitation engineer teacher doctor waitress'.split(): add(k, f'items/career-{k}.webp')
+# the robot course: cut by school/robot_art.py (Dec 22, 2026); the robot's views keep one size
+RB = 'school/art/robots/'; raw('rb-course', RB + 'course.jpg', 90); add('mechatronics', 'items/career-mechatronics.webp')
+for f in sorted(os.listdir(RB)):
+    if f.endswith('.png'): raw('rb-' + f[:-4], RB + f, 92)
 # the Engineering Lab's problems: they go in once all of Mac's pictures are in (school-art/engineering-lab-plan.md). ENG_ART and OUT: a test build with stand-ins, never the real file
 EN = os.environ.get('ENG_ART', 'school/art/engineering/')
 if os.path.exists(EN + 'under.jpg'):

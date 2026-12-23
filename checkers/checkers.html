@@ -373,7 +373,7 @@
   .tj-x { z-index: 5; }   /* the X is always on top: a pop-up's title or picture never covers it (Mac, Dec 22, 2026) */
   #tbJobs .tj-x:active, #tbTro .tj-x:active, #tbTroPop .tj-x:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #46424f; }
   #tbJobs .tj-x svg, #tbTro .tj-x svg, #tbTroPop .tj-x svg { width: 22px; height: 22px; display: block; margin: auto; }
-  #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
+  #tbJobs .tj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 22px; }
   #tbJobs .tj-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px 20px; border: none; border-radius: 26px; background: #fff; cursor: pointer;
     font-family: inherit; color: #2b2340; box-shadow: 0 0 0 3px #f3edf8, 0 5px 0 3px #e6dcef, 0 10px 22px rgba(74, 59, 92, .12); transition: transform .126s, box-shadow .126s; }
   #tbJobs .tj-card { cursor: default; }   /* a checklist: tapping a career does nothing (Mac, Dec 18, 2026) */
@@ -1048,6 +1048,7 @@
     // the School's other careers (Mac, Dec 18, 2026): on the dashboard now, not checked off until their own jobs are built (then done matches the job's pay words)
     { id: 'teacher', name: 'Teacher', c: '#2f8ca3', e: '#226b7d', room: 'school', done: /^$a/, text: 'Teachers help people learn new things.' },
     { id: 'engineer', name: 'Engineer', c: '#2f8ca3', e: '#226b7d', room: 'schoolEngineering', done: /Engineering Lab at the School/i, text: 'Engineers solve problems by following steps: ask, plan, create, test.' },
+    { id: 'mechatronics', name: 'Mechatronics Engineer', c: '#2f8ca3', e: '#226b7d', room: 'schoolRobots', done: /Robot Course at the School/i, text: 'Mechatronics engineers design and build robots. They write code to tell robots what to do.' },   // the robot course (Mac, Dec 22, 2026)
     { id: 'musician', name: 'Musician', c: '#2f8ca3', e: '#226b7d', room: 'schoolMusic', done: /(piano|guitar|drums) at the School/i, text: 'Musicians play instruments or sing to make music for people to enjoy.' },
     { id: 'artist', name: 'Artist', c: '#2f8ca3', e: '#226b7d', room: 'schoolArt', done: /Art Room at the School/i, text: 'Artists use colors and shapes to share ideas. Their art can make a whole town brighter.' },
     { id: 'barista', name: 'Barista', meet: 1, c: '#d38161', e: '#ad5f42', room: 'cafeBarista', done: /Barista/i, text: 'Baristas make drinks like hot cocoa and coffee. They help people order food at the counter.' },
@@ -1067,7 +1068,7 @@
     restaurantHost: ['Host Outfit', 'set_host', ['outfit_host', 'shoe_dress_black']], restaurantWaitress: ['Waitress Outfit', 'set_waitress', ['outfit_waitress', 'shoe_dress_black']],
     // the School (Mac, Dec 18, 2026): the store sells none of these
     school: ['Teacher Outfit', 'set_teacher', ['outfit_teacher', 'shoe_loafer_darkbrown']], schoolScience: ['Scientist Lab Coat', 'set_scientist', ['outfit_scientist', 'shoe_oxford_black']],
-    schoolEngineering: ['Engineer Outfit', 'set_engineer', ['outfit_engineer', 'shoe_work']],
+    schoolEngineering: ['Engineer Outfit', 'set_engineer', ['outfit_engineer', 'shoe_work']], schoolRobots: ['Mechatronics Engineer Outfit', 'set_mechatronics', ['outfit_mechatronics', 'shoe_chelsea_charcoal']],
     schoolMusic: ['Musician Outfit', 'set_musician', ['outfit_musician', 'shoe_coral_blackgray']], schoolArt: ['Artist Outfit', 'set_artist', ['outfit_artist', 'shoe_chelsea']],
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!L.includes(p)) L.push(p); }); };
@@ -1105,7 +1106,7 @@
     soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
     cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'act-cook', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
-    vet: { name: 'Vet Clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
+    vet: { name: 'Vet Clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },
     crane: { name: 'Crane game', pic: 'plush-bear', w: /crane game/ }, arcade: { name: 'Arcade games', w: /^Played an arcade game/ }, four: { name: '4 in a Row', pic: 'game-four-in-a-row' }, checkers: { name: 'Checkers', pic: 'game-checkers' }, blocks: { name: 'Block Tower', pic: 'game-block-tower' }, candy: { name: 'Candy Puzzle', pic: 'puzzle-candy' }, park: { name: 'Park Puzzle', pic: 'puzzle-park' },
     shopping: { name: 'Shopping', p: 'the Department Store' }, hair: { name: 'Hair Salon', p: 'the Hair Salon' },
   };
@@ -1263,6 +1264,10 @@
     { id: 'vt2', name: 'Pet Hero', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help 10 animals at the Vet Clinic.', did: 'You helped 10 animals at the Vet Clinic.' },
     { id: 'pn1', name: 'Piano Star', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play a piano song on the beat.', did: 'You played a piano song on the beat.' },   // then the piano has harder songs (school/game-parts.txt SONGS; Mac, Dec 18, 2026)
     { id: 'pn2', name: 'Master Pianist', game: 'Piano', pic: 1, thing: 'trophy-thing-piano', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 piano songs on the beat.', did: 'You played all 4 piano songs on the beat.' },   // Mac, Dec 20, 2026
+    { id: 'gt1', name: 'Guitar Star', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play a guitar song on the beat.', did: 'You played a guitar song on the beat.' },   // Mac's trophies, Dec 22, 2026
+    { id: 'gt2', name: 'Master Guitarist', game: 'Guitar', pic: 1, thing: 'trophy-thing-guitar', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 guitar songs on the beat.', did: 'You played all 4 guitar songs on the beat.' },
+    { id: 'dr1', name: 'Drum Star', game: 'Drums', pic: 1, thing: 'act-drums', at: SCHOOL, room: 'schoolMusic', how: 'Play a drum song on the beat.', did: 'You played a drum song on the beat.' },   // Mac's trophies, Dec 22, 2026
+    { id: 'dr2', name: 'Master Drummer', game: 'Drums', pic: 1, thing: 'act-drums', at: SCHOOL, room: 'schoolMusic', how: 'Play all 4 drum songs on the beat.', did: 'You played all 4 drum songs on the beat.' },
     { id: 'fr1', name: '4 in a Row Champ', game: '4 in a Row', pic: 1, thing: 'game-four-in-a-row', at: PLAY, room: 'playcenter', how: 'Win a game of 4 in a Row.', did: 'You won a game of 4 in a Row.' },
     { id: 'ch1', name: 'Checkers Champ', game: 'Checkers', pic: 1, thing: 'game-checkers', at: PLAY, room: 'playcenter', how: 'Win a game of Checkers.', did: 'You won a game of Checkers.' },
     { id: 'bt1', name: 'Block Tower Champ', game: 'Block Tower', pic: 1, thing: 'game-block-tower', at: PLAY, room: 'playcenter', how: 'Win a game of Block Tower.', did: 'You won a game of Block Tower.' },

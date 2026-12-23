@@ -258,7 +258,7 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - A new place that takes money goes in `where` in `renderMoney`. Mac may add more here later.
 
 ## 16. Music Room instruments (Mac, Dec 18, 2026; a game rule)
-The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2026) copy it; trumpet and violin come next.
+The piano (`school/school.html#piano`) is the model. Guitar and drums (Dec 22, 2026) copy it, each with its own trophy and master trophy (Guitar Star and Master Guitarist, Drum Star and Master Drummer); trumpet and violin come next.
 - Guitar: press the 7 boxes of the neck, C to B. Drums: Mac's whole picture on the right and the music on the left; the notes wear the drum's letter (B, S, T, F, H, C) and every drum has its name on it.
 - Tap the instrument in the Music Room: the screen goes to the instrument up close, then a split pop-up opens. The top half is the music (staff, notes with their letters on them, the four beat numbers); the bottom half is what you play.
 - **Two parts, no "Try" part.** **Copy**: the music rolls to the gold line and stops. The game plays the note, the note and the right key glow together, and it waits as long as the player needs. A wrong key only plays its sound. **Song**: the very same notes, still glowing, rolling by to the metronome after a count of 1, 2, 3, 4.

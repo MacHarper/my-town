@@ -121,6 +121,11 @@
   #allDone .ad-money { min-height: 72px; font-size: clamp(26px, 4.4vw, 40px); }
   #allDone .ok { min-height: 58px; font-size: 22px; }
   @media (max-width: 560px) { #allDone .done-panel { flex-direction: column; gap: 10px; padding: 18px; } #allDone .ad-doll { height: min(22vh, 170px); } }
+  @media (max-height: 600px), (max-width: 600px) {   /* phones: the whole thanks card fits in the frame, buttons too */
+    #allDone .done-panel { flex-direction: row; gap: 10px; padding: 8px 10px; width: 94%; max-width: 94%; min-width: 0; box-sizing: border-box; } #allDone .ad-doll { height: 120px; padding: 6px 5px 3px; border-radius: 12px; }
+    #allDone .ad-body { gap: 5px; min-width: 0; } #allDone #adTitle { font-size: 17px !important; line-height: 1.15; } #allDone .ad-career { font-size: 11px; padding: 3px 10px; } #allDone .ad-say { font-size: 11px; line-height: 1.3; }
+    #allDone .ad-slot { margin: 0; } #allDone .ad-money { min-height: 40px; font-size: 20px; padding: 0 16px; } #allDone .ad-btns { gap: 6px; } #allDone .ok { min-width: 0; height: auto; min-height: 40px; padding: 4px 9px; font-size: 11px; line-height: 1.2; }
+  }
   @keyframes paySpin { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
   .pay-coin { position: fixed; z-index: 96; width: 58px; height: 33px; margin: -16px 0 0 -29px; pointer-events: none; transition: left .75s cubic-bezier(.5, 0, .7, 1), top .75s cubic-bezier(.3, -.6, .7, 1), transform .75s; }
   #allDone { align-items: center; padding: 0; }   /* no pet under it: the card sits in the middle of the room */
@@ -164,6 +169,19 @@
   /* the Science Lab (Mac, Dec 22, 2026): the thing somebody needs is a gray shape until it is made of something */
   #labUnder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; will-change: transform; } #room.overPhoto { position: relative; will-change: transform; }
   .ghost image { filter: url(#gray); } #stage { transform-box: view-box; transform-origin: 670px 930px; } #stage.popMade { animation: popMade .5s cubic-bezier(.3, 1.5, .5, 1); } @keyframes popMade { from { transform: scale(.9); } } @media (prefers-reduced-motion: reduce) { #stage.popMade { animation: none; } }
+  /* the robot course (Mac, Dec 22, 2026): the controller's own buttons press in; Go and Undo beside the code */
+  .cb { cursor: pointer; } .cb .face { transition: transform .08s, filter .08s; transform-box: fill-box; transform-origin: center; } .cb:hover .face { filter: brightness(1.07); } .cb.down .face { transform: translateY(3px) scale(.9); filter: brightness(.86); }
+  .slot { transition: opacity .2s; } .slot.full { cursor: pointer; } .slot .lit { opacity: 0; } .slot.now .lit, .slot.sel .lit { opacity: 1; } .slot.bad .bx { fill: #ffd9d4; }
+  .slot.sel { animation: blink 1.1s ease-in-out infinite; }
+  #robBtns { position: absolute; left: 55.2%; top: 76.4%; width: 13.8%; height: 13%; z-index: 3; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 7%; } #robBtns[hidden] { display: none; }
+  #robBtns button { flex: 0 1 46%; min-height: 0; padding: 0; border: none; border-radius: var(--br); background: var(--shine), #5fae7a; box-shadow: var(--b3d), 0 4px 0 #468a5e; color: #fff; font: bold clamp(11px, 2cqw, 26px) Verdana, Geneva, sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+  #robBtns button:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #468a5e; } #robBtns #robUndo { background: var(--shine), #fff; color: #4a3b5c; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; }
+  body:has(.overlay.open) :is(#robBtns, #robPad) { display: none; }
+  /* phones: the controller's arrows, Go and Undo are too small to tap in the frame, so big ones sit beside it (or under it) */
+  #robPad { position: fixed; z-index: 5; display: grid; grid-template-columns: repeat(3, 54px); grid-auto-rows: 50px; gap: 8px; touch-action: manipulation; } #robPad[hidden] { display: none; }
+  #robPad .rk { padding: 0; border: none; border-radius: var(--br); background: var(--shine), #fff; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; cursor: pointer; } #robPad .rk img { width: 36px; display: block; margin: auto; pointer-events: none; } #robPad .rk:active { transform: translateY(4px); box-shadow: var(--b3d), 0 0 0 #d9cfe6; }
+  #robPad #robBtns { position: static; width: auto; height: auto; grid-column: 1 / 4; flex-direction: row; gap: 8px; } #robPad #robBtns button { flex: 1; font-size: 17px; }
+  .robots .guide { left: 36.6%; bottom: 1.1%; padding: .55cqw 1.6cqw; font-size: clamp(10px, 1.85cqw, 21px); border-radius: 14px; }   /* under the code, clear of the controller */
 
 @@HTML@@
   <div class="frame" id="frame">
@@ -176,6 +194,7 @@
     <div id="artUnder" hidden><img id="artBack" alt=""><canvas id="artCanvas" width="1000" height="750"></canvas></div>
     <svg id="room" viewBox="0 0 2000 1116" preserveAspectRatio="xMidYMid meet" aria-label="Inside the School"></svg>
     <div class="guide hide" id="guide"></div>
+    <div id="robBtns" hidden><button id="robGo">Go</button><button id="robUndo">Undo</button></div>
     <div class="overlay art-pop" id="pickArt" aria-hidden="true"><div class="panel" role="dialog" aria-labelledby="pickTitle"><h3 id="pickTitle">Pick a picture to paint.</h3><div class="pick-row" id="pickRow"></div></div></div>
     <div class="overlay art-pop" id="keepArt" aria-hidden="true"><div class="panel" role="dialog" aria-labelledby="keepTitle"><h3 id="keepTitle">Keep your painting?</h3><img id="keepPic" alt="Your painting in its frame"><p id="keepSay"></p><div class="keep-btns"><button class="ok" id="keepYes">Keep it</button><button class="ok keep-no" id="keepNo">No thanks</button></div></div></div>
     <div class="overlay" id="allDone" aria-hidden="true">
@@ -194,9 +213,9 @@
   </div>
   <div id="toast"></div>
 @@JS@@
-// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano, #guitar and #drums are the Music Room's, #art is the Art Room's easel, #engineering is the Engineering Lab. The other instruments come later (the plan is in games.md).
+// The School's jobs (Mac, Dec 18, 2026): #science is the Science Lab, #piano, #guitar and #drums are the Music Room's, #art is the Art Room's easel, #engineering is the Engineering Lab, #robots its robot course. The other instruments come later (the plan is in games.md).
 // Units are 2000 x 1116. Timing and dragging follow activity-rules.md; the frame, dragging and thanks card are the Waste Center's.
-const MODE = /piano/.test(location.hash) ? 'piano' : /guitar/.test(location.hash) ? 'guitar' : /drums/.test(location.hash) ? 'drums' : /art/.test(location.hash) ? 'art' : /engineering/.test(location.hash) && ART['eng-under'] ? 'engineering' : 'science';
+const MODE = /robots/.test(location.hash) ? 'robots' : /piano/.test(location.hash) ? 'piano' : /guitar/.test(location.hash) ? 'guitar' : /drums/.test(location.hash) ? 'drums' : /art/.test(location.hash) ? 'art' : /engineering/.test(location.hash) && ART['eng-under'] ? 'engineering' : 'science';
 const NS = 'http://www.w3.org/2000/svg';
 const MUSIC = ['piano', 'guitar', 'drums'].includes(MODE);   // the Music Room's instruments all play the same way
 const room = document.getElementById('room'), guideEl = document.getElementById('guide'), play = document.getElementById('play');
@@ -315,7 +334,8 @@ const LABS = [
 const PIANO = { start: piano, steps: [['copy', 'Copy'], ['song', 'Song']] };
 const EASEL = { start: artRoom, steps: [['mixing', 'Mix'], ['paint', 'Paint'], ['clean', 'Clean'], ['framing', 'Frame']] };
 const ENGINEER = { start: engineering, steps: [['ask', 'Ask'], ['plan', 'Plan'], ['create', 'Create'], ['test', 'Test']] };
-const LAB = MUSIC ? PIANO : MODE === 'art' ? EASEL : MODE === 'engineering' ? ENGINEER : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
+const ROBOTS = { start: robots, steps: [['drive', 'Drive'], ['code', 'Code'], ['fix', 'Fix']] };
+const LAB = MODE === 'robots' ? ROBOTS : MUSIC ? PIANO : MODE === 'art' ? EASEL : MODE === 'engineering' ? ENGINEER : LABS[SAVE.get('lab', 0) % LABS.length], STEPS = LAB.steps;
 
 // Lab 1: What should it be made of? (Mac, Dec 22, 2026; pictures cut by school/science_art.py.) Someone in town needs a thing, shown as a gray shape.
 // Drag one of three materials onto it and it is made of that. Then you test it yourself: pour, shine, press or swing (at least 2 seconds, it ends when you let go).
@@ -496,7 +516,7 @@ function unsureHint() {   // the guided hand, when a player seems unsure: the ne
   if (L.tool) { const h = labMove(); return { k: 'tool' + step + L.mat, from: tbAt(room, h[0], h[1]), to: tbAt(room, h[2], h[3]) }; }
   const g = room.querySelector('.thing.pick.on'); return g && { k: g.dataset.id, from: tbAt(room, g.at[0], g.at[1] - g.hh / 2), to: tbAt(room, ...labTo()) };
 }
-addEventListener('load', () => tbUnsure('#play', MUSIC ? pianoHint : MODE === 'art' ? artHint : MODE === 'engineering' ? engUnsure : unsureHint));
+addEventListener('load', () => tbUnsure('#play', MUSIC ? pianoHint : MODE === 'art' ? artHint : MODE === 'engineering' ? engUnsure : MODE === 'robots' ? robHint : unsureHint));
 
 // ---------- Music Room: the piano (Mac, Dec 18, 2026) ----------
 // You see the piano up close, then a split pop-up opens: the notes on a staff above, the keys below. Every note has its letter on it.
@@ -523,11 +543,11 @@ const DRUM_SONGS = [
   { name: 'Drum Parade', notes: 'S1 S1 T1 T1 F1 F1 B2 S1 T1 F1 B1 C4', ms: 850 },
   { name: 'Big Finish', notes: 'B1 H1 S1 H1 B1 H1 S1 C1 S1 T1 F1 B1 S1 B1 C2', ms: 800 },
 ];
-// each instrument: its songs, close-up and words. No trophy yet for the guitar and drums (waiting for Mac's pictures): until then the next song opens after one played on the beat
+// each instrument: its songs, close-up, words and two trophies (a song on the beat; every song on the beat). Guitar and drum trophies: Mac, Dec 22, 2026
 const INST = {
-  piano: { songs: SONGS, close: 'pianoClose', trophy: 'pn1', master: 'pn2', on: 'the piano', copy: 'Press the glowing key.', song: 'Press each key on the gold line.' },
-  guitar: { songs: GUITAR_SONGS, close: 'guitarClose', on: 'the guitar', copy: 'Press the glowing spot.', song: 'Press each spot on the gold line.' },
-  drums: { songs: DRUM_SONGS, close: 'drumsClose', on: 'the drums', copy: 'Tap the glowing drum.', song: 'Tap each drum on the gold line.' },
+  piano: { songs: SONGS, close: 'pianoClose', trophy: 'pn1', master: 'pn2', best: 'Master Pianist', on: 'the piano', copy: 'Press the glowing key.', song: 'Press each key on the gold line.' },
+  guitar: { songs: GUITAR_SONGS, close: 'guitarClose', trophy: 'gt1', master: 'gt2', best: 'Master Guitarist', on: 'the guitar', copy: 'Press the glowing spot.', song: 'Press each spot on the gold line.' },
+  drums: { songs: DRUM_SONGS, close: 'drumsClose', trophy: 'dr1', master: 'dr2', best: 'Master Drummer', on: 'the drums', copy: 'Tap the glowing drum.', song: 'Tap each drum on the gold line.' },
 }, I = INST[MODE] || INST.piano;
 // the drums on Mac's picture (its own 1066 x 928 places): k = the letter, at = where the letter goes, tag = its name's place, tap = [x, y, w, h] around the whole drum
 const DRUM = [
@@ -718,7 +738,7 @@ async function playSong() {
   const master = won && I.master && song.at >= I.songs.length - 1, left = I.songs.length - 1 - song.at;   // each song waits for the one before, so the last song on the beat means all of them (Mac, Dec 20, 2026)
   if (won) SAVE.set(MODE, song.at + 1);   // a little harder next time
   await wait(1200); G('ppanel').style.display = 'none'; G('pdim').setAttribute('opacity', 0);
-  payMe(10, `Played a song on ${I.on} at the School`, `You played ${song.name}! ${beatN} of ${all} notes were on the beat.${won || has ? '' : ` Get ${Math.ceil(all * TROPHY_AT)} on the beat to ${I.trophy ? 'win a trophy' : 'play a new song'}.`}${won && I.master && left > 0 && !got.includes(I.master) ? ` Play ${left} more song${left > 1 ? 's' : ''} on the beat to win the Master Pianist trophy.` : ''}`, `Play ${I.on} again`, 'musician', () => { if (won && I.trophy && window.tbTrophy) tbTrophy(master ? [I.trophy, I.master] : I.trophy); });
+  payMe(10, `Played a song on ${I.on} at the School`, `You played ${song.name}! ${beatN} of ${all} notes were on the beat.${won || has ? '' : ` Get ${Math.ceil(all * TROPHY_AT)} on the beat to ${I.trophy ? 'win a trophy' : 'play a new song'}.`}${won && I.master && left > 0 && !got.includes(I.master) ? ` Play ${left} more song${left > 1 ? 's' : ''} on the beat to win the ${I.best} trophy.` : ''}`, `Play ${I.on} again`, 'musician', () => { if (won && I.trophy && window.tbTrophy) tbTrophy(master ? [I.trophy, I.master] : I.trophy); });
 }
 function countIn(n) {   // 1, 2, 3, 4 before the song starts
   const o = G('pcount'); if (o) o.remove();
@@ -1218,10 +1238,160 @@ async function beforeAfter() {   // the same picture twice: the problem, and the
   busy = false; goOn('We solved the problem!', 'Done', () => { SAVE.set('problem', SAVE.get('problem', 0) + 1); payMe(10, R.paid, R.thanks, 'Help with another problem', 'engineer'); document.getElementById('adCareer').textContent = R.type; });
 }
 
+// ---------- The robot course (Mac, Dec 22, 2026; pictures cut by school/robot_art.py) ----------
+// Help the mechatronics engineer get the robot to the flag. Drive: the controller moves the robot right away. Code: the arrows are the steps of the code, then Go and the robot follows them.
+// Fix: one step of the code is wrong; run it, tap the wrong step and press a better arrow. The arrows are where the robot goes on the screen (it turns by itself), so there is no left and right to mix up.
+// Each time you play, the next three courses, a little harder (SAVE 'robots'). To add one: 3 rows of 6 squares from the back to the front (the last square of the front row is the orange corner), then the 2 squares of the gate.
+// c = cone, F = flag, S = start. The shortest way must fit in SLOTS.n steps.
+const COURSES = {
+  drive: ['....F. ..cc.. ...... S.', 'F..c.. .cc... ...... .S', '..c..F .c.c.. ...... S.'],
+  code: ['...... ...cF. ..c... .S', '..F... ..c... ...c.. S.', '.F.... ..cc.. .c.... .S'],
+  fix: ['...F.. ...... ..c... S.', 'F..c.. ..c... ...... S.', '....cF ..cc.. ..c... S.'],
+};
+const DIRS = { U: [0, -1, 2], R: [1, 0, 0], D: [0, 1, 6], L: [-1, 0, 4] };   // across, down, and which way the robot faces (eighths of a turn: 0 right, 2 away, 4 left, 6 toward you)
+const FACES = [['r-side', 1], ['r-backside', 0], ['r-back', 0], ['r-backside', 1], ['r-side', 0], ['r-frontside', 0], ['r-front', 0], ['r-frontside', 1]];   // Mac's view for each eighth; 1 = turned over left to right
+const PAD = { x: 1462, y: 588, k: 500 / 936, U: [470, 461, 'b-up'], L: [323.5, 562.5, 'b-left'], R: [615, 562.5, 'b-right'], D: [470, 664.5, 'b-down'] };
+const SLOTS = { n: 9, x: 96, y: 885, w: 98, gap: 12 };
+// the course's floor in Mac's picture: r = 0 at the back wall, 3 at the front wall, 4 at the striped tape; c = 0 to 6 across. u = how wide one square is there
+function floorAt(c, r) { const D = 687 / (1 - r * .09649), u = .2637 * D; return { x: 1004 + (c - 3) * u, y: D - 331.8, u }; }
+let B = null;   // this course: { g (the squares), at, start, face, code, sel, ran, live }
+const canGo = (c, r) => r >= 0 && r <= 3 && c >= 0 && c <= 5 && !(r === 3 && c !== 2 && c !== 3) && !(r === 2 && c === 5) && B.g[r][c] !== 'c';
+const isFlag = p => B.g[p[1]][p[0]] === 'F';
+function farFrom() {   // how many steps each square is from the flag
+  const d = {}, q = [B.flag]; d[B.flag] = 0;
+  while (q.length) { const p = q.shift(); Object.values(DIRS).forEach(([x, y]) => { const n = [p[0] + x, p[1] + y]; if (canGo(...n) && !(n in d)) { d[n] = d[p] + 1; q.push(n); } }); }
+  return d;
+}
+const bestFrom = p => Object.keys(DIRS).find(k => B.far[[p[0] + DIRS[k][0], p[1] + DIRS[k][1]]] === B.far[p] - 1);
+function tryCode(code) {   // where the code goes: { end, hit (the step that bumps), won, wrong (the first step that doesn't get closer), wrongAt }
+  let p = B.start, wrong = -1, wrongAt = null;
+  for (let i = 0; i < code.length; i++) {
+    const [x, y] = DIRS[code[i]], n = [p[0] + x, p[1] + y], ok = canGo(...n);
+    if (wrong < 0 && !(ok && B.far[n] < B.far[p])) { wrong = i; wrongAt = p; }
+    if (!ok) return { end: p, hit: i, wrong, wrongAt };
+    p = n; if (isFlag(p)) return { end: p, hit: -1, won: true, wrong: -1 };
+  }
+  return { end: p, hit: -1, wrong, wrongAt };
+}
+const rb = k => 'rb-' + k;
+function standing(key, c, r, h, foot) { const f = floorAt(c + .5, r + foot), H = h * f.u, [W, Q] = SIZE[rb(key)], w = H * W / Q; return `<ellipse cx="${f.x}" cy="${f.y - 3}" rx="${w * .5}" ry="${f.u * .07}" fill="#20242a" opacity=".22"/><image href="${ART[rb(key)]}" x="${f.x - w / 2}" y="${f.y - H}" width="${w}" height="${H}"/>`; }
+function poseBot(c, r, face, lift = 0) {   // standing at (c, r), facing an eighth of a turn; it gets smaller as it goes back
+  const f = floorAt(c + .5, r + .74), k = f.u * .74 / 561, [key, flip] = FACES[((face % 8) + 8) % 8], [W, H] = SIZE[rb(key)], g = G('bot');
+  g.setAttribute('transform', `translate(${f.x.toFixed(1)} ${(f.y - lift).toFixed(1)}) scale(${k.toFixed(4)})`);
+  if (g.dataset.f !== key + flip) { g.dataset.f = key + flip; g.innerHTML = `<ellipse cx="0" cy="-34" rx="${W * .47}" ry="52" fill="#20242a" opacity=".25"/><g transform="scale(${flip ? -1 : 1} 1)"><image href="${ART[rb(key)]}" x="${-W / 2}" y="${-H}" width="${W}" height="${H}"/></g>`; }
+}
+const toRow = r => { const h = G('row' + r); if (G('bot').parentNode !== h) h.appendChild(G('bot')); };   // nearer things are drawn in front
+async function turnTo(face) {
+  let d = ((face - B.face) % 8 + 8) % 8; if (d > 4) d -= 8;
+  for (let i = 0; i < Math.abs(d); i++) { B.face += Math.sign(d); poseBot(...B.at, B.face); await wait(75); }
+  B.face = ((B.face % 8) + 8) % 8;
+}
+async function moveBot(k) {   // one square; false when something is in the way (it bumps and rolls back)
+  const b = B, [x, y, face] = DIRS[k], [c, r] = B.at, n = [c + x, r + y], ok = canGo(...n);
+  await turnTo(face); if (B !== b) return false;
+  toRow(ok ? Math.max(r, n[1]) : r);
+  if (ok) { beep([[294, 0, .09], [330, .12, .09]], 'triangle'); await animate(430, q => { const e = ease(q); poseBot(c + x * e, r + y * e, face, Math.abs(Math.sin(q * Math.PI * 4)) * 2); }); B.at = n; toRow(n[1]); return true; }
+  await animate(170, q => poseBot(c + x * .2 * q, r + y * .2 * q, face)); beep(SAD, 'sine');
+  const cone = room.querySelector(`.cone[data-at="${n}"]`); if (cone) { cone.classList.remove('shakeM'); void cone.getBBox(); cone.classList.add('shakeM'); setTimeout(() => cone.classList.remove('shakeM'), 420); }
+  await animate(260, q => poseBot(c + x * .2 * (1 - q), r + y * .2 * (1 - q), face)); return false;
+}
+function robots() {   // this step's course
+  const kind = STEPS[step][0], list = COURSES[kind], rows = list[SAVE.get('robots', 0) % list.length].split(' '), g = [...rows.slice(0, 3), `..${rows[3]}..`];
+  B = { kind, g, code: [], sel: -1, bad: -1, ran: false, busy: false, next: null };
+  g.forEach((l, r) => [...l].forEach((v, c) => { if (v === 'F') B.flag = [c, r]; if (v === 'S') B.start = [c, r]; }));
+  B.at = B.start; B.face = 2; B.far = farFrom();
+  scene(photo('rb-course'));
+  let tiles = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) if (g[r][c] === 'c' || canGo(c, r)) { const e = .045, p = [[c + e, r + e], [c + 1 - e, r + e], [c + 1 - e, r + 1 - e], [c + e, r + 1 - e]].map(v => { const f = floorAt(...v); return `${f.x.toFixed(1)},${f.y.toFixed(1)}`; }); tiles += `<polygon points="${p.join(' ')}" fill="${g[r][c] === 'F' ? '#ffc94d' : '#fff'}" opacity="${g[r][c] === 'F' ? .5 : .13}"/>`; }
+  let rowsArt = ''; for (let r = 0; r < 4; r++) { rowsArt += `<g id="row${r}">`; for (let c = 0; c < 6; c++) { if (g[r][c] === 'c') rowsArt += `<g class="cone" data-at="${c},${r}">${standing('cone', c, r, .62, .8)}</g>`; if (g[r][c] === 'F') rowsArt += standing('flag', c, r, .92, .36); } rowsArt += '</g>'; }
+  const [W, H] = SIZE[rb('controller')], P = PAD;
+  add(tiles + rowsArt, G('behind')); add('<g id="bot"></g>', G('row' + B.at[1])); poseBot(...B.at, B.face);
+  add(`<g id="pad"><image href="${ART[rb('controller')]}" x="${P.x}" y="${P.y}" width="${W * P.k}" height="${H * P.k}"/>${['U', 'L', 'R', 'D'].map(k => { const [x, y] = padAt(k), q = 53.6 * P.k; return `<g class="cb" data-k="${k}"><circle cx="${x}" cy="${y}" r="47" fill="transparent"/><g class="face"><image href="${ART[rb(P[k][2])]}" x="${x - q}" y="${y - q}" width="${q * 2}" height="${q * 2}"/></g></g>`; }).join('')}</g>`, G('front'));
+  const coding = kind !== 'drive'; G('robBtns').hidden = !coding; G('robUndo').hidden = kind === 'fix';
+  if (kind === 'fix') B.code = breakIt();
+  if (coding) { const S = SLOTS; add(`<g id="codeBox"><rect x="60" y="850" width="1344" height="164" rx="28" fill="rgba(74,59,92,.18)"/><rect x="60" y="844" width="1344" height="164" rx="28" fill="#fffaf5"/><g id="slots"></g></g>`, G('front')); drawCode(); }
+  robPlace(); busy = false; guide({ drive: 'Drive the robot to the flag.', code: 'Write the code to the flag. Then press Go.', fix: 'One step of this code is wrong. Press Go.' }[kind]);
+  const b = B; setTimeout(() => { if (B === b && !B.busy && !B.code.length + (kind === 'fix')) tbGuide(robHint, { times: 3 }); }, 900);   // the hand shows the first press
+}
+const padAt = k => [PAD.x + PAD[k][0] * PAD.k, PAD.y + PAD[k][1] * PAD.k];
+function breakIt() {   // the shortest code, with one step changed to one that goes the wrong way
+  const code = []; let p = B.start; while (!isFlag(p)) { const k = bestFrom(p); code.push(k); p = [p[0] + DIRS[k][0], p[1] + DIRS[k][1]]; }
+  const ways = []; code.forEach((k, i) => { if (i) Object.keys(DIRS).forEach(o => { const c = [...code]; c[i] = o; if (o !== k) { const t = tryCode(c); if (!t.won && t.wrong === i) ways.push(c); } }); });
+  return rnd(ways);
+}
+const slotAt = i => [SLOTS.x + i * (SLOTS.w + SLOTS.gap), SLOTS.y - 8];
+function drawCode(now = -1) {
+  const w = SLOTS.w, n = B.kind === 'fix' ? B.code.length : SLOTS.n;
+  G('slots').innerHTML = [...Array(n)].map((_, i) => { const [x, y] = slotAt(i), k = B.code[i]; return `<g class="slot${k ? ' full' : ''}${i === now ? ' now' : ''}${i === B.sel ? ' sel' : ''}${i === B.bad ? ' bad' : ''}" data-i="${i}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="${w}" rx="20" fill="#f3edf8"/>
+    ${k ? `<image href="${ART[rb(PAD[k][2])]}" x="${x + 11}" y="${y + 11}" width="${w - 22}" height="${w - 22}"/>` : ''}<rect class="lit" x="${x}" y="${y}" width="${w}" height="${w}" rx="20" fill="none" stroke="#ffc94d" stroke-width="9"/></g>`; }).join('');
+}
+async function reached() {   // at the flag: a happy spin, then the next step
+  const b = B; B.busy = true; busy = true; quiet(); beep(GOOD); const f = floorAt(B.at[0] + .5, B.at[1] + .5); starBurst(f.x, f.y - 60);
+  for (let i = 0; i < 8; i++) { B.face++; poseBot(...B.at, B.face); await wait(80); } B.face %= 8;
+  if (B !== b) return;
+  if (step + 1 < STEPS.length) return nextStep(robots);
+  await wait(900); step++; drawTasks(); G('robBtns').hidden = true; G('pad').remove(); G('codeBox').remove(); robPlace(); SAVE.set('robots', SAVE.get('robots', 0) + 1);
+  payMe(10, 'Drove a robot on the Robot Course at the School', 'You wrote code and fixed it, and the robot got to the flag!', 'Drive the robot again', 'mechatronics'); G('adCareer').textContent = 'Mechatronics Engineer';
+}
+async function padPress(k) {
+  if (!B || busy) return; const g = room.querySelector(`.cb[data-k="${k}"]`); g.classList.add('down'); clearTimeout(g.up); g.up = setTimeout(() => g.classList.remove('down'), 160);
+  if (B.kind === 'drive') {
+    if (B.busy) { B.next = k; return; }   // pressed while it rolls: that is the next move
+    B.busy = true; const b = B; await moveBot(k); if (B !== b) return; B.busy = false;
+    if (isFlag(B.at)) return reached();
+    const n = B.next; B.next = null; if (n) padPress(n); return;
+  }
+  if (B.busy) return;
+  if (B.sel >= 0) { B.code[B.sel] = k; B.sel = -1; B.bad = -1; beep(TICK); drawCode(); return; }
+  if (B.kind === 'fix') { nudge(); return; }
+  if (B.code.length >= SLOTS.n) { nudge(); return; }
+  B.code.push(k); B.bad = -1; beep(TICK); drawCode();
+}
+async function runCode() {
+  if (!B || busy || B.busy) return; if (!B.code.length) { nudge(); return; }
+  const b = B; B.busy = true; B.sel = B.bad = -1; quiet(); tbGuideOff(); let hit = -1;
+  for (let i = 0; i < B.code.length; i++) { drawCode(i); await wait(140); const ok = await moveBot(B.code[i]); if (B !== b) return; if (!ok) { hit = i; break; } if (isFlag(B.at)) { drawCode(i); return reached(); } }
+  B.ran = true; B.bad = hit; drawCode(); if (hit < 0) beep(SAD, 'sine'); await wait(700);
+  const bot = G('bot'); bot.style.transition = 'opacity .25s'; bot.style.opacity = 0; await wait(280); if (B !== b) return;
+  B.at = B.start; B.face = 2; toRow(B.at[1]); poseBot(...B.at, B.face); bot.style.opacity = 1; B.busy = false;   // back at the start, ready to try again
+  guide(B.kind === 'fix' ? 'Tap the wrong step. Then press a better arrow.' : hit >= 0 ? 'Oops, a bump! Tap a step to change it.' : B.code.length < SLOTS.n ? 'Not at the flag yet. Add or change a step.' : 'Not at the flag yet. Tap a step to change it.');
+}
+const robSmall = matchMedia('(max-height: 600px), (max-width: 600px)');
+function robPlace() {   // phones: the big buttons go beside the frame, or under it when the phone is upright
+  let p = G('robPad'); const on = robSmall.matches, bt = G('robBtns');
+  if (!p) { p = document.createElement('div'); p.id = 'robPad'; p.innerHTML = [['U', '1/2'], ['L', '2/1'], ['D', '2/2'], ['R', '2/3']].map(([k, a]) => `<button class="rk" data-k="${k}" style="grid-area:${a}" aria-label="${{ U: 'up', L: 'left', D: 'down', R: 'right' }[k]}"><img src="${ART[rb(PAD[k][2])]}" alt=""></button>`).join(''); document.body.appendChild(p);
+    p.home = bt.parentNode; p.addEventListener('pointerdown', e => { const b = e.target.closest('.rk'); if (b) { e.preventDefault(); padPress(b.dataset.k); } }); }
+  const to = on ? p : p.home; if (bt.parentNode !== to) to.appendChild(bt);
+  p.hidden = !on || !G('pad'); if (p.hidden) return;
+  const f = room.getBoundingClientRect(), w = 178, h = bt.hidden ? 108 : 166, side = innerWidth - f.right > w, left = window.tbHand && tbHand() === 'left';
+  p.style.left = (side ? (left ? (f.left - w) / 2 : f.right + (innerWidth - f.right - w) / 2) : (innerWidth - w) / 2) + 'px';
+  p.style.top = (side ? Math.max(8, f.bottom - h - 8) : f.bottom + 24) + 'px';
+}
+function robHint() {   // the guided hand: the next thing to press
+  if (!B || busy || B.busy) return null; const press = (k, n) => ({ k: n, from: robSmall.matches ? G('robPad').querySelector(`[data-k="${k}"]`) : tbAt(room, ...padAt(k)) });
+  if (B.kind === 'drive') return press(bestFrom(B.at), 'd' + B.at);
+  const t = tryCode(B.code), id = B.code.join('') + B.sel + B.ran, go = { k: 'go' + id, from: G('robGo') };
+  if (t.won || (B.kind === 'fix' && !B.ran)) return go;
+  if (t.wrong >= 0) { if (B.sel === t.wrong) return press(bestFrom(t.wrongAt), 'c' + id); const [x, y] = slotAt(t.wrong); return { k: 's' + id, from: tbAt(room, x + SLOTS.w / 2, y + SLOTS.w / 2) }; }
+  return B.code.length < SLOTS.n ? press(bestFrom(t.end), 'a' + id) : null;
+}
+if (MODE === 'robots') {
+  play.classList.add('robots');
+  room.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.cb'), s = e.target.closest('.slot.full') || (e.target.closest('#codeBox') && [...room.querySelectorAll('.slot.full')].find(q => { const b = q.getBoundingClientRect(); return e.clientX > b.left - 3 && e.clientX < b.right + 3; }));   // anywhere above or below a step counts
+    if (c) { e.preventDefault(); padPress(c.dataset.k); } else if (s && !busy && !B.busy) { const i = +s.dataset.i; B.sel = B.sel === i ? -1 : i; beep(TICK); drawCode(); }
+  });
+  addEventListener('keydown', e => { const k = { ArrowUp: 'U', ArrowLeft: 'L', ArrowRight: 'R', ArrowDown: 'D' }[e.key]; if (k && !e.metaKey && !e.ctrlKey) { e.preventDefault(); if (!e.repeat) padPress(k); } });   // the arrow keys work too
+  ['resize', 'tbhand'].forEach(n => addEventListener(n, () => { if (B) requestAnimationFrame(robPlace); }));
+  G('robGo').onclick = runCode;
+  G('robUndo').onclick = () => { if (busy || B.busy) return; if (!B.code.length) return nudge(); B.code.pop(); B.sel = B.bad = -1; beep(TICK); drawCode(); };
+}
+
+
 // ---------- task bar ----------
 const im = (k, w) => { const h = w * SIZE[k][1] / SIZE[k][0]; return `<image href="${ART[k]}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`; };
 const ICON = { copy: im('note-quarter', 13), song: `<g transform="translate(-9 2)">${im('note-quarter', 12)}</g><g transform="translate(10 -2)">${im('note-half', 11)}</g>`, umbrella: im('umb-plastic', 38), window: im('win-frame', 36), pillow: im('pil-cotton', 40), jumprope: im('m-rope', 38), mirror: im('mir-metal', 25),
   mixing: im('pot-red', 38), paint: `<g transform="rotate(40)">${im('artbrush', 7.4)}</g>`, clean: im('cup', 31), framing: im('frame', 40),
+  drive: im('rb-r-frontside', 40), code: im('rb-b-up', 36), fix: im('rb-cone', 30),
   color: '<circle cx="-9" cy="7" r="10" fill="#d9534a"/><circle cx="9" cy="7" r="10" fill="#3f86c9"/><circle cy="-9" r="10" fill="#ffc94d"/>',
   check: '<circle r="20" fill="#5fae7a"/><path d="M-9 0 L-3 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' };
 if (ART['eng-under']) STEPS.forEach(([k]) => { if (ART['eng-icon-' + k]) ICON[k] = im('eng-icon-' + k, 40); });
@@ -1332,6 +1502,7 @@ function payMe(amount, words, say, again, who = 'scientist', after) {
   }, 1400);
 }
 document.getElementById('adAgain').addEventListener('click', () => {
+  if (MODE === 'robots') { const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true'); step = 0; ready = false; drawTasks(); return robots(); }   // again: the next courses, right away
   if (!MUSIC) return toRoom({ art: 'schoolArt', engineering: 'schoolEngineering' }[MODE] || 'schoolScience');
   const ad = document.getElementById('allDone'); ad.classList.remove('open', 'paid'); ad.setAttribute('aria-hidden', 'true');   // the instrument opens again, just like tapping it in the Music Room (Mac, Dec 20, 2026)
   step = 0; ready = false; drawTasks(); piano();

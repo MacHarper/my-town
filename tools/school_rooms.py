@@ -23,6 +23,7 @@ SHAPES = {
                       [[(1250, 669), (1286, 672), (1361, 680), (1361, 688), (1350, 691), (1350, 730), (1250, 730)]]],   # Mac's flatter lab (Dec 18, 2026); the table stands in front
   'engTable': ['ENGINEERING', [(673, 739), (860, 710), (888, 709), (919, 703), (929, 681), (980, 674), (973, 696), (1038, 687), (1071, 680), (1078, 662), (1119, 656), (1114, 669), (1160, 661), (1355, 678), (1360, 681), (1360, 688), (1356, 693), (1192, 731), (938, 795), (924, 796), (795, 773), (676, 751)], []],
   'robots': ['ENGINEERING', [(1400, 827), (1410, 820), (1615, 736), (1627, 733), (2000, 761), (2000, 958), (1852, 941), (1632, 911), (1400, 880)], []],   # the robot course (Mac, Dec 22, 2026)
+  'robotCourse': ['ROBOTS', [(448, 273), (1560, 273), (1580, 279), (1922, 650), (1930, 668), (1930, 826), (1918, 841), (72, 841), (71, 668), (78, 652), (425, 279)], []],   # the course in its close-up (Dec 22, 2026)
   'piano': ['MUSIC', [(1680, 583), (1765, 581), (1949, 599), (1949, 609), (1945, 609), (1945, 997), (1934, 1004), (1918, 1004), (1912, 997), (1786, 999), (1776, 992), (1776, 969), (1784, 967), (1784, 953), (1694, 889), (1635, 888), (1635, 860), (1643, 820), (1639, 763), (1633, 753), (1618, 747), (1618, 713), (1625, 707), (1657, 705), (1668, 702), (1684, 670), (1677, 660), (1679, 657), (1686, 658), (1686, 592), (1680, 590)],
             [[(1532, 805), (1543, 803), (1622, 803), (1683, 842), (1683, 858), (1679, 862), (1679, 975), (1532, 975)]]],   # the bench stands in front
   'easel': ['ART', [(800, 594), (805, 567), (813, 565), (823, 571), (818, 585), (840, 586), (851, 512), (859, 510), (869, 515), (861, 586), (871, 590), (870, 595), (881, 596), (881, 570), (890, 565), (900, 571), (900, 597), (918, 597), (925, 603), (908, 737), (955, 979), (949, 983), (935, 979), (907, 838), (889, 837), (880, 1051), (872, 1055), (856, 1049), (861, 965), (750, 939), (735, 1011), (725, 1015), (717, 1010), (754, 818), (724, 811), (725, 801), (736, 801), (767, 593)],
@@ -53,7 +54,7 @@ def glow(room, pts, front):
         box, core = pts(); m = Image.new('L', (box[2] + 32, box[3] + 32), 0); m.paste(core, (16, 16)); inner, outer = m.filter(ImageFilter.MaxFilter(7)), m.filter(ImageFilter.MaxFilter(17))
         a = ImageChops.lighter(ImageChops.subtract(outer, inner).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v: round(v * .82)), inner.point(lambda v: 50 if v > 128 else 0))
         im = Image.new('RGBA', m.size, (255, 246, 176, 0)); im.putalpha(a); return box, im
-    dy = 0 if room == 'ENGINEERING' else TOP; pts = [(x, y - dy) for x, y in pts]; xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    dy = 0 if room in ('ENGINEERING', 'ROBOTS') else TOP; pts = [(x, y - dy) for x, y in pts]; xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     box = [min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)]; at = lambda q, oy=0: [(x - box[0] + 16, y - oy - box[1] + 16) for x, y in q]
     m = Image.new('L', (box[2] + 32, box[3] + 32), 0); ImageDraw.Draw(m).polygon(at(pts), fill=255)
     inner, outer = m.filter(ImageFilter.MaxFilter(7)), m.filter(ImageFilter.MaxFilter(19))
