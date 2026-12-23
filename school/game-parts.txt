@@ -70,14 +70,12 @@
   .guide.big { font-size: clamp(18px, 3.4cqw, 38px); padding: 14px 30px; color: #226b7d; }
   .guide.hide, body:has(.overlay.open) .guide { opacity: 0; }
   @media (max-height: 600px) { .guide { bottom: 4px; padding: 2px 10px; font-size: 11px; line-height: 1.3; white-space: nowrap; } .guide * { font-size: inherit; } }   /* phones: below the mats */
-  /* in the Engineering Lab's white box: the words in the middle of the white space under the picture (--mid), Read to me on their left, Next on their right (Mac, Dec 22, 2026) */
+  /* in the Engineering Lab's white box: the words in the middle of the white space under the picture (--mid), the yellow read button at their left corner, Next on their right (Mac, Dec 22, 2026) */
   .boxed .guide { --gy: -50%; top: calc(var(--mid, 973) / 1116 * 100%); bottom: auto; transform: translate(-50%, -50%); width: 90%; padding: 0; background: none; box-shadow: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2cqw; white-space: normal; text-align: center; line-height: 1.35; }
   .boxed .guide .say { grid-column: 2; grid-row: 1; max-width: 46cqw; text-wrap: balance; }
-  .boxed .guide button { margin: 0; white-space: nowrap; font-size: clamp(11px, 1.8cqw, 20px); }
-  .boxed .guide .read-me { grid-column: 1; grid-row: 1; justify-self: start; } .boxed .guide .keep-done:not(.read-me) { grid-column: 3; grid-row: 1; justify-self: end; }
-  @media (max-height: 600px) { .boxed .guide { width: 92%; grid-template-columns: auto 1fr auto; gap: 6px; font-size: 10px; line-height: 1.2; } .boxed .guide .say { max-width: none; } .boxed .guide button { min-height: 30px; padding: 0 8px; font-size: 10px; white-space: normal; max-width: 92px; } }   /* phones */
-  .guide .read-me { margin: 0 14px 0 0; background: var(--shine), #fff; color: #4a3b5c; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; }
-  .guide .read-me:active { box-shadow: var(--b3d), 0 1px 0 #d9cfe6; }
+  .guide > .tb-read { display: inline-grid; vertical-align: middle; margin-right: 14px; } .boxed .guide button { margin: 0; white-space: nowrap; font-size: clamp(11px, 1.8cqw, 20px); }
+  .boxed .guide .tb-read { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; } .boxed .guide .keep-done { grid-column: 3; grid-row: 1; justify-self: end; }
+  @media (max-height: 600px) { .boxed .guide { width: 92%; grid-template-columns: auto 1fr auto; gap: 6px; font-size: 10px; line-height: 1.2; } .boxed .guide .say { max-width: none; } .guide > .tb-read { width: 30px; height: 30px; margin-right: 8px; } .boxed .guide .keep-done { min-height: 30px; padding: 0 8px; font-size: 10px; white-space: normal; max-width: 92px; } }   /* phones */
   .guide.nudge { animation: nudge .45s ease-out; }
   @keyframes nudge { 0%, 100% { transform: translate(-50%, var(--gy, 0)) scale(1); } 40% { transform: translate(-50%, var(--gy, 0)) scale(1.12); } }
   .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -246,17 +244,13 @@ function moveTo(g, dx, dy, ms, scale) {
 
 // ---------- guide line and toast ----------
 // Read to me: the device's own voice reads the words, a little slowly (Mac, Dec 22, 2026)
-const hush = () => { if (window.speechSynthesis) speechSynthesis.cancel(); };
-function readAloud(text) {
-  hush(); const u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().filter(o => /^en[-_]US/i.test(o.lang)); u.lang = 'en-US'; u.rate = .85;
-  u.voice = v.find(o => /Samantha|Google US English|Aria|Jenny/.test(o.name)) || v.find(o => o.default) || null; speechSynthesis.speak(u);
-}
-addEventListener('pagehide', hush);
+const hush = () => tbReadStop();   // the read button is the toolbar's (tbReadBtn, tbReadSvg)
 function guide(text, big, onDone, label, aloud) {   // aloud: what Read to me says, when it is more than the words on the line
   hush();   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
   guideEl.classList.add('hide');
   setTimeout(() => { guideEl.innerHTML = '<span class="say"></span>'; guideEl.firstChild.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
-    if (MODE === 'engineering' && window.speechSynthesis) { const b = document.createElement('button'); b.className = 'keep-done read-me'; b.textContent = 'Read to me'; b.onclick = () => readAloud(aloud || text); guideEl.prepend(b); }
+    if (MODE === 'engineering') {   // the read button touches the words' left corner: a line that wraps is only as wide as its words
+      const s = guideEl.firstChild, r = document.createRange(); guideEl.prepend(tbReadBtn('words', aloud || text)); r.selectNodeContents(s); if (document.body.classList.contains('boxed')) requestAnimationFrame(() => { const w = r.getBoundingClientRect().width; if (w) s.style.width = (w / parseFloat(getComputedStyle(s).fontSize) + .1).toFixed(2) + 'em'; }); }
     if (onDone) { const b = document.createElement('button'); b.className = 'keep-done'; b.textContent = label || 'Done'; b.onclick = () => { b.remove(); quiet(); onDone(); }; guideEl.appendChild(b); } }, guideEl.textContent ? 250 : 0);
 }
 function quiet() { hush(); guideEl.classList.add('hide'); }
@@ -1048,7 +1042,7 @@ function artHint() {   // the guided hand, when a player seems unsure
 // Create: go to the real place and do the three steps, with your plan down the side. Test: back at the board, the same moving picture, now fixed; then Before and After side by side.
 // The design process board lights up the step you are on, except in Create, where your plan takes its place. Problems go in PROBLEMS and take turns (SAVE 'problem').
 const PROBLEMS = [
-  { id: 'landfill', type: 'Environmental Engineer', badge: 'eng-badge-environment',
+  { id: 'landfill', type: 'Environmental Engineer', who: 'environmental',
     say: ['Chemicals from the landfill get into the water under the ground.', 'The dirty water makes the plants die.'],
     ask: [{ ok: true, text: ['How can we stop the', 'landfill from making', 'our water dirty?'], art: () => ground({ plant: 'well' }) },
       { text: ['How can we move the', 'landfill away from', 'our plants?'], art: () => `<rect width="2000" height="1116" fill="#dcefd8"/>${at(1000, 900, 1, png('eng-truck', 760))}`, no: 'The landfill is too big to move.' }],
@@ -1093,8 +1087,8 @@ function lab(cur, picture) {
   whiteBox(cur);
   add(`<clipPath id="bdC"><rect x="${BD.x}" y="${BD.y}" width="${BD.w}" height="${BD.h}" rx="28"/></clipPath><g id="stage" clip-path="url(#bdC)"><g transform="translate(${BD.x} ${BD.y}) scale(${BD.s})" id="screen">${picture}</g></g>`, G('behind'));
 }
-// which kind of engineer this is stands under the board
-const engineerTag = () => add(`<g class="popIn">${at(DP.x, 838, 1, png(R.badge, 186))}${tag(DP.x, 846, R.type, '#5fae7a', 23)}</g>`, G('front'));
+// which kind of engineer this is stands under the board: a small doll on a button-like card (Mac, Dec 22, 2026)
+const engineerTag = () => add(`<g class="popIn"><rect x="${DP.x - 78}" y="640" width="156" height="200" rx="26" fill="#468a5e"/><rect x="${DP.x - 78}" y="632" width="156" height="200" rx="26" fill="#fff"/><rect x="${DP.x - 71}" y="639" width="142" height="186" rx="20" fill="#e3f3e8"/>${at(DP.x, 822, 1, png(R.who, 174))}${tag(DP.x, 846, R.type, '#5fae7a', 23)}</g>`, G('front'));
 const onBoard = (x, y) => [BD.x + x * BD.s, BD.y + y * BD.s];
 
 function engineering() { R = { ...PROBLEMS[SAVE.get('problem', 0) % PROBLEMS.length] }; busy = false; askIt(); }
@@ -1106,16 +1100,31 @@ const bagAt = (x, y, s, r) => at(x, y, s, `<g transform="rotate(${r} 0 -95)">${p
 function ground(o) {
   const dirty = o.dirty || 0;
   return `${engPhoto(o.lined ? 'under-liner' : 'under')}<rect class="murk" x="0" y="${WATER}" width="2000" height="${1116 - WATER}" fill="#6b4a1f" opacity="${dirty * .84}"/>
-    ${PILE.map(([x, y, s, r]) => bagAt(x, PIT.floor + y + (o.lined ? 0 : 28), s, r)).join('')}<g class="drops">${o.caught ? pool(1) : ''}</g>
+    <g class="wet">${o.caught ? poolTop(1) : ''}</g>${PILE.map(([x, y, s, r]) => bagAt(x, PIT.floor + y + (o.lined ? 0 : 28), s, r)).join('')}<g class="drops">${o.caught ? pool(1) : ''}</g>
     <g class="well" opacity="${o.plant === 'sick' ? 0 : 1}">${at(...PLANT, 1, png('eng-plant', 290))}</g><g class="sick" opacity="${o.plant === 'sick' ? 1 : 0}">${at(...PLANT, 1, png('eng-plant-sick', 249))}</g>`;
 }
 // brown drops leave the trash; with no liner they reach the water, with one they stop on it. q: seconds since the start
 const DROPS = [...Array(26)].map((_, i) => [PIT.x0 + (i * 197 % 100) / 100 * (PIT.x1 - PIT.x0), (i * 61 % 26) / 26 * 2.2, 11 + i % 4 * 3]);
 function dropsAt(q, lined) {
-  const y0 = PIT.floor - (lined ? 150 : 20), y1 = lined ? PIT.floor - 4 : WATER + 30;
-  return DROPS.map(([x, wait0, r]) => { const k = ((q - wait0) % 2.2) / (lined ? 1.3 : 2); return q < wait0 || k > 1 ? '' : `<path transform="translate(${x} ${y0 + (y1 - y0) * k * k})" d="M0 ${-r * 1.7} C${r * .5} ${-r * .8} ${r} ${-r * .2} ${r} ${r * .3} A${r} ${r} 0 0 1 ${-r} ${r * .3} C${-r} ${-r * .2} ${-r * .5} ${-r * .8} 0 ${-r * 1.7}Z" fill="${lined ? '#b57f3c' : '#7d5426'}"/>`; }).join('') + (lined ? pool(q / 2.5) : '');
+  const y0 = PIT.floor - (lined ? 150 : 20), y1 = lined ? poolY(poolK(q / 2.5))[0] - 8 : WATER + 30;
+  return DROPS.map(([x, wait0, r]) => { const k = ((q - wait0) % 2.2) / (lined ? 1.3 : 2); return q < wait0 || k > 1 ? '' : `<path transform="translate(${x} ${y0 + (y1 - y0) * k * k})" d="M0 ${-r * 1.7} C${r * .5} ${-r * .8} ${r} ${-r * .2} ${r} ${r * .3} A${r} ${r} 0 0 1 ${-r} ${r * .3} C${-r} ${-r * .2} ${-r * .5} ${-r * .8} 0 ${-r * 1.7}Z" fill="${lined ? '#b57f3c' : '#7d5426'}"/>`; }).join('') + (lined ? pool(q / 2.5, q) : '');
 }
-const pool = k => { const h = 44 * Math.max(0, Math.min(1, k)), y = PIT.floor - 4; return `<path d="M${PIT.x0} ${y} H${PIT.x1} L${PIT.x1 + h * .3} ${y - h} H${PIT.x0 - h * .3}Z" fill="#8a5c28" opacity=".88"/>`; };   // the chemicals stay on top of the liner
+// the dirty water that collects on the liner (Mac, Dec 22, 2026): see-through, and it follows the liner's own edges, measured on Mac's picture. k: how full, 0 to 1
+// LIN: the liner's front edge, down one side, along the bottom and up the other; LINB: its back edge the same way
+const LIN = [[310, 640], [321, 655], [333, 670], [345, 685], [353, 700], [360, 715], [369, 730], [381, 745], [398, 757], [420, 763], [460, 764], [500, 764], [540, 768], [580, 772], [620, 775], [660, 772], [700, 767], [740, 763], [780, 763], [820, 765], [845, 763], [862, 759], [877, 745], [889, 730], [898, 715], [906, 700], [913, 685], [925, 670], [937, 655], [949, 640]];
+const LINB = [[396, 640], [405, 655], [414, 670], [422, 685], [435, 703], [454, 718], [474, 723], [800, 723], [819, 718], [838, 705], [854, 687], [862, 675], [874, 655], [884, 640]];
+const cutAt = (L, y) => {   // the part of an edge below the height y, from where it dips under to where it comes back up
+  const out = []; L.forEach((p, i) => { const q = L[i - 1]; if (q && (q[1] > y) !== (p[1] > y)) { const f = (y - q[1]) / (p[1] - q[1]); out.push([q[0] + (p[0] - q[0]) * f, y]); } if (p[1] > y) out.push(p); }); return out; };
+const poolY = k => [775 - 55 * k, 723 - 47 * k], poolK = k => Math.max(0, Math.min(1, k)), pts = L => L.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
+const ripple = (x0, x1, y, t) => [...Array(25)].map((_, i) => { const x = x0 + (x1 - x0) * i / 24; return [x, y + Math.sin(i * .9 + t * 2.4) * 1.8 * Math.sin(Math.PI * i / 24)]; });
+function poolTop(k, t = 0) {   // the top of the water, behind the bags
+  k = poolK(k); if (k < .06) return ''; const [f, b] = poolY(k), F = cutAt(LIN, f), B = cutAt(LINB, b), l = F[0], r = F[F.length - 1], bl = B[0] || [474, 723], br = B[B.length - 1] || [800, 723];
+  return `<path d="M${pts(ripple(l[0], r[0], f, t))} L${pts([br, bl])}Z" fill="#b08a4e" opacity="${.5 * k}"/><path d="M${l[0] + 70} ${f - 14} H${l[0] + 190} M${r[0] - 210} ${f - 22} H${r[0] - 110}" stroke="#e6cf9f" stroke-width="4" stroke-linecap="round" opacity="${.5 * k}"/>`;
+}
+function pool(k, t = 0) {   // the water in front of the bags, so they show through it
+  k = poolK(k); if (k < .06) return ''; const f = poolY(k)[0], E = cutAt(LIN, f), R1 = ripple(E[0][0], E[E.length - 1][0], f, t), top = pts(R1);
+  return `<linearGradient id="poolG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87b3c" stop-opacity=".42"/><stop offset="1" stop-color="#6b4a1f" stop-opacity=".72"/></linearGradient><path d="M${top} L${pts(E.slice().reverse())}Z" fill="url(#poolG)"/><path d="M${top}" fill="none" stroke="#dcc08a" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>`;
+}
 
 // ---------- Ask ----------
 async function askIt() {
@@ -1130,12 +1139,13 @@ async function askIt() {
   engineerTag(); beep(GOOD);   // the kind of engineer who solves this problem, under the board; the problem stays in the picture (no doll screen: Mac, Dec 21, 2026)
   busy = false; goOn(`This is a job for an ${R.type.toLowerCase()}.`, 'What should we ask?', questions);
 }
+const READS = {}, readOn = (g, key, x, y, words, s) => { READS[key] = words; g.insertAdjacentHTML('beforeend', tbReadSvg(key, x, y, s)); };   // a card's own read button, in its left corner
 function questions() {
-  G('screen').innerHTML = ''; const asks = mix(R.ask); setTimeout(() => guide('What should we ask?', true, null, '', ['What should we ask?', ...asks.map(a => a.text.join(' '))].join(' ')), 300);
+  G('screen').innerHTML = ''; const asks = mix(R.ask); setTimeout(() => guide('What should we ask?', true), 300);
   asks.forEach((a, i) => {
     const w = 640, x = BD.x + i * (w + 50), y = BD.y + 20, id = 'ask-' + i;
     const g = thing(id, `<path d="M${x + 40} ${y} H${x + w - 40} Q${x + w} ${y} ${x + w} ${y + 40} V${y + 610} Q${x + w} ${y + 650} ${x + w - 40} ${y + 650} H${x + 110} L${x + 50} ${y + 696} L${x + 62} ${y + 650} H${x + 40} Q${x} ${y + 650} ${x} ${y + 610} V${y + 40} Q${x} ${y} ${x + 40} ${y}Z" fill="#e4f1f4"/><svg x="${x + 34}" y="${y + 30}" width="${w - 68}" height="${(w - 68) * .558}" viewBox="0 0 2000 1116">${a.art()}</svg>${a.text.map((t, j) => `<text x="${x + w / 2}" y="${y + 452 + j * 62}" text-anchor="middle" font-size="42" font-weight="bold" fill="#2b2340">${t}</text>`).join('')}`, 'on');
-    g.style.cursor = 'pointer';
+    g.style.cursor = 'pointer'; readOn(g, id, x + 20, y + 16, a.text.join(' '));
     HANDLERS[id] = { tap: () => { if (busy) return; if (!a.ok) return no(g, a.no); busy = true; beep(GOOD); g.classList.remove('on'); starBurst(x + w / 2, y + 320); quiet(); wait(1300).then(() => { step = 1; drawTasks(true); planIt(); }); } };
   });
 }
@@ -1148,9 +1158,9 @@ function planIt() {
   busy = false; document.getElementById('toast').classList.remove('show'); whiteBox(1); engineerTag(); const X = [300, 755, 1210], Y0 = 440, Y1 = 850; let n = 0;
   add(`<g id="planRow"><g id="slots">${X.map((x, i) => `<g><rect x="${x - CARD.w / 2}" y="${Y0 - CARD.h}" width="${CARD.w}" height="${CARD.h}" rx="26" fill="#fff" stroke="#b9abc9" stroke-width="5" stroke-dasharray="16 14"/><text x="${x}" y="${Y0 - 110}" text-anchor="middle" font-size="130" font-weight="bold" fill="#e2d9ec">${i + 1}</text></g>`).join('')}<path d="M523 285h9M978 285h9" stroke="#b9abc9" stroke-width="10" stroke-linecap="round"/></g></g>`, G('behind'));
   let order = mix([0, 1, 2]); if (order.every((v, i) => v === i)) order = [1, 2, 0];
-  guide('Put the steps in order.', false, null, '', ['Put the steps in order', ...order.map(i => R.plan[i][0])].join('. ') + '.');
+  guide('Put the steps in order.');
   order.forEach((i, j) => {
-    const id = 'plan-' + i, g = part(id, '', X[j], Y1, CARD.h, planCard(i));
+    const id = 'plan-' + i, g = part(id, '', X[j], Y1, CARD.h, planCard(i)); readOn(g, id, X[j] - CARD.w / 2 + 8, Y1 - CARD.h + 8, R.plan[i][0] + '.', 64);
     HANDLERS[id] = { drop: d => {
       const [x, y] = held(d), s = X.findIndex(v => Math.abs(v - x) < 230); if (s < 0 || y > Y0 + 60) return false;
       if (s !== i) { no(null, s < n ? 'That step is done.' : i > s ? 'Something else comes first.' : 'This step comes sooner.'); return false; }
@@ -1210,14 +1220,14 @@ function fillHole() {   // trash goes only where the liner is
 // ---------- Test: pour water on the trash, on the same moving picture as the problem ----------
 function waterTest() {
   busy = false; lab(3, ground({ lined: true, plant: 'well' })); setTimeout(() => guide('Pour water on the trash.'), 300);
-  add('<ellipse id="canSh" cx="1680" cy="884" rx="92" ry="9" fill="#4a3b5c" opacity=".2"/>', G('behind')); const REST = [1690, 886], H = 210, g = part('can', 'eng-can', ...REST, H), drops = G('screen').querySelector('.drops'), W0 = H * SIZE['eng-can'][0] / SIZE['eng-can'][1];
+  add('<ellipse id="canSh" cx="1680" cy="884" rx="92" ry="9" fill="#4a3b5c" opacity=".2"/>', G('behind')); const REST = [1690, 886], H = 210, g = part('can', 'eng-can', ...REST, H), drops = G('screen').querySelector('.drops'), wet = G('screen').querySelector('.wet'), W0 = H * SIZE['eng-can'][0] / SIZE['eng-can'][1];
   const [tx, ty] = onBoard(630, 420); let used = 0, last = 0, raf = 0, pour = 0, end = false; add('<g id="rain"></g>', G('fx'));
   const tick = now => {   // held over the trash it tips and pours; the brown drops stop on the liner
     const dt = Math.max(0, Math.min(250, now - last)); last = now; const over = drag && drag.id === 'can' && Math.abs(g.px - tx + 90) < 260 && g.py < ty + 60 && g.py > BD.y - 60;
     pour = Math.max(0, Math.min(1, pour + (over ? dt : -dt) / 260)); g.querySelectorAll('.art > g, .ring > g').forEach(e => e.setAttribute('transform', `translate(${REST[0]} ${REST[1]}) rotate(${pour * 38} 0 ${-H / 2})`));
     if (over && pour === 1) used += dt;
     const sx = g.px + W0 * .5, sy = g.py + 40; G('rain').innerHTML = over && pour > .6 ? [...Array(12)].map((_, i) => { const k = (now / 520 + i / 12) % 1; return `<circle cx="${sx + (i % 4) * 13 + k * 26}" cy="${sy + k * Math.max(40, ty - sy + 70)}" r="6" fill="#7cc4ea"/>`; }).join('') : '';
-    drops.innerHTML = used > 250 ? dropsAt(used / 1000 - .25, true) : ''; raf = requestAnimationFrame(tick);
+    const q = used / 1000 - .25; wet.innerHTML = q > 0 ? poolTop(q / 2.5, q) : ''; drops.innerHTML = q > 0 ? dropsAt(q, true) : ''; raf = requestAnimationFrame(tick);
   };
   g.px = REST[0]; g.py = REST[1] - H / 2; engHint('pour', REST[0], REST[1] - 110, tx - 90, ty - 110);
   HANDLERS.can = {
@@ -1227,7 +1237,7 @@ function waterTest() {
       setTimeout(() => { if (!drag && G('canSh')) G('canSh').setAttribute('opacity', .2); }, 280);
       if (used < RUB_MIN || end) { setTimeout(() => { if (!drag) { cancelAnimationFrame(raf); G('rain').innerHTML = ''; } }, 400); return false; }
       end = true; busy = true; noHint(); g.classList.remove('pick', 'on'); goBack(g); const t0 = used; quiet(); beep(GOOD);
-      setTimeout(() => { cancelAnimationFrame(raf); G('rain').innerHTML = ''; drops.innerHTML = pool(1); nextTap('The liner stops the chemicals. The water stays clean!').then(beforeAfter); }, 700); return true;
+      setTimeout(() => { cancelAnimationFrame(raf); G('rain').innerHTML = ''; wet.innerHTML = poolTop(1); drops.innerHTML = pool(1); nextTap('The liner stops the chemicals. The water stays clean!').then(beforeAfter); }, 700); return true;
     },
   };
 }
@@ -1235,7 +1245,7 @@ async function beforeAfter() {   // the same picture twice: the problem, and the
   whiteBox(null, 926); const w = 880, h = w * .558, y = 270;
   add(`${[['Before', 90, '#d9534a', ground({ dirty: 1, plant: 'sick' })], ['After', 1030, '#5fae7a', ground({ lined: true, caught: true, plant: 'well' })]].map(([t, x, c, a], i) => `<g id="ba${i}" opacity="0"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 2000 1116">${a}</svg>${tag(x + w / 2, 150, t, c, 44)}</g>`).join('')}`, G('behind'));
   await animate(500, k => G('ba0').setAttribute('opacity', k)); await wait(900); await animate(500, k => G('ba1').setAttribute('opacity', k)); beep(GOOD); starBurst(1460, 480); await wait(700);
-  busy = false; goOn('We solved the problem!', 'Done', () => { SAVE.set('problem', SAVE.get('problem', 0) + 1); payMe(10, R.paid, R.thanks, 'Help with another problem', 'engineer'); document.getElementById('adCareer').textContent = R.type; });
+  busy = false; goOn('We solved the problem!', 'Done', () => { SAVE.set('problem', SAVE.get('problem', 0) + 1); payMe(10, R.paid, R.thanks, 'Help with another problem', R.who); document.getElementById('adCareer').textContent = R.type; });
 }
 
 // ---------- The robot course (Mac, Dec 22, 2026; pictures cut by school/robot_art.py) ----------
@@ -1429,6 +1439,7 @@ let drag = null;
 const HANDLERS = {};   // id -> { pick(d) -> true to allow, move(d), drop(d) }
 function handlerFor(id) { return HANDLERS[id] || HANDLERS[id.split('-')[0] + '-*']; }
 room.addEventListener('pointerdown', e => {
+  const rb = e.target.closest('.tb-read'); if (rb) { e.preventDefault(); if (!drag) tbReadToggle(rb.dataset.read, READS[rb.dataset.read]); return; }   // the read button on a card never picks or moves the card
   const g = e.target.closest('.thing'); if (!g || busy || drag) return;
   const id = g.dataset.id, h = handlerFor(id);
   if (!h) return;

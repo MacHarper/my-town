@@ -45,14 +45,14 @@ for f in sorted(os.listdir(SC)):
     if f.endswith('.png'): raw(f[:-4], SC + f, 90)
 for k in 'sanitation engineer teacher doctor waitress'.split(): add(k, f'items/career-{k}.webp')
 # the robot course: cut by school/robot_art.py (Dec 22, 2026); the robot's views keep one size
-RB = 'school/art/robots/'; raw('rb-course', RB + 'course.jpg', 90); add('mechatronics', 'items/career-mechatronics.webp')
+RB = 'school/art/robots/'; raw('rb-course', RB + 'course.jpg', 90); add('mechatronics', 'items/career-mechatronics.webp'); add('environmental', 'items/career-environmental.webp')
 for f in sorted(os.listdir(RB)):
     if f.endswith('.png'): raw('rb-' + f[:-4], RB + f, 92)
 # the Engineering Lab's problems: they go in once all of Mac's pictures are in (school-art/engineering-lab-plan.md). ENG_ART and OUT: a test build with stand-ins, never the real file
 EN = os.environ.get('ENG_ART', 'school/art/engineering/')
 if os.path.exists(EN + 'under.jpg'):
     for f in sorted(os.listdir(EN)):
-        if f.endswith(('.png', '.jpg')) and f != 'whiteboard.jpg': raw('eng-' + f[:-4], EN + f, 90)
+        if f.endswith(('.png', '.jpg')) and f not in ('whiteboard.jpg', 'badge-environment.png'): raw('eng-' + f[:-4], EN + f, 90)
         raw('eng-landfill', 'school/art/engineering-landfill.jpg', 90)   # the bulldozer's place at the landfill, like the Waste Center's
     for k in 'dozer bag truck'.split(): add('eng-' + k, f'waste-center/art/items/{k}.png', 900)
     add('eng-can', 'items/junk-watering-can.webp')

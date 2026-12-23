@@ -165,12 +165,11 @@
   .rad-bottom { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
   .rad-bottom .xr-say { flex: 1; margin: 0; }
   .rad-next { flex: 0 0 auto; height: 54px; padding: 0 30px; border: none; border-radius: var(--br); background: var(--shine), #2f8f86; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; box-shadow: var(--b3d), 0 4px 0 #22706a; cursor: pointer; }
-  .rad-next[hidden], .rad-read[hidden] { display: none; }
-  .rad-next.rad-read { background: var(--shine), #fff; color: #4a3b5c; box-shadow: var(--b3d), 0 4px 0 #d9cfe6; white-space: nowrap; }   /* Read to me, like the Engineering Lab's (Mac, Dec 22, 2026) */
+  .rad-next[hidden] { display: none; }
+  #rad .xr-top { justify-content: flex-start; gap: 14px; } #rad .xr-card { position: relative; }   /* the yellow read button in the card's left corner (Mac, Dec 22, 2026) */
   @media (max-width: 700px), (max-height: 500px) { #rad .rad-bottom { gap: 8px; } #rad .rad-next { height: 44px; padding: 0 12px; font-size: 14px; } }
   @media (max-height: 500px) { #rad .rad-bottom { padding-right: 74px; } }   /* phones: Next stays clear of the doll button */
   .rad-next:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #22706a; }
-  .rad-next.rad-read:active { box-shadow: var(--b3d), 0 1px 0 #d9cfe6; }
   .rad-lab { opacity: 0; animation: radIn .4s ease-out forwards; }
   @keyframes radIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .rad-lab { animation: none; opacity: 1; } }
@@ -215,7 +214,7 @@
   #xrStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 165px); }
   @media (max-height: 500px) {
     #rad, #orPop, #xray { padding-bottom: calc(var(--tbH, 0px) + 4px); }
-    #rad .xr-top, #xray .xr-top, #orpTitle { display: none; } #orPop .xr-top { margin-bottom: 4px; }
+    #xray .xr-top, #orpTitle, #radTitle { display: none; } #rad .xr-top { position: absolute; left: 8px; top: 8px; margin: 0; z-index: 2; } #rad .tb-read { width: 36px; height: 36px; } #orPop .xr-top { margin-bottom: 4px; }
     .xr-card { padding: 6px 12px; border-radius: 18px; } .xr-say { margin-top: 4px !important; padding: 4px 8px; font-size: 14px; } .rad-bottom { margin-top: 4px; }
     #orpSteps .task, #orpSteps .task.cur { height: 36px; font-size: 14px; } #orpSteps .task svg, #orpSteps .task.cur svg { width: 26px; height: 26px; }
     #orpStage { max-height: calc(100vh - var(--tbTop, 14px) - var(--tbH, 0px) - 102px); }
@@ -736,6 +735,10 @@
 <style>
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
      (--br). No blurry shine: --shine is the faint light line along the top of the town map's name signs, on every colored toolbar button, which is otherwise flat with a solid darker bottom edge like the signs (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */
+  /* Read to me (Mac, Dec 22, 2026): one yellow button with a play and a pause picture, at the left corner of what it reads. Page buttons and buttons inside a picture (svg) both wear .tb-read */
+  .tb-read { cursor: pointer; pointer-events: auto; touch-action: manipulation; } .tb-read .rd-pause, .tb-read.on .rd-play { display: none; } .tb-read.on .rd-pause { display: inline; }
+  button.tb-read { flex: 0 0 auto; box-sizing: border-box; width: 46px; height: 46px; padding: 0; border: none; border-radius: var(--br); background: var(--shine), #ffc94d; box-shadow: var(--b3d), 0 4px 0 #d79a24; display: grid; place-items: center; transition: transform .1s, box-shadow .1s; }
+  button.tb-read:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #d79a24; } button.tb-read svg { width: 62%; height: 62%; display: block; } button.tb-read[hidden] { display: none; }
   :root { --b3d: 0 0 0 0 transparent; --br: 10px;   /* --b3d only marks a raised button; its look is --shine on top of its color (Mac, Dec 18, 2026: the shine of the toolbar buttons is the rule for every button) */
     --w3d: 0 0 0 1.5px #d5c9e4, 0 4px 0 1.5px #d5c9e4;   /* white top bar buttons (building, gear, full screen): flat, the rim and the solid bottom edge the same color, with --shinew on top (Mac, Dec 18, 2026) */
     --w3dp: 0 0 0 1.5px #d5c9e4, 0 1px 0 1.5px #d5c9e4;   /* pressed */
@@ -1549,6 +1552,30 @@
   window.tbAddGame = id => { if (!data.games.includes(id)) { data.games.push(id); tbSave(); } };
   window.tbOpenBag = () => { closePanels(); $('tbPanel').classList.add('open'); };
 
+  // ---- Read to me (Mac, Dec 22, 2026; a game rule): the device's own voice reads the words, a little slowly. Play reads, pause stops there, play goes on from the same word.
+  // tbReadBtn(key, words) makes a page button; tbReadSvg(key, x, y, size) draws one inside a picture (its tap calls tbReadToggle). words: text, a list, or a function that gives them.
+  const RD_ICON = '<path class="rd-play" d="M13 8.5 V31.5 L32 20Z" fill="#4a3b5c" stroke="#4a3b5c" stroke-width="4" stroke-linejoin="round"/><path class="rd-pause" d="M13.5 9.5 V30.5 M26.5 9.5 V30.5" fill="none" stroke="#4a3b5c" stroke-width="7" stroke-linecap="round"/>';
+  let rd = null;   // what is being read: its button's key, its sentences, the one it is on and the letter it got to
+  const rdPaint = () => document.querySelectorAll('.tb-read').forEach(b => { const on = !!rd && !rd.paused && rd.key === b.dataset.read; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Pause' : 'Read to me'); });
+  window.tbCanRead = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  window.tbReadStop = () => { if (!tbCanRead) return; rd = null; speechSynthesis.cancel(); rdPaint(); };
+  function rdSay() {
+    const r = rd; if (r.i >= r.parts.length) return tbReadStop();
+    const from = r.at, u = r.u = new SpeechSynthesisUtterance(r.parts[r.i].slice(from)), v = speechSynthesis.getVoices().filter(o => /^en[-_]US/i.test(o.lang)), mine = () => rd === r && r.u === u;
+    u.lang = 'en-US'; u.rate = .85; u.voice = v.find(o => /Samantha|Google US English|Aria|Jenny/.test(o.name)) || v.find(o => o.default) || null;
+    u.onboundary = e => { if (mine()) r.at = from + e.charIndex; }; u.onend = () => { if (mine()) { r.i++; r.at = 0; rdSay(); } }; u.onerror = () => { if (mine()) tbReadStop(); };
+    speechSynthesis.speak(u);
+  }
+  window.tbReadToggle = (key, words) => {
+    if (!tbCanRead) return;
+    if (rd && rd.key === key && !rd.paused) { rd.paused = true; rd.u = null; speechSynthesis.cancel(); return rdPaint(); }   // the browser's own pause gets stuck on phones, so it stops and remembers the word
+    if (rd && rd.key === key) { rd.paused = false; rdPaint(); return rdSay(); }
+    speechSynthesis.cancel(); const w = typeof words === 'function' ? words() : words; rd = { key, parts: [].concat(w).flatMap(s => s.match(/[^.!?]+[.!?]*\s*/g) || []), i: 0, at: 0 }; rdPaint(); rdSay();
+  };
+  window.tbReadBtn = (key, words) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tb-read'; b.dataset.read = key; b.hidden = !tbCanRead; b.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${RD_ICON}</svg>`; b.setAttribute('aria-label', 'Read to me'); b.addEventListener('click', () => tbReadToggle(key, words)); return b; };
+  window.tbReadSvg = (key, x, y, s = 80) => !tbCanRead ? '' : `<g class="tb-read" data-read="${key}" role="button" aria-label="Read to me" transform="translate(${x} ${y}) scale(${s / 40})"><rect x="-6" y="-6" width="52" height="54" fill="transparent"/><rect y="3" width="40" height="40" rx="8" fill="#d79a24"/><rect width="40" height="40" rx="8" fill="#ffc94d"/><g transform="translate(7.6 7.6) scale(.62)">${RD_ICON}</g></g>`;
+  addEventListener('pagehide', () => tbReadStop());
+
   // ---- Careers (Mac, Nov 29, 2026): every career card in town, the words match the card in its building.
   // This pop-up is the career dashboard (Mac, Dec 18, 2026): a checklist. A check means that career is finished; tapping a career does nothing.
   // The "Meet a ..." pop-ups in the buildings are the career cards.
@@ -1584,6 +1611,7 @@
     // the School (Mac, Dec 18, 2026): the store sells none of these
     school: ['Teacher Outfit', 'set_teacher', ['outfit_teacher', 'shoe_loafer_darkbrown']], schoolScience: ['Scientist Lab Coat', 'set_scientist', ['outfit_scientist', 'shoe_oxford_black']],
     schoolEngineering: ['Engineer Outfit', 'set_engineer', ['outfit_engineer', 'shoe_work']], schoolRobots: ['Mechatronics Engineer Outfit', 'set_mechatronics', ['outfit_mechatronics', 'shoe_chelsea_charcoal']],
+    landfill: ['Environmental Engineer Outfit', 'set_environmental', ['outfit_environmental', 'shoe_work']],   // comes with fixing the landfill in the Engineering Lab (Mac, Dec 22, 2026); not a room, see tbCareerOutfits
     schoolMusic: ['Musician Outfit', 'set_musician', ['outfit_musician', 'shoe_coral_blackgray']], schoolArt: ['Artist Outfit', 'set_artist', ['outfit_artist', 'shoe_chelsea']],
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!L.includes(p)) L.push(p); }); };
@@ -1591,7 +1619,7 @@
   window.tbCareerPieces = [...new Set(Object.values(UNIFORMS).flatMap(u => u[2]))];   // the opening Dress Up hides these: they can't be bought (Mac, Dec 17, 2026)
   window.tbNotSold = id => tbCareerPieces.includes(id) || tbCareerSets.includes(id);   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
   window.tbCareerSets = Object.values(UNIFORMS).map(u => u[1]);   // the Department Store never shows these: you get them by meeting the career
-  window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
+  window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if (data.ledger.some(l => l.a > 0 && /landfill in the Engineering Lab/i.test(l.w || ''))) giveUniform('landfill'); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
   {   // once: outfits given just for meeting a career, before this rule, go back until that career is done (only the outfit pieces; shoes stay)
     if (!data.outfitRule2) { const keep = new Set(CAREERS.filter(helped).flatMap(j => (UNIFORMS[j.room] || [])[2] || []));
       data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || p === 'outfit_engineer' || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
@@ -2494,8 +2522,8 @@ document.addEventListener('click', function (e) {
     <div id="roomFade"></div>
     <div id="xray" hidden role="dialog" aria-label="X-ray"><div class="xr-card"><div class="xr-top"><h3>X-ray</h3></div>
       <svg id="xrStage" viewBox="-220 0 1020 430" xmlns="http://www.w3.org/2000/svg"></svg><p class="xr-say"></p></div></div>
-    <div id="rad" hidden role="dialog" aria-label="Radiology"><div class="xr-card"><div class="xr-top"><h3 id="radTitle">MRI</h3></div>
-      <svg id="radStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><button class="rad-next rad-read" id="radRead">Read to me</button><p class="xr-say" id="radSay"></p><button class="rad-next" id="radNext">Next</button></div></div></div>
+    <div id="rad" hidden role="dialog" aria-label="Radiology"><div class="xr-card"><div class="xr-top"><span id="radRead"></span><h3 id="radTitle">MRI</h3></div>
+      <svg id="radStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="radSay"></p><button class="rad-next" id="radNext">Next</button></div></div></div>
     <div id="orPop" hidden role="dialog" aria-label="Operating room"><div class="xr-card"><div class="xr-top"><h3 id="orpTitle">Get ready</h3><div id="orpSteps"></div></div>
       <svg id="orpStage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg><div class="rad-bottom"><p class="xr-say" id="orpSay"></p></div></div></div>
   </div>
@@ -4120,18 +4148,13 @@ function radOpen(id) {
   radStep();
 }
 // Read to me: the device's own voice reads the words on the pop-up, a little slowly, the same as the Engineering Lab (Mac, Dec 22, 2026)
-const radHush = () => { if (window.speechSynthesis) speechSynthesis.cancel(); };
-function radReadAloud() {
-  if (!rad) return; radHush();
+const radHush = () => tbReadStop();
+function radWords() {
   const R = RAD[rad.id], line = document.getElementById('radSay').textContent;
-  const words = rad.step === 0 ? [line, 'Its parts are: ' + R.labels.map(L => L.t.toLowerCase().replace('x-ray', 'X-ray')).join(', ') + '.']
+  return rad.step === 0 ? [line, 'Its parts are: ' + R.labels.map(L => L.t.toLowerCase().replace('x-ray', 'X-ray')).join(', ') + '.']
     : rad.step === 2 ? [`${rad.id === 'mri' ? 'MRI' : 'CT'} means ${R.long}.`, ...R.facts, 'In this picture you can see: ' + RAD_PIC[R.part].marks.map(L => L.t.toLowerCase()).join(', ') + '.', line] : [line];
-  const voices = speechSynthesis.getVoices().filter(o => /^en[-_]US/i.test(o.lang)), voice = voices.find(o => /Samantha|Google US English|Aria|Jenny/.test(o.name)) || voices.find(o => o.default) || null;
-  words.forEach(w => { const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .85; u.voice = voice; speechSynthesis.speak(u); });   // one sentence at a time, so a long card never cuts off
 }
-document.getElementById('radRead').hidden = !window.speechSynthesis;
-document.getElementById('radRead').addEventListener('click', radReadAloud);
-addEventListener('pagehide', radHush);
+addEventListener('load', () => document.getElementById('radRead').replaceWith(tbReadBtn('rad', radWords)));   // the toolbar's yellow play and pause button
 function radClose() { radHush(); rad = null; document.getElementById('rad').hidden = true; }
 function radMap(M) {   // the machine picture fits the left side of the pop-up; room point -> pop-up point
   const [bx, by, bw, bh] = M.box, vx = bx - 20, vy = by - 20, vw = bw + 40, vh = bh + 40, s = Math.min(560 / vw, 480 / vh), ox = 20 + (560 - vw * s) / 2, oy = 20 + (480 - vh * s) / 2;
