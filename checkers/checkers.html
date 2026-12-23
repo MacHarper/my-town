@@ -1076,6 +1076,7 @@
     // the School's other careers (Mac, Dec 18, 2026): on the dashboard now, not checked off until their own jobs are built (then done matches the job's pay words)
     { id: 'teacher', name: 'Teacher', c: '#2f8ca3', e: '#226b7d', room: 'school', done: /^$a/, text: 'Teachers help people learn new things.' },
     { id: 'engineer', name: 'Engineer', c: '#2f8ca3', e: '#226b7d', room: 'schoolEngineering', done: /Engineering Lab at the School/i, text: 'Engineers solve problems by following steps: ask, plan, create, test.' },
+    { id: 'environmental', name: 'Environmental Engineer', c: '#2f8ca3', e: '#226b7d', room: 'landfill', done: /landfill in the Engineering Lab/i, text: 'Environmental engineers keep our land and water clean. They find ways to stop pollution.' },   // the Engineering Lab's landfill problem (Mac, Dec 22, 2026)
     { id: 'mechatronics', name: 'Mechatronics Engineer', c: '#2f8ca3', e: '#226b7d', room: 'schoolRobots', done: /Robot Course at the School/i, text: 'Mechatronics engineers design and build robots. They write code to tell robots what to do.' },   // the robot course (Mac, Dec 22, 2026)
     { id: 'musician', name: 'Musician', c: '#2f8ca3', e: '#226b7d', room: 'schoolMusic', done: /(piano|guitar|drums) at the School/i, text: 'Musicians play instruments or sing to make music for people to enjoy.' },
     { id: 'artist', name: 'Artist', c: '#2f8ca3', e: '#226b7d', room: 'schoolArt', done: /Art Room at the School/i, text: 'Artists use colors and shapes to share ideas. Their art can make a whole town brighter.' },
@@ -1097,7 +1098,7 @@
     // the School (Mac, Dec 18, 2026): the store sells none of these
     school: ['Teacher Outfit', 'set_teacher', ['outfit_teacher', 'shoe_loafer_darkbrown']], schoolScience: ['Scientist Lab Coat', 'set_scientist', ['outfit_scientist', 'shoe_oxford_black']],
     schoolEngineering: ['Engineer Outfit', 'set_engineer', ['outfit_engineer', 'shoe_work']], schoolRobots: ['Mechatronics Engineer Outfit', 'set_mechatronics', ['outfit_mechatronics', 'shoe_chelsea_charcoal']],
-    landfill: ['Environmental Engineer Outfit', 'set_environmental', ['outfit_environmental', 'shoe_work']],   // comes with fixing the landfill in the Engineering Lab (Mac, Dec 22, 2026); not a room, see tbCareerOutfits
+    landfill: ['Environmental Engineer Outfit', 'set_environmental', ['outfit_environmental', 'shoe_work']],   // comes with fixing the landfill in the Engineering Lab (Mac, Dec 22, 2026); not a room, only this career's key
     schoolMusic: ['Musician Outfit', 'set_musician', ['outfit_musician', 'shoe_coral_blackgray']], schoolArt: ['Artist Outfit', 'set_artist', ['outfit_artist', 'shoe_chelsea']],
   };
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!L.includes(p)) L.push(p); }); };
@@ -1105,7 +1106,7 @@
   window.tbCareerPieces = [...new Set(Object.values(UNIFORMS).flatMap(u => u[2]))];   // the opening Dress Up hides these: they can't be bought (Mac, Dec 17, 2026)
   window.tbNotSold = id => tbCareerPieces.includes(id) || tbCareerSets.includes(id);   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
   window.tbCareerSets = Object.values(UNIFORMS).map(u => u[1]);   // the Department Store never shows these: you get them by meeting the career
-  window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if (data.ledger.some(l => l.a > 0 && /landfill in the Engineering Lab/i.test(l.w || ''))) giveUniform('landfill'); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
+  window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
   {   // once: outfits given just for meeting a career, before this rule, go back until that career is done (only the outfit pieces; shoes stay)
     if (!data.outfitRule2) { const keep = new Set(CAREERS.filter(helped).flatMap(j => (UNIFORMS[j.room] || [])[2] || []));
       data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || p === 'outfit_engineer' || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
