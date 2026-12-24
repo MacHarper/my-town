@@ -107,10 +107,10 @@
   @media (max-height: 600px) { .guide { bottom: 4px; padding: 2px 10px; font-size: 11px; line-height: 1.3; white-space: nowrap; } .guide * { font-size: inherit; } }   /* phones: below the mats */
   /* in the Engineering Lab's white box: the words in the middle of the white space under the picture (--mid), the yellow read button at their left corner, Next on their right (Mac, Dec 22, 2026) */
   .boxed .guide { --gy: -50%; top: calc(var(--mid, 973) / 1116 * 100%); bottom: auto; transform: translate(-50%, -50%); width: 90%; padding: 0; background: none; box-shadow: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2cqw; white-space: normal; text-align: center; line-height: 1.35; }
-  .boxed .guide .say { grid-column: 2; grid-row: 1; max-width: 46cqw; text-wrap: balance; }
-  .guide > .tb-read { display: inline-grid; vertical-align: middle; margin-right: 14px; } .boxed .guide button { margin: 0; white-space: nowrap; font-size: clamp(11px, 1.8cqw, 20px); }
-  .boxed .guide .tb-read { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; } .boxed .guide .keep-done { grid-column: 3; grid-row: 1; justify-self: end; }
-  @media (max-height: 600px) { .boxed .guide { width: 92%; grid-template-columns: auto 1fr auto; gap: 6px; font-size: 10px; line-height: 1.2; } .boxed .guide .say { max-width: none; } .guide > .tb-read { width: 30px; height: 30px; margin-right: 8px; } .boxed .guide .keep-done { min-height: 30px; padding: 0 8px; font-size: 10px; white-space: normal; max-width: 92px; } }   /* phones */
+  .boxed .guide .say { grid-column: 2; grid-row: 1; max-width: 54cqw; text-wrap: balance; }
+  .boxed .guide button { margin: 0; white-space: nowrap; font-size: clamp(11px, 1.8cqw, 20px); }
+  .boxed .guide .keep-done { grid-column: 3; grid-row: 1; justify-self: end; }
+  @media (max-height: 600px) { .boxed .guide { width: 92%; grid-template-columns: auto 1fr auto; gap: 6px; font-size: 10px; line-height: 1.2; } .boxed .guide .say { max-width: none; } .boxed .guide .keep-done { min-height: 30px; padding: 0 8px; font-size: 10px; white-space: normal; max-width: 92px; } }   /* phones */
   .guide.nudge { animation: nudge .45s ease-out; }
   @keyframes nudge { 0%, 100% { transform: translate(-50%, var(--gy, 0)) scale(1); } 40% { transform: translate(-50%, var(--gy, 0)) scale(1.12); } }
   .readout { opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -252,10 +252,15 @@
 <style>
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
      (--br). No blurry shine: --shine is the faint light line along the top of the town map's name signs, on every colored toolbar button, which is otherwise flat with a solid darker bottom edge like the signs (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */
-  /* Read to me (Mac, Dec 22, 2026): one yellow button with a play and a pause picture, at the left corner of what it reads. Page buttons and buttons inside a picture (svg) both wear .tb-read */
-  .tb-read { cursor: pointer; pointer-events: auto; touch-action: manipulation; } .tb-read .rd-pause, .tb-read.on .rd-play { display: none; } .tb-read.on .rd-pause { display: inline; }
-  button.tb-read { flex: 0 0 auto; box-sizing: border-box; width: 46px; height: 46px; padding: 0; border: none; border-radius: var(--br); background: var(--shine), #ffc94d; box-shadow: var(--b3d), 0 4px 0 #d79a24; display: grid; place-items: center; transition: transform .1s, box-shadow .1s; }
-  button.tb-read:active { transform: translateY(3px); box-shadow: var(--b3d), 0 1px 0 #d79a24; } button.tb-read svg { width: 62%; height: 62%; display: block; } button.tb-read[hidden] { display: none; }
+  /* Read to me (Mac, Dec 24, 2026): a white speaker in a yellow circle, as tall as the words, just left of all body text longer than 5 words. On a page it is a <tb-say>, inside a picture (svg) a <g>; both wear .tb-read */
+  .tb-read { cursor: pointer; pointer-events: auto; touch-action: manipulation; } .tb-read.tb-auto:not(.tb-see) { pointer-events: none; }
+  html body tb-say.tb-read { display: inline-block; position: relative; flex: 0 0 auto; box-sizing: border-box; width: max(1.25em, 17px); height: max(1.25em, 17px); margin: 0 .4em .12em 0; padding: 0; border-radius: 50%; vertical-align: middle; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='57 65 328 328'%3E%3Cpath fill='%23fff' d='M68 178H136L221 93V365L136 280H68ZM255 160A76 76 0 0 1 255 297ZM255 80A152 152 0 0 1 255 378V343A118 118 0 0 0 255 114Z'/%3E%3C/svg%3E") center / 70% 70% no-repeat, #fdb927; box-shadow: 0 max(.11em, 2px) 0 #c98a12; transition: transform .1s, box-shadow .1s, filter .2s; }
+  html body tb-say.tb-read::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; }   /* a bigger place to tap */
+  html body tb-say.tb-read:hover { filter: brightness(1.05); } html body tb-say.tb-read:active, html body tb-say.tb-read.on { transform: translateY(max(.08em, 1.5px)); box-shadow: 0 .5px 0 #c98a12; } html body tb-say.tb-read[hidden] { display: none; }
+  html body tb-say.tb-read:focus-visible { outline: 3px solid #4a3b5c; outline-offset: 2px; }
+  .tb-read.on { animation: tbSay 1s ease-in-out infinite; } @keyframes tbSay { 50% { filter: brightness(.88); } }   /* pressed in and softly blinking while it reads */
+  g.tb-read .rd-face { transition: transform .1s; } g.tb-read:active .rd-face, g.tb-read.on .rd-face { transform: translateY(2.5px); }
   :root { --b3d: 0 0 0 0 transparent; --br: 10px;   /* --b3d only marks a raised button; its look is --shine on top of its color (Mac, Dec 18, 2026: the shine of the toolbar buttons is the rule for every button) */
     --w3d: 0 0 0 1.5px #d5c9e4, 0 4px 0 1.5px #d5c9e4;   /* white top bar buttons (building, gear, full screen): flat, the rim and the solid bottom edge the same color, with --shinew on top (Mac, Dec 18, 2026) */
     --w3dp: 0 0 0 1.5px #d5c9e4, 0 1px 0 1.5px #d5c9e4;   /* pressed */
@@ -1070,8 +1075,9 @@
   window.tbOpenBag = () => { closePanels(); $('tbPanel').classList.add('open'); };
 
   // ---- Read to me (Mac, Dec 22, 2026; a game rule): the device's own voice reads the words, a little slowly. Play reads, pause stops there, play goes on from the same word.
-  // tbReadBtn(key, words) makes a page button; tbReadSvg(key, x, y, size) draws one inside a picture (its tap calls tbReadToggle). words: text, a list, or a function that gives them.
-  const RD_ICON = '<path class="rd-play" d="M13 8.5 V31.5 L32 20Z" fill="#4a3b5c" stroke="#4a3b5c" stroke-width="4" stroke-linejoin="round"/><path class="rd-pause" d="M13.5 9.5 V30.5 M26.5 9.5 V30.5" fill="none" stroke="#4a3b5c" stroke-width="7" stroke-linecap="round"/>';
+  // The button is a white speaker in a yellow circle (Mac, Dec 24, 2026). It comes by itself, just left of all body text longer than 5 words, on pages and in pictures (see "by itself" below).
+  // For anything else: tbReadBtn(key, words) makes a page button; tbReadBeside(textEl, key) puts one left of a line in a picture (its tap calls tbReadToggle). words: text, a list, or a function that gives them.
+  const RD_ICON = '<path fill="#fff" d="M68 178H136L221 93V365L136 280H68ZM255 160A76 76 0 0 1 255 297ZM255 80A152 152 0 0 1 255 378V343A118 118 0 0 0 255 114Z"/>';
   let rd = null;   // what is being read: its button's key, its sentences, the one it is on and the letter it got to
   const rdPaint = () => document.querySelectorAll('.tb-read').forEach(b => { const on = !!rd && !rd.paused && rd.key === b.dataset.read; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Pause' : 'Read to me'); });
   window.tbCanRead = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
@@ -1089,8 +1095,56 @@
     if (rd && rd.key === key) { rd.paused = false; rdPaint(); return rdSay(); }
     speechSynthesis.cancel(); const w = typeof words === 'function' ? words() : words; rd = { key, parts: [].concat(w).flatMap(s => s.match(/[^.!?]+[.!?]*\s*/g) || []), i: 0, at: 0 }; rdPaint(); rdSay();
   };
-  window.tbReadBtn = (key, words) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tb-read'; b.dataset.read = key; b.hidden = !tbCanRead; b.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${RD_ICON}</svg>`; b.setAttribute('aria-label', 'Read to me'); b.addEventListener('click', () => tbReadToggle(key, words)); return b; };
-  window.tbReadSvg = (key, x, y, s = 80) => !tbCanRead ? '' : `<g class="tb-read" data-read="${key}" role="button" aria-label="Read to me" transform="translate(${x} ${y}) scale(${s / 40})"><rect x="-6" y="-6" width="52" height="54" fill="transparent"/><rect y="3" width="40" height="40" rx="8" fill="#d79a24"/><rect width="40" height="40" rx="8" fill="#ffc94d"/><g transform="translate(7.6 7.6) scale(.62)">${RD_ICON}</g></g>`;
+  window.tbReadBtn = (key, words) => { const b = document.createElement('tb-say'); b.className = 'tb-read'; b.dataset.read = key; b.hidden = !tbCanRead; b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Read to me'); b._say = words; return b; };
+  window.tbReadSvg = (key, x, y, s = 40) => !tbCanRead ? '' : `<g class="tb-read" data-read="${key}" role="button" aria-label="Read to me" transform="translate(${x} ${y}) scale(${s / 40})"><circle cx="20" cy="21" r="30" fill="transparent"/><circle cx="20" cy="23.5" r="20" fill="#c98a12"/><g class="rd-face"><circle cx="20" cy="20" r="20" fill="#fdb927"/><g transform="translate(6.8 6.8) scale(.0805) translate(-57 -65)">${RD_ICON}</g></g></g>`;
+  window.tbReadBeside = (t, key) => {   // left of a line in a picture; a line in the middle moves over a little, so the button and the words stay in the middle together
+    if (!tbCanRead) return null; let b; try { b = t.getBBox(); } catch (e) { return null; } if (!b.width) return null;
+    const fs = parseFloat(getComputedStyle(t).fontSize) || 28, s = fs * 1.2, gap = fs * .35, a = getComputedStyle(t).textAnchor, move = a === 'middle' ? (s + gap) / 2 : a === 'end' ? 0 : s + gap;
+    const tf = t.getAttribute('transform') || ''; t.setAttribute('transform', `${tf} translate(${move} 0)`.trim());
+    const art = t.closest('.art'), ring = art && art.previousElementSibling; if (ring && ring.matches('.ring')) { const o = ring.querySelectorAll('text')[[...art.querySelectorAll('text')].indexOf(t)]; if (o) o.setAttribute('transform', t.getAttribute('transform')); }   // its copy in the glow moves too
+    t.insertAdjacentHTML('afterend', tbReadSvg(key, 0, 0, s)); const g = t.nextElementSibling; g.setAttribute('transform', `${tf} translate(${b.x + move - s - gap} ${b.y + b.height / 2 - s / 2}) scale(${s / 40})`.trim()); return g;
+  };
+  // By itself: every line of body text longer than 5 words gets its button, also when a game changes the words. Not on titles, buttons or the words on them.
+  const rdAuto = new Set(), rdWait = new Set(), RD_SKIP = 'button, a, select, option, textarea, input, script, style, noscript, template, title, desc, defs, h1, h2, h3, [role="button"], [contenteditable], .tb-read';
+  const rdLong = t => (t.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length > 5;
+  const rdBlock = n => { let e = n.parentElement; while (e && e.parentElement && e !== document.body && getComputedStyle(e).display.startsWith('inline') && !/^inline-(block|flex|grid)$/.test(getComputedStyle(e).display)) e = e.parentElement; return e; };
+  const rdText = e => { const w = document.createTreeWalker(e, 4); let s = '', n; while (n = w.nextNode()) if (n.data.trim() && !n.parentElement.closest(RD_SKIP) && rdBlock(n) === e) s += (n.previousSibling && n.previousSibling.nodeName === 'BR' ? ' ' : '') + n.data; return s.replace(/\s+/g, ' ').trim(); };
+  const rdSee = b => b.classList.toggle('tb-see', b.checkVisibility ? b.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true }) : !!b.getClientRects().length);
+  const rdAdd = (b, words) => { b.classList.add('tb-auto'); b._say = words; rdAuto.add(b); rdSee(b); };
+  function rdLine(n) {   // n: a piece of text that is new or has changed
+    const p = n.parentElement; if (!p || !n.data.trim() || !p.isConnected || p.closest(RD_SKIP)) return;
+    if (p.closest('.ring')) return;   // a glow's copy of the words
+    const t = p.closest('text'), all = t && t.closest('[data-say]');
+    if (all) {   // one sentence over a few lines in a picture: <g data-say="the whole sentence">; one button, by its first line
+      const ts = [...all.querySelectorAll('text')]; if (t !== ts[0] || !rdLong(all.dataset.say) || all.querySelector('.tb-read')) return;
+      const was = t.getAttribute('transform') || '', g = tbReadBeside(t, 'auto:' + all.dataset.say); if (!g) return void rdWait.add(n);
+      rdWait.delete(n); const tr = t.getAttribute('transform'); ts.slice(1).forEach(o => o.setAttribute('transform', tr.slice(was.length).trim())); return rdAdd(g, () => all.dataset.say); }
+    if (t) { if (!rdLong(t.textContent) || t.parentNode.querySelector(':scope > .tb-read:not(.tb-auto)') || (t.nextElementSibling && t.nextElementSibling.matches('.tb-read'))) return;
+      const g = tbReadBeside(t, 'auto:' + t.textContent); if (g) { rdWait.delete(n); rdAdd(g, () => t.textContent); } else rdWait.add(n); return; }
+    if (p.closest('svg')) return;
+    const e = rdBlock(n); if (!e || e === document.body) return; const words = rdText(e), old = e.querySelector('.tb-read');
+    if (old) { if (old.matches('.tb-auto') && rdAuto.has(old) && old._of === e) { if (rdLong(words)) old.dataset.read = 'auto:' + words; else old.remove(); } if (old._of === e || !old.matches('.tb-auto')) return; }
+    if (!rdLong(words)) return;
+    const b = tbReadBtn('auto:' + words, () => rdText(e)); b._of = e; let at = n; const w = document.createTreeWalker(e, 4); let m; while (m = w.nextNode()) if (m.data.trim() && !m.parentElement.closest(RD_SKIP) && rdBlock(m) === e) { at = m; break; }
+    while (at.parentNode !== e) at = at.parentNode; e.insertBefore(b, at); rdAdd(b, b._say);
+  }
+  const rdScan = r => { if (r.nodeType === 3) return rdLine(r); if (r.nodeType !== 1) return; const w = document.createTreeWalker(r, 4), l = []; let n; while (n = w.nextNode()) if (n.data.trim()) l.push(n); l.forEach(rdLine); };
+  if (tbCanRead) {
+    const go = () => { rdScan(document.body); new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? rdLine(m.target) : m.addedNodes.forEach(rdScan))).observe(document.body, { childList: true, characterData: true, subtree: true }); };
+    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go();
+    setInterval(() => {   // hidden words: their button can't be tapped, and the reading stops (a toast is read to its end)
+      rdWait.forEach(n => n.isConnected ? rdLine(n) : rdWait.delete(n)); let seen = false;
+      rdAuto.forEach(b => { if (!b.isConnected) return rdAuto.delete(b); rdSee(b); if (rd && b.dataset.read === rd.key && (b.classList.contains('tb-see') || b.closest('[id*="oast"]'))) seen = true; });
+      if (rd && rd.key.startsWith('auto:') && !seen && !rd.toast) tbReadStop();
+    }, 300);
+    // a tap on the button only reads: the game under it never feels it
+    let mine = null; const at = e => { const b = e.target.closest && e.target.closest('.tb-read'); return b && b._say ? b : null; };
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(k => window.addEventListener(k, e => { const b = at(e); if (k === 'pointerdown') mine = b; if (b) { e.stopImmediatePropagation(); if (k === 'mousedown') e.preventDefault(); } }, { capture: true, passive: false }));
+    ['pointerup', 'mouseup', 'touchend'].forEach(k => window.addEventListener(k, e => { if (mine && at(e) === mine) e.stopImmediatePropagation(); }, true));
+    const press = (e, b) => { e.stopImmediatePropagation(); e.preventDefault(); tbReadToggle(b.dataset.read, b._say); if (rd) rd.toast = !!b.closest('[id*="oast"]'); };
+    window.addEventListener('click', e => { const b = at(e); if (b) press(e, b); }, true);
+    window.addEventListener('keydown', e => { const b = at(e); if (b && (e.key === 'Enter' || e.key === ' ')) press(e, b); }, true);
+  }
   addEventListener('pagehide', () => tbReadStop());
 
   // ---- Careers (Mac, Nov 29, 2026): every career card in town, the words match the card in its building.
@@ -2201,13 +2255,12 @@ function moveTo(g, dx, dy, ms, scale) {
 
 // ---------- guide line and toast ----------
 // Read to me: the device's own voice reads the words, a little slowly (Mac, Dec 22, 2026)
-const hush = () => tbReadStop();   // the read button is the toolbar's (tbReadBtn, tbReadSvg)
+const hush = () => tbReadStop();   // the read button is the toolbar's (tbReadBtn, tbReadBeside)
 function guide(text, big, onDone, label, aloud) {   // aloud: what Read to me says, when it is more than the words on the line
   hush();   // onDone: a Done button on the line (keep going, or tap Done; Mac, Nov 29, 2026)
   guideEl.classList.add('hide');
   setTimeout(() => { guideEl.innerHTML = '<span class="say"></span>'; guideEl.firstChild.textContent = text; guideEl.classList.toggle('big', !!big); guideEl.classList.remove('hide');
-    if (MODE === 'engineering') {   // the read button touches the words' left corner: a line that wraps is only as wide as its words
-      const s = guideEl.firstChild, r = document.createRange(); guideEl.prepend(tbReadBtn('words', aloud || text)); r.selectNodeContents(s); if (document.body.classList.contains('boxed')) requestAnimationFrame(() => { const w = r.getBoundingClientRect().width; if (w) s.style.width = (w / parseFloat(getComputedStyle(s).fontSize) + .1).toFixed(2) + 'em'; }); }
+    if (MODE === 'engineering') guideEl.firstChild.prepend(tbReadBtn('words', aloud || text));   // every line here has the speaker, short ones too
     if (onDone) { const b = document.createElement('button'); b.className = 'keep-done'; b.textContent = label || 'Done'; b.onclick = () => { b.remove(); quiet(); onDone(); }; guideEl.appendChild(b); } }, guideEl.textContent ? 250 : 0);
 }
 function quiet() { hush(); guideEl.classList.add('hide'); }
@@ -3096,13 +3149,13 @@ async function askIt() {
   engineerTag(); beep(GOOD);   // the kind of engineer who solves this problem, under the board; the problem stays in the picture (no doll screen: Mac, Dec 21, 2026)
   busy = false; goOn(`This is a job for an ${R.type.toLowerCase()}.`, 'What should we ask?', questions);
 }
-const READS = {}, readOn = (g, key, x, y, words, s) => { READS[key] = words; g.insertAdjacentHTML('beforeend', tbReadSvg(key, x, y, s)); };   // a card's own read button, in its left corner
+const READS = {}, readOn = (g, key, words) => { READS[key] = words; const t = [...(g.querySelector('.art') || g).querySelectorAll('text')].find(e => e.ownerSVGElement === g.ownerSVGElement); if (t) tbReadBeside(t, key); };   // a card's own read button, just left of its words
 function questions() {
   G('screen').innerHTML = ''; const asks = mix(R.ask); setTimeout(() => guide('What should we ask?', true), 300);
   asks.forEach((a, i) => {
     const w = 640, x = BD.x + i * (w + 50), y = BD.y + 20, id = 'ask-' + i;
     const g = thing(id, `<path d="M${x + 40} ${y} H${x + w - 40} Q${x + w} ${y} ${x + w} ${y + 40} V${y + 610} Q${x + w} ${y + 650} ${x + w - 40} ${y + 650} H${x + 110} L${x + 50} ${y + 696} L${x + 62} ${y + 650} H${x + 40} Q${x} ${y + 650} ${x} ${y + 610} V${y + 40} Q${x} ${y} ${x + 40} ${y}Z" fill="#e4f1f4"/><svg x="${x + 34}" y="${y + 30}" width="${w - 68}" height="${(w - 68) * .558}" viewBox="0 0 2000 1116">${a.art()}</svg>${a.text.map((t, j) => `<text x="${x + w / 2}" y="${y + 452 + j * 62}" text-anchor="middle" font-size="42" font-weight="bold" fill="#2b2340">${t}</text>`).join('')}`, 'on');
-    g.style.cursor = 'pointer'; readOn(g, id, x + 20, y + 16, a.text.join(' '));
+    g.style.cursor = 'pointer'; readOn(g, id, a.text.join(' '));
     HANDLERS[id] = { tap: () => { if (busy) return; if (!a.ok) return no(g, a.no); busy = true; beep(GOOD); g.classList.remove('on'); starBurst(x + w / 2, y + 320); quiet(); wait(1300).then(() => { step = 1; drawTasks(true); planIt(); }); } };
   });
 }
@@ -3117,7 +3170,7 @@ function planIt() {
   let order = mix([0, 1, 2]); if (order.every((v, i) => v === i)) order = [1, 2, 0];
   guide('Put the steps in order.');
   order.forEach((i, j) => {
-    const id = 'plan-' + i, g = part(id, '', X[j], Y1, CARD.h, planCard(i)); readOn(g, id, X[j] - CARD.w / 2 + 8, Y1 - CARD.h + 8, R.plan[i][0] + '.', 64);
+    const id = 'plan-' + i, g = part(id, '', X[j], Y1, CARD.h, planCard(i)); readOn(g, id, R.plan[i][0] + '.');
     HANDLERS[id] = { drop: d => {
       const [x, y] = held(d), s = X.findIndex(v => Math.abs(v - x) < 230); if (s < 0 || y > Y0 + 60) return false;
       if (s !== i) { no(null, s < n ? 'That step is done.' : i > s ? 'Something else comes first.' : 'This step comes sooner.'); return false; }
