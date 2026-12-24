@@ -1,6 +1,6 @@
 """Check a game's code against activity-rules.md section 10 (the parts a script can see).
 python3 tools/rules_check.py community-cafe/game-parts.txt   (or any game .html / parts file). Prints problems, or 'rules check: ok'."""
-import re, sys
+import glob, os, re, sys
 src = open(sys.argv[1]).read(); bad = []
 lines = src.split('\n')
 for n, l in enumerate(lines, 1):
@@ -35,8 +35,18 @@ if 'const UNIFORMS = {' in src:
 for n, l in enumerate(lines, 1):
     if re.search(r"""['"`>](YOU|COMPUTER)['"`<]""", l) and not l.strip().startswith('//'):
         bad.append(f'{n}: YOU or COMPUTER on a scoreboard; the red and blue colors say who is who (section 12)')
+# directions: the speaker button on every line, and space beside the words (Mac, Dec 24, 2026, section 6)
+if '<!-- ===== toolbar' in src and ('const RD_DIR' not in src or 'Space beside the words' not in src):
+    bad.append('an old toolbar: short directions have no speaker button (run tools/sync_toolbar.py, section 6)')
+RD = re.search(r"const RD_DIR = '([^']+)'", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'toolbar.html')).read()).group(1).split(', ')
+for m in re.finditer(r'<(?:div|p|span)\b[^>\n]{0,200}>', src):   # a directions line the toolbar doesn't know
+    at = dict(re.findall(r'\b(id|class)="([^"$]*)"', m.group(0))); names = ['#' + at.get('id', '')] + ['.' + c for c in at.get('class', '').split()]
+    if any(re.search(r'(^[.#]guide|[sS]ays?)$', x) for x in names) and not any(x in RD for x in names) and not {'.ad-say', '.say'} & set(names):
+        bad.append(f'{src.count(chr(10), 0, m.start()) + 1}: the directions line {" ".join(x for x in names if len(x) > 1)} is not in RD_DIR (tools/toolbar.html), so short words get no speaker button (section 6)')
+for n, l in enumerate(lines, 1):   # a directions box in a picture sized too tight
+    m = re.search(r'text\.length \* \d+ \+ (\d+), lx', l)
+    if m and int(m.group(1)) < 90: bad.append(f'{n}: a directions box with too little space beside the words (section 6)')
 # a building logo is cut to its own shape, so a button never shows a white box behind it (Mac, Dec 18, 2026, section 11)
-import glob, os
 from PIL import Image
 for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'items', 'logo-*.webp'))):
     a = Image.open(f).convert('RGBA').getchannel('A'); w, h = a.size

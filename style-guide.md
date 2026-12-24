@@ -69,6 +69,7 @@ One look for these pieces in every game. The Vet Clinic and the Hair Salon are t
 
 ## Pop-up messages (Nov 25, 2026)
 - One look everywhere (the Vet Clinic's "Your backpack is empty" box): a white box at the top center, dark words `#2b2340`, bold Verdana, 14 px corners, soft shadow, no border. Long messages wrap.
+- Words in a box (directions, messages, bubbles) have the same white space on the left and right: 1.3 letter heights, never under 14 px, and the speaker button counts as part of the words (Mac, Dec 24, 2026; activity-rules.md section 6).
 - Players are learning to read: a message stays up at least 4.5 seconds, longer for long messages (`tbReadMs` in the toolbar: 1.8 s plus 0.09 s per letter). Never a quick flash. It sits just under the task bar, never over it.
 
 ## Dragging (Nov 23, 2026)

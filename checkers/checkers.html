@@ -221,13 +221,16 @@
 <style>
   /* the look of every button (Mac, Dec 15, 2026): crisp and flat like the town buildings: a light top edge like the roof trim, a darker bottom and squarer corners
      (--br). No blurry shine: --shine is the faint light line along the top of the town map's name signs, on every colored toolbar button, which is otherwise flat with a solid darker bottom edge like the signs (Mac, Dec 18, 2026). Change it here, once; tools/buttons_3d.py puts it on new buttons */
-  /* Read to me (Mac, Dec 24, 2026): a white speaker in a yellow circle, as tall as the words, just left of all body text longer than 5 words. On a page it is a <tb-say>, inside a picture (svg) a <g>; both wear .tb-read */
+  /* Read to me (Mac, Dec 24, 2026): a white speaker in a yellow circle, as tall as the words, just left of all directions (any length), whole sentences and body text longer than 5 words. On a page it is a <tb-say>, inside a picture (svg) a <g>; both wear .tb-read */
   .tb-read { cursor: pointer; pointer-events: auto; touch-action: manipulation; } .tb-read.tb-auto:not(.tb-see) { pointer-events: none; }
   html body tb-say.tb-read { display: inline-block; position: relative; flex: 0 0 auto; box-sizing: border-box; width: max(1.25em, 17px); height: max(1.25em, 17px); margin: 0 .4em .12em 0; padding: 0; border-radius: 50%; vertical-align: middle; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='57 65 328 328'%3E%3Cpath fill='%23fff' d='M68 178H136L221 93V365L136 280H68ZM255 160A76 76 0 0 1 255 297ZM255 80A152 152 0 0 1 255 378V343A118 118 0 0 0 255 114Z'/%3E%3C/svg%3E") center / 70% 70% no-repeat, #fdb927; box-shadow: 0 max(.11em, 2px) 0 #c98a12; transition: transform .1s, box-shadow .1s, filter .2s; }
   html body tb-say.tb-read::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; }   /* a bigger place to tap */
   html body tb-say.tb-read:hover { filter: brightness(1.05); } html body tb-say.tb-read:active, html body tb-say.tb-read.on { transform: translateY(max(.08em, 1.5px)); box-shadow: 0 .5px 0 #c98a12; } html body tb-say.tb-read[hidden] { display: none; }
   html body tb-say.tb-read:focus-visible { outline: 3px solid #4a3b5c; outline-offset: 2px; }
+  /* Space beside the words (Mac, Dec 24, 2026; a game rule): no words or speaker near the edge of their box. Directions boxes: 1.3 letters' height each side, never under 14px; a line too long for the screen wraps. (School's .boxed lines have no box of their own.) */
+  html body .guide.guide:not(g):not(.boxed *) { padding-left: clamp(14px, 1.3em, 40px); padding-right: clamp(14px, 1.3em, 40px); box-sizing: border-box; width: max-content; max-width: calc(100% - 12px); white-space: normal; text-align: center; }
+  html body #toast#toast, html body #tbToast#tbToast, html body .xr-say.xr-say, html body #salonSay#salonSay, html body #clSay#clSay, html body #coach#coach, html body #tbHealth .hl-coach .hl-say.hl-say.hl-say { padding-left: max(14px, 1.3em); padding-right: max(14px, 1.3em); }
   .tb-read.on { animation: tbSay 1s ease-in-out infinite; } @keyframes tbSay { 50% { filter: brightness(.88); } }   /* pressed in and softly blinking while it reads */
   g.tb-read .rd-face { transition: transform .1s; } g.tb-read:active .rd-face, g.tb-read.on .rd-face { transform: translateY(2.5px); }
   :root { --b3d: 0 0 0 0 transparent; --br: 10px;   /* --b3d only marks a raised button; its look is --shine on top of its color (Mac, Dec 18, 2026: the shine of the toolbar buttons is the rule for every button) */
@@ -1044,7 +1047,7 @@
   window.tbOpenBag = () => { closePanels(); $('tbPanel').classList.add('open'); };
 
   // ---- Read to me (Mac, Dec 22, 2026; a game rule): the device's own voice reads the words, a little slowly. Play reads, pause stops there, play goes on from the same word.
-  // The button is a white speaker in a yellow circle (Mac, Dec 24, 2026). It comes by itself, just left of all body text longer than 5 words, on pages and in pictures (see "by itself" below).
+  // The button is a white speaker in a yellow circle (Mac, Dec 24, 2026). It comes by itself, just left of all directions (any length), whole sentences and body text longer than 5 words, on pages and in pictures (see "by itself" below).
   // For anything else: tbReadBtn(key, words) makes a page button; tbReadBeside(textEl, key) puts one left of a line in a picture (its tap calls tbReadToggle). words: text, a list, or a function that gives them.
   const RD_ICON = '<path fill="#fff" d="M68 178H136L221 93V365L136 280H68ZM255 160A76 76 0 0 1 255 297ZM255 80A152 152 0 0 1 255 378V343A118 118 0 0 0 255 114Z"/>';
   let rd = null;   // what is being read: its button's key, its sentences, the one it is on and the letter it got to
@@ -1073,9 +1076,13 @@
     const art = t.closest('.art'), ring = art && art.previousElementSibling; if (ring && ring.matches('.ring')) { const o = ring.querySelectorAll('text')[[...art.querySelectorAll('text')].indexOf(t)]; if (o) o.setAttribute('transform', t.getAttribute('transform')); }   // its copy in the glow moves too
     t.insertAdjacentHTML('afterend', tbReadSvg(key, 0, 0, s)); const g = t.nextElementSibling; g.setAttribute('transform', `${tf} translate(${b.x + move - s - gap} ${b.y + b.height / 2 - s / 2}) scale(${s / 40})`.trim()); return g;
   };
-  // By itself: every line of body text longer than 5 words gets its button, also when a game changes the words. Not on titles, buttons or the words on them.
-  const rdAuto = new Set(), rdWait = new Set(), RD_SKIP = 'button, a, select, option, textarea, input, script, style, noscript, template, title, desc, defs, h1, h2, h3, [role="button"], [contenteditable], .tb-read';
-  const rdLong = t => (t.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length > 5;
+  // By itself: every directions line (RD_DIR, any length), every sentence of 3 words or more, and all body text longer than 5 words gets its button, also when a game changes the words. Not on titles, buttons or the words on them.
+  const rdAuto = new Set(), rdWait = new Set(), RD_SKIP = 'button, a, select, option, textarea, input, script, style, noscript, template, title, desc, defs, h1, h2, h3, [role="button"], [contenteditable], .tb-read, .tu-pic';
+  const RD_DIR = '.guide, .guide-say, .tu-say, .xr-say, .ms-say, .hl-say, #salonSay, #clSay, #coachSay, #wtSays, #keepSay, #toast, #tbToast';   // the directions lines; a new game's directions line is a .guide
+  const rdLong = (t, e) => { const n = (t.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length; return n > 5 || (n > 2 && /[.!?]["'\u2019\u201d)]*\s*$/.test(t)) || (n > 0 && !!e && !!e.closest(RD_DIR)); };
+  // a directions box in a picture (<g class="guide-say">: its boxes, then its words) fits the button and the words, with the same space on both sides
+  const rdFit = t => { const box = t.closest('.guide-say'); if (!box) return; const g = t.nextElementSibling, b = t.getBBox(); if (!b.width) return;
+    const fs = parseFloat(getComputedStyle(t).fontSize) || 34, w = b.width + (g && g.matches('.tb-read') ? fs * 1.55 : 0) + fs * 2.6; box.querySelectorAll('rect').forEach(o => { if (o.closest('.tb-read')) return; o.setAttribute('width', w); o.setAttribute('x', b.x + b.width / 2 - w / 2); }); };
   const rdBlock = n => { let e = n.parentElement; while (e && e.parentElement && e !== document.body && getComputedStyle(e).display.startsWith('inline') && !/^inline-(block|flex|grid)$/.test(getComputedStyle(e).display)) e = e.parentElement; return e; };
   const rdText = e => { const w = document.createTreeWalker(e, 4); let s = '', n; while (n = w.nextNode()) if (n.data.trim() && !n.parentElement.closest(RD_SKIP) && rdBlock(n) === e) s += (n.previousSibling && n.previousSibling.nodeName === 'BR' ? ' ' : '') + n.data; return s.replace(/\s+/g, ' ').trim(); };
   const rdSee = b => b.classList.toggle('tb-see', b.checkVisibility ? b.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true }) : !!b.getClientRects().length);
@@ -1085,15 +1092,17 @@
     if (p.closest('.ring')) return;   // a glow's copy of the words
     const t = p.closest('text'), all = t && t.closest('[data-say]');
     if (all) {   // one sentence over a few lines in a picture: <g data-say="the whole sentence">; one button, by its first line
-      const ts = [...all.querySelectorAll('text')]; if (t !== ts[0] || !rdLong(all.dataset.say) || all.querySelector('.tb-read')) return;
+      const ts = [...all.querySelectorAll('text')]; if (t !== ts[0] || !rdLong(all.dataset.say, all) || all.querySelector('.tb-read')) return;
       const was = t.getAttribute('transform') || '', g = tbReadBeside(t, 'auto:' + all.dataset.say); if (!g) return void rdWait.add(n);
       rdWait.delete(n); const tr = t.getAttribute('transform'); ts.slice(1).forEach(o => o.setAttribute('transform', tr.slice(was.length).trim())); return rdAdd(g, () => all.dataset.say); }
-    if (t) { if (!rdLong(t.textContent) || t.parentNode.querySelector(':scope > .tb-read:not(.tb-auto)') || (t.nextElementSibling && t.nextElementSibling.matches('.tb-read'))) return;
-      const g = tbReadBeside(t, 'auto:' + t.textContent); if (g) { rdWait.delete(n); rdAdd(g, () => t.textContent); } else rdWait.add(n); return; }
+    if (t) { const had = t.nextElementSibling;
+      if (had && had._of === t) { if (had.dataset.read === 'auto:' + t.textContent) return; if (had._was) t.setAttribute('transform', had._was); else t.removeAttribute('transform'); rdAuto.delete(had); had.remove(); }   // the words changed: a new button in the right place
+      if (!rdLong(t.textContent, t) || t.parentNode.querySelector(':scope > .tb-read:not(.tb-auto)') || (t.nextElementSibling && t.nextElementSibling.matches('.tb-read'))) return;
+      const was = t.getAttribute('transform') || '', g = tbReadBeside(t, 'auto:' + t.textContent); if (g) { g._of = t; g._was = was; rdWait.delete(n); rdAdd(g, () => t.textContent); rdFit(t); } else rdWait.add(n); return; }
     if (p.closest('svg')) return;
     const e = rdBlock(n); if (!e || e === document.body) return; const words = rdText(e), old = e.querySelector('.tb-read');
-    if (old) { if (old.matches('.tb-auto') && rdAuto.has(old) && old._of === e) { if (rdLong(words)) old.dataset.read = 'auto:' + words; else old.remove(); } if (old._of === e || !old.matches('.tb-auto')) return; }
-    if (!rdLong(words)) return;
+    if (old) { if (old.matches('.tb-auto') && rdAuto.has(old) && old._of === e) { if (rdLong(words, e)) old.dataset.read = 'auto:' + words; else old.remove(); } if (old._of === e || !old.matches('.tb-auto')) return; }
+    if (!rdLong(words, e)) return;
     const b = tbReadBtn('auto:' + words, () => rdText(e)); b._of = e; let at = n; const w = document.createTreeWalker(e, 4); let m; while (m = w.nextNode()) if (m.data.trim() && !m.parentElement.closest(RD_SKIP) && rdBlock(m) === e) { at = m; break; }
     while (at.parentNode !== e) at = at.parentNode; e.insertBefore(b, at); rdAdd(b, b._say);
   }
