@@ -400,7 +400,7 @@ const ROUNDS = {
       const k = m || 'rope', H = (k === 'rope' ? 480 : 160) * RP.k, cy = 80 * RP.k, a = 281 * RP.k, W = RP.w, art = bit('jump-' + k, 0, -cy, W, H);
       const cut = (i, x, w) => `<svg x="${x}" y="-60" width="${w}" height="400" viewBox="${x} -60 ${w} 400">${art}</svg>`, ends = cut(0, 0, a) + cut(1, W - a, a), line = cut(2, a - 1, W - 2 * a + 2);
       const at = `transform="translate(${RP.x0} ${RP.y})"`, half = cls => `<g ${at} class="${cls}"><g class="rp">${line}</g></g>`;
-      return `${doll('engineer', 165, RP.H)}${doll('scientist', 1175, RP.H)}${m ? half('rb') : ''}${doll('musician', MID, RP.H, FLOOR, 'hop')}${m ? half('rf') : ''}<g ${at} class="${m ? 'ends' : 'ghost'}">${ends}${m ? '' : `<g transform="scale(1 .5)">${line}</g>`}</g>`;
+      return `${doll('kid-left', 165, RP.H)}${doll('kid-right', 1175, RP.H)}${m ? half('rb') : ''}${doll('kid-jump', MID, RP.H, FLOOR, 'hop')}${m ? half('rf') : ''}<g ${at} class="${m ? 'ends' : 'ghost'}">${ends}${m ? '' : `<g transform="scale(1 .5)">${line}</g>`}</g>`;
     },
     tick(root, m, p, dt) {
       const s = L.swing = L.swing || { f: 0, v: 0 }; if (L.end) s.v = .0062; else s.v *= Math.pow(.997, dt);

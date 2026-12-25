@@ -43,7 +43,6 @@ for k, n in {'balloon': 9, 'flowers': 10, 'boat': 8}.items():
 SC = 'school/art/science/'
 for f in sorted(os.listdir(SC)):
     if f.endswith('.png'): raw(f[:-4], SC + f, 90)
-for k in 'sanitation engineer teacher doctor waitress'.split(): add(k, f'items/career-{k}.webp')
 # the robot course: cut by school/robot_art.py (Dec 22, 2026); the robot's views keep one size
 RB = 'school/art/robots/'; raw('rb-course', RB + 'course.jpg', 90); add('mechatronics', 'items/career-mechatronics.webp'); add('environmental', 'items/career-environmental.webp')
 for f in sorted(os.listdir(RB)):
