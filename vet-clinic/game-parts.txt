@@ -572,7 +572,7 @@ const ICONS = {
   drop: `<path d="M0 -18 C8 -6 14 2 14 8 A14 14 0 0 1 -14 8 C-14 2 -8 -6 0 -18Z" fill="#8fd0f5"/><ellipse cx="-5" cy="6" rx="3" ry="5" fill="#fff" opacity=".7"/>`,
   towel: `<rect x="-20" y="-12" width="40" height="26" rx="10" fill="#9fdcbc"/><rect x="-20" y="-12" width="40" height="10" rx="5" fill="#bae5ca"/>`,
   brush: `<rect x="-4" y="-2" width="26" height="9" rx="4.5" fill="#d8a067" transform="rotate(-30)"/><ellipse cx="-9" cy="6" rx="13" ry="9" fill="#c98a5a"/><ellipse cx="-9" cy="3" rx="10" ry="6" fill="#f2d3a8"/>`,
-  feather: `<path d="M-16 18 L6 -4" stroke="#d8a067" stroke-width="5" stroke-linecap="round"/><path d="M6 -4 C 0 -18, 10 -24, 20 -22 C 22 -10, 16 -2, 6 -4 Z" fill="#e0457b"/><path d="M8 -6 C 12 -13, 15 -17, 19 -20" stroke="#f7b6cc" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  feather: `<image href="${ART.wandStick}" x="-22" y="-20.9" width="44" height="41.7"/><image href="${ART.wandFeathers}" x="-22" y="-20.9" width="44" height="41.7"/>`,   // Mac's feather wand
   treat: `<image href="${ART.biscuit}" x="-22" y="-14.4" width="44" height="28.9"/>`,   // Mac's dog biscuit
   clip: `<path d="M-4 0 L20 -10" stroke="#f28fb0" stroke-width="8" stroke-linecap="round"/><path d="M-4 4 L20 14" stroke="#e0457b" stroke-width="8" stroke-linecap="round"/><path d="M-20 -1 Q-24 2 -20 5 L-2 5 L-2 -1 Z" fill="#b7c0ca"/><circle cx="-2" cy="2" r="4.5" fill="#9aa6b2"/>`,
   check: `<circle r="19" fill="#5fae7a"/><path d="M-9 0 L-2 7 L10 -7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
@@ -1979,22 +1979,17 @@ stage.addEventListener('pointercancel', cfStirEnd);
 // ---------- Play (cats): drag the feather wand to the cat tree, and the cat jumps up after it ----------
 const TREE_BED = { cx: 880, bottom: 570, k: .547 };   // the bed at the top of the cat tree (farther back, so smaller)
 const TREE_FRONT = 'M800 536 L806 541 L820 548 Q826 552 829 560 Q832 567 839 569 Q880 574 921 569 Q928 567 931 560 Q935 551 941 548 L955 541 L962 536 L960 600 L802 600 Z';   // the bed's front edge, drawn over the cat's paws
-const WAND = { x: 430, y: 965 };                     // where the wand's handle lies on the rug
-const FEATHER = [250, -70];                          // the feather, from the handle
+const WAND = { x: 430, y: 930, lie: 20 };                     // where the wand's handle lies on the rug
+const WAND_K = .453, wandAt = (x, y) => [(x - 22) * WAND_K, (y - 590) * WAND_K];   // Mac's wand picture (vet-clinic/wand_art.py), its spots measured from the handle's end
+const FEATHER = wandAt(462, 230);                    // the bell, where the feathers hang, from the handle
 function wandSvg() {
-  const [fx, fy] = FEATHER;
+  const [x, y] = wandAt(0, 0), w = 640 * WAND_K, h = 607 * WAND_K, [px, py] = wandAt(484, 66);   // the feathers swing from where the string is tied
   return `<g id="wand" class="wand drag" role="button" tabindex="0" aria-label="Feather wand, drag it to the cat tree">
-    ${ringSvg(WAND.x - 30, WAND.y - 190, 330, 220)}
-    <rect x="${WAND.x - 30}" y="${WAND.y - 190}" width="330" height="220" fill="rgba(255,255,255,0)"/>
-    <g id="wandMove"><g transform="translate(${WAND.x} ${WAND.y})">
-      <path d="M0 0 L190 -110" stroke="#c98a5a" stroke-width="13" stroke-linecap="round"/>
-      <path d="M6 -6 L150 -88" stroke="#e2b07e" stroke-width="4" stroke-linecap="round"/>
-      <path d="M190 -110 Q236 -126 ${fx} ${fy}" stroke="#8a7a9c" stroke-width="3" fill="none"/>
-      <g class="feather" style="transform-origin: ${fx}px ${fy}px">
-        <path d="M${fx} ${fy} C ${fx - 22} ${fy + 20}, ${fx - 18} ${fy + 58}, ${fx - 4} ${fy + 78} C ${fx + 12} ${fy + 56}, ${fx + 14} ${fy + 22}, ${fx} ${fy} Z" fill="#e0457b"/>
-        <path d="M${fx} ${fy} C ${fx + 8} ${fy + 22}, ${fx + 30} ${fy + 46}, ${fx + 42} ${fy + 58} C ${fx + 42} ${fy + 34}, ${fx + 24} ${fy + 10}, ${fx} ${fy} Z" fill="#a77bd1"/>
-        <path d="M${fx - 1} ${fy + 4} L${fx - 4} ${fy + 66}" stroke="#f7b6cc" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="${fx}" cy="${fy}" r="7" fill="#ffd34d"/></g></g></g></g>`;
+    ${ringSvg(WAND.x - 24, WAND.y - 200, 338, 280)}
+    <rect x="${WAND.x - 24}" y="${WAND.y - 200}" width="338" height="280" fill="rgba(255,255,255,0)"/>
+    <g id="wandMove" style="transform-origin: ${WAND.x}px ${WAND.y}px; transform: rotate(${WAND.lie}deg)"><g transform="translate(${WAND.x} ${WAND.y})">
+      <g class="feather" style="transform-origin: ${px}px ${py}px"><image href="${ART.wandFeathers}" x="${x}" y="${y}" width="${w}" height="${h}"/></g>
+      <image href="${ART.wandStick}" x="${x}" y="${y}" width="${w}" height="${h}"/></g></g></g>`;
 }
 function playTime() {   // the wand lies on the rug, and the cat tree lights up
   document.getElementById('petLayer').insertAdjacentHTML('beforeend', wandSvg());
@@ -2003,7 +1998,7 @@ function playTime() {   // the wand lies on the rug, and the cat tree lights up
 function wandMove(dx, dy, ms_) {
   const g = document.getElementById('wandMove'); if (!g) return;
   g.style.transition = ms_ ? `transform ${ms_}ms ease-in-out` : 'none';
-  g.style.transform = `translate(${dx}px, ${dy}px)`;
+  g.style.transform = `translate(${dx}px, ${dy}px) rotate(${WAND.lie * (1 - Math.min(1, Math.hypot(dx, dy) / 250))}deg)`;   // lies flat on the rug, and stands up little by little as you lift it
 }
 let wd = null;
 room.addEventListener('pointerdown', e => {
@@ -2033,7 +2028,7 @@ room.addEventListener('pointerup', () => {
   if (d.p && wandAtTree(d)) playAtTree(d.dx, d.dy);
   else wandMove(0, 0, 400);   // not on the tree: back on the rug
 });
-function wandSnapTo() { return [TREE_BED.cx - (WAND.x + FEATHER[0]) + (pet.paw === 'left' ? -62 : 46), TREE_BED.bottom - 217 - (WAND.y + FEATHER[1])]; }   // just above the paw she lifts
+function wandSnapTo() { return [TREE_BED.cx - (WAND.x + FEATHER[0]) + (pet.paw === 'left' ? -62 : 46), TREE_BED.bottom - 297 - (WAND.y + FEATHER[1])]; }   // just above the paw she lifts
 function wandSnap() { const w = document.getElementById('wand'); if (!w) return; wandMove(...wandSnapTo(), 450); setTimeout(() => w.classList.add('wiggle'), 400); }
 function petImg(pose, cx, bottom, h) {   // a pose on the rug, the same size as sitting
   const img = document.querySelector('.petg image'), b = poseBox(pose, cx, bottom, h);
@@ -2225,7 +2220,7 @@ function toySpot(couch, sz) {
   const keepOut = [[Math.min(bx, EAT.cx - ew / 2), RUG.bottom - eh, EAT.cx + ew / 2, 1116], [bx, RUG.bottom - bh - 10, bx + FLOOR_BOWL, 1116],
     [WB.x, WB.bottom - bh, WB.x + FLOOR_BOWL, 1116]];
   if (kind === 'dog') keepOut.push([BISC.x - 10, BISC.y - 10, BISC.x + 176, 1116]);   // where the biscuits wait
-  if (kind === 'cat') keepOut.push([WAND.x - 10, WAND.y - 130, WAND.x + FEATHER[0] + 45, WAND.y + 15]);
+  if (kind === 'cat') keepOut.push([WAND.x - 24, WAND.y - 200, WAND.x + 314, WAND.y + 80]);
   const rows = couch ? [1005] : [1000, 915], places = [];
   rows.forEach((bottom, r) => { for (let cx = 300; cx <= 1800; cx += 8) places.push({ cx, bottom, d: Math.abs(cx - RUG.cx) + r * 60 }); });   // on the rug first, then the floor beside it
   places.sort((a, b) => a.d - b.d);
