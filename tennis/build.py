@@ -30,6 +30,10 @@ if '// @@GAME@@' not in s:
     for a, b in rep:
         if a not in s: print('not found:', a[:60])
         s = s.replace(a, b)
+TOP = """  /* the directions line sits at the top beside the scoreboard: at the bottom it covered the ball just as you hit it (Mac, Dec 24, 2026) */
+  .play .guide { left: 22%; right: 2%; top: 12px; bottom: auto; transform: none; width: fit-content; max-width: 76%; margin: 0 auto; box-sizing: border-box; pointer-events: none; }
+"""
+if TOP not in s: s = s.replace('  /* pick your racket (Mac', TOP + '  /* pick your racket (Mac', 1)
 i = s.index('const ART = {'); j = s.index('\n};\n', i) + 4
 s = s[:i] + art_js + s[j:]
 s = re.sub(r'// @@GAME@@\n.*?(?=// ---------- the frame:)', lambda m: '// @@GAME@@\n' + game + '\n', s, flags=re.S)
