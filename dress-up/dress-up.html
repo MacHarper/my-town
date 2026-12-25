@@ -860,6 +860,18 @@
     { id: 'sport-skate-camo', name: 'Camo Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-alien', name: 'Alien Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-tiedye', name: 'Tie-Dye Skateboard', kind: 'sport', price: 8, hold: 'board' },
+    // paddles and rackets for the Rec Center's tennis court (Mac, Dec 24, 2026), cut by tennis/cut_gear.py; the balls are not sold
+    { id: 'paddle-pink-purple', name: 'Pink Paddle', kind: 'sport', gear: 'pickleball', price: 8, about: 'Play pickleball with it at the Rec Center.' },
+    { id: 'paddle-teal-coral', name: 'Teal Paddle', kind: 'sport', gear: 'pickleball', price: 8, about: 'Play pickleball with it at the Rec Center.' },
+    { id: 'paddle-navy-yellow', name: 'Navy Paddle', kind: 'sport', gear: 'pickleball', price: 8, about: 'Play pickleball with it at the Rec Center.' },
+    { id: 'paddle-blue-gold', name: 'Blue Paddle', kind: 'sport', gear: 'pickleball', price: 8, about: 'Play pickleball with it at the Rec Center.' },
+    { id: 'paddle-green', name: 'Green Paddle', kind: 'sport', gear: 'pickleball', price: 8, about: 'Play pickleball with it at the Rec Center.' },
+    { id: 'paddle-black', name: 'Black Paddle', kind: 'sport', gear: 'pickleball', price: 8, about: 'Play pickleball with it at the Rec Center.' },
+    { id: 'racket-red', name: 'Red Racket', kind: 'sport', gear: 'tennis', price: 8, about: 'Play tennis with it at the Rec Center.' },
+    { id: 'racket-blue', name: 'Blue Racket', kind: 'sport', gear: 'tennis', price: 8, about: 'Play tennis with it at the Rec Center.' },
+    { id: 'racket-green', name: 'Green Racket', kind: 'sport', gear: 'tennis', price: 8, about: 'Play tennis with it at the Rec Center.' },
+    { id: 'racket-teal', name: 'Teal Racket', kind: 'sport', gear: 'tennis', price: 8, about: 'Play tennis with it at the Rec Center.' },
+    { id: 'racket-pink', name: 'Pink Racket', kind: 'sport', gear: 'tennis', price: 8, about: 'Play tennis with it at the Rec Center.' },
     // stuffed animals won at the Arcade crane game (Mac, Nov 29, 2026); a try costs $5 (Dec 4)
     // the same toys are sold in the Department Store's Toys section (Mac, Nov 29, 2026); price is the store price
     { id: 'plush-bear', name: 'Teddy Bear', kind: 'plush', price: 6 },
@@ -1472,6 +1484,12 @@
     { id: 'sc3', name: 'Soccer Master', game: 'Soccer', pic: 1, thing: 'trophy-thing-soccer', at: REC, room: 'recField', how: 'Score 4 goals in one soccer game.', did: 'You scored 4 goals in one soccer game.' },
     { id: 'tt1', name: 'Ping Pong Champ', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong.', did: 'You won a game of ping pong.' },
     { id: 'tt2', name: 'Ping Pong Master', game: 'Ping Pong', pic: 1, thing: 'trophy-thing-pingpong', at: REC, room: 'rec', how: 'Win a game of ping pong by 3 points or more.', did: 'You won a game of ping pong by 3 points or more.' },
+    { id: 'pb1', name: 'Pickleball Rookie', game: 'Pickleball', pic: 1, thing: 'act-pickleball', at: REC, room: 'recCourts', how: 'Win a game of pickleball.', did: 'You won a game of pickleball.' },   // Mac's trophies, Dec 24, 2026
+    { id: 'pb2', name: 'Pickleball Star', game: 'Pickleball', pic: 1, thing: 'act-pickleball', at: REC, room: 'recCourts', how: 'Win a game of pickleball by 3 points or more.', did: 'You won a game of pickleball by 3 points or more.' },
+    { id: 'pb3', name: 'Pickleball Master', game: 'Pickleball', pic: 1, thing: 'act-pickleball', at: REC, room: 'recCourts', how: 'Win a game of pickleball 5 to 0.', did: 'You won a game of pickleball 5 to 0.' },
+    { id: 'tn1', name: 'Tennis Rookie', game: 'Tennis', pic: 1, thing: 'act-tennis', at: REC, room: 'recCourts', how: 'Win a game of tennis.', did: 'You won a game of tennis.' },   // Mac's trophies, Dec 24, 2026
+    { id: 'tn2', name: 'Tennis Star', game: 'Tennis', pic: 1, thing: 'act-tennis', at: REC, room: 'recCourts', how: 'Win a game of tennis by 3 points or more.', did: 'You won a game of tennis by 3 points or more.' },
+    { id: 'tn3', name: 'Tennis Master', game: 'Tennis', pic: 1, thing: 'act-tennis', at: REC, room: 'recCourts', how: 'Win a game of tennis 5 to 0.', did: 'You won a game of tennis 5 to 0.' },
     { id: 'ah1', name: 'Hockey Champ', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey.', did: 'You won a game of air hockey.' },
     { id: 'ah2', name: 'Hockey Master', game: 'Air Hockey', pic: 1, thing: 'trophy-thing-airhockey', at: PLAY, room: 'playcenter', how: 'Win a game of air hockey 3 to 0.', did: 'You won a game of air hockey 3 to 0.' },
     { id: 'vt1', name: 'Dog Helper', game: 'Vet Clinic', pic: 1, thing: 'career-vet', at: VET, room: 'vet', how: 'Help a dog at the Vet Clinic.', did: 'You helped a dog at the Vet Clinic.' },
@@ -4170,7 +4188,7 @@ if (CLOSET) (function () {
   const W = 2000, H = 1116;
   const FLOORS = [408, 537, 665, 789, 900], TOPS = [292, 430, 560, 688, 811], XS = [178, 295, 412, 529];   // shelf tops and the 4 places on each
   // real sizes next to each other, as tall as the lowest shelf allows (picture units; Mac, Dec 7, 2026: a cupcake is smaller than a model car)
-  const SIZE = { 'trophy-bb1': 66, 'trophy-bb2': 88, 'trophy-bb3': 88, 'trophy-sc1': 68, 'trophy-sc2': 86, 'trophy-sc3': 88, 'trophy-tt1': 72, 'trophy-tt2': 82, 'trophy-ah1': 78, 'trophy-ah2': 80, 'trophy-vt1': 72, 'trophy-vt2': 88, 'trophy-gk1': 60, 'trophy-gk2': 88,
+  const SIZE = { 'trophy-tn1': 72, 'trophy-tn2': 86, 'trophy-tn3': 88, 'trophy-pb1': 72, 'trophy-pb2': 86, 'trophy-pb3': 88, 'racket-red': 88, 'racket-blue': 88, 'racket-green': 88, 'racket-teal': 88, 'racket-pink': 88, 'paddle-pink-purple': 76, 'paddle-teal-coral': 76, 'paddle-navy-yellow': 76, 'paddle-blue-gold': 76, 'paddle-green': 76, 'paddle-black': 76, 'trophy-bb1': 66, 'trophy-bb2': 88, 'trophy-bb3': 88, 'trophy-sc1': 68, 'trophy-sc2': 86, 'trophy-sc3': 88, 'trophy-tt1': 72, 'trophy-tt2': 82, 'trophy-ah1': 78, 'trophy-ah2': 80, 'trophy-vt1': 72, 'trophy-vt2': 88, 'trophy-gk1': 60, 'trophy-gk2': 88,
     'plush-bear': 86, 'plush-bunny': 86, 'plush-puppy': 80, 'plush-potato': 62, 'plush-yellow': 56, 'plush-pink': 56, 'plush-mint': 56, 'plush-blue': 56,
     'game-four-in-a-row': 82, 'game-checkers': 82, 'game-block-tower': 82, 'game-4-in-a-row': 82, 'puzzle-candy': 74, 'puzzle-park': 74,
     'toy-bus': 61, 'toy-jeep': 51, 'toy-fire-truck': 54, 'toy-army-truck': 54, 'toy-tour-bus': 52, 'toy-tank': 52,
@@ -4201,7 +4219,8 @@ if (CLOSET) (function () {
       const im = new Image(); im.onload = () => {
         try {
           const c = document.createElement('canvas'); const x = c.getContext('2d'), iw = im.naturalWidth, ih = im.naturalHeight;
-          if (LAY[id]) { c.width = c.height = Math.ceil(Math.hypot(iw, ih)); x.translate(c.width / 2, c.height / 2); x.rotate(LAY[id] * Math.PI / 180); x.drawImage(im, -iw / 2, -ih / 2); }
+          if (/^(racket|paddle)-/.test(id)) { c.width = iw; c.height = ih; x.translate(iw, ih); x.rotate(Math.PI); x.drawImage(im, 0, 0); }   // a racket or paddle leans with its handle up (Mac's courts picture)
+          else if (LAY[id]) { c.width = c.height = Math.ceil(Math.hypot(iw, ih)); x.translate(c.width / 2, c.height / 2); x.rotate(LAY[id] * Math.PI / 180); x.drawImage(im, -iw / 2, -ih / 2); }
           else { c.width = iw; c.height = ih; x.drawImage(im, 0, 0); }
           const d = x.getImageData(0, 0, c.width, c.height).data; let l = c.width, r = -1, t = c.height, b = -1;
           for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 20) { if (xx < l) l = xx; if (xx > r) r = xx; if (y < t) t = y; if (y > b) b = y; }

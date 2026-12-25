@@ -209,6 +209,7 @@ function finish() {
   if (window.tbActivity) tbActivity(GAME);   // the health meter
   const won = you > them;
   SAVE.set(GAME + 'Played', SAVE.get(GAME + 'Played', 0) + 1); if (won) SAVE.set(GAME + 'Won', SAVE.get(GAME + 'Won', 0) + 1);
+  { const p = GAME === 'tennis' ? 'tn' : 'pb'; setTimeout(() => window.tbTrophy && tbTrophy([won && p + 1, you - them >= 3 && p + 2, won && !them && p + 3].filter(Boolean)), 1300); }   // trophies (Mac, Dec 24, 2026)
   $('adPic').src = gearPic();
   $('adTitle').textContent = won ? 'You won!' : 'Good try!';
   $('adText').textContent = won ? `You beat the computer ${you} to ${them}.` : `You scored ${you}. Play again to beat it!`;
