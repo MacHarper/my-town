@@ -708,6 +708,7 @@
   const GONE = /^(dog-disc|toy-car-(classic|bat|red|race)|sport-boxing-gloves)$/;   // taken out of town: the flying disc and the model cars (Mac, Dec 7, 2026), the boxing gloves (Dec 22, 2026)
   if (data.outfit && GONE.test(data.outfit.hold || '')) { data.outfit.hold = null; tbSave(); }
   const SWAP = { 'cat-zoom-ball': 'cat-balls', 'cat-bell-ball': 'cat-mouse', 'cat-yarn-ball': 'cat-mouse', 'cat-feather-ball': 'cat-mouse', 'cat-feather-wand': 'cat-mouse' };   // old cat toys turn into the new ones (Mac, Dec 17, 2026)
+  if ((data.closet || []).includes('hoodie_pullover')) { data.closet = [...new Set(data.closet.map(p => p === 'hoodie_pullover' ? 'hoodie_pocket_charcoalgray' : p))]; tbSave(); }   // the Pullover Hoodie's new id (Dec 25, 2026)
   if (data.backpack.some(id => SWAP[id]) || (data.shelf || []).some(id => SWAP[id])) { data.backpack = data.backpack.map(id => SWAP[id] || id); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => SWAP[id] || id); tbSave(); }
   if (data.backpack.some(id => GONE.test(id)) || (data.shelf || []).some(id => GONE.test(id))) { data.backpack = data.backpack.filter(id => !GONE.test(id)); if (Array.isArray(data.shelf)) data.shelf = data.shelf.map(id => GONE.test(id) ? null : id); tbSave(); }
   // games and puzzles you own (Mac, Nov 29, 2026): kept at the Arcade, not in the backpack; old saves move theirs out of the backpack
