@@ -1100,13 +1100,14 @@ stage.addEventListener('keydown', e => { if (e.target.closest('#msBin') && (e.ke
 stage.addEventListener('keyup', e => { if (e.target.closest('#msBin')) stopPour(); });
 
 // in the room: the bowl goes in front of the pet and it eats
+const BOWL_DOWN = { spud: 38, willow: 36, bella: 10 };   // these dogs' bowls sit lower, flat on the rug (Mac, Dec 24, 2026)
 function feedPet() {
   fed = true;
   room.querySelector('[data-t="food"]').classList.remove('on');
   const EH = eatH(), left = EAT.cx - EH * 647 / 440 / 2, top = RUG.bottom - EH;
   const nose = pet.nose || EAT.nose, nx = left + EH * 647 / 440 * nose[0], ny = top + EH * nose[1];
   // the bowl goes behind the pet, and a copy of its front rim goes in front, so the face dips into the bowl
-  const bw = FLOOR_BOWL, bh = bw * 219 / 360, bx = nx - bw / 2 - 10, by = Math.min(ny - bh * BOWL_OPEN.cy - bh * BOWL_OPEN.ry * .86, RUG.bottom + 12 - bh);   // never above the floor
+  const bw = FLOOR_BOWL, bh = bw * 219 / 360, bx = nx - bw / 2 - 10, by = Math.min(ny - bh * BOWL_OPEN.cy - bh * BOWL_OPEN.ry * .86 + (BOWL_DOWN[pet.id] || 0), RUG.bottom + 12 - bh);   // never below the floor by the front paws
   const ocy = by + bh * BOWL_OPEN.cy, ory = bh * BOWL_OPEN.ry;
   const layer = document.getElementById('petLayer');
   layer.insertAdjacentHTML('afterbegin', `<g id="foodBowl" class="bowlfood"><image href="${ART.bowlFood}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
