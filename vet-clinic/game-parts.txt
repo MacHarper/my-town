@@ -1100,7 +1100,7 @@ stage.addEventListener('keydown', e => { if (e.target.closest('#msBin') && (e.ke
 stage.addEventListener('keyup', e => { if (e.target.closest('#msBin')) stopPour(); });
 
 // in the room: the bowl goes in front of the pet and it eats
-const BOWL_DOWN = { spud: 38, willow: 36, bella: 10 };   // these dogs' bowls sit lower, flat on the rug (Mac, Dec 24, 2026)
+const BOWL_DOWN = { spud: 38, willow: 36, bella: 10, jax: 22, tucker: 22, miso: 22 };   // these pets' bowls sit lower, flat on the rug (Mac, Dec 24, 2026)
 function feedPet() {
   fed = true;
   room.querySelector('[data-t="food"]').classList.remove('on');
