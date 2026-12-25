@@ -2361,32 +2361,31 @@ const doll = (who, cx, h, bottom = FLOOR, cls = '') => `<g class="${cls}">${pic(
 const Q = (root, c) => root.querySelector('.' + c), show = (e, v) => { if (e) e.setAttribute('opacity', v); };
 const clip = (v, a, b) => Math.max(a, Math.min(b, v));
 const beam = (x0, y0, h0, x1, y1, h1) => `${x0},${y0 - h0} ${x1},${y1 - h1} ${x1},${y1 + h1} ${x0},${y0 + h0}`;
-const UM = { h: 580, y: 250, top: 305, half: 282, drop: 201 }, umb = (k, cls, o) => bit('umb-' + k, MID - 293.5, UM.y, 587, UM.h, `class="${cls}" ${o || ''}`);   // the hand holds the umbrella's handle
+const UM = { h: 580, y: 350, top: 405, half: 282, drop: 201 }, umb = (k, cls, o) => bit('umb-' + k, MID - 293.5, UM.y, 587, UM.h, `class="${cls}" ${o || ''}`);   // nobody holds it: it stands on the floor (no people in the tests but the jump rope's; Mac, Dec 24, 2026)
 const WN = { x: 290, y: 90, w: 760, h: 730, ox: 412, oy: 171, s: 519 };   // the window's frame, and its opening
-const PL = { x: 730, w: 560, h: 386, dip: 96 };
+const PL = { x: MID, w: 560, h: 386, dip: 96 };
 const RP = { x0: MID - 463.5, w: 927, y: 835, k: 927 / 1812, H: 340 };   // the rope's handles are at the hands of the two people turning it
-const MR = { x: 720, w: 492, h: 780, y: 163, cy: 492, rx: 180, ry: 266 };
+const MR = { x: MID, w: 492, h: 780, y: 163, cy: 492, rx: 180, ry: 266 };
 const ROUNDS = {
   umbrella: {
     ask: 'What would make a good umbrella?', from: ['paper', 'sponge', 'plastic'], right: 'plastic', test: 'Pour water on the umbrella.', tool: ['t-can', 'Watering can', '#0f8576', 300],
     say: { paper: 'The paper got soggy. It is not waterproof.', sponge: 'The sponge drips. It is not waterproof.', plastic: 'The water rolls off. Plastic is waterproof!' },
-    build: m => `<g class="pud"></g>${m ? umb(m, 'u1') + (m === 'paper' ? umb('soggy', 'u2', 'opacity="0"') : '') : `<g class="ghost">${umb('plastic', '')}</g>`}${doll('sanitation', 586, 430)}<g class="rain"></g>`,
-    hold(x, y) { const on = Math.abs(x - 120 - MID) < 370 && y < 620; return on ? { x: clip(x, MID - 180, MID + 420), y: Math.min(y, 165), a: -40, on } : { x, y, a: 0, on }; },
+    build: m => `<g class="pud"></g>${m ? umb(m, 'u1') + (m === 'paper' ? umb('soggy', 'u2', 'opacity="0"') : '') : `<g class="ghost">${umb('plastic', '')}</g>`}<g class="rain"></g>`,
+    hold(x, y) { const on = Math.abs(x - 120 - MID) < 370 && y < 720; return on ? { x: clip(x, MID - 180, MID + 420), y: Math.min(y, 265), a: -40, on } : { x, y, a: 0, on }; },
     tick(root, m, p, dt, t) {
       const rain = Q(root, 'rain'), R = L.rain = L.rain || [], surf = x => UM.top + UM.drop * ((x - MID) / UM.half) ** 2;
       const put = (x, y, vy, st) => { if (R.length > 70) return; const e = add(bit('t-drop', -11, -30, 22, 32), rain); R.push({ e, x, y, vy, st, hit: UM.top + 10 }); };
       if (t && t.on) for (L.due = (L.due || 0) + dt; L.due > 42; L.due -= 42) { put(t.x - 120 + rnd([-34, -20, -6, 8, 22]) + Math.random() * 10, t.y + 60, 120, 'fall');
-        if (m !== 'plastic' && p > .35 && Math.random() < .55) put(MID - 210 + Math.random() * 330, 600, 40, 'drip'); }
+        if (m !== 'plastic' && p > .35 && Math.random() < .55) put(MID - 210 + Math.random() * 420, 700, 40, 'drip'); }
       for (const d of [...R]) {
         if (d.st === 'slide') { d.x += d.dir * dt * .5; d.y = surf(d.x) - 2; if (Math.abs(d.x - MID) > UM.half + 6) { d.st = 'off'; d.vy = 60; } }
         else { d.vy += dt * 1.5; d.y += d.vy * dt / 1000; }
         const over = Math.abs(d.x - MID) < UM.half; let end = d.y > FLOOR - 6;
         if (d.st === 'fall' && over && d.y > surf(d.x)) { if (m === 'plastic') { d.st = 'slide'; d.dir = d.x < MID ? -1 : 1; } else end = true; }
-        if (d.st === 'drip' && Math.abs(d.x - 586) < 80 && d.y > 540 + Math.random() * 200) end = true;
         d.e.setAttribute('transform', `translate(${d.x.toFixed(1)} ${d.y.toFixed(1)})`); if (end) { d.e.remove(); R.splice(R.indexOf(d), 1); }
       }
       if (m === 'paper') { const k = clip((p - .3) / .3, 0, 1); show(Q(root, 'u2'), k); show(Q(root, 'u1'), 1 - clip((k - .5) * 2, 0, 1)); }
-      const g = Q(root, 'pud'); if (!g.firstChild) g.innerHTML = (m === 'plastic' ? [MID - 345, MID + 345] : [586]).map(x => `<g data-x="${x}">${bit('t-puddle', -1, -.6, 2, 1)}</g>`).join('');
+      const g = Q(root, 'pud'); if (!g.firstChild) g.innerHTML = (m === 'plastic' ? [MID - 345, MID + 345] : [MID]).map(x => `<g data-x="${x}">${bit('t-puddle', -1, -.6, 2, 1)}</g>`).join('');
       [...g.children].forEach(e => { const w = (m === 'plastic' ? 105 : 190) * clip((p - .15) / .85, 0.01, 1); e.setAttribute('transform', `translate(${e.dataset.x} ${FLOOR + 2}) scale(${w} ${w * .32})`); });
     },
   },
@@ -2395,7 +2394,7 @@ const ROUNDS = {
     say: { wood: 'No light gets through wood. It is opaque.', frosted: 'Only some light gets through. It is translucent.', clear: 'Light goes right through. It is transparent!' },
     build(m, end) {
       const { x, y, w, h, ox, oy, s } = WN, all = `x="${ox - 6}" y="${oy - 6}" width="${s + 12}" height="${s + 12}"`;
-      return `${end ? '' : doll('teacher', 190, 400)}<defs><clipPath id="winC"><rect ${all} rx="26"/></clipPath><mask id="winM"><rect ${all} fill="#fff"/><circle class="hole" r="0" fill="${m === 'frosted' ? '#777' : '#000'}" filter="url(#soft)"/></mask></defs>
+      return `<defs><clipPath id="winC"><rect ${all} rx="26"/></clipPath><mask id="winM"><rect ${all} fill="#fff"/><circle class="hole" r="0" fill="${m === 'frosted' ? '#777' : '#000'}" filter="url(#soft)"/></mask></defs>
         ${m ? `<g clip-path="url(#winC)"><rect ${all} fill="#bfe3f3"/><g ${m === 'frosted' ? 'filter="url(#fog)"' : ''}>${pic('t-flower', MID, oy + s + 4, 430)}</g>${end ? '' : `<rect ${all} fill="#1d2947" opacity=".9" mask="url(#winM)"/>`}
           ${bit('win-' + m, ox - 9, oy - 9, s + 18, s + 18, `opacity="${{ wood: 1, frosted: .5, clear: .3 }[m]}"`)}<circle class="glow" r="0" fill="#ffe27a" opacity="${{ wood: .5, frosted: .4, clear: .16 }[m]}" filter="url(#soft)"/></g>`
           : `<rect ${all} rx="26" fill="#dfe5ea"/>`}${bit('win-frame', x, y, w, h)}<polygon class="ray" fill="#ffe27a" opacity="0"/>`;
@@ -2406,7 +2405,7 @@ const ROUNDS = {
   pillow: {
     ask: 'What would make a good pillow?', from: ['rock', 'metal', 'cotton'], right: 'cotton', test: 'Press down on the pillow.', tool: ['t-press', 'Press', '#1f6fc4', 230],
     say: { rock: 'Rock is hard. It does not squish.', metal: 'Metal is hard. It does not squish.', cotton: 'Cotton is soft. It squishes!' },
-    build: (m, end) => `${end ? '' : doll('doctor', 210, 420)}<g class="${m ? '' : 'ghost'}">${m === 'cotton' ? pic('pil-squished', PL.x, FLOOR, 366, 'class="p2" opacity="0"') : ''}${bit('pil-' + (m || 'cotton'), PL.x - PL.w / 2, FLOOR - PL.h, PL.w, PL.h, 'class="p1"')}</g>`,
+    build: (m, end) => `<g class="${m ? '' : 'ghost'}">${m === 'cotton' ? pic('pil-squished', PL.x, FLOOR, 366, 'class="p2" opacity="0"') : ''}${bit('pil-' + (m || 'cotton'), PL.x - PL.w / 2, FLOOR - PL.h, PL.w, PL.h, 'class="p1"')}</g>`,
     hold(x, y) {   // the press lines up over the pillow by itself; how far down it goes is up to your hand and the pillow
       const top = FLOOR - PL.h + 14, ph = 134, on = Math.abs(x - PL.x) < 330 && y > 200; if (!on) return { x, y, a: 0, on, d: 0 };
       const soft = L.mat === 'cotton', d = clip(y + ph - top, 0, soft ? PL.dip : 0), push = !soft && y + ph > top; return { x: PL.x + (push ? Math.sin(performance.now() / 28) * 3 : 0), y: Math.min(y, top - ph + d), a: 0, on: push || d > 30, d };
@@ -2439,11 +2438,11 @@ const ROUNDS = {
   mirror: {
     ask: 'What would make a good mirror?', from: ['wood', 'yarn', 'metal'], right: 'metal', test: 'Shine the light on the mirror.', tool: ['t-flashlight', 'Flashlight', '#d9661a', 380],
     say: { wood: 'Wood is dull. Light does not bounce off.', yarn: 'Yarn is dull. Light does not bounce off.', metal: 'Metal is reflective. Light bounces off!' },
-    build: (m, end) => `${end ? '' : doll('waitress', 230, 430)}<defs><clipPath id="mirC"><ellipse cx="${MR.x}" cy="${MR.cy}" rx="${MR.rx}" ry="${MR.ry}"/></clipPath></defs><g class="${m ? '' : 'ghost'}">${bit('mir-' + (m || 'metal'), MR.x - MR.w / 2, MR.y, MR.w, MR.h)}</g>
-      ${m ? `<g clip-path="url(#mirC)"><g class="me" opacity="${end ? .6 : 0}">${m === 'metal' ? pic(end ? 'scientist' : 'waitress', MR.x, MR.cy + 330, 560) : ''}</g><circle class="glow" r="0" fill="#ffe27a" opacity="${m === 'metal' ? .75 : .32}" filter="url(#soft)"/></g>` : ''}<polygon class="ray" fill="#ffe27a" opacity="0"/><g class="back" opacity="0"></g>`,
+    build: (m, end) => `<defs><clipPath id="mirC"><ellipse cx="${MR.x}" cy="${MR.cy}" rx="${MR.rx}" ry="${MR.ry}"/></clipPath></defs><g class="${m ? '' : 'ghost'}">${bit('mir-' + (m || 'metal'), MR.x - MR.w / 2, MR.y, MR.w, MR.h)}</g>
+      ${m ? `<g clip-path="url(#mirC)"><circle class="glow" r="0" fill="#ffe27a" opacity="${m === 'metal' ? .75 : .32}" filter="url(#soft)"/></g>` : ''}<polygon class="ray" fill="#ffe27a" opacity="0"/><g class="back" opacity="0"></g>`,
     hold(x, y) { const sx = x - 480, on = Math.abs(sx - MR.x) < MR.rx + 90 && Math.abs(y - MR.cy) < MR.ry + 60; return { x, y, a: 0, on, sx: clip(sx, MR.x - 90, MR.x + 90), sy: clip(y, MR.cy - 160, MR.cy + 160) }; },
     tick(root, m, p, dt, t) {
-      spotlight(root, t, 95); if (m !== 'metal') return; const b = Q(root, 'back'); show(Q(root, 'me'), .6 * clip(p * 1.6, 0, 1)); show(b, t && t.on ? 1 : 0);
+      spotlight(root, t, 95); if (m !== 'metal') return; const b = Q(root, 'back'); show(b, t && t.on ? 1 : 0);
       if (t && t.on) b.innerHTML = `<polygon points="${t.sx - 60},${t.sy - 50} ${t.sx + 60},${t.sy + 20} 1258,${t.sy - 170} 1258,${t.sy - 400}" clip-path="url(#panelC)" fill="#ffe27a" opacity=".55"/>${[[-40, -50, 30], [34, -14, 20], [-14, 34, 16]].map(([a, c, r]) => `<polygon points="${starPts(t.sx + a, t.sy + c, r, r * .3)}" fill="#fff"/>`).join('')}`;
     },
   },
@@ -2496,6 +2495,7 @@ function testStart() {
   const mine = L; let was = performance.now();
   const go = now => { if (L !== mine || !L.stage.isConnected) return; const real = Math.min(250, now - was), dt = Math.min(50, real); was = now; const t = L.t;
     if (r.tool ? t && t.on : L.pull && L.swing && L.swing.v > .0012) L.p = Math.min(1, L.p + real / RUB_MIN);
+    else if (L.finish && !drag) { L.p = Math.min(1, L.p + real / RUB_MIN); if (L.p >= 1) { L.finish = false; tested(); } }   // you let go once it showed: it finishes by itself
     if (t && r.hold && L.hand) pose(L.t = r.hold(...L.hand)); r.tick(L.stage, L.mat, L.p, dt, L.t); requestAnimationFrame(go); };
   requestAnimationFrame(go);
 }
@@ -2505,8 +2505,8 @@ function toolDown(d) {
   d.g.style.transform = ''; const from = L.at, to = L.home, mine = L; L.t = L.hand = null; if (tested()) return true;
   animate(280, q => { if (L !== mine || (drag && drag.g === d.g)) return; const e = ease(q); pose({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, a: from.a * (1 - e) }); }); return true;
 }
-function tested() {   // let go after at least 2 seconds: what did you find out?
-  if (L.p < 1) return false; const r = L.r, good = L.mat === r.right, mine = L; busy = true; quiet(); L.tool.classList.remove('on', 'pick'); L.tool.classList.add('gone'); G('front').innerHTML = '';
+function tested() {   // let go: what did you find out? Let go early with the result already showing, and it finishes when the 2 seconds are up (activity-rules.md 3)
+  if (L.p < 1) { L.finish = L.p >= .3; return false; } const r = L.r, good = L.mat === r.right, mine = L; busy = true; quiet(); L.tool.classList.remove('on', 'pick'); L.tool.classList.add('gone'); G('front').innerHTML = '';
   setTimeout(() => { if (L !== mine) return;
     if (good) { beep(GOOD); starBurst(MID, 480); goOn(r.say[L.mat], 'Next', () => { step++; drawTasks(true); step < STEPS.length ? makeRound() : labEnd(); }); }
     else { beep(SAD, 'sine'); goOn(r.say[L.mat], 'Pick again', () => makeRound([...mine.tried, mine.mat])); } }, 500);
@@ -2522,7 +2522,7 @@ function labEnd() {   // everything you made, being used
 }
 function labMove() {   // where the hand presses, and where it goes
   const n = STEPS[step][0], h = L.home; if (n === 'jumprope') return [MID, RP.y + 40, MID, RP.y - 330];
-  return n === 'umbrella' ? [h.x, h.y, MID + 130, 165] : n === 'pillow' ? [h.x, h.y - 60, PL.x, FLOOR - PL.h - 60] : [h.x, h.y, (n === 'window' ? MID : MR.x) + 480, 440];
+  return n === 'umbrella' ? [h.x, h.y, MID + 130, 265] : n === 'pillow' ? [h.x, h.y - 60, PL.x, FLOOR - PL.h - 60] : [h.x, h.y, (n === 'window' ? MID : MR.x) + 480, 440];
 }
 function unsureHint() {   // the guided hand, when a player seems unsure: the next thing and where it goes
   if (busy || drag || !L || L.end) return null;
