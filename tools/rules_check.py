@@ -52,5 +52,10 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.a
     a = Image.open(f).convert('RGBA').getchannel('A'); w, h = a.size
     if max(a.getpixel(c) for c in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))) > 40:
         bad.append(f'items/{os.path.basename(f)}: the logo has a solid box around it; cut it to its own shape (section 11)')
+# Dress Up: no gap between a top's hem and the pants (Mac, Dec 25, 2026)
+if 'const TOPMASKS = ' in src:
+    import subprocess
+    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dress-up', 'tools', 'gap_check.py'), os.path.abspath(sys.argv[1])], capture_output=True, text=True)
+    if r.returncode: bad.append('a gap between the hem and the pants (remake its tuck shape with cut.topmask): ' + (r.stdout or r.stderr)[-600:].strip())
 print('\n'.join(bad) if bad else 'rules check: ok')
 sys.exit(1 if bad else 0)
