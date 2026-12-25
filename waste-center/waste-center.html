@@ -746,6 +746,7 @@
     { id: 'vehicle-kart', name: 'Go Kart', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-kart' },
     { id: 'vehicle-bumper', name: 'Bumper Car', kind: 'vehicle', price: 20, play: 'go-kart/go-kart.html?v=vehicle-bumper' },
     // sports gear, also at the Sports sign (Mac, Dec 3, 2026): worn in My Closet under Other, or kept on the closet shelf (never both).
+    // gear: 'tennis' or 'pickleball': a racket or paddle you can play with at the Rec Center (tennis/tennis.html picks it up by itself)
     // hold: 'board' leans in the skateboard spot beside the shelf (only skateboards go there); the doll holds it like Mac's picture
     { id: 'sport-skate-flame', name: 'Flame Skateboard', kind: 'sport', price: 8, hold: 'board' },
     { id: 'sport-skate-space', name: 'Space Skateboard', kind: 'sport', price: 8, hold: 'board' },
@@ -1093,7 +1094,7 @@
   };
   // By itself: every directions line (RD_DIR, any length), every sentence of 3 words or more, and all body text longer than 5 words gets its button, also when a game changes the words. Not on titles, buttons or the words on them.
   const rdAuto = new Set(), rdWait = new Set(), RD_SKIP = 'button, a, select, option, textarea, input, script, style, noscript, template, title, desc, defs, h1, h2, h3, [role="button"], [contenteditable], .tb-read, .tu-pic';
-  const RD_DIR = '.guide, .guide-say, .tu-say, .xr-say, .ms-say, .hl-say, .ft-say, #salonSay, #clSay, #coachSay, #wtSays, #keepSay, #toast, #tbToast';   // the directions lines; a new game's directions line is a .guide
+  const RD_DIR = '.guide, .guide-say, .gear-say, .tu-say, .xr-say, .ms-say, .hl-say, .ft-say, #salonSay, #clSay, #coachSay, #wtSays, #keepSay, #toast, #tbToast';   // the directions lines; a new game's directions line is a .guide
   const rdLong = (t, e) => { const n = (t.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length; return n > 5 || (n > 2 && /[.!?]["'\u2019\u201d)]*\s*$/.test(t)) || (n > 0 && !!e && !!e.closest(RD_DIR)); };
   // a directions box in a picture (<g class="guide-say">: its boxes, then its words) fits the button and the words, with the same space on both sides
   const rdFit = t => { const box = t.closest('.guide-say'); if (!box) return; const g = t.nextElementSibling, b = t.getBBox(); if (!b.width) return;
@@ -1213,7 +1214,7 @@
   // The player never sees a number. A food's diet: 'fruit', 'veg', 'dessert', 'muffin', 'cake', and for restaurant meals 'meal-healthy', 'meal-ok', 'meal-unhealthy'.
   // ACTS: fit = exercise; the rest neither help nor hurt. w finds a job by its money words; shops and the salon are found by their place. Games with no money call tbActivity(id) when a round ends.
   const ACTS = {
-    soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
+    soccer: { name: 'Soccer', fit: 1 }, basketball: { name: 'Basketball', fit: 1 }, pingpong: { name: 'Ping pong', fit: 1 }, tennis: { name: 'Tennis', fit: 1 }, pickleball: { name: 'Pickleball', fit: 1 }, airhockey: { name: 'Air hockey', fit: 1 },
     gokart: { name: 'Go-karts', fit: 1, pic: 'vehicle-kart' }, pack: { name: 'Packing food', fit: 1, w: /^Packed food/ },
     cook: { name: 'Baking', w: /^Baked / }, chef: { name: 'Cooking', pic: 'act-cook', w: /^Cooked .+ at the Restaurant/ }, checkup: { name: 'Hospital checkup', w: /checkup at the Hospital/ }, surgery: { name: 'Operation', w: /operation at the Hospital/ }, scan: { name: 'Hospital scan' },
     vet: { name: 'Vet Clinic', w: /^Helped .+ at the Vet Clinic/ }, recycle: { name: 'Recycling', w: /^Recycled at/ }, trash: { name: 'Sorting trash', w: /^Sorted trash/ }, compost: { name: 'Compost', w: /^Made compost/ }, engineer: { name: 'Engineering', w: /Engineering Lab at the School/ }, robots: { name: 'Robotics', w: /Robot Course at the School/ }, science: { name: 'Science lab', w: /Science Lab at the School/ }, piano: { name: 'Playing piano', pic: 'trophy-thing-piano', w: /piano at the School/ }, guitar: { name: 'Playing guitar', pic: 'trophy-thing-guitar', w: /guitar at the School/ }, drums: { name: 'Playing drums', w: /drums at the School/ }, art: { name: 'Painting', w: /Art Room at the School/ },

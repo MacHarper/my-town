@@ -26,6 +26,8 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
   'lobby': ('courts', (45, 358, 495, 390), [(45, 358), (412, 438), (540, 438), (540, 705), (412, 712), (412, 725), (220, 735), (45, 742)]),   # the courts' glass window and doors back into the lobby (Mac's new courts, Dec 6, 2026)
   'hoops': ('courts', (0, 440, 1093, 617), [   # the basketball court inside its lines, and its hoop, backboard and pole: the basketball game (Mac, Dec 6, 2026)
     (771, 440), (900, 440), (900, 522), (870, 522), (870, 686), (1053, 686), (1093, 1057), (0, 1057), (0, 929), (650, 686), (852, 686), (852, 522), (771, 522)]),
+  'tennis': ('courts', (1176, 684, 824, 302), [   # the tennis court inside its outside lines, and its net: tennis and pickleball (Mac, Dec 24, 2026)
+    (1182, 688), (1568, 688), (1590, 695), (1872, 693), (1872, 777), (2000, 817), (2000, 981), (1497, 981), (1278, 776), (1231, 776), (1231, 736)]),
 }
 # Things standing in front of a glowing window or door (Mac, Dec 7, 2026): the glow goes behind them, as if it skips that part.
 # For each shape: (box in the room, test for the thing's colors) — the plant, the blue sofa and the orange chair in front of the courts window and door.
@@ -38,6 +40,7 @@ OCCLUDE = {'courts': [((40, 680, 262, 1012), lambda r, g, b: (g > r + 15 and g >
                    [(1516, 702), (1545, 686), (1885, 752), (1885, 1010), (1516, 1010)],   # the desk
                    [(1618, 606), (1722, 606), (1722, 706), (1618, 706)]],         # the monitor on the desk
             'lobby': [((35, 725, 230, 805), lambda r, g, b: (r > 180 and 80 < g < 150 and b < 80) or (b > r + 40 and r < 90))],   # the courts: the ball cart in front of the glass
+            'tennis': [[(1694, 1002), (1700, 986), (1738, 976), (1776, 984), (1800, 1000)]],   # the racket on the bench at the front
             'pt': [[(0, 655), (235, 655), (240, 700), (262, 745), (280, 760), (280, 850), (0, 850)],   # the gym: the dumbbell rack
                    [(310, 792), (628, 792), (628, 915), (310, 915)],                                 # the weight bench
                    ((760, 618, 905, 810), lambda r, g, b: (r > 190 and 80 < g < 170 and b < 90) or (b > r + 30 and r < 110))],   # the bike

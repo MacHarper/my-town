@@ -10,7 +10,7 @@ FILES = {
   'index.html': TOWN, 'vet-clinic/vet-clinic.html': {2720: 2992}, 'school/school.html': {3400: 3740},
   'dress-up/dress-up.html': {2000: 2200, 1350: 1485},
   'air-hockey/air-hockey.html': {1878: 2066}, 'basketball/basketball.html': {2000: 2200}, 'soccer/soccer.html': {2000: 2200},
-  'table-tennis/table-tennis.html': {2000: 2200, 1830: 2013}, 'community-cafe/community-cafe.html': {2000: 2200},
+  'tennis/tennis.html': {2000: 2200}, 'table-tennis/table-tennis.html': {2000: 2200, 1830: 2013}, 'community-cafe/community-cafe.html': {2000: 2200},
   'restaurant/restaurant.html': {2000: 2200, 3600: 3960}, 'waste-center/waste-center.html': {3080: 3388, 2860: 3146, 3960: 4356, 2200: 2420},
 }
 for f in sys.argv[1:] or FILES:

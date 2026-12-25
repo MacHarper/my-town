@@ -1,0 +1,237 @@
+// ---------- Tennis and Pickleball (Mac, Dec 24, 2026) ----------
+// The tennis court in the Rec Center's courts opens this: tennis.html#tennis or #pickleball. It plays like Table Tennis on Mac's two courts:
+// the computer (a blue racket floating over the far end) serves and hits the ball back; you move your racket (mouse, track pad, finger or
+// arrow keys) in front of the ball. First to 5 points wins. Nothing is paid; saves tennis: <game>Played, <game>Won, <game>Gear.
+// Rackets and paddles from the Department Store: a toolbar item with gear: 'tennis' or 'pickleball' that you own can be picked on the first card
+// (items/<id>.webp is its front view, standing straight up, cut to its edges, like tennis/art/racket-tennis.webp).
+const NS = 'http://www.w3.org/2000/svg', room = document.getElementById('room'), $ = id => document.getElementById(id);
+const beep = (n, t) => window.tbBeep && tbBeep(n, t);
+const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const GAME = location.hash === '#pickleball' ? 'pickleball' : 'tennis', PIC = ART[GAME];
+addEventListener('hashchange', () => location.reload());
+
+// ---------- the court in meters, measured from Mac's pictures ----------
+// X across (0 = middle), Y up from the floor, D from the near back line to the far one. F, CAM, HOR, Z0: the picture's own camera.
+// PD, CD: your racket's plane and the computer's; NEAR, FAR: where shots land; LOW, HIGH: how far down and up your racket goes
+const C = {
+  tennis: { F: 1524, CAM: 3.3, HOR: 555, Z0: 7.3, HALF: 4.115, NETD: 11.9, NETH: 1.27, PD: 2.2, CD: 22, NEAR: [4.6, 6.6], FAR: [16, 18.7], LOW: .3, HIGH: 2.4, REST: 1.2, CY: 1.5, REACH: 2.4, UP: .78, net: [490, 700, 1020, 128] },
+  pickleball: { F: 1650, CAM: 1.92, HOR: 541, Z0: 4.75, HALF: 3.05, NETD: 6.7, NETH: .82, PD: 2.1, CD: 13.1, NEAR: [3.5, 4.6], FAR: [9.4, 11.2], LOW: .1, HIGH: 1.6, REST: .75, CY: .8, REACH: 1.4, UP: .62, net: [490, 688, 1020, 146] },
+}[GAME];
+const WIN = 5, G = 9.8, U = C.HALF / .7625, { PD, CD, NETD, NETH } = C;   // U: how many times wider this court is than the ping-pong table
+const FASTEST = 1.16, SLOWEST = 1.31;   // seconds a ball takes to its bounce, the same as Table Tennis
+const kAt = D => C.F / (C.Z0 + D), KME = kAt(PD), RACKET = 165, RW = RACKET / KME;   // your racket is 165 wide on the screen; RW is that in meters
+const size = k => (k / KME) ** .65;   // far things shrink a little less than they really would, so the computer's racket and the ball stay easy to see
+const ballR = D => 25 * size(kAt(D)) / kAt(D);
+const scr = (X, Y, D) => { const k = kAt(D); return { x: 1000 + X * k, y: C.HOR + (C.CAM - Y) * k, k }; };
+const BOARD = { x: 34, y: 30, w: 380 };
+
+let ball = null, me, cpu, you = 0, them = 0, state = 'hello', hits = 0, wonPoint = false, flight = 0;
+let layers = {}, ballG, ballSh, meImg, cpuImg, numYou, numThem, flash, lastT = 0, keys = {};
+
+// ---------- your racket: the one Mac drew, or one you bought at the Department Store ----------
+const myGear = () => (window.tbItems || []).filter(i => i.gear === GAME && window.tbOwns && tbOwns(i.id));
+const gearId = () => { const id = SAVE.get(GAME + 'Gear', ''); return myGear().some(i => i.id === id) ? id : ''; };
+const gearPic = () => gearId() ? tbItemPic(gearId()) : PIC.racket;
+function showGear() {   // the choice is only there when you own one
+  const own = myGear(), now = gearId(), noun = GAME === 'tennis' ? 'racket' : 'paddle';
+  $('gear').hidden = $('gearSay').hidden = !own.length; $('gearSay').textContent = `Pick your ${noun}.`;
+  $('gear').innerHTML = [{ id: '', name: `Gray ${noun}`, pic: PIC.racket }, ...own.map(i => ({ id: i.id, name: i.name, pic: tbItemPic(i.id) }))]
+    .map(i => `<button class="gear-b" data-id="${i.id}" aria-label="${i.name}" aria-pressed="${i.id === now}"><img src="${i.pic}" alt=""></button>`).join('');
+  $('hiPic').src = gearPic(); if (meImg) meImg.setAttribute('href', gearPic());
+}
+$('gear').addEventListener('click', e => { const b = e.target.closest('.gear-b'); if (!b) return; SAVE.set(GAME + 'Gear', b.dataset.id); beep([[659, 0, .08], [784, .06, .12]]); showGear(); });
+
+function drawRoom() {
+  room.innerHTML = '';
+  el('image', { href: PIC.court, x: 0, y: 0, width: 2000, height: 1116, preserveAspectRatio: 'none' }, room);
+  ballSh = el('ellipse', { fill: '#12233f', opacity: 0 }, room);
+  // the scoreboard: your points on the red pad, the computer's on the blue one (you are red)
+  const bh = BOARD.w * 1076 / 1485;
+  el('image', { href: ART.board, x: BOARD.x, y: BOARD.y, width: BOARD.w, height: bh }, room);
+  const word = (x, y, t, size) => { const e = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': size, fill: '#fff' }, room); e.textContent = t; return e; };
+  // the scoreboard rule (Mac, Dec 6, 2026): no YOU or COMPUTER words, the red and blue pads say who is who;
+  // First to 5 sits in the middle of the board, between the pads, in a rounded box
+  const mx = BOARD.x + .5 * BOARD.w, my = BOARD.y + .64 * bh;
+  el('rect', { x: mx - 40, y: my - 34, width: 80, height: 68, rx: 14, fill: '#e9eff7', stroke: '#13202f', 'stroke-width': 3 }, room);
+  const fw = word(mx, my - 14, 'First to', 15); fw.setAttribute('fill', '#24364d');
+  const fn = word(mx, my + 13, WIN, 28); fn.setAttribute('fill', '#24364d');
+  numYou = word(BOARD.x + .237 * BOARD.w, BOARD.y + .66 * bh, '0', 84); numThem = word(BOARD.x + .762 * BOARD.w, BOARD.y + .66 * bh, '0', 84);
+  // back to front: a ball past the computer, the computer's paddle, a ball on the far side, the net, a ball on your side, your paddle
+  for (const k of ['behind', 'cpu', 'far']) layers[k] = el('g', {}, room);
+  el('image', { href: PIC.net, x: C.net[0], y: C.net[1], width: C.net[2], height: C.net[3] }, room);
+  for (const k of ['near', 'me']) layers[k] = el('g', {}, room);
+  cpuImg = el('image', { href: PIC.blue, width: 356, height: 723 }, layers.cpu);
+  meImg = el('image', { href: gearPic(), width: 356, height: 723, preserveAspectRatio: 'xMidYMin meet' }, layers.me);
+  ballG = el('g', {}, layers.near);
+  el('image', { href: PIC.ball, x: -1, y: -1, width: 2, height: 2 }, ballG);
+  flash = el('text', { x: 1000, y: 600, 'text-anchor': 'middle', 'font-family': 'Verdana, Geneva, sans-serif', 'font-weight': 'bold', 'font-size': 110, fill: '#5fae7a', stroke: '#fff', 'stroke-width': 14, 'paint-order': 'stroke', opacity: 0, class: 'flash' }, room);
+}
+// a racket: its head is the top 390 of the picture, centered at (178, 196)
+function placeRacket(img, p, tilt) {
+  const sc = RACKET * size(p.k) / 356;
+  img.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${tilt}) scale(${sc}) translate(-178 -196)`);
+}
+function draw(t) {
+  const c = scr(cpu.X, cpu.Y, CD); placeRacket(cpuImg, c, cpu.swing * -25 + cpu.X / U * 6);
+  const m = scr(me.X, me.Y, PD); placeRacket(meImg, m, me.X / U * -10 + me.swing * 25);
+  if (!ball) { ballG.style.display = 'none'; ballSh.setAttribute('opacity', 0); return; }
+  ballG.style.display = '';
+  const p = scr(ball.X, ball.Y, ball.D), r = ballR(ball.D) * p.k;
+  const layer = ball.D > CD ? layers.behind : ball.D > NETD ? layers.far : layers.near;
+  if (ballG.parentNode !== layer) layer.appendChild(ballG);
+  ballG.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ball.spin}) scale(${r})`);
+  ballG.style.opacity = ball.fade;
+  // its shadow on the floor right under it, smaller and lighter the higher it goes
+  const s = scr(ball.X, 0, ball.D), up = Math.min(1, ball.Y / 3);
+  ballSh.setAttribute('cx', s.x); ballSh.setAttribute('cy', s.y); ballSh.setAttribute('rx', r * (1 - up * .4)); ballSh.setAttribute('ry', r * (.4 - up * .15));
+  ballSh.setAttribute('opacity', (.36 - up * .18) * ball.fade);
+}
+
+// ---------- the task bar: hit the ball back, win a point, play to 5 ----------
+const CHECK = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#5fae7a"/><path d="M10 18.5 L16 24 L26 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function setTasks() {
+  const stage = state === 'done' ? 3 : wonPoint ? 2 : hits ? 1 : 0;
+  const pill = (i, words, pic) => `<div class="task${stage > i ? ' done' : stage === i ? ' cur pop' : ''}">${stage > i ? CHECK : `<img src="${pic}" alt="">`}<span>${words}</span></div>`;
+  const html = [pill(0, 'Hit the ball back', PIC.ball), pill(1, 'Win a point', gearPic()), pill(2, 'Play to ' + WIN, ART.board)].join('<i class="trail"></i>');
+  if ($('tasks').dataset.s !== String(stage)) { $('tasks').innerHTML = html; $('tasks').dataset.s = stage; }
+}
+let guideT;
+function say(words) { const g = $('guide'); g.classList.add('hide'); clearTimeout(guideT); guideT = setTimeout(() => { g.textContent = words; g.classList.toggle('hide', !words); }, 180); }
+
+// ---------- your paddle follows the mouse, track pad or finger (a finger holds it a little above, so you can see it) ----------
+function toRoom(e) { const p = room.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(room.getScreenCTM().inverse()); }
+const REACHX = 860 / KME;
+function aim(e) {
+  const q = toRoom(e), y = q.y - (e.pointerType === 'touch' ? 90 : 0);
+  me.tx = Math.max(-REACHX, Math.min(REACHX, (q.x - 1000) / KME)); me.ty = Math.max(C.LOW, Math.min(C.HIGH, C.CAM - (y - C.HOR) / KME));
+}
+room.addEventListener('pointermove', e => { if (me) aim(e); });
+room.addEventListener('pointerdown', e => { e.preventDefault(); if (me) aim(e); });
+addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { keys[e.key] = 1; e.preventDefault(); } });
+addEventListener('keyup', e => { delete keys[e.key]; });
+
+// ---------- shots: the ball flies in an arc to a spot on the court, over the net ----------
+function shoot(Xt, Dt, T) {
+  const b = ball;
+  for (let i = 0; i < 12; i++, T += .06) {   // a slower, higher shot until it clears the net
+    const vd = (Dt - b.D) / T, vy = (ballR(Dt) - b.Y + .5 * G * T * T) / T, tn = (NETD - b.D) / vd;
+    if (tn <= 0 || b.Y + vy * tn - .5 * G * tn * tn > NETH + .25) break;
+  }
+  b.vx = (Xt - b.X) / T; b.vd = (Dt - b.D) / T; b.vy = (ballR(Dt) - b.Y + .5 * G * T * T) / T; b.bounced = 0; b.hitBy = b.vd > 0 ? 'me' : 'cpu';
+}
+async function serve() {
+  state = 'serve'; ball = null; await wait(700);
+  if (state !== 'serve') return;
+  // the computer tosses the ball up over its end and hits it to you
+  ball = { X: cpu.X, Y: cpu.Y + .2, D: CD - .1, vx: 0, vy: 0, vd: 0, spin: 0, fade: 0, bounced: 0 };
+  for (let i = 1; i <= 6; i++) { ball.fade = i / 6; await wait(30); }
+  flight = SLOWEST; cpuHit(); state = 'play';
+  say(hits ? '' : `Move your ${GAME === 'tennis' ? 'racket' : 'paddle'} to hit the ball back.`);
+}
+function cpuHit() {
+  cpu.swing = 1; beep([[620, 0, .05]], 'triangle');
+  shoot((Math.random() * 2 - 1) * .55 * U, C.NEAR[0] + Math.random() * (C.NEAR[1] - C.NEAR[0]), flight);
+}
+function meHit(dx) {
+  me.swing = 1; hits++; setTasks(); beep([[700, 0, .05]], 'triangle');
+  // where the ball meets your racket steers it, and so does the way you swipe; a faster swipe is a faster shot that still lands in (like Table Tennis)
+  const vx = me.vx * KME / 1018, vy = me.vy * KME / 1018;
+  const Xt = U * Math.max(-.72, Math.min(.72, dx / RW * .52 + vx * .24 + (Math.random() - .5) * .03));
+  flight = Math.max(FASTEST, flight * .97);
+  const power = Math.max(0, Math.min(1, (Math.hypot(vx, vy) - .6) / 3));
+  shoot(Xt, C.FAR[0] + (C.FAR[1] - C.FAR[0]) * Math.random() + power * .05 * CD, flight - power * (flight - .85));
+  if (hits === 1) say('');
+}
+
+// ---------- every frame ----------
+function tick(t) {
+  const dt = Math.min(.1, (t - (lastT || t)) / 1000); lastT = t;
+  if (me) {
+    const kx = 1425 / KME * dt, ky = 1018 / KME * dt;
+    if (keys.ArrowLeft) me.tx = Math.max(-REACHX, me.tx - kx); if (keys.ArrowRight) me.tx = Math.min(REACHX, me.tx + kx);
+    if (keys.ArrowUp) me.ty = Math.min(C.HIGH, me.ty + ky); if (keys.ArrowDown) me.ty = Math.max(C.LOW, me.ty - ky);
+    const ox = me.X, oy = me.Y; me.X += (me.tx - me.X) * Math.min(1, dt * 22); me.Y += (me.ty - me.Y) * Math.min(1, dt * 22);
+    me.vx = me.vx * .8 + (me.X - ox) / Math.max(dt, .001) * .2; me.vy = (me.vy || 0) * .8 + (me.Y - oy) / Math.max(dt, .001) * .2; me.swing = Math.max(0, me.swing - dt * 5);
+    // the computer's paddle floats over its end, bobbing a little, and slides over to meet the ball
+    let goal = 0;
+    if (ball && state === 'play' && ball.vd > 0) { goal = ball.X + ball.vx * (CD - ball.D) / ball.vd + cpu.err; cpu.wait -= dt; }
+    if (!(cpu.wait > 0)) cpu.X += Math.max(-cpu.speed * dt, Math.min(cpu.speed * dt, goal - cpu.X));
+    cpu.Y = C.CY + Math.sin(t / 600) * .08; cpu.swing = Math.max(0, cpu.swing - dt * 4);
+  }
+  if (ball && (state === 'play' || state === 'point')) for (let i = 0; i < 4; i++) if (ball) step(dt / 4);
+  if (me) draw(t);
+  requestAnimationFrame(tick);
+}
+function step(dt) {
+  const b = ball, D0 = b.D;
+  b.X += b.vx * dt; b.D += b.vd * dt; b.vy -= G * dt; b.Y += b.vy * dt; b.spin += (b.vd > 0 ? 190 : -190) * dt;
+  const low = ballR(b.D);
+  if (b.Y < low && b.vy < 0) {   // a bounce on the court
+    b.Y = low; b.vy = -b.vy * C.UP; b.bounced++; if (b.bounced < 3) beep([[b.D > NETD ? 520 : 600, 0, .04]], 'triangle');
+  }
+  if (state !== 'play') { if (b.D < PD - 1.5 || b.D > CD + 4) b.fade = Math.max(0, b.fade - dt * 4); return; }
+  // it reaches your paddle. The ball is hit when it LOOKS like it touches your paddle on the screen, in its last stretch
+  // before your paddle (Mac, Dec 6, 2026): the ball keeps sliding down the screen as it comes closer, so chasing it down works
+  if (b.vd < 0 && b.D < PD + C.REACH) {
+    const p = scr(me.X, me.Y, PD), q = scr(b.X, b.Y, b.D), face = RACKET / 2;
+    if (Math.hypot(q.x - p.x, q.y - p.y) < face * 1.35 + ballR(b.D) * q.k) { meHit(b.X - me.X); return; }
+    if (D0 >= PD && b.D < PD) {
+      const dx = b.X - me.X, dy = b.Y - me.Y;
+      if (Math.abs(dx) < RW * 1.1 && Math.abs(dy) < RW * 1.5) { b.D = PD; meHit(dx); }
+      else point('cpu');
+    }
+  }
+  // it reaches the computer's paddle; now and then the computer can't get there in time
+  else if (b.vd > 0 && D0 <= CD && b.D > CD) {
+    if (Math.abs(b.X - cpu.X) < .14 * U) { b.D = CD; flight = Math.max(FASTEST, flight * .97); newCpuMiss(); cpuHit(); }
+    else point('me');
+  }
+}
+function newCpuMiss() {   // how the computer plays the next ball: a short wait before it moves, a little off sometimes (the same as Table Tennis)
+  cpu.wait = .38 + Math.random() * .25; cpu.err = U * (Math.random() < .2375 ? (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .08) : (Math.random() - .5) * .06);
+}
+async function point(who) {
+  state = 'point';
+  if (who === 'me') { you++; numYou.textContent = you; pop(numYou); wonPoint = true; setTasks(); flashText('Your point!', '#5fae7a'); beep([[523, 0, .1], [659, .1, .1], [784, .2, .2]]); }
+  else { them++; numThem.textContent = them; pop(numThem); flashText('Blue scored', '#4a9be0'); beep([[392, 0, .14], [330, .12, .2]], 'sine'); say(`Move your ${GAME === 'tennis' ? 'racket' : 'paddle'} in front of the ball.`); }
+  await wait(1500);
+  if (you >= WIN || them >= WIN) return finish();
+  ball = null; newCpuMiss(); serve();
+}
+function pop(n) { n.classList.remove('pop'); void n.getBBox(); n.classList.add('pop'); }
+function flashText(words, c) {
+  flash.textContent = words; flash.setAttribute('fill', c);
+  flash.classList.remove('show'); void flash.getBBox(); flash.classList.add('show');
+}
+function finish() {
+  state = 'done'; ball = null; setTasks(); say('');
+  if (window.tbActivity) tbActivity(GAME);   // the health meter
+  const won = you > them;
+  SAVE.set(GAME + 'Played', SAVE.get(GAME + 'Played', 0) + 1); if (won) SAVE.set(GAME + 'Won', SAVE.get(GAME + 'Won', 0) + 1);
+  $('adPic').src = gearPic();
+  $('adTitle').textContent = won ? 'You won!' : 'Good try!';
+  $('adText').textContent = won ? `You beat the computer ${you} to ${them}.` : `You scored ${you}. Play again to beat it!`;
+  openOverlay($('allDone')); if (won && window.tbSparkle) tbSparkle($('adTitle'), 22);
+  beep(won ? [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .35]] : [[440, 0, .12], [392, .12, .2]]);
+}
+
+// ---------- the start and the end ----------
+function openOverlay(o) { o.classList.add('open'); o.setAttribute('aria-hidden', 'false'); }
+function closeOverlay(o) { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); }
+function newGame() {
+  you = 0; them = 0; hits = 0; wonPoint = false; ball = null; state = 'hello'; flight = SLOWEST;
+  me = me || { X: 0, Y: C.REST, tx: 0, ty: C.REST, vx: 0, vy: 0, swing: 0 };
+  cpu = { X: 0, Y: C.CY, speed: .4 * U, wait: 0, err: 0, swing: 0 };
+  if (numYou) { numYou.textContent = '0'; numThem.textContent = '0'; }
+  $('tasks').dataset.s = ''; setTasks();
+}
+function start() { say(`Move your ${GAME === 'tennis' ? 'racket' : 'paddle'} to hit the ball back.`); serve(); }
+$('adAgain').addEventListener('click', () => { closeOverlay($('allDone')); beep([[523, 0, .1], [659, .08, .15]]); newGame(); if (myGear().length) { showGear(); openOverlay($('hello')); } else start(); });
+$('adTown').addEventListener('click', () => { location.href = '../index.html#recCourts'; });   // back at the courts
+$('hiGo').addEventListener('click', () => { closeOverlay($('hello')); beep([[523, 0, .1], [659, .08, .1], [784, .16, .2]]); start(); });
+const NAME = GAME === 'tennis' ? 'Tennis' : 'Pickleball';
+document.title = NAME; document.querySelectorAll('.game-name').forEach(n => { n.textContent = NAME; }); room.setAttribute('aria-label', NAME);
+$('hiTitle').textContent = `Play ${GAME}!`;
+$('hiText').textContent = `Move your ${GAME === 'tennis' ? 'racket' : 'paddle'} in front of the ball to hit it back over the net. First to 5 points wins!`;
+drawRoom(); showGear();
