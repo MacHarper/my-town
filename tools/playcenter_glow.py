@@ -9,7 +9,7 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
     [(0, 372), (50, 367), (98, 363), (160, 374), (222, 387), (232, 392), (238, 402), (238, 766), (262, 777), (270, 788), (270, 816),
      (240, 836), (238, 926), (200, 950), (150, 980), (97, 1012), (0, 1013)]]),   # bottom kept on the base so the glow follows the floor line (Mac, Nov 29, 2026)
   # the blue and yellow arcade machines, where the crane machine and the next machine don't cover them (Mac, Dec 18, 2026)
-  'blue': ((236, 468, 148, 462), [[(238, 474), (264, 470), (370, 480), (371, 512), (334, 562), (344, 640), (382, 694), (382, 722), (368, 742), (368, 858), (240, 926), (238, 780), (268, 788), (268, 770), (238, 752)]]),
+  'blue': ((236, 468, 148, 462), [[(200, 484), (237, 476), (264, 469), (270, 475), (370, 480), (371, 512), (334, 562), (344, 640), (382, 694), (382, 722), (368, 742), (368, 866), (272, 926), (200, 925)]]),   # its left side goes on behind the crane machine (Mac, Dec 24, 2026)
   'yellow': ((330, 480, 152, 382), [[(364, 480), (378, 482), (462, 488), (463, 520), (427, 560), (437, 632), (478, 668), (478, 698), (462, 716), (462, 818), (370, 858), (370, 742), (384, 722), (384, 692), (345, 638), (335, 562), (372, 512), (372, 486)]]),
   'games': ((1080, 596, 545, 248), [   # the table, its chairs and the games bookcase as one area: one glow (Mac, Nov 29, 2026)
     [(1093, 648), (1128, 650), (1137, 655), (1168, 640), (1170, 608), (1222, 606), (1228, 640), (1350, 645), (1360, 635), (1372, 628), (1398, 632),
@@ -21,7 +21,8 @@ SHAPES = {   # spot box (x, y, w, h) and the outline in room coordinates
     [(686, 373), (1265, 373), (1265, 634), (686, 634)]]),
   'hockey': ((540, 660, 420, 330), 'auto'),   # the air hockey table, traced from the picture itself: its gray and white parts, not the orange floor (Mac, Dec 3, 2026)
 }
-OCCLUDE = {'window': [(1171, 660), (1171, 616), (1176, 610), (1200, 607), (1224, 607), (1231, 613), (1231, 660)]}   # the chair's back stands in front of the window: the glow passes behind it
+OCCLUDE = {'blue': [(180, 440), (237, 440), (237, 769), (270, 783), (270, 816), (237, 830), (237, 960), (180, 960)],   # the crane machine and its button shelf stand in front of the blue machine
+           'window': [(1171, 660), (1171, 616), (1176, 610), (1200, 607), (1224, 607), (1231, 613), (1231, 660)]}   # the chair's back stands in front of the window: the glow passes behind it
 def auto_mask(box):   # the thing's own shape: low-color pixels (grays and whites), biggest piece, holes filled
     x, y, w, h = box; room = Image.open('images/play-center-room.jpg').convert('RGB').crop((x, y, x + w, y + h)); px = room.load()
     m = Image.new('L', (w, h), 0); mp = m.load()

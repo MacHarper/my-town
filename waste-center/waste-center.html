@@ -502,6 +502,36 @@
     #tbHealth .hl-main { grid-area: 1 / 2 / span 3; grid-template-columns: 1fr 110px; gap: 14px; } #tbHealth h4 { font-size: 14px; margin-bottom: 5px; } #tbHealth .hl-row + h4 { margin-top: 10px; } #tbHealth .hl-row { gap: 8px; grid-template-columns: repeat(5, minmax(0, 60px)); }
     #tbHealth .hl-side { padding-top: 44px; } #tbHealth .hl-badge { width: 64px; height: 64px; margin-bottom: 6px; } #tbHealth .hl-word { font-size: 17px; } #tbHealth .tj-x { right: 12px; top: 10px; width: 40px; height: 40px; }
     html:has(#tbHealth.open) :is(#tbSetBtn, [aria-label="Full screen"]) { visibility: hidden; } }
+  /* the first career and the first trophy (Mac, Dec 24, 2026; activity-rules.md 14): a card with the closet, and a bubble over the real dashboard or trophies. The toolbar shows above the dim */
+  html.tb-first #tb { z-index: 127; }
+  html.tb-first :is(#tbJobs, #tbTro) .tj-x { visibility: hidden; }   /* no X until the tutorial is finished */
+  #tb .ft-lit { box-shadow: 0 0 0 5px #ffe970, 0 0 0 10px rgba(255, 201, 77, .6) !important; animation: ftLit 1.2s ease-in-out infinite; }
+  @keyframes ftLit { 50% { transform: translateY(-4px); } }
+  #tbFtPtr { position: fixed; z-index: 129; width: 64px; height: 70px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #tbFtPtr.on { opacity: 1; animation: hlBob .9s ease-in-out infinite; }
+  #tbFtPtr svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 3px 3px rgba(74, 59, 92, .25)); }
+  #tbFirst { position: fixed; inset: 0; z-index: 126; display: flex; align-items: center; justify-content: center; padding: 14px 14px 190px; box-sizing: border-box; background: rgba(43, 35, 64, .35); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: Verdana, Geneva, sans-serif; }
+  #tbFirst.open { opacity: 1; pointer-events: auto; }
+  #tbFirst .ft-box { width: min(560px, 100%); box-sizing: border-box; padding: 18px 20px 22px; background: #fff; border-radius: 28px; text-align: center; color: #4a3b5c; box-shadow: 0 0 0 2px #f3edf8, 0 14px 40px rgba(74, 59, 92, .3); transform: scale(.7); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  #tbFirst.open .ft-box { transform: none; }
+  #tbFirst .ft-room { position: relative; width: min(100%, calc((100vh - 390px) * 1.733)); min-width: min(100%, 230px); aspect-ratio: 1000 / 577; margin: 0 auto 14px; border-radius: 18px; overflow: hidden; }
+  #tbFirst .ft-room > img { position: absolute; display: block; pointer-events: none; }
+  #tbFirst .ft-bg { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #tbFirst .ft-thing { transform: translate(-50%, -50%); transition: left .8s cubic-bezier(.5, -.1, .4, 1), top .8s cubic-bezier(.5, -.1, .4, 1), height .8s ease, opacity .25s; filter: drop-shadow(0 3px 3px rgba(74, 59, 92, .3)); }
+  .ft-say { margin: 0 0 16px; font-size: 21px; font-weight: bold; line-height: 1.35; color: #4a3b5c; }
+  #tbFtTipBox { position: fixed; z-index: 128; left: 50%; bottom: calc(var(--ftB, 100px) + 22px); transform: translateX(-50%); width: min(560px, calc(100% - 24px)); box-sizing: border-box; padding: 14px 18px 18px; background: #fff; border-radius: 22px; text-align: center; font-family: Verdana, Geneva, sans-serif;
+    box-shadow: 0 0 0 4px #ffc94d, 0 10px 28px rgba(74, 59, 92, .35); display: none; }
+  #tbFtTipBox.on { display: block; }
+  #tbFtTipBox .ft-say { margin-bottom: 12px; font-size: 19px; }
+  .ft-ok { border: none; border-radius: var(--br); background: var(--shine), #5fae7a; color: #fff; font: bold 20px Verdana, Geneva, sans-serif; padding: 12px 36px; box-shadow: var(--b3d), 0 5px 0 #468a5e; cursor: pointer; }
+  .ft-ok:active { transform: translateY(4px); box-shadow: var(--b3d), 0 1px 0 #468a5e; }
+  .ft-ok.next { background: var(--shine), #ffc94d; box-shadow: var(--b3d), 0 5px 0 #d9a531; padding: 10px 30px; line-height: 0; }
+  .ft-ok.next:active { box-shadow: var(--b3d), 0 1px 0 #d9a531; }
+  .ft-ok.next svg { width: 26px; height: 26px; }
+  html.tb-first .ft-on { box-shadow: 0 0 0 6px #ffe970, 0 0 0 12px rgba(255, 201, 77, .6) !important; }
+  #tbJobs .tj-check.ft-pop { animation: trPop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+  @media (max-height: 500px) { #tbFirst { padding: 6px 12px 84px; } #tbFirst .ft-box { padding: 10px 14px 12px; } #tbFirst .ft-room { width: 200px; min-width: 0; margin-bottom: 6px; } .ft-say, #tbFtTipBox .ft-say { font-size: 16px; margin-bottom: 8px; } #tbFtTipBox { padding: 8px 12px 10px; } .ft-ok { padding: 7px 28px; font-size: 17px; } .ft-ok.next { padding: 6px 24px; } }
+  @media (prefers-reduced-motion: reduce) { #tb .ft-lit, #tbFtPtr.on, #tbJobs .tj-check.ft-pop { animation: none; } #tbFirst .ft-thing { transition: none; } }
   /* Trash (Mac, Dec 15, 2026): drag a thing onto it */
   #tb .tb-trash .tb-plain { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(43, 35, 64, .28)); pointer-events: none; -webkit-user-drag: none; transition: transform .21s; }
   html.tutoring #tbTrash { display: none; }   /* the trash appears once the opening tutorial is done (Mac, Dec 18, 2026) */
@@ -667,6 +697,12 @@
   <p class="tp-how" id="tbWonHow"></p>
   <button class="tp-ok" id="tbWonOk">Yay!</button>
 </div></div>
+<div id="tbFirst" aria-hidden="true"><div class="ft-box" role="dialog" aria-label="Something new">
+  <div class="ft-room" id="tbFtRoom"></div>
+  <p class="ft-say" id="tbFtWords"></p>
+  <button class="ft-ok" id="tbFtOk"></button>
+</div></div>
+<div id="tbFtTipBox" role="dialog" aria-label="Something new"><p class="ft-say" id="tbFtTip"></p><button class="ft-ok" id="tbFtTipOk"></button></div>
 <div id="tbToast" role="status" aria-live="polite"></div>
 <script data-root="../">
 // Toolbar: save | money, backpack, and your person (it opens My Closet). Saved in the browser (myTown.v1) so it follows you around town.
@@ -949,9 +985,11 @@
 
   // ---- money for games: tbEarn(10, 'Helped Roxy at the Vet Clinic'); tbSpend(3, 'Bought a Toy Mouse') says false if there isn't enough ----
   window.tbMoney = () => data.money;
+  const ftNow = { job: false, tro: false };   // the first career or trophy was just earned on this screen
   window.tbEarn = (amount, words, place) => {   // place (optional): { p: 'the Vet Clinic', u: 'animals' } groups lines in a row from the same place
     data.money += amount; data.ledger.push(Object.assign({ w: words, a: amount }, place || {})); tbSave(); actByMoney(words, place); renderMoney(); bump();
     if (window.tbCareerOutfits) tbCareerOutfits();   // finishing a career's job puts its outfit in your closet (Mac, Dec 17, 2026)
+    if (data.careerTut && data.careerTut !== 'done') ftNow.job = true;   // paid: the first career's tutorial can show right over the thanks card
     tbSparkle($('tbCard'), 16); beep([[784, 0, .1], [988, .08, .1], [1319, .16, .25]]);
   };
   window.tbSpend = (amount, words, place) => {   // place (optional): { p: 'the Department Store' }
@@ -1055,7 +1093,7 @@
   };
   // By itself: every directions line (RD_DIR, any length), every sentence of 3 words or more, and all body text longer than 5 words gets its button, also when a game changes the words. Not on titles, buttons or the words on them.
   const rdAuto = new Set(), rdWait = new Set(), RD_SKIP = 'button, a, select, option, textarea, input, script, style, noscript, template, title, desc, defs, h1, h2, h3, [role="button"], [contenteditable], .tb-read, .tu-pic';
-  const RD_DIR = '.guide, .guide-say, .tu-say, .xr-say, .ms-say, .hl-say, #salonSay, #clSay, #coachSay, #wtSays, #keepSay, #toast, #tbToast';   // the directions lines; a new game's directions line is a .guide
+  const RD_DIR = '.guide, .guide-say, .tu-say, .xr-say, .ms-say, .hl-say, .ft-say, #salonSay, #clSay, #coachSay, #wtSays, #keepSay, #toast, #tbToast';   // the directions lines; a new game's directions line is a .guide
   const rdLong = (t, e) => { const n = (t.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length; return n > 5 || (n > 2 && /[.!?]["'\u2019\u201d)]*\s*$/.test(t)) || (n > 0 && !!e && !!e.closest(RD_DIR)); };
   // a directions box in a picture (<g class="guide-say">: its boxes, then its words) fits the button and the words, with the same space on both sides
   const rdFit = t => { const box = t.closest('.guide-say'); if (!box) return; const g = t.nextElementSibling, b = t.getBBox(); if (!b.width) return;
@@ -1146,7 +1184,9 @@
   window.tbCareerPieces = [...new Set(Object.values(UNIFORMS).flatMap(u => u[2]))];   // the opening Dress Up hides these: they can't be bought (Mac, Dec 17, 2026)
   window.tbNotSold = id => tbCareerPieces.includes(id) || tbCareerSets.includes(id);   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
   window.tbCareerSets = Object.values(UNIFORMS).map(u => u[1]);   // the Department Store never shows these: you get them by meeting the career
-  window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave(); };   // no message (Mac, Dec 17, 2026)
+  window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave();   // no message (Mac, Dec 17, 2026), only the first career's tutorial (Dec 24, 2026)
+    if (!data.careerTut) { const j = CAREERS.find(helped); if (j) { data.careerTut = j.id; tbSave(); } } };
+  if (!data.careerTut && CAREERS.some(helped)) { data.careerTut = 'done'; tbSave(); }   // finished a career before the tutorial came (Dec 24, 2026): skip it
   {   // once: outfits given just for meeting a career, before this rule, go back until that career is done (only the outfit pieces; shoes stay)
     if (!data.outfitRule2) { const keep = new Set(CAREERS.filter(helped).flatMap(j => (UNIFORMS[j.room] || [])[2] || []));
       data.closet = (data.closet || []).filter(p => !/^outfit_/.test(p) || keep.has(p) || p === 'outfit_engineer' || !tbCareerPieces.includes(p)).filter(p => p !== 'outfit_scrubs'); data.outfitRule2 = 1; tbSave(); }
@@ -1353,6 +1393,7 @@
   // a trophy you win also goes in your backpack, to put on your closet shelf (Mac, Dec 7, 2026); item id trophy-<id>
   TROPHIES.forEach(t => ITEMS.push({ id: 'trophy-' + t.id, name: t.name, kind: 'trophy', about: t.did + ' Put it on your closet shelf.' }));
   window.tbTrophyPic = id => { const t = TROPHIES.find(x => x.id === id); return t ? troPic(t) : null; };
+  if (!data.troTut && data.trophies.length) { data.troTut = 'done'; tbSave(); }   // won one before the tutorial came (Dec 24, 2026): skip it
   if (!data.trophyItems) { data.trophies.forEach(id => { if (shelfFree() >= 0 || data.backpack.length < 6) putAway('trophy-' + id); }); data.trophyItems = 1; tbSave(); }   // trophies won before this: onto the shelf (else the backpack)
   function renderTro() {
     $('tbTroCount').textContent = `${TROPHIES.filter(t => has(t.id)).length} of ${TROPHIES.length}`;
@@ -1412,6 +1453,7 @@
   window.tbTrophy = ids => {
     const fresh = [].concat(ids).filter(id => id && !has(id) && TROPHIES.some(t => t.id === id));
     if (!fresh.length) return false;
+    if (!data.troTut) data.troTut = fresh[0];   // the first trophy: its tutorial comes after Yay!
     data.trophies.push(...fresh); fresh.forEach(id => { if (!tbOwns('trophy-' + id)) putAway('trophy-' + id); }); tbSave();   // straight onto the closet shelf, not the backpack (Mac, Dec 17, 2026)
     if (window.tbOnShelf) tbOnShelf();
     const idle = !$('tbWon').classList.contains('open');
@@ -1429,7 +1471,94 @@
     fly.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${Math.min(.5, 48 / a.width)})`; fly.style.opacity = '0';
     setTimeout(() => { fly.remove(); wiggle(bag); if (window.tbSparkle) tbSparkle(bag, 16); }, 760);
   }
-  $('tbWonOk').onclick = () => { beep([[659, 0, .08], [784, .07, .12]]); troFly(); showWon(); };
+  $('tbWonOk').onclick = () => { beep([[659, 0, .08], [784, .07, .12]]); troFly(); showWon(); if (data.troTut !== 'done') ftNow.tro = true; };
+
+  // ---- The first career and the first trophy (Mac, Dec 24, 2026; activity-rules.md 14). Each shows once.
+  // Career: its outfit goes into your closet, then you tap Careers, its check pops on, the page rolls by and you hear to find the rest.
+  // Trophy: you tap Trophies and see it there, then it lands on your closet shelf. Saved as careerTut and troTut: the id while it waits, then 'done'.
+  // Right after earning it, it shows at once. If you left before that, it waits for a quiet moment in the town.
+  const ftPtr = hlPtr.cloneNode(true); ftPtr.id = 'tbFtPtr'; document.body.appendChild(ftPtr);
+  const FT_NEXT = '<svg viewBox="0 0 26 26"><path d="M9 5 L17 13 L9 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let ftKind = null, ftTap = null, ftLitB = null, ftTs = [], ftQuiet = 0, ftRoll = 0;
+  const ftLater = (f, ms) => ftTs.push(setTimeout(f, ms));
+  const ftSeen = b => { const r = b.getBoundingClientRect(), q = r.width > 4 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!q && b.contains(q); };
+  const ftAim = () => { if (!ftLitB) return; const r = ftLitB.getBoundingClientRect(); ftPtr.style.left = Math.min(innerWidth - 66, r.left + r.width / 2 - 32) + 'px'; ftPtr.style.top = (r.top - 90) + 'px'; };
+  function ftLight(b, hand) {   // a toolbar button lights up with the arrow over it; hand: the guided hand presses it
+    if (ftLitB) ftLitB.classList.remove('ft-lit'); tbGuideOff(); ftLitB = b; ftPtr.classList.toggle('on', !!b); if (!b) return;
+    b.classList.add('ft-lit'); ftAim(); if (hand) tbGuide(() => ftTap === b ? { k: 'first', from: b } : null);
+  }
+  addEventListener('resize', ftAim);
+  function ftClear() { ftTs.forEach(clearTimeout); ftTs = []; cancelAnimationFrame(ftRoll); $('tbFirst').classList.remove('open'); $('tbFirst').setAttribute('aria-hidden', 'true'); $('tbFtTipBox').classList.remove('on'); document.querySelectorAll('.ft-on').forEach(e => e.classList.remove('ft-on')); ftTap = null; ftLight(null); }
+  function ftBtn(b, last, then) { b.className = 'ft-ok' + (last ? '' : ' next'); b.innerHTML = last ? 'OK' : FT_NEXT; b.setAttribute('aria-label', last ? 'OK' : 'Next');
+    b.onclick = e => { e.stopPropagation(); beep(last ? [[659, 0, .1], [784, .09, .1], [1047, .18, .25]] : [[440, 0, .1], [660, .07, .15]]); then(); }; }
+  function ftTip(words, last, then) {   // the bubble just above the toolbar
+    document.documentElement.style.setProperty('--ftB', $('tb').offsetHeight + 'px'); $('tbFtTip').textContent = words; ftBtn($('tbFtTipOk'), last, then); $('tbFtTipBox').classList.add('on'); }
+  // the closet card: the thing starts big in the middle of the room, then goes to its place, over and over
+  function ftCloset(open, pic, big, to, words, last, then) {
+    $('tbFtRoom').innerHTML = `<img class="ft-bg" src="${ROOT}items/first-closet${open ? '-open' : ''}.webp" alt=""><img class="ft-thing" src="${pic}" alt="">`;
+    const im = $('tbFtRoom').querySelector('.ft-thing'), put = p => Object.assign(im.style, { left: p[0] + '%', top: p[1] + '%', height: p[2] + '%' });
+    $('tbFtWords').textContent = words; ftBtn($('tbFtOk'), last, then); $('tbFirst').classList.add('open'); $('tbFirst').setAttribute('aria-hidden', 'false'); ftLight($('tbMe'));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { put(to); return; }
+    (function loop() {
+      im.style.transition = 'none'; put(big); im.style.opacity = 0; void im.offsetWidth; im.style.transition = ''; im.style.opacity = 1;
+      ftLater(() => put(to), 1300); ftLater(() => tbSparkle(im, 10), 2150); ftLater(loop, 5600);
+    })();
+  }
+  const ftBring = (box, card) => { box.scrollTop = Math.max(0, card.offsetTop - 24); };
+  function ftDone(kind) { ftClear(); data[kind === 'job' ? 'careerTut' : 'troTut'] = 'done'; tbSave(); ftKind = null; ftNow[kind] = false; ftQuiet = 0; document.documentElement.classList.remove('tb-first'); openJobs(false); openTro(false); }
+  function ftStart(kind) {
+    const id = data[kind === 'job' ? 'careerTut' : 'troTut'], j = CAREERS.find(c => c.id === id), t = TROPHIES.find(x => x.id === id);
+    ftKind = kind; if (!(kind === 'job' ? j : t)) { ftDone(kind); return; }
+    closePanels(); document.documentElement.classList.add('tb-first');
+    if (kind === 'job') {
+      const u = UNIFORMS[j.room];
+      ftCloset(true, `${ROOT}items/first-${u[2][0].slice(7)}.webp`, [50, 50, 88], [68.5, 35, 34], `The ${u[0]} is in your closet now!`, false, () => { ftClear(); ftTap = $('tbJobsBtn'); ftLight(ftTap, true); });
+    } else { ftTap = $('tbTroBtn'); ftLight(ftTap, true); }
+  }
+  function ftJobs() {   // Careers is open: the check pops onto the career you finished
+    ftClear(); const box = $('tbJobs').querySelector('.tj-box'), n = CAREERS.findIndex(c => c.id === data.careerTut), card = $('tbJobsGrid').children[n];
+    card.querySelector('.tj-check').outerHTML = CHECK_OFF; card.classList.add('ft-on'); ftBring(box, card);
+    ftLater(() => { card.querySelector('.tj-check').outerHTML = CHECK_ON; const c = card.querySelector('.tj-check'); c.classList.add('ft-pop'); beep([[659, 0, .1], [880, .1, .1], [1175, .2, .3]]); tbSparkle(c, 18); }, 900);
+    ftLater(() => ftTip('You finished this career, so it gets a check!', false, () => {
+      ftClear(); ftTip('Find all of the careers around town!', true, () => ftDone('job'));
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box.scrollTop = 0; return; }
+      const from = box.scrollTop, end = box.scrollHeight - box.clientHeight, up = Math.min(900, from * 1.2), down = Math.max(2500, end * 2.2), t0 = performance.now();   // back to the top, then slowly down past every career
+      const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      const step = now => { const s = now - t0; box.scrollTop = s < up ? from * (1 - ease(s / up)) : end * ease(Math.min(1, Math.max(0, s - up - 500) / down)); if (s < up + 500 + down) ftRoll = requestAnimationFrame(step); };
+      ftRoll = requestAnimationFrame(step);
+    }), 1700);
+  }
+  ['wheel', 'touchmove'].forEach(ev => addEventListener(ev, () => cancelAnimationFrame(ftRoll), { passive: true }));   // the player scrolls: the page stops rolling by itself
+  function ftTro() {   // Trophies is open: your trophy is in color
+    ftClear(); const id = data.troTut, card = $('tbTroGrid').querySelector(`[data-id="${id}"]`), at = (data.shelf || []).indexOf('trophy-' + id);
+    card.classList.add('ft-on'); ftBring($('tbTro').querySelector('.tr-box'), card); ftLater(() => tbSparkle(card, 20), 450);
+    ftLater(() => ftTip('Your new trophy is here!', at < 0, at < 0 ? () => ftDone('tro') : () => {
+      ftClear(); openTro(false); const k = at % 20, x = [178, 295, 412, 529][k & 3] / 14.7, floor = ([408, 537, 665, 789, 900][k >> 2] - 188) / 8.48;   // its real place on the shelf (FLOORS and XS in dress-up.html)
+      ftCloset(false, tbTrophyPic(id), [50, 50, 80], [x, floor - 5.6, 11.2], 'It is on your closet shelf, too!', true, () => ftDone('tro'));
+    }), 900);
+  }
+  $('tbJobsBtn').addEventListener('click', () => { if (ftKind === 'job' && ftTap && $('tbJobs').classList.contains('open')) ftJobs(); });
+  $('tbTroBtn').addEventListener('click', () => { if (ftKind === 'tro' && ftTap && $('tbTro').classList.contains('open')) ftTro(); });
+  // while it shows, only its own button works (and the speaker). If something covers the lit button, nothing is blocked, so no one gets stuck
+  let ftDown = false;
+  ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'keydown'].forEach(ev => addEventListener(ev, e => {
+    if (ev === 'pointerdown') ftDown = true;
+    if (!ftKind) return; const at = e.target.closest ? e.target : document.body;
+    if (at.closest('#tbBldg')) { if (ev === 'click') { ftClear(); openJobs(false); openTro(false); ftNow[ftKind] = false; ftKind = null; ftQuiet = 0; document.documentElement.classList.remove('tb-first'); } return; }   // the building button always works: the tutorial steps aside and comes back in the town
+    if (at.closest('.ft-ok, .tb-read') || (ftTap && (ftTap.contains(at) || !ftSeen(ftTap))) || (ev === 'keydown' && (e.ctrlKey || e.metaKey || e.key === 'Tab'))) return;
+    e.stopImmediatePropagation(); if (e.cancelable && !(ev === 'touchstart' && at.closest('.tj-box, .tr-box'))) e.preventDefault();
+    const go = ftTap || [...document.querySelectorAll('.ft-ok')].find(b => b.closest('#tbFirst.open, #tbFtTipBox.on')); if (ev === 'pointerdown' && go) tbSparkle(go, 8);   // the sparkles say: this one
+  }, { capture: true, passive: false }));
+  ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { ftDown = false; }, true));
+  setInterval(() => {
+    if (ftKind) return;
+    const due = k => { const v = data[k === 'job' ? 'careerTut' : 'troTut']; return v && v !== 'done'; };
+    const kind = due('tro') ? 'tro' : due('job') ? 'job' : null; if (!kind) return;
+    const up = [...document.querySelectorAll('[aria-hidden="false"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > innerWidth * .4 && r.height > innerHeight * .4 && getComputedStyle(e).pointerEvents !== 'none'; });
+    const mine = up.some(e => /^tb/.test(e.id)), ok = !document.hidden && !ftDown && hlStep < 0 && !document.documentElement.classList.contains('tutoring') && !mine && ftSeen($('tbMe')) && ftSeen($(kind === 'job' ? 'tbJobsBtn' : 'tbTroBtn'))
+      && (ftNow[kind] || (!ROOT && !up.length));   // just earned: over the thanks card or the end card; later: only in the town, with nothing open
+    ftQuiet = ok ? ftQuiet + 1 : 0; if (ftQuiet >= 4) { ftQuiet = 0; ftStart(kind); }
+  }, 350);
 
   // ---- Back to town lives at the far left of the toolbar (Mac, Dec 3, 2026). Games call tbTakeBack(button); it also finds it by itself ----
   window.tbTakeBack = el => { const tb = $('tb'); if (el && tb && el.parentElement !== tb) tb.prepend(el); };

@@ -131,7 +131,7 @@ Every building opens the same way, the Vet Clinic way:
   - **Careers with a job:** the check and the outfit come only when you finish that career's own job and reach the screen where they pay you. Helping with part of it earns nothing. Seeing the career card earns nothing.
   - **Careers with no job** (Barista, Host / Hostess, Waiter / Waitress): find the person around town and tap them. That earns the check and the outfit.
   - **Only the right job counts:** the Hospital shows the Doctor's card when you walk in, but the Doctor is earned only in the exam room. Helping the surgeon in the operating room earns the Surgeon, not the Doctor. Baking earns the Baker; packing food boxes does not.
-  - **What you get:** when the career is checked off, its outfit and shoes go into My Closet, with no message. Never a hat, mask or gloves.
+  - **What you get:** when the career is checked off, its outfit and shoes go into My Closet, with no message (only the first career has a tutorial, section 14). Never a hat, mask or gloves.
   - **Shoe names:** shoes in a color you can only get from a career are named for that career (Doctor Style Sneakers, Veterinarian Style Sneakers, Surgeon Foam Sandals, Sanitation Worker Rain Boots), so a player can put the whole outfit back together. Shoes everyone starts with keep their names.
   - **Never sold:** the Department Store never sells anything a career doll wears, in that color. The same item in other colors is fine (Style Sneakers yes, Doctor Style Sneakers no). "Choose an outfit" never shows them either.
   - **New people in rooms:** Mac says when a person is in a room and whether they go on the career dashboard. Don't add one without asking.
@@ -252,6 +252,9 @@ The **health button** in the toolbar opens My health: the meter, the last 5 food
 - **Real buttons:** every button the tutorial shows is a copy of the real toolbar button, with its icon and color (never an empty square). Check every tutorial card after any toolbar change.
 - **No trash can in the tutorial** (Mac, Dec 18, 2026): the trash button appears once the game starts.
 - **Demos match the game** (Mac, Dec 18, 2026): a tutorial animation copies the game's own (the flying bills, the store's shirts, colors and Buy button).
+- **Back to town** (Mac, Dec 24, 2026): the card just before getting dressed shows the real Back to town button, lit at the toolbar's far left, and the mouse tapping it in a building.
+- **The first career** (Mac, Dec 24, 2026): after the first career you finish, a short tutorial shows its outfit going into your closet, then you tap Careers, its check pops on, the page rolls past the other careers and says to find them all.
+- **The first trophy** (Mac, Dec 24, 2026): after Yay!, you tap the lit Trophies button and see the trophy in color, then it lands in its real place on your closet shelf. Both show once, never in the middle of a game (`ftStart` in tools/toolbar.html). A new career needs its outfit picture as `items/first-<outfit>.webp`.
 - **Don't give away goals:** the Trophies card only shows tapping the button and the screen of trophies not won yet (gray). The Careers card shows a few roomy career cards, not every one squeezed in.
 
 ## 15. My money (Mac, Dec 17, 2026; a game rule)
