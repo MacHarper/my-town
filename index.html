@@ -428,6 +428,9 @@
   .by-sw:hover { transform: scale(1.08); }
   .by-sw img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   .by-sw.on { border-color: #5fae7a; transform: scale(1.1); }
+  /* with colors: a smaller picture and the price beside Buy, so Buy never sits under the toolbar */
+  #byBox.cols { flex-flow: row wrap; justify-content: center; gap: 10px 16px; padding: 18px 20px 20px; }
+  #byBox.cols .by-pic { height: min(24vh, 220px); padding: 12px; } #byBox.cols h3 { width: 100%; text-align: center; margin: 0; } #byBox.cols .by-go { margin-top: 0; }
   .sh-name { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: #fff; border: 3px solid var(--shk); border-radius: 999px; padding: 4px 14px; font-size: clamp(11px, 1.6vw, 16px); font-weight: bold; color: var(--shk); white-space: nowrap; }
   .sh-price { position: absolute; right: 10px; top: 10px; min-width: 48px; padding: 5px 10px; border-radius: 14px; background: #ffc94d; box-shadow: 0 3px 0 #d9a531; color: var(--shk); font-size: clamp(14px, 2vw, 20px); font-weight: bold; text-align: center; }
   .sh-fly { position: fixed; z-index: 95; pointer-events: none; object-fit: contain; transition: transform .7s cubic-bezier(.5, -.3, .7, 1), opacity .2s .6s; }
@@ -4788,7 +4791,7 @@ function openBuy(card) {
   if (card.classList.contains('mine')) { closeShop(); tbAskPlay(card.dataset.id); return; }   // your game: Play now
   if (card.classList.contains('locked')) {   // pop-up: buy it at the Department Store, with a button that takes you there
     const it = tbItems.find(i => i.id === card.dataset.id);
-    document.getElementById('bySw').hidden = true; delete byBox.dataset.cl; delete byBox.dataset.id; byBox.dataset.go = 'dept';
+    document.getElementById('bySw').hidden = true; byBox.classList.remove('cols'); delete byBox.dataset.cl; delete byBox.dataset.id; byBox.dataset.go = 'dept';
     document.getElementById('byImg').src = card.querySelector('img').src;
     document.getElementById('byName').textContent = it.name;
     document.getElementById('byPrice').hidden = true;
@@ -4801,9 +4804,9 @@ function openBuy(card) {
   if (card.classList.contains('owned')) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); beep([[330, 0, .15], [262, .12, .2]], 'sine'); tbToast(card.dataset.id ? 'You already have this.' : 'This is already in your closet.'); return; }
   const el = document.getElementById('buy'), box = document.getElementById('byBox');
   let name, price;
-  const sws = document.getElementById('bySw'); sws.hidden = true;
+  const sws = document.getElementById('bySw'); sws.hidden = true; box.classList.remove('cols');
   if (card.dataset.cl) { const c = CLOTHES.find(x => x[0] === card.dataset.cl), cols = clColors(c); name = clName(c); price = c[4]; box.dataset.cl = c[0]; delete box.dataset.id;
-    if (cols.length > 1) { sws.hidden = false;
+    if (cols.length > 1) { sws.hidden = false; box.classList.add('cols');
       sws.querySelector('.by-sws').innerHTML = cols.map(x => `<button class="by-sw${x === c ? ' on' : ''}" data-cl="${x[0]}" aria-label="${x[1]}"><img src="items/clothes/${x[0]}.webp" alt=""></button>`).join(''); } }
   else { const it = tbItems.find(i => i.id === card.dataset.id); name = it.name; price = it.price; box.dataset.id = it.id; delete box.dataset.cl; }
   document.getElementById('byImg').src = card.querySelector('img').src;
