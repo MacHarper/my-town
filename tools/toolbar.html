@@ -999,7 +999,7 @@
   const giveUniform = room => { const L = data.closet = data.closet || []; ((UNIFORMS[room] || [])[2] || []).forEach(p => { if (!L.includes(p)) L.push(p); }); };
   window.tbMeetOutfit = () => {};   // meeting a career no longer gives its outfit (Mac, Dec 17, 2026)
   window.tbCareerPieces = [...new Set(Object.values(UNIFORMS).flatMap(u => u[2]))];   // the opening Dress Up hides these: they can't be bought (Mac, Dec 17, 2026)
-  window.tbNotSold = id => tbCareerPieces.includes(id) || tbCareerSets.includes(id);   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
+  window.tbNotSold = id => id !== 'shoe_work' && (tbCareerPieces.includes(id) || tbCareerSets.includes(id));   // Work Boots are the one exception (Mac, Dec 25, 2026)   // the Department Store never sells anything a career doll wears, in that color (Mac, Dec 18, 2026; a game rule)
   window.tbCareerSets = Object.values(UNIFORMS).map(u => u[1]);   // the Department Store never shows these: you get them by meeting the career
   window.tbCareerOutfits = () => { const n = (data.closet || []).length; CAREERS.filter(helped).forEach(j => giveUniform(j.room)); if ((data.closet || []).length > n) tbSave();   // no message (Mac, Dec 17, 2026), only the first career's tutorial (Dec 24, 2026)
     if (!data.careerTut) { const j = CAREERS.find(helped); if (j) { data.careerTut = j.id; tbSave(); } } };
